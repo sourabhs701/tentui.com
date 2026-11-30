@@ -131,10 +131,14 @@ const nextConfig: NextConfig = {
 			},
 			{
 				source: "/components/:slug([^.]+)",
+				// Markdown is served here too for Accept: text/markdown, so keep
+				// it out of shared caches and revalidate every time. no-cache
+				// rather than no-store: no-store also opts the page out of the
+				// back/forward cache, so Back reloads it from scratch.
 				headers: [
 					{
 						key: "Cache-Control",
-						value: "private, no-store",
+						value: "private, no-cache",
 					},
 				],
 			},
