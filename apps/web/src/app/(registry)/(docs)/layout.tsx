@@ -21,6 +21,13 @@ const sidebarComponentItems = sortByTitle(components).map((component) => ({
 	isUpdated: isUpdatedRegistryItem(component),
 }));
 
+// Components with a recorded preview get a hover card in the sidebar.
+const sidebarPreviews = Object.fromEntries(
+	components
+		.filter((component) => typeof component.meta?.video === "string")
+		.map((component) => [`/components/${component.name}`, component]),
+);
+
 const sidebarGroups = [
 	{
 		title: "Follow the updates",
@@ -52,11 +59,14 @@ export default function ComponentPageLayout({
 			<div className="relative mt-2 flex w-full gap-2 overflow-x-clip">
 				<ComponentLeftCol className="max-lg:block max-lg:w-0">
 					<Sidebar>
-						<SidebarContent groups={sidebarGroups} />
+						<SidebarContent groups={sidebarGroups} previews={sidebarPreviews} />
 					</Sidebar>
 				</ComponentLeftCol>
 
-				<div className="z-0 h-full min-h-full w-full min-w-0 flex-1">
+				<div
+					className="z-0 h-full min-h-full w-full min-w-0 flex-1"
+					data-slot="docs-content"
+				>
 					{children}
 				</div>
 			</div>
