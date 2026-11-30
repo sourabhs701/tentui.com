@@ -118,7 +118,7 @@ function SidebarPreviewPopup({ component }: { component: RegistryItem }) {
 			<PreviewCard.Positioner
 				align="center"
 				anchor={anchor}
-				className="isolate z-50 transition-[top,left] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-instant:transition-none motion-reduce:transition-none"
+				className="pointer-events-none isolate z-50 transition-[top,left] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-instant:transition-none motion-reduce:transition-none"
 				collisionPadding={12}
 				side="right"
 				sideOffset={SIDEBAR_GAP_PX}
