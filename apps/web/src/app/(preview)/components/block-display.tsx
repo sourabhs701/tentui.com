@@ -1,26 +1,26 @@
-import { cache } from "react";
-import { BlockViewer } from "@/app/(preview)/components/block-viewer";
-import { createFileTreeForRegistryItemFiles } from "@/lib/registry";
-import { getHighlightedRegistryItem } from "@/lib/registry-highlighted";
+import {
+	BlockViewer,
+	type BlockViewerItem,
+} from "@/app/(preview)/components/block-viewer";
+import { getRegistryDisplayItem } from "@/lib/registry";
 
 export async function BlockDisplay({ name }: { name: string }) {
-	const item = await getCachedRegistryItem(name);
+	const item = getRegistryDisplayItem(name);
 
 	if (!item?.files?.length) {
 		return null;
 	}
 
-	const tree = await getCachedFileTree(item.files);
+	const previewItem: BlockViewerItem = {
+		name: item.name,
+		title: item.title,
+		description: item.description,
+		categories: item.categories,
+		meta:
+			item.meta?.iframeHeight !== undefined
+				? { iframeHeight: item.meta.iframeHeight }
+				: undefined,
+	};
 
-	return <BlockViewer item={item} tree={tree} highlightedFiles={item.files} />;
+	return <BlockViewer item={previewItem} />;
 }
-
-const getCachedRegistryItem = cache(async (name: string) =>
-	getHighlightedRegistryItem(name),
-);
-
-const getCachedFileTree = cache(
-	async (files: Array<{ path: string; target?: string }>) => {
-		return createFileTreeForRegistryItemFiles(files);
-	},
-);
