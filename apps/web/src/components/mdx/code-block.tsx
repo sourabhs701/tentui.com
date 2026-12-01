@@ -1,7 +1,7 @@
 import { MiddleTruncation } from "@/components/middle-truncation";
+import { TrackedCopyButton } from "@/components/tracked-copy-button";
 import { cn } from "@/lib/utils";
 import type { NpmCommands } from "@/types/unist";
-import { CopyButton } from "../../registry/components/copy-button/copy-button";
 import { getIconForLanguageExtension } from "../icons";
 import { CodeBlockCommand } from "./code-block-command";
 
@@ -70,6 +70,11 @@ export const mdxCodeBlockComponents = {
 			);
 		}
 
+		const language =
+			"data-language" in props && typeof props["data-language"] === "string"
+				? props["data-language"]
+				: undefined;
+
 		return (
 			<div className="group/pre rounded-[9px] border bg-code">
 				<pre
@@ -82,7 +87,7 @@ export const mdxCodeBlockComponents = {
 
 				{__rawString__ && (
 					<>
-						<CopyButton
+						<TrackedCopyButton
 							data-slot="copy-button"
 							className={cn(
 								"absolute top-2 right-2 z-10 size-7 rounded-[5px] border-none text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
@@ -92,6 +97,11 @@ export const mdxCodeBlockComponents = {
 							variant="ghost"
 							size="icon-xs"
 							text={__rawString__}
+							eventName="copy_code_block"
+							eventProperties={{
+								location: "mdx",
+								...(language ? { language } : undefined),
+							}}
 						/>
 
 						{!__withMeta__ && (

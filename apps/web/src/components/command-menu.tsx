@@ -1,11 +1,14 @@
 "use client";
 
 import {
+	BookOpenIcon,
 	BoxIcon,
 	FileTextIcon,
+	HistoryIcon,
 	LayoutPanelTopIcon,
 	MonitorIcon,
 	MoonStarIcon,
+	NewspaperIcon,
 	RssIcon,
 	SunMediumIcon,
 } from "lucide-react";
@@ -17,6 +20,7 @@ import { toast } from "sonner";
 
 import { GITHUB_REPOSITORY } from "@/config/site";
 import { useClickSound } from "@/hooks/soundcn/use-click-sound";
+import { trackEvent } from "@/lib/events";
 import {
 	SearchCommand,
 	type SearchCommandGroup,
@@ -36,6 +40,7 @@ type CommandLink = {
 	shortcut?: string;
 	keywords?: string[];
 	openInNewTab?: boolean;
+	onAfterSelect?: () => void;
 };
 
 type CommandMenuLink = Pick<CommandLink, "title" | "href" | "category"> & {
@@ -61,6 +66,26 @@ const MENU_LINKS: CommandLink[] = [
 		icon: <LayoutPanelTopIcon />,
 		shortcut: "GB",
 	},
+	{
+		title: "Docs",
+		href: "/docs",
+		icon: <BookOpenIcon />,
+		shortcut: "GD",
+		keywords: ["documentation", "installation", "mcp"],
+	},
+	{
+		title: "Blog",
+		href: "/blog",
+		icon: <NewspaperIcon />,
+		shortcut: "GL",
+		keywords: ["guides", "articles", "posts"],
+	},
+	{
+		title: "Changelog",
+		href: "/changelog",
+		icon: <HistoryIcon />,
+		keywords: ["releases", "updates"],
+	},
 ];
 
 const OTHER_LINKS: CommandLink[] = [
@@ -75,16 +100,36 @@ const OTHER_LINKS: CommandLink[] = [
 		href: "/rss",
 		icon: <RssIcon />,
 		openInNewTab: true,
+		onAfterSelect: () =>
+			trackEvent({
+				name: "rss_click",
+				properties: { location: "command_menu", feed: "/rss" },
+			}),
+	},
+	{
+		title: "Blog RSS Feed",
+		href: "/blog/rss",
+		icon: <RssIcon />,
+		openInNewTab: true,
+		onAfterSelect: () =>
+			trackEvent({
+				name: "rss_click",
+				properties: { location: "command_menu", feed: "/blog/rss" },
+			}),
 	},
 ];
 
 export default function CommandMenu({
 	components,
 	blocks,
+	docs = [],
+	posts = [],
 	enabledHotkeys = false,
 }: {
 	components: CommandMenuLink[];
 	blocks: CommandMenuLink[];
+	docs?: CommandMenuLink[];
+	posts?: CommandMenuLink[];
 	enabledHotkeys?: boolean;
 }) {
 	const router = useRouter();
@@ -122,7 +167,10 @@ export default function CommandMenu({
 			meta: link.category,
 			shortcut: link.shortcut,
 			keywords: link.keywords,
-			onSelect: () => handleOpenLink(link.href, link.openInNewTab),
+			onSelect: () => {
+				link.onAfterSelect?.();
+				handleOpenLink(link.href, link.openInNewTab);
+			},
 		};
 	}
 
@@ -132,6 +180,21 @@ export default function CommandMenu({
 			actionLabel: "Go to page",
 			items: MENU_LINKS.map(createLinkItem),
 		},
+		...(docs.length > 0
+			? [
+					{
+						heading: "Docs",
+						actionLabel: "Go to doc",
+						items: docs.map((doc) =>
+							createLinkItem({
+								...doc,
+								icon: <BookOpenIcon />,
+								keywords: ["docs", "documentation"],
+							}),
+						),
+					},
+				]
+			: []),
 		...(components.length > 0
 			? [
 					{
@@ -162,6 +225,21 @@ export default function CommandMenu({
 					},
 				]
 			: []),
+		...(posts.length > 0
+			? [
+					{
+						heading: "Blog",
+						actionLabel: "Read guide",
+						items: posts.map((post) =>
+							createLinkItem({
+								...post,
+								icon: <NewspaperIcon />,
+								keywords: ["blog", "guide", "article"],
+							}),
+						),
+					},
+				]
+			: []),
 		{
 			heading: "Other",
 			actionLabel: "Open link",
@@ -180,8 +258,17 @@ export default function CommandMenu({
 					title: "View source code",
 					icon: <GitHubIcon />,
 					actionLabel: "Open link",
-					onSelect: () =>
-						handleOpenLink(`https://github.com/${GITHUB_REPOSITORY}`, true),
+					keywords: ["github", "repository", "source"],
+					onSelect: () => {
+						trackEvent({
+							name: "github_click",
+							properties: {
+								location: "command_menu",
+								repo: GITHUB_REPOSITORY,
+							},
+						});
+						handleOpenLink(`https://github.com/${GITHUB_REPOSITORY}`, true);
+					},
 				},
 			],
 		},

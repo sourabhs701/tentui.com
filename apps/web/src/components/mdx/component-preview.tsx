@@ -85,7 +85,19 @@ export function ComponentPreview({
 			)}
 			{...props}
 		>
-			<Tabs defaultValue="preview" className="gap-0">
+			<Tabs
+				defaultValue="preview"
+				className="gap-0"
+				onValueChange={(value) => {
+					trackEvent({
+						name: "component_preview_interact",
+						properties: {
+							component: name,
+							action: value === "code" ? "tab_code" : "tab_preview",
+						},
+					});
+				}}
+			>
 				<div className="z-1 flex items-center justify-between px-4">
 					<TabsList
 						variant="line"
@@ -147,6 +159,13 @@ export function ComponentPreview({
 														if (event.detail > 0) {
 															setReloadRotation((value) => value + 180);
 														}
+														trackEvent({
+															name: "component_preview_interact",
+															properties: {
+																component: name,
+																action: "reload",
+															},
+														});
 													}}
 												>
 													<span
@@ -179,7 +198,19 @@ export function ComponentPreview({
 															: "Configure preview"
 													}
 													aria-pressed={isConfiguring}
-													onClick={() => setIsConfiguring((value) => !value)}
+													onClick={() => {
+														const nextConfiguring = !isConfiguring;
+														setIsConfiguring(nextConfiguring);
+														trackEvent({
+															name: "component_preview_interact",
+															properties: {
+																component: name,
+																action: nextConfiguring
+																	? "configure_open"
+																	: "configure_close",
+															},
+														});
+													}}
 												>
 													<Settings2 />
 												</Button>

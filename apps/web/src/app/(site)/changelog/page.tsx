@@ -2,6 +2,7 @@ import { Badge } from "@tentui.com/ui/components/badge";
 import {
 	ArrowUpRightIcon,
 	BlocksIcon,
+	BookOpenIcon,
 	BoxIcon,
 	GitCommitHorizontalIcon,
 	WrenchIcon,
@@ -15,17 +16,21 @@ import {
 	ArchiveSidebarActiveRail,
 } from "@/components/archive-sidebar";
 import Section from "@/components/section";
+import { blockCategories } from "@/config/registry";
 import { SOURCE_CODE_GITHUB_URL } from "@/config/site";
+import { getBlogPosts, getComponentDocs } from "@/lib/documents";
+import { breadcrumbJsonLd, JsonLdScript } from "@/lib/json-ld";
 import { cn } from "@/lib/utils";
+import { blocks } from "@/registry/blocks/_registry";
 
 const DESCRIPTION =
-	"New components, thoughtful improvements, and fixes from the TentUI workshop.";
+	"New components, blocks, engineering guides, and fixes from the TentUI workshop.";
 
 const SERIF =
 	"'Iowan Old Style', 'Palatino Linotype', Georgia, Cambria, 'Times New Roman', serif";
 
 type Change = {
-	type: "component" | "block" | "improvement" | "fix";
+	type: "component" | "block" | "blog" | "improvement" | "fix";
 	title: string;
 	description: string;
 	href?: string;
@@ -37,11 +42,13 @@ type Release = {
 	displayDate: string;
 	title: string;
 	summary: string;
-	commit: string;
+	commit?: string;
 	changes: Change[];
 };
 
-const releases: Release[] = [
+const LAST_CURATED_DATE = "2026-07-26";
+
+const curatedReleases: Release[] = [
 	{
 		id: "2026.07.26",
 		date: "2026-07-26",
@@ -200,9 +207,152 @@ const releases: Release[] = [
 	},
 ];
 
+const monthFormatter = new Intl.DateTimeFormat("en-US", {
+	month: "long",
+	year: "numeric",
+	timeZone: "UTC",
+});
+
+const dayFormatter = new Intl.DateTimeFormat("en-US", {
+	month: "short",
+	day: "2-digit",
+	year: "numeric",
+	timeZone: "UTC",
+});
+
+const changeTypeOrder: Record<Change["type"], number> = {
+	component: 0,
+	block: 1,
+	blog: 2,
+	improvement: 3,
+	fix: 4,
+};
+
+function formatCount(count: number, singular: string, plural: string) {
+	return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function summarizeMonthChanges(changes: Change[], monthLabel: string) {
+	const componentsCount = changes.filter((c) => c.type === "component").length;
+	const blocksCount = changes.filter((c) => c.type === "block").length;
+	const guidesCount = changes.filter((c) => c.type === "blog").length;
+
+	const parts: string[] = [];
+	if (componentsCount > 0) {
+		parts.push(formatCount(componentsCount, "new component", "new components"));
+	}
+	if (blocksCount > 0) {
+		parts.push(formatCount(blocksCount, "new block", "new blocks"));
+	}
+	if (guidesCount > 0) {
+		parts.push(
+			formatCount(guidesCount, "engineering guide", "engineering guides"),
+		);
+	}
+
+	if (parts.length === 0) {
+		return `Updates shipped in ${monthLabel}.`;
+	}
+
+	const list =
+		parts.length === 1
+			? parts[0]
+			: parts.length === 2
+				? `${parts[0]} and ${parts[1]}`
+				: `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}`;
+
+	return `${list} shipped in ${monthLabel}.`;
+}
+
+function buildDynamicReleases(): Release[] {
+	type DatedChange = Change & { createdAt: string };
+	const items: DatedChange[] = [];
+
+	for (const doc of getComponentDocs()) {
+		const createdAt = doc.metadata.createdAt;
+		if (!createdAt || createdAt <= LAST_CURATED_DATE) continue;
+		items.push({
+			type: "component",
+			title: doc.metadata.title,
+			description: doc.metadata.description,
+			href: `/components/${doc.slug}`,
+			createdAt,
+		});
+	}
+
+	for (const block of blocks) {
+		const createdAt =
+			typeof block.meta?.createdAt === "string"
+				? block.meta.createdAt
+				: undefined;
+		if (!createdAt || createdAt <= LAST_CURATED_DATE) continue;
+		const category = block.categories?.find((categoryName) =>
+			blockCategories.some((candidate) => candidate.name === categoryName),
+		);
+		items.push({
+			type: "block",
+			title: block.title ?? block.name,
+			description:
+				block.description ?? `Added the ${block.title ?? block.name} block.`,
+			href: category ? `/blocks/${category}#${block.name}` : "/blocks",
+			createdAt,
+		});
+	}
+
+	for (const post of getBlogPosts()) {
+		const createdAt = post.metadata.createdAt;
+		if (!createdAt || createdAt <= LAST_CURATED_DATE) continue;
+		items.push({
+			type: "blog",
+			title: post.metadata.title,
+			description: post.metadata.description,
+			href: `/blog/${post.slug}`,
+			createdAt,
+		});
+	}
+
+	const grouped = new Map<string, DatedChange[]>();
+	for (const item of items) {
+		const monthKey = item.createdAt.slice(0, 7);
+		const bucket = grouped.get(monthKey);
+		if (bucket) bucket.push(item);
+		else grouped.set(monthKey, [item]);
+	}
+
+	return [...grouped.entries()]
+		.sort(([a], [b]) => b.localeCompare(a))
+		.map(([monthKey, bucket]) => {
+			const sortedBucket = [...bucket].sort(
+				(a, b) =>
+					b.createdAt.localeCompare(a.createdAt) ||
+					changeTypeOrder[a.type] - changeTypeOrder[b.type] ||
+					a.title.localeCompare(b.title),
+			);
+			const latestDate = sortedBucket[0]!.createdAt;
+			const monthLabel = monthFormatter.format(new Date(`${monthKey}-01`));
+			const title =
+				monthKey === LAST_CURATED_DATE.slice(0, 7)
+					? `Late ${monthLabel} releases`
+					: `${monthLabel} releases`;
+			const changes: Change[] = sortedBucket.map(
+				({ createdAt: _createdAt, ...change }) => change,
+			);
+
+			return {
+				id: latestDate.replaceAll("-", "."),
+				date: latestDate,
+				displayDate: dayFormatter.format(new Date(latestDate)),
+				title,
+				summary: summarizeMonthChanges(changes, monthLabel),
+				changes,
+			};
+		});
+}
+
 const changeLabels: Record<Change["type"], string> = {
 	component: "Component",
 	block: "Block",
+	blog: "Guide",
 	improvement: "Improved",
 	fix: "Fixed",
 };
@@ -210,6 +360,7 @@ const changeLabels: Record<Change["type"], string> = {
 const changeIcons = {
 	component: BoxIcon,
 	block: BlocksIcon,
+	blog: BookOpenIcon,
 	improvement: WrenchIcon,
 	fix: WrenchIcon,
 };
@@ -240,8 +391,16 @@ export const metadata: Metadata = {
 };
 
 export default function ChangelogPage() {
+	const releases = [...buildDynamicReleases(), ...curatedReleases];
+
 	return (
 		<div className="overflow-x-clip bg-background text-foreground">
+			<JsonLdScript
+				data={breadcrumbJsonLd([
+					{ name: "Home", href: "/" },
+					{ name: "Changelog", href: "/changelog" },
+				])}
+			/>
 			<Section>
 				<header className="px-4 py-16 md:py-20">
 					<div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
@@ -342,7 +501,7 @@ function ReleaseEntry({
 			<ul className="mt-9 flex flex-col border-border border-t">
 				{release.changes.map((change) => (
 					<li
-						key={change.title}
+						key={`${change.type}-${change.href ?? change.title}`}
 						className="group grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 border-border border-b py-5 sm:grid-cols-[108px_minmax(0,1fr)_auto] sm:items-start"
 					>
 						<ChangeType type={change.type} />
@@ -373,16 +532,18 @@ function ReleaseEntry({
 				))}
 			</ul>
 
-			<Link
-				href={`${SOURCE_CODE_GITHUB_URL}/commit/${release.commit}`}
-				target="_blank"
-				rel="noreferrer"
-				className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
-			>
-				<GitCommitHorizontalIcon aria-hidden="true" className="size-3.5" />
-				View commit {release.commit}
-				<ArrowUpRightIcon aria-hidden="true" className="size-3" />
-			</Link>
+			{release.commit ? (
+				<Link
+					href={`${SOURCE_CODE_GITHUB_URL}/commit/${release.commit}`}
+					target="_blank"
+					rel="noreferrer"
+					className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+				>
+					<GitCommitHorizontalIcon aria-hidden="true" className="size-3.5" />
+					View commit {release.commit}
+					<ArrowUpRightIcon aria-hidden="true" className="size-3" />
+				</Link>
+			) : null}
 		</article>
 	);
 }

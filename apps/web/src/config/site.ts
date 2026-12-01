@@ -13,6 +13,8 @@ export const SITE_INFO = {
 export const MAIN_NAV = [
 	{ title: "Components", href: "/components" },
 	{ title: "Blocks", href: "/blocks" },
+	{ title: "Docs", href: "/docs" },
+	{ title: "Blog", href: "/blog" },
 ] as const;
 
 export const MOBILE_NAV = [{ title: "Home", href: "/" }, ...MAIN_NAV] as const;

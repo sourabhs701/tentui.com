@@ -10,10 +10,11 @@ import {
 import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CodeBlockCommand } from "@/components/mdx/code-block-command";
+import { TrackedCopyButton } from "@/components/tracked-copy-button";
 import { buttonVariants } from "@/components/ui/button";
 import { registryConfig } from "@/config/registry";
 import { cn } from "@/lib/utils";
-import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const REGISTRY_SNIPPET = `{
   "registries": {
@@ -21,7 +22,12 @@ const REGISTRY_SNIPPET = `{
   }
 }`;
 
-const ADD_COMMAND = `npx shadcn@latest add ${registryConfig.namespace}/animated-arrow`;
+const ADD_COMMANDS = {
+	__pnpm__: `pnpm dlx shadcn@latest add ${registryConfig.namespace}/animated-arrow`,
+	__yarn__: `yarn dlx shadcn@latest add ${registryConfig.namespace}/animated-arrow`,
+	__npm__: `npx shadcn@latest add ${registryConfig.namespace}/animated-arrow`,
+	__bun__: `bunx --bun shadcn@latest add ${registryConfig.namespace}/animated-arrow`,
+} as const;
 
 type Feature = {
 	icon: LucideIcon;
@@ -81,9 +87,11 @@ function CodeSnippet({ code, label }: { code: string; label: string }) {
 		<div className="group/code relative mt-3 overflow-hidden rounded-xl border bg-muted">
 			<div className="flex h-9 items-center justify-between border-b pr-1 pl-3.5">
 				<span className="font-mono text-muted-foreground text-xs">{label}</span>
-				<CopyButton
+				<TrackedCopyButton
 					aria-label={`Copy ${label}`}
 					className="size-7 rounded-md text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
+					eventName="copy_code_block"
+					eventProperties={{ location: "landing_quickstart", label }}
 					size="icon-xs"
 					text={code}
 					variant="ghost"
@@ -236,7 +244,12 @@ export function LandingQuickstart({
 							<CodeSnippet code={REGISTRY_SNIPPET} label="components.json" />
 						</Step>
 						<Step number={2} title="Add a component or block">
-							<CodeSnippet code={ADD_COMMAND} label="Terminal" />
+							<div data-rehype-pretty-code-figure="" className="mt-3! mb-0!">
+								<CodeBlockCommand
+									{...ADD_COMMANDS}
+									location="landing_quickstart"
+								/>
+							</div>
 						</Step>
 					</ol>
 				</div>
