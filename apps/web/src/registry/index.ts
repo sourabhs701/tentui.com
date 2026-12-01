@@ -6,6 +6,6 @@ import { examples } from "./examples/_registry";
 
 export const registry = {
 	name: "tentui",
-	homepage: "https://tentui.com/blocks",
+	homepage: "https://tentui.com",
 	items: [...blocks, ...components, ...examples],
 } satisfies Registry;

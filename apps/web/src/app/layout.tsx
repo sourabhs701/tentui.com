@@ -26,9 +26,12 @@ const darkModeScript = `
 	} catch (_) {}
 `;
 
+// Only prose content uses Geist, so don't preload it on every page; it still
+// swaps in once fetched.
 const geist = Geist({
 	variable: "--font-geist",
 	subsets: ["latin"],
+	preload: false,
 });
 
 // Only code and small labels use the mono face, so don't preload it on every
@@ -118,6 +121,12 @@ export default function RootLayout({
 					type="application/rss+xml"
 					href={`${SITE_INFO.url}/rss`}
 					title="TentUI updates"
+				/>
+				<link
+					rel="alternate"
+					type="application/rss+xml"
+					href={`${SITE_INFO.url}/blog/rss`}
+					title="TentUI Blog"
 				/>
 				<JsonLdScript data={websiteJsonLd()} />
 				<script

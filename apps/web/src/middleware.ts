@@ -8,9 +8,12 @@ import {
 } from "@/lib/downloads";
 
 const componentPathPrefix = "/components/";
+const docsPathPrefix = "/docs/";
+const blogPathPrefix = "/blog/";
 
 export function middleware(request: NextRequest, event: NextFetchEvent) {
-	const registrySlug = getRegistryItemSlug(request.nextUrl.pathname);
+	const { pathname } = request.nextUrl;
+	const registrySlug = getRegistryItemSlug(pathname);
 	if (registrySlug) {
 		if (
 			request.method === "GET" &&
@@ -22,21 +25,32 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
 		return NextResponse.next();
 	}
 
-	if (request.nextUrl.pathname.endsWith(".mdx")) {
+	const markdownPathname = getMarkdownPathname(pathname);
+	if (!markdownPathname) {
 		return NextResponse.next();
 	}
 
 	if (!acceptsMarkdown(request.headers.get("accept"))) {
-		return NextResponse.next();
+		const response = NextResponse.next();
+		response.headers.append("Vary", "Accept");
+		return response;
 	}
 
-	const response = NextResponse.rewrite(getMarkdownUrl(request));
+	const url = request.nextUrl.clone();
+	url.pathname = markdownPathname;
+	const response = NextResponse.rewrite(url);
 	response.headers.append("Vary", "Accept");
 	return response;
 }
 
 export const config = {
-	matcher: ["/components/:slug", "/r/:path*"],
+	matcher: [
+		"/components/:slug",
+		"/docs",
+		"/docs/:slug",
+		"/blog/:slug",
+		"/r/:path*",
+	],
 };
 
 function acceptsMarkdown(accept: string | null) {
@@ -57,9 +71,28 @@ function acceptsMarkdown(accept: string | null) {
 	});
 }
 
-function getMarkdownUrl(request: NextRequest) {
-	const url = request.nextUrl.clone();
-	const slug = url.pathname.slice(componentPathPrefix.length);
-	url.pathname = `/doc.mdx/${slug}`;
-	return url;
+function getMarkdownPathname(pathname: string): string | null {
+	if (pathname.endsWith(".mdx")) return null;
+	if (pathname === "/components/rss" || pathname === "/blog/rss") return null;
+
+	if (pathname.startsWith(componentPathPrefix)) {
+		const slug = pathname.slice(componentPathPrefix.length);
+		return slug ? `/doc.mdx/${slug}` : null;
+	}
+
+	if (pathname === "/docs") {
+		return "/docs.mdx/introduction";
+	}
+
+	if (pathname.startsWith(docsPathPrefix)) {
+		const slug = pathname.slice(docsPathPrefix.length);
+		return slug ? `/docs.mdx/${slug}` : null;
+	}
+
+	if (pathname.startsWith(blogPathPrefix)) {
+		const slug = pathname.slice(blogPathPrefix.length);
+		return slug ? `/blog.mdx/${slug}` : null;
+	}
+
+	return null;
 }

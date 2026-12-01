@@ -20,6 +20,21 @@ function frontmatter(values: Record<string, string | undefined>) {
 		.join("\n")}\n---`;
 }
 
+function getDocHtmlUrl(slug: string) {
+	return slug === "introduction"
+		? `${SITE_INFO.url}/docs`
+		: `${SITE_INFO.url}/docs/${slug}`;
+}
+
+function getBlockHtmlUrl(item: { name: string; categories?: string[] }) {
+	const category = item.categories?.find((categoryName) =>
+		blockCategories.some((candidate) => candidate.name === categoryName),
+	);
+	return category
+		? `${SITE_INFO.url}/blocks/${category}#${item.name}`
+		: `${SITE_INFO.url}/blocks`;
+}
+
 export async function GET() {
 	const components = getComponentDocs();
 	const docs = getDocs();
@@ -27,15 +42,12 @@ export async function GET() {
 	const blocks = await getAllBlocks();
 	const docsContent = await Promise.all(
 		docs.map(async (item) => {
-			const source =
-				item.slug === "introduction"
-					? `${SITE_INFO.url}/docs`
-					: `${SITE_INFO.url}/docs/${item.slug}`;
 			return `${frontmatter({
 				title: item.metadata.title,
 				description: item.metadata.description,
 				last_updated: getISODate(item.metadata.updatedAt),
-				source,
+				source: getDocHtmlUrl(item.slug),
+				markdown: `${SITE_INFO.url}/docs/${item.slug}.mdx`,
 			})}\n\n${await getComponentLLMText(item)}`;
 		}),
 	);
@@ -46,6 +58,7 @@ export async function GET() {
 				description: item.metadata.description,
 				last_updated: getISODate(item.metadata.updatedAt),
 				source: `${SITE_INFO.url}/components/${item.slug}`,
+				markdown: `${SITE_INFO.url}/components/${item.slug}.mdx`,
 			})}\n\n${await getComponentLLMText(item)}`;
 		}),
 	);
@@ -58,6 +71,7 @@ export async function GET() {
 				published: getISODate(item.metadata.createdAt),
 				last_updated: getISODate(item.metadata.updatedAt),
 				source: `${SITE_INFO.url}/blog/${item.slug}`,
+				markdown: `${SITE_INFO.url}/blog/${item.slug}.mdx`,
 			})}\n\n${await getComponentLLMText(item)}`;
 		}),
 	);
@@ -66,7 +80,8 @@ export async function GET() {
 			title: item.title ?? item.name,
 			description: item.description,
 			added: getCreatedAt(item),
-			source: `${SITE_INFO.url}/blocks/${item.name}.mdx`,
+			source: getBlockHtmlUrl(item),
+			markdown: `${SITE_INFO.url}/blocks/${item.name}.mdx`,
 			registry: `${SITE_INFO.url}/r/${item.name}.json`,
 		})}\n\n${getBlockLLMText(item)}`;
 	});

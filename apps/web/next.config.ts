@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import { loadEnvFiles } from "@tentui.com/env/load";
@@ -13,6 +13,47 @@ const componentSlugs = readdirSync(
 )
 	.filter((file) => file.endsWith(".mdx"))
 	.map((file) => file.slice(0, -".mdx".length));
+
+type BlockManifestEntry = {
+	name: string;
+	categories?: string[];
+};
+
+const blockEntries = JSON.parse(
+	readFileSync(
+		path.join(import.meta.dirname, "src/registry/__blocks__.json"),
+		"utf8",
+	),
+) as BlockManifestEntry[];
+
+const blockCategoryNames = new Set(
+	blockEntries.flatMap((block) => block.categories ?? []),
+);
+
+// Direct /blocks/<name> hits (e.g. from AI citations or external links)
+// redirect to the canonical category section anchor without colliding with
+// the /blocks/<category> hub pages.
+const blockRedirects = blockEntries.flatMap((block) => {
+	const category = block.categories?.[0];
+	if (!category || blockCategoryNames.has(block.name)) return [];
+	return [
+		{
+			source: `/blocks/${block.name}`,
+			destination: `/blocks/${category}#${block.name}`,
+			statusCode: 301 as const,
+		},
+	];
+});
+
+// Negotiated HTML routes (which also serve Accept: text/markdown via
+// middleware) must not be cached by shared CDNs that ignore Vary: Accept,
+// while still permitting browser bfcache (no-cache rather than no-store).
+const negotiatedHtmlHeaders = [
+	{
+		key: "Cache-Control",
+		value: "private, no-cache",
+	},
+];
 
 const nextConfig: NextConfig = {
 	allowedDevOrigins: ["tentui.localhost", "*.tentui.localhost"],
@@ -69,6 +110,12 @@ const nextConfig: NextConfig = {
 				destination: "/blocks/pricing",
 				permanent: true,
 			},
+			{
+				source: "/docs/introduction",
+				destination: "/docs",
+				statusCode: 301,
+			},
+			...blockRedirects,
 			{
 				source: "/docs/components",
 				destination: "/components",
@@ -130,13 +177,29 @@ const nextConfig: NextConfig = {
 				],
 			},
 			{
-				source: "/components/:slug([^.]+)",
+				source: "/capture/:path*",
 				headers: [
 					{
-						key: "Cache-Control",
-						value: "private, no-store",
+						key: "X-Robots-Tag",
+						value: "noindex, nofollow",
 					},
 				],
+			},
+			{
+				source: "/components/:slug([^.]+)",
+				headers: negotiatedHtmlHeaders,
+			},
+			{
+				source: "/docs",
+				headers: negotiatedHtmlHeaders,
+			},
+			{
+				source: "/docs/:slug([^.]+)",
+				headers: negotiatedHtmlHeaders,
+			},
+			{
+				source: "/blog/:slug([^.]+)",
+				headers: negotiatedHtmlHeaders,
 			},
 		];
 	},
