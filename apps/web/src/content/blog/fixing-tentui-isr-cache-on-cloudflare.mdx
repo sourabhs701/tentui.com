@@ -1,23 +1,157 @@
 ---
-title: Fixing Next.js ISR Cache on Cloudflare
-description: How TentUI's daily GitHub-star revalidation exposed a read-only OpenNext cache.
+title: Fixing Next.js ISR Cache on Cloudflare with OpenNext
+seoTitle: Fixing Next.js ISR Cache on Cloudflare
+description: Fix failing Next.js ISR revalidation on Cloudflare Workers with OpenNext by pairing an R2 incremental cache, a Durable Object queue, and cache interception.
 author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
-createdAt: 2026-07-24
-updatedAt: 2026-07-25
+createdAt: "2026-07-24"
+updatedAt: "2026-12-01"
 ---
 
-## The failure
+Next.js Incremental Static Regeneration (ISR) on Cloudflare Workers fails once
+a cached route expires if OpenNext is still configured with the default
+read-only static assets cache and no revalidation queue. On TentUI, our daily
+GitHub star counter (`export const revalidate = 86400`) worked for the first 24
+hours after every deploy and then began failing as soon as the build-time entry
+went stale.
 
-TentUI's GitHub star count is cached for one day. When that cache became stale, production requests started failing because the OpenNext setup could read build-time assets but could not write regenerated entries or coordinate revalidation.
+The fix is straightforward once you see how OpenNext splits reading, writing,
+and coordinating revalidation on Cloudflare: pair an R2 bucket as the writable
+incremental cache with a Cloudflare Durable Object queue (`doQueue`), enable
+cache interception, and bind both in `wrangler.jsonc`.
 
-## The fix
+## Why build-time ISR broke after 24 hours
 
-The site combined time-based revalidation with a read-only incremental cache and no production-ready queue. The fix was to use R2 as the writable incremental cache and an OpenNext Durable Object queue to coordinate regeneration.
+TentUI's GitHub star endpoint (`src/app/api/github-stars/route.ts`) is static
+with a one-day time-based revalidation window:
 
-## Read the full investigation
+```ts title="src/app/api/github-stars/route.ts"
+import { fetchStarCount } from "@/lib/github";
 
-The complete article covers the production evidence, failure chain, corrected Cloudflare configuration, and stale-to-fresh verification process.
+export const dynamic = "force-static";
+export const revalidate = 86400;
 
-[Read the full article on srb.codes](https://www.srb.codes/blog/fixing-tentui-isr-cache-on-cloudflare)
+export async function GET() {
+  const stargazersCount = await fetchStarCount();
+  return Response.json({ stargazersCount });
+}
+```
+
+During `opennextjs-cloudflare build`, the initial response is pre-rendered into
+static build assets. For the first 24 hours, every request hits that fresh
+build artifact and succeeds.
+
+The failure chain starts on the first request after `86400` seconds:
+
+1. OpenNext marks the cached entry as stale and tries to enqueue a background
+   revalidation job.
+2. Without a production queue, revalidation cannot be coordinated reliably
+   across edge isolates.
+3. Without a writable incremental cache, OpenNext has nowhere to persist the
+   regenerated payload—Cloudflare Workers static assets (`ASSETS`) are
+   read-only at runtime.
+
+Even a single route exporting `revalidate` (or `fetch(..., { next: { revalidate } })`)
+pulls the Worker into this code path. If you only rely on `force-static` with
+`revalidate = false`, static assets are enough; the moment any route uses
+time-based or on-demand ISR, you need writable storage and a queue.
+
+## Configure R2 incremental cache and Durable Object queue
+
+In `open-next.config.ts`, replace the default static cache with OpenNext's R2
+incremental cache and Durable Object queue, and turn on `enableCacheInterception`
+so warm cache hits return directly without booting the full Next.js server
+bundle:
+
+```ts title="open-next.config.ts"
+import { defineCloudflareConfig } from "@opennextjs/cloudflare";
+import r2IncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/r2-incremental-cache";
+import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
+
+export default defineCloudflareConfig({
+  incrementalCache: r2IncrementalCache,
+  queue: doQueue,
+  // Skip loading the full Next server when the incremental cache hits.
+  enableCacheInterception: true,
+});
+```
+
+Then wire the matching Cloudflare bindings in `wrangler.jsonc`. OpenNext expects
+three specific bindings: `NEXT_INC_CACHE_R2_BUCKET` for the R2 bucket,
+`NEXT_CACHE_DO_QUEUE` (backed by the `DOQueueHandler` Durable Object class with
+SQLite storage) for deduplicated revalidation, and `WORKER_SELF_REFERENCE` so
+the queue can invoke the Worker itself when regenerating a stale entry:
+
+```jsonc title="wrangler.jsonc"
+{
+  "name": "tent-web",
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "tent-web"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "tentui-opennext-cache"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NEXT_CACHE_DO_QUEUE",
+        "class_name": "DOQueueHandler"
+      }
+    ]
+  },
+  "exports": {
+    "DOQueueHandler": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}
+```
+
+Create the R2 bucket (`wrangler r2 bucket create tentui-opennext-cache`) before
+deploying. After `opennextjs-cloudflare deploy`, the Worker reads build-time
+entries, writes regenerated responses to R2, and deduplicates concurrent
+revalidations through `DOQueueHandler` so traffic spikes do not trigger a
+thundering herd of upstream fetches.
+
+## Verify the stale-to-fresh transition
+
+Do not assume a working first request proves ISR is healthy—a broken read-only
+cache always passes until the TTL expires. To verify the fix before closing the
+incident:
+
+1. Temporarily test with a short TTL (such as `revalidate = 10`) in a staging
+   environment or trigger an on-demand revalidation.
+2. Hit the endpoint once to confirm a warm cache hit, wait past the TTL, hit it
+   again to trigger background regeneration, and then request a third time to
+   confirm the fresh payload is served from R2.
+3. Inspect Cloudflare Workers logs (`observability.logs.enabled: true`) to
+   confirm no queue or cache write errors occur during regeneration.
+
+For the full production incident timeline, Worker logs, and deployment notes,
+[read the extended write-up on srb.codes](https://www.srb.codes/blog/fixing-tentui-isr-cache-on-cloudflare).
+
+## FAQ
+
+### Why does Next.js ISR fail on Cloudflare Workers after the revalidate period expires?
+
+Cloudflare Workers static assets are read-only at runtime. Without a writable OpenNext incremental cache (such as R2) and a revalidation queue, pre-rendered entries serve normally until their `revalidate` TTL expires and fail once OpenNext attempts to regenerate and persist a fresh entry.
+
+### What bindings does OpenNext need in `wrangler.jsonc` for ISR with R2 and Durable Objects?
+
+You need an R2 bucket bound as `NEXT_INC_CACHE_R2_BUCKET`, a Durable Object binding named `NEXT_CACHE_DO_QUEUE` targeting `DOQueueHandler` (exported with `sqlite` storage), and a service binding named `WORKER_SELF_REFERENCE` pointing to your own Worker name.
+
+### What does `enableCacheInterception: true` do in `open-next.config.ts`?
+
+It allows OpenNext's Cloudflare adapter to check the incremental cache before initializing the full Next.js server runtime, returning cached ISR responses faster and reducing CPU time on cache hits.
+
+### Do purely static Next.js routes need an R2 incremental cache on Cloudflare?
+
+No. Routes that use `export const dynamic = "force-static"` with `export const revalidate = false` can be served from Cloudflare's read-only static assets alone; you only need R2 and `doQueue` once at least one page, route handler, or `fetch` uses time-based or on-demand revalidation.

@@ -4,7 +4,7 @@ seoTitle: Install React Components with the shadcn MCP Server
 description: Connect Tent UI to your AI-enabled editor and install components through natural-language prompts.
 order: 3
 createdAt: 2026-07-25
-updatedAt: 2026-11-15
+updatedAt: 2026-12-01
 ---
 
 Use the shadcn MCP server to let AI editors such as Claude Code and Cursor find and install Tent UI components from a prompt. Run `npx shadcn@latest mcp init`, add the `@tentui` registry to `components.json`, then ask your assistant for the component you need.
@@ -44,3 +44,25 @@ Your AI assistant can now search the registry, inspect components, and install t
 - "Add a branded context menu with copy and download actions."
 
 For the best result, mention Tent UI and describe where the component should be used. The assistant can handle installation, but you should still review the generated source and tailor the final behavior to your product.
+
+## FAQ
+
+### How do I set up the shadcn MCP server for Tent UI?
+
+Run `npx shadcn@latest mcp init` in your project root, select your editor (such as Claude Code or Cursor), and add `"@tentui": "https://tentui.com/r/{name}.json"` to the `registries` object in `components.json`. Reload your editor if prompted so it picks up the new MCP configuration.
+
+### Which AI editors work with the shadcn MCP server?
+
+Any editor or coding agent that supports the Model Context Protocol (MCP) works with `npx shadcn@latest mcp init`, including Claude Code, Cursor, Windsurf, and VS Code with MCP-compatible extensions.
+
+### Why can't my AI assistant find Tent UI components after running `mcp init`?
+
+The shadcn MCP server discovers custom registries from your project's `components.json`. Confirm that `"@tentui": "https://tentui.com/r/{name}.json"` is present under `registries`, restart your editor to reload MCP tools, and verify connectivity with `npx shadcn@latest search @tentui -q "button"`.
+
+### Does the shadcn MCP server install code automatically without review?
+
+The MCP server exposes tools to search, view, and add registry items, and your editor controls whether tool calls require confirmation before writing files. Always review the added files, dependencies, and import paths in your git diff just as you would after running `npx shadcn@latest add` manually.
+
+### Can AI assistants also read Tent UI documentation directly?
+
+Yes. Tent UI exposes machine-readable Markdown at `/llms.txt`, `/llms-full.txt`, and per-page `.mdx` URLs (such as `/components/snap-sheet.mdx`), giving AI tools clean documentation and prop references alongside the shadcn MCP registry.

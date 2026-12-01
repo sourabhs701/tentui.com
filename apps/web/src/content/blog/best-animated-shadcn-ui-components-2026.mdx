@@ -1,11 +1,12 @@
 ---
 title: Best Animated shadcn/ui Components in 2026
-description: A guide to TentUI's animated shadcn/ui components by job, from async buttons and pickers to tooltips, lightboxes, text effects, and AI thinking and prompt UI.
+description: A guide to TentUI's animated shadcn/ui components by job, from async buttons and pickers to charts, overlays, text effects, and AI thinking UI.
 author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
+featured: true
 createdAt: "2026-11-15"
-updatedAt: "2026-11-19"
+updatedAt: "2026-12-01"
 ---
 
 The best animated shadcn/ui component is the one whose motion explains a state
@@ -94,7 +95,9 @@ and fits deletes that are too frequent for a confirmation dialog.
 
 **[Copy Button](/components/copy-button)** animates between idle, success, and
 error icons, with matching sounds and haptics. Use it for install commands, API
-keys, and share links.
+keys, and share links. See the
+[React copy-to-clipboard button guide](/blog/react-copy-to-clipboard-button-shadcn)
+for async Safari `ClipboardItem` handling and error states.
 
 **[Glass Toggle](/components/glass-toggle)** is an on/off switch with a frosted
 glass thumb: flip it and a pixel moon scatters and reassembles as a pixel sun.
@@ -134,6 +137,10 @@ quantities, guests, and other bounded numbers.
 stretches like rubber past either end, with detents at `marks`. Use it where a
 slider's limits should be felt as well as seen.
 
+**[Range Span](/components/range-span)** is a two-handle range slider with a
+stretchy selected fill, draggable span panning, rubber-band limits, and live min
+and max value labels that merge before they collide.
+
 **[Star Rating](/components/star-rating)** takes a tap, a sweep across the row,
 or the arrow keys, supports half stars, and submits through native forms with
 `name`.
@@ -148,8 +155,28 @@ npx shadcn@latest add @tentui/otp-field
 npx shadcn@latest add @tentui/wheel-picker
 npx shadcn@latest add @tentui/number-stepper
 npx shadcn@latest add @tentui/elastic-slider
+npx shadcn@latest add @tentui/range-span
 npx shadcn@latest add @tentui/star-rating
 npx shadcn@latest add @tentui/ink-filter-bar
+```
+
+## Charts and data
+
+**[Contribution Heat](/components/contribution-heat)** is a React calendar
+heatmap with a spring-driven optical hover loupe, a zero-shift day-by-day
+readout bar, click-to-pin selection, interactive intensity filtering, and
+roving `tabIndex` keyboard grid navigation—with no chart library required.
+
+**[Chart Brush](/components/chart-brush)** is a standalone SVG area or line
+chart with two draggable handles for picking a time range. The selected stretch
+inks in while the rest fades back, rolling digits report the delta in the
+header, and every crossed point ticks with sound and haptics. See the
+[React contribution heatmap and chart brush guide](/blog/react-contribution-heatmap-shadcn)
+for pairing both in a dashboard.
+
+```bash
+npx shadcn@latest add @tentui/contribution-heat
+npx shadcn@latest add @tentui/chart-brush
 ```
 
 ## Navigation, menus, and overlays
@@ -159,9 +186,18 @@ Motion layout spring instead of remounting one per option, with arrow-key,
 `Home`, and `End` navigation. It is the simplest way to add continuity to a
 segmented control.
 
+**[Pagination Rail](/components/pagination-rail)** lays out page numbers on a
+constant-width rail with a spring-driven sliding pill, edge-masked peeks into
+hidden pages, interactive peek trays, and horizontal drag scrubbing.
+
 **[Fluid Tooltip](/components/fluid-tooltip)** shares one tooltip across a
 toolbar, rail, or dock. Move between buttons and the same bubble glides and
 crossfades its label instead of closing and reopening.
+
+**[Hover Peek Card](/components/hover-peek-card)** lifts a rich preview card
+from its trigger on an origin-aware spring on hover or long-press, with
+safe-corridor hover bridges, group skip-delay handoffs, and touch dismiss
+scrims.
 
 **[Liquid Glass Menu](/components/liquid-glass-menu)** is a dropdown menu whose
 round trigger flows into a liquid-glass panel. Roles, focus management,
@@ -169,7 +205,18 @@ typeahead, and `Esc` come from the Base UI menu underneath.
 
 **[Snap Sheet](/components/snap-sheet)** is a bottom sheet you drag between snap
 points, with a rubber band past full height and a flick to close. It is built
-on Base UI Dialog for the focus trap, scroll lock, and returned focus.
+on Base UI Dialog for the focus trap, scroll lock, and returned focus. The
+[shadcn bottom sheet with snap points guide](/blog/shadcn-bottom-sheet-snap-points)
+includes a Vaul migration table and gesture breakdown.
+
+**[Morph Dialog](/components/morph-dialog)** grows a card or button directly
+into its own dialog without distorting text, uncrops media, glides the title
+into place, and lets you pull the open dialog to rewind the morph back into its
+origin card.
+
+**[Scroll Accordion](/components/scroll-accordion)** opens sections as you
+scroll: read headers stack at the top like a deck of index cards, upcoming
+headers wait at the bottom, and each header fills a progress ring as you read.
 
 **[Swipe Actions](/components/swipe-actions)** gives list rows iOS-style swipe
 actions with threshold haptics and a full-swipe snap, plus keyboard support.
@@ -180,14 +227,23 @@ or other background activity that needs a persistent but small surface.
 
 ```bash
 npx shadcn@latest add @tentui/animated-tabs
+npx shadcn@latest add @tentui/pagination-rail
 npx shadcn@latest add @tentui/fluid-tooltip
+npx shadcn@latest add @tentui/hover-peek-card
 npx shadcn@latest add @tentui/liquid-glass-menu
 npx shadcn@latest add @tentui/snap-sheet
+npx shadcn@latest add @tentui/morph-dialog
+npx shadcn@latest add @tentui/scroll-accordion
 npx shadcn@latest add @tentui/swipe-actions
 npx shadcn@latest add @tentui/dynamic-island
 ```
 
 ## Media and reveals
+
+**[Before After Compare](/components/before-after-compare)** is a draggable
+comparison slider that reveals one image or live UI theme over another with a
+hardware-accelerated `clip-path`, release physics, and full keyboard and touch
+support.
 
 **[Morph Lightbox](/components/morph-lightbox)** grows a photo out of the
 thumbnail you clicked, uncrops it to its real aspect ratio, scrolls natively
@@ -208,12 +264,22 @@ WebGL shader over live DOM. With reduced motion, or without WebGL, the two faces
 cross-fade instead.
 
 ```bash
+npx shadcn@latest add @tentui/before-after-compare
 npx shadcn@latest add @tentui/morph-lightbox
 npx shadcn@latest add @tentui/liquid-glass-carousel
 npx shadcn@latest add @tentui/ripple-reveal
 ```
 
 ## Text effects
+
+**[Text Scramble](/components/text-scramble)** scrambles letters in place
+through optical-width-matched glyphs and decelerates onto the final word with
+zero layout shift, keeping the underlying text selectable and screen-reader
+friendly with zero animation library dependencies.
+
+**[Variable Font Hover](/components/variable-font-hover)** swells a variable
+font's weight, width, or custom OpenType axes toward the pointer on per-glyph
+springs with zero layout shift while keeping real, selectable text.
 
 **[ASCII Decode Text](/components/ascii-decode-text)** shows a headline first
 as ASCII art of its own letter shapes, then decodes it into real, selectable
@@ -224,6 +290,8 @@ hand-drawn underlines, highlights, and enclosures that draw once as they enter
 the viewport. Use it to emphasise one phrase, not a paragraph.
 
 ```bash
+npx shadcn@latest add @tentui/text-scramble
+npx shadcn@latest add @tentui/variable-font-hover
 npx shadcn@latest add @tentui/ascii-decode-text
 npx shadcn@latest add @tentui/scribbled-text
 ```
