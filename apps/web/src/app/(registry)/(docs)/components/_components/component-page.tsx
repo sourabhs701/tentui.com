@@ -7,7 +7,7 @@ import {
 } from "@tentui.com/ui/components/tooltip";
 import { Prose } from "@tentui.com/ui/components/typography";
 import { getTableOfContents } from "fumadocs-core/content/toc";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { ComponentDownloads } from "@/components/component-downloads";
@@ -23,13 +23,14 @@ import {
 	ComponentContentCol,
 	ComponentRightCol,
 } from "@/components/sidebar/component-page-layout";
+import { getComponentCategoryForSlug } from "@/lib/component-category-seo";
 import {
 	getComponentKeywords,
 	getComponentSeoDescription,
 	getComponentSeoTitle,
 } from "@/lib/component-seo";
 import type { Doc } from "@/lib/documents";
-import { findNeighbour, getComponentDocs } from "@/lib/documents";
+import { findNeighbour, getBlogPosts, getComponentDocs } from "@/lib/documents";
 import { faqPageJsonLd, getFaqItems } from "@/lib/faq";
 import {
 	absoluteUrl,
@@ -38,6 +39,11 @@ import {
 	JsonLdScript,
 	sourceCodeJsonLdProperties,
 } from "@/lib/json-ld";
+import {
+	getBlocksUsingComponent,
+	getRelatedComponents,
+	getRelatedGuidesForComponent,
+} from "@/lib/related-content";
 import { TOOLBAR_HIT_AREA, TOOLBAR_PRESS } from "@/lib/toolbar-button";
 import { cn } from "@/lib/utils";
 
@@ -113,6 +119,28 @@ export function ComponentPage({ doc }: { doc: Doc }) {
 	const { previous, next } = findNeighbour(getComponentDocs(), doc.slug);
 	const url = getComponentHref(doc.slug);
 	const faq = getFaqItems(doc.content);
+	const category = getComponentCategoryForSlug(doc.slug);
+	const relatedComponents = getRelatedComponents(doc.slug, 4);
+	const relatedGuides = getRelatedGuidesForComponent(
+		doc.slug,
+		3,
+		getBlogPosts(),
+	);
+	const usedInBlocks = getBlocksUsingComponent(doc.slug);
+
+	const breadcrumbs = [
+		{ name: "Home", href: "/" },
+		{ name: "Components", href: "/components" },
+		...(category
+			? [
+					{
+						name: category.title,
+						href: `/components/category/${category.id}`,
+					},
+				]
+			: []),
+		{ name: doc.metadata.title, href: url },
+	];
 
 	return (
 		<div className="mb-5 flex min-w-0 px-2">
@@ -120,13 +148,7 @@ export function ComponentPage({ doc }: { doc: Doc }) {
 				<ComponentContentCol>
 					<ComponentViewTracker slug={doc.slug} title={doc.metadata.title} />
 					<JsonLdScript data={softwareSourceCodeJsonLd(doc)} />
-					<JsonLdScript
-						data={breadcrumbJsonLd([
-							{ name: "Home", href: "/" },
-							{ name: "Components", href: "/components" },
-							{ name: doc.metadata.title, href: url },
-						])}
-					/>
+					<JsonLdScript data={breadcrumbJsonLd(breadcrumbs)} />
 					{faq.length > 0 ? (
 						<JsonLdScript data={faqPageJsonLd(faq, absoluteUrl(url))} />
 					) : null}
@@ -194,6 +216,172 @@ export function ComponentPage({ doc }: { doc: Doc }) {
 						<TOCInline className="xl:hidden" items={toc} />
 						<MDX code={doc.content} />
 					</Prose>
+
+					{relatedComponents.length > 0 ? (
+						<section
+							aria-labelledby="related-components"
+							className="mt-12 border-border border-t border-dashed pt-8"
+						>
+							<div className="flex flex-wrap items-baseline justify-between gap-3">
+								<h2
+									id="related-components"
+									className="font-medium text-lg tracking-tight"
+								>
+									Related components
+								</h2>
+								{category ? (
+									<Link
+										href={`/components/category/${category.id}` as Route}
+										className="inline-flex items-center gap-1 font-mono text-muted-foreground text-xs transition-colors hover:text-foreground"
+									>
+										All {category.title.toLowerCase()}
+										<ArrowRightIcon aria-hidden="true" className="size-3.5" />
+									</Link>
+								) : null}
+							</div>
+							<ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+								{relatedComponents.map((component) => (
+									<li key={component.name}>
+										<Link
+											href={getComponentHref(component.name)}
+											className="group flex h-full flex-col justify-between rounded-lg border bg-background p-3.5 outline-none transition-colors hover:border-foreground/20 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/50"
+										>
+											<div className="flex items-start justify-between gap-2">
+												<span className="font-medium text-foreground text-sm transition-colors group-hover:text-primary">
+													{component.title ?? component.name}
+												</span>
+												<ArrowUpRightIcon
+													aria-hidden="true"
+													className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none"
+												/>
+											</div>
+											{component.description ? (
+												<p className="mt-1.5 line-clamp-2 text-pretty text-muted-foreground text-xs leading-relaxed">
+													{component.description}
+												</p>
+											) : null}
+										</Link>
+									</li>
+								))}
+							</ul>
+						</section>
+					) : null}
+
+					{relatedGuides.length > 0 ? (
+						<section
+							aria-labelledby="related-guides"
+							className="mt-8 border-border border-t border-dashed pt-8"
+						>
+							<div className="flex flex-wrap items-baseline justify-between gap-3">
+								<h2
+									id="related-guides"
+									className="font-medium text-lg tracking-tight"
+								>
+									Related guides
+								</h2>
+								<Link
+									href={"/blog" as Route}
+									className="inline-flex items-center gap-1 font-mono text-muted-foreground text-xs transition-colors hover:text-foreground"
+								>
+									All guides
+									<ArrowRightIcon aria-hidden="true" className="size-3.5" />
+								</Link>
+							</div>
+							<ul className="mt-4 flex flex-col gap-2">
+								{relatedGuides.map((post) => (
+									<li key={post.slug}>
+										<Link
+											href={`/blog/${post.slug}` as Route}
+											className="group flex items-start justify-between gap-4 rounded-lg border bg-background px-4 py-3 outline-none transition-colors hover:border-foreground/20 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/50"
+										>
+											<div className="min-w-0">
+												<span className="block font-medium text-foreground text-sm transition-colors group-hover:text-primary">
+													{post.metadata.title}
+												</span>
+												<p className="mt-1 line-clamp-1 text-pretty text-muted-foreground text-xs">
+													{post.metadata.description}
+												</p>
+											</div>
+											<ArrowUpRightIcon
+												aria-hidden="true"
+												className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none"
+											/>
+										</Link>
+									</li>
+								))}
+							</ul>
+						</section>
+					) : null}
+
+					{usedInBlocks.length > 0 ? (
+						<section
+							aria-labelledby="used-in-blocks"
+							className="mt-8 border-border border-t border-dashed pt-8"
+						>
+							<div className="flex flex-wrap items-baseline justify-between gap-3">
+								<h2
+									id="used-in-blocks"
+									className="font-medium text-lg tracking-tight"
+								>
+									Used in blocks
+								</h2>
+								<Link
+									href={"/blocks" as Route}
+									className="inline-flex items-center gap-1 font-mono text-muted-foreground text-xs transition-colors hover:text-foreground"
+								>
+									All blocks
+									<ArrowRightIcon aria-hidden="true" className="size-3.5" />
+								</Link>
+							</div>
+							<ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+								{usedInBlocks.map((block) => (
+									<li key={block.name}>
+										<Link
+											href={block.href as Route}
+											className="group flex h-full flex-col justify-between rounded-lg border bg-background p-3.5 outline-none transition-colors hover:border-foreground/20 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/50"
+										>
+											<div className="flex items-start justify-between gap-2">
+												<span className="font-medium text-foreground text-sm transition-colors group-hover:text-primary">
+													{block.title}
+												</span>
+												<ArrowUpRightIcon
+													aria-hidden="true"
+													className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none"
+												/>
+											</div>
+											{block.description ? (
+												<p className="mt-1.5 line-clamp-2 text-pretty text-muted-foreground text-xs leading-relaxed">
+													{block.description}
+												</p>
+											) : null}
+										</Link>
+									</li>
+								))}
+							</ul>
+						</section>
+					) : null}
+
+					{previous || next ? (
+						<nav
+							aria-label="More components"
+							className="mt-10 grid gap-2 border-border border-t border-dashed pt-6 sm:grid-cols-2"
+						>
+							{previous ? (
+								<ComponentNavigationLink
+									direction="previous"
+									href={getComponentHref(previous.slug)}
+									title={previous.metadata.title}
+								/>
+							) : null}
+							{next ? (
+								<ComponentNavigationLink
+									direction="next"
+									href={getComponentHref(next.slug)}
+									title={next.metadata.title}
+								/>
+							) : null}
+						</nav>
+					) : null}
 				</ComponentContentCol>
 			</div>
 
@@ -245,5 +433,38 @@ function ComponentNavigationButton({
 				</div>
 			</TooltipContent>
 		</Tooltip>
+	);
+}
+
+function ComponentNavigationLink({
+	direction,
+	href,
+	title,
+}: {
+	direction: "previous" | "next";
+	href: Route;
+	title: string;
+}) {
+	const isPrevious = direction === "previous";
+	const Icon = isPrevious ? ArrowLeftIcon : ArrowRightIcon;
+	const label = isPrevious ? "Previous component" : "Next component";
+
+	return (
+		<Link
+			href={href}
+			className={cn(
+				"group flex min-h-20 touch-manipulation flex-col justify-center rounded-lg px-4 py-3 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50",
+				!isPrevious && "sm:col-start-2 sm:items-end sm:text-right",
+			)}
+		>
+			<span className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground uppercase tracking-[0.12em]">
+				{isPrevious ? <Icon aria-hidden="true" className="size-3.5" /> : null}
+				{label}
+				{isPrevious ? null : <Icon aria-hidden="true" className="size-3.5" />}
+			</span>
+			<span className="mt-1.5 line-clamp-1 font-medium text-sm leading-snug transition-colors group-hover:text-primary">
+				{title}
+			</span>
+		</Link>
 	);
 }

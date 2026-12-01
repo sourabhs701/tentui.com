@@ -12,16 +12,22 @@ import {
 } from "@tentui.com/ui/components/tooltip";
 import { Prose } from "@tentui.com/ui/components/typography";
 import { getTableOfContents } from "fumadocs-core/content/toc";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+import {
+	ArrowLeftIcon,
+	ArrowRightIcon,
+	ArrowUpRightIcon,
+	RssIcon,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { DocShareMenu } from "@/components/doc-share-menu";
+import { GitHubIcon } from "@/components/icons";
 import { MDX } from "@/components/mdx";
 import { DocKeyboardShortcuts } from "@/components/mdx/doc-keyboard-shortcuts";
 import { LLMCopyButtonWithViewOptions } from "@/components/mdx/doc-page-actions";
 import { TOCInline } from "@/components/mdx/toc-inline";
 import { ComponentPageRoot } from "@/components/sidebar/component-page-root";
-import { SITE_INFO } from "@/config/site";
+import { SOURCE_CODE_GITHUB_URL, X_PROFILE_URL } from "@/config/site";
 import type { BlogPost } from "@/lib/documents";
 import { findNeighbour, getBlogPosts } from "@/lib/documents";
 import { faqPageJsonLd, getFaqItems } from "@/lib/faq";
@@ -31,7 +37,13 @@ import {
 	JSON_LD_ID,
 	JsonLdScript,
 } from "@/lib/json-ld";
+import {
+	getFeaturedComponentsForPost,
+	getRelatedPosts,
+} from "@/lib/related-content";
 import { cn } from "@/lib/utils";
+import { CopyButton } from "@/registry/components/copy-button/copy-button";
+import { getRegistryItemNamespace } from "@/utils/registry";
 import { BlogTableOfContents } from "./blog-table-of-contents";
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -108,36 +120,42 @@ function articleJsonLd(post: BlogPost) {
 		"@context": "https://schema.org",
 		"@type": "BlogPosting",
 		"@id": absoluteUrl(url),
+		mainEntityOfPage: {
+			"@type": "WebPage",
+			"@id": absoluteUrl(url),
+		},
 		headline: post.metadata.title,
 		description: post.metadata.seoDescription || post.metadata.description,
 		image: absoluteUrl(image),
 		url: absoluteUrl(url),
+		inLanguage: "en-US",
 		datePublished: new Date(post.metadata.createdAt).toISOString(),
 		dateModified: new Date(post.metadata.updatedAt).toISOString(),
 		articleSection: post.metadata.category,
 		author: {
 			"@type": "Person",
 			name: post.metadata.author,
+			url: X_PROFILE_URL,
+			sameAs: [X_PROFILE_URL, "https://github.com/sourabhs701"],
 			image: post.metadata.authorImage
 				? absoluteUrl(post.metadata.authorImage)
 				: undefined,
 		},
-		publisher: {
-			"@type": "Organization",
-			name: SITE_INFO.name,
-			url: SITE_INFO.url,
-		},
+		publisher: { "@id": JSON_LD_ID.organization },
 		isPartOf: { "@id": JSON_LD_ID.website },
 	};
 }
 
 export function BlogPostPage({ post }: { post: BlogPost }) {
 	const toc = getTableOfContents(post.content);
-	const neighbours = findNeighbour(getBlogPosts(), post.slug);
+	const allPosts = getBlogPosts();
+	const neighbours = findNeighbour(allPosts, post.slug);
 	const previous = neighbours.next;
 	const next = neighbours.previous;
 	const url = getBlogHref(post.slug);
 	const faq = getFaqItems(post.content);
+	const featuredComponents = getFeaturedComponentsForPost(post, 4);
+	const relatedPosts = getRelatedPosts(post, 3, allPosts);
 
 	return (
 		<ComponentPageRoot className="px-2">
@@ -246,6 +264,143 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
 							<TOCInline className="lg:hidden" items={toc} />
 							<MDX code={post.content} />
 						</Prose>
+
+						{featuredComponents.length > 0 ? (
+							<section
+								aria-labelledby="components-in-this-guide"
+								className="mt-12 border-border border-t border-dashed pt-8"
+							>
+								<div className="flex flex-wrap items-baseline justify-between gap-3">
+									<h2
+										id="components-in-this-guide"
+										className="font-medium text-lg tracking-tight"
+									>
+										Components in this guide
+									</h2>
+									<Link
+										href={"/components" as Route}
+										className="inline-flex items-center gap-1 font-mono text-muted-foreground text-xs transition-colors hover:text-foreground"
+									>
+										All components
+										<ArrowRightIcon aria-hidden="true" className="size-3.5" />
+									</Link>
+								</div>
+								<ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+									{featuredComponents.map((component) => {
+										const installCommand = `npx shadcn@latest add ${getRegistryItemNamespace(component.name)}`;
+										const title = component.title ?? component.name;
+
+										return (
+											<li
+												key={component.name}
+												className="group flex flex-col justify-between overflow-hidden rounded-xl border bg-background transition-colors hover:border-foreground/20"
+											>
+												<Link
+													href={`/components/${component.name}` as Route}
+													className="block flex-1 p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
+												>
+													<div className="flex items-start justify-between gap-2">
+														<h3 className="font-medium text-foreground text-sm transition-colors group-hover:text-primary">
+															{title}
+														</h3>
+														<ArrowUpRightIcon
+															aria-hidden="true"
+															className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none"
+														/>
+													</div>
+													{component.description ? (
+														<p className="mt-1.5 line-clamp-2 text-pretty text-muted-foreground text-xs leading-relaxed">
+															{component.description}
+														</p>
+													) : null}
+												</Link>
+
+												<div className="flex items-center gap-1.5 border-t bg-muted/40 py-1.5 pr-1.5 pl-3">
+													<code className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">
+														{installCommand}
+													</code>
+													<CopyButton
+														aria-label={`Copy install command for ${title}`}
+														className="size-7 shrink-0 rounded-md border-none text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
+														size="icon-xs"
+														text={installCommand}
+														variant="ghost"
+													/>
+												</div>
+											</li>
+										);
+									})}
+								</ul>
+							</section>
+						) : null}
+
+						{relatedPosts.length > 0 ? (
+							<section
+								aria-labelledby="related-guides"
+								className="mt-10 border-border border-t border-dashed pt-8"
+							>
+								<div className="flex flex-wrap items-baseline justify-between gap-3">
+									<h2
+										id="related-guides"
+										className="font-medium text-lg tracking-tight"
+									>
+										Related guides
+									</h2>
+									<Link
+										href={"/blog" as Route}
+										className="inline-flex items-center gap-1 font-mono text-muted-foreground text-xs transition-colors hover:text-foreground"
+									>
+										All posts
+										<ArrowRightIcon aria-hidden="true" className="size-3.5" />
+									</Link>
+								</div>
+								<ul className="mt-4 flex flex-col gap-2">
+									{relatedPosts.map((related) => (
+										<li key={related.slug}>
+											<Link
+												href={getBlogHref(related.slug)}
+												className="group flex items-start justify-between gap-4 rounded-lg border bg-background px-4 py-3 outline-none transition-colors hover:border-foreground/20 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/50"
+											>
+												<div className="min-w-0">
+													<span className="block font-medium text-foreground text-sm transition-colors group-hover:text-primary">
+														{related.metadata.title}
+													</span>
+													<p className="mt-1 line-clamp-1 text-pretty text-muted-foreground text-xs">
+														{related.metadata.description}
+													</p>
+												</div>
+												<ArrowUpRightIcon
+													aria-hidden="true"
+													className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none"
+												/>
+											</Link>
+										</li>
+									))}
+								</ul>
+							</section>
+						) : null}
+
+						<div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 px-4 py-3 text-muted-foreground text-xs">
+							<span>Follow new React and shadcn/ui component releases.</span>
+							<div className="flex items-center gap-4 font-mono">
+								<a
+									href="/blog/rss"
+									className="inline-flex items-center gap-1.5 text-foreground transition-colors hover:text-primary"
+								>
+									<RssIcon aria-hidden="true" className="size-3.5" />
+									RSS feed
+								</a>
+								<a
+									href={SOURCE_CODE_GITHUB_URL}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="inline-flex items-center gap-1.5 text-foreground transition-colors hover:text-primary"
+								>
+									<GitHubIcon className="size-3.5" />
+									GitHub
+								</a>
+							</div>
+						</div>
 
 						{previous || next ? (
 							<nav
