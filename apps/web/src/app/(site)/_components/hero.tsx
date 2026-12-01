@@ -91,9 +91,6 @@ export function Hero({ blockCount }: { blockCount: number }) {
 				{/* A CSS entrance, not motion's initial state: the copy is the LCP
 				    element, and opacity 0 until hydration would delay it by seconds. */}
 				<div className="motion-safe:fade-in-25 motion-safe:slide-in-from-bottom-5 max-w-4xl motion-safe:animate-in motion-safe:duration-600 motion-safe:ease-out">
-					<p className="mb-4 font-medium text-muted-foreground sm:text-lg">
-						Landing pages that feel hand crafted.
-					</p>
 					<h1 className="font-medium text-5xl text-foreground leading-[1.05] tracking-tight sm:text-[5rem]">
 						Animated components <br className="hidden sm:block" />
 						for shadcn/ui.

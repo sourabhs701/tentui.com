@@ -14,8 +14,9 @@ const MILESTONES: Record<string, string> = {
 };
 
 function buildPreviewData(): ContributionHeatDay[] {
-	const end = new Date(Date.UTC(2026, 10, 22));
-	const totalDays = 20 * 7;
+	// Saturday end aligns 30 full Sun–Sat weeks into a clean, edge-to-edge rectangle.
+	const end = new Date(Date.UTC(2026, 10, 21));
+	const totalDays = 30 * 7;
 	const start = new Date(end.getTime() - (totalDays - 1) * 86_400_000);
 	const rows: ContributionHeatDay[] = [];
 
@@ -35,8 +36,8 @@ function buildPreviewData(): ContributionHeatDay[] {
 		if (MILESTONES[iso]) {
 			count = 14 + (i % 5);
 		} else if (isWeekend) {
-			count = rand > 0.68 ? Math.ceil(rand * 4) : 0;
-		} else if (rand > 0.14) {
+			count = rand > 0.72 ? Math.ceil(rand * 3) : 0;
+		} else if (rand > 0.16) {
 			const base = Math.round(rand * 10 * (0.55 + sprintWave * 0.85));
 			count = Math.max(1, base);
 		}
@@ -55,13 +56,13 @@ const PREVIEW_DATA = buildPreviewData();
 
 export default function ContributionHeatPreview() {
 	return (
-		<div className="flex w-full min-w-0 items-center justify-center px-2 py-4 sm:px-0">
+		<div className="flex w-full min-w-0 items-center justify-center px-2 py-6 sm:px-0">
 			<ContributionHeat
-				aria-label="Engineering contributions over 20 weeks"
+				aria-label="Engineering contributions over 30 weeks"
 				data={PREVIEW_DATA}
-				summaryLabel="Last 20 weeks"
+				summaryLabel="Last 30 weeks"
 				unit={["commit", "commits"]}
-				weeks={20}
+				weeks={30}
 			/>
 		</div>
 	);

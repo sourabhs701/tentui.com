@@ -7,7 +7,6 @@ import {
 	type ContributionHeatDay,
 	type ContributionHeatSize,
 	type ContributionHeatTone,
-	type ContributionHeatVariant,
 } from "@/registry/components/contribution-heat/contribution-heat";
 
 const DEMO_MILESTONES: Record<string, { label: string; detail: string }> = {
@@ -42,7 +41,8 @@ const DEMO_MILESTONES: Record<string, { label: string; detail: string }> = {
 };
 
 function buildDemoData(): ContributionHeatDay[] {
-	const end = new Date(Date.UTC(2026, 10, 22));
+	// Saturday end aligns 26 full Sun–Sat weeks into a clean, edge-to-edge rectangle.
+	const end = new Date(Date.UTC(2026, 10, 21));
 	const totalDays = 26 * 7;
 	const start = new Date(end.getTime() - (totalDays - 1) * 86_400_000);
 	const rows: ContributionHeatDay[] = [];
@@ -63,7 +63,7 @@ function buildDemoData(): ContributionHeatDay[] {
 		if (milestone) {
 			count = 15 + (i % 6);
 		} else if (isWeekend) {
-			count = rand > 0.7 ? Math.ceil(rand * 4) : 0;
+			count = rand > 0.72 ? Math.ceil(rand * 3) : 0;
 		} else if (rand > 0.16) {
 			count = Math.max(1, Math.round(rand * 11 * (0.5 + sprintWave * 0.85)));
 		}
@@ -81,112 +81,125 @@ function buildDemoData(): ContributionHeatDay[] {
 const DEMO_DATA = buildDemoData();
 
 const TONES: Array<{ id: ContributionHeatTone; label: string; dot: string }> = [
-	{ id: "emerald", label: "Emerald", dot: "bg-emerald-500" },
-	{ id: "graphite", label: "Graphite", dot: "bg-zinc-600 dark:bg-zinc-300" },
-	{ id: "amber", label: "Amber", dot: "bg-amber-500" },
-	{ id: "cobalt", label: "Cobalt", dot: "bg-blue-500" },
+	{
+		id: "emerald",
+		label: "Emerald",
+		dot: "bg-[#1ea463] dark:bg-[#41cf8b]",
+	},
+	{
+		id: "graphite",
+		label: "Graphite",
+		dot: "bg-zinc-700 dark:bg-zinc-200",
+	},
+	{
+		id: "amber",
+		label: "Amber",
+		dot: "bg-[#dc8218] dark:bg-[#f0a93c]",
+	},
+	{
+		id: "cobalt",
+		label: "Cobalt",
+		dot: "bg-[#2f76e6] dark:bg-[#6aa6ff]",
+	},
 ];
 
-const SIZES: ContributionHeatSize[] = ["sm", "md", "lg"];
-const VARIANTS: ContributionHeatVariant[] = ["card", "plain"];
+const SIZES: Array<{ id: ContributionHeatSize; label: string }> = [
+	{ id: "sm", label: "S" },
+	{ id: "md", label: "M" },
+	{ id: "lg", label: "L" },
+];
 
 export default function ContributionHeatDemo() {
 	const [tone, setTone] = useState<ContributionHeatTone>("emerald");
 	const [size, setSize] = useState<ContributionHeatSize>("md");
-	const [variant, setVariant] = useState<ContributionHeatVariant>("card");
 	const [loupe, setLoupe] = useState(true);
-	const [selectedDay, setSelectedDay] = useState<ContributionHeatDay | null>(
-		null,
-	);
-
-	const selectedMilestone = selectedDay
-		? DEMO_MILESTONES[selectedDay.date]
-		: undefined;
-
 	return (
-		<div className="flex w-full min-w-0 max-w-2xl flex-col items-center gap-5 px-2 py-4 sm:px-0">
-			<div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+		<div className="flex w-full min-w-0 max-w-2xl flex-col items-center gap-4 px-2 py-5 sm:px-0">
+			{/* Single unified quiet toolbar */}
+			<div className="inline-flex max-w-full items-center justify-center gap-0.5 rounded-full border border-border/70 bg-card/80 px-1 py-1 text-xs shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:gap-1 sm:px-1.5 dark:border-white/[0.08] dark:bg-card/70">
 				<div
 					role="group"
 					aria-label="Color tone"
-					className="inline-flex max-w-full flex-wrap items-center justify-center rounded-lg border border-border/80 bg-muted/40 p-0.5"
+					className="inline-flex items-center gap-0.5 px-0.5"
 				>
-					{TONES.map((item) => (
-						<button
-							key={item.id}
-							type="button"
-							aria-pressed={tone === item.id}
-							onClick={() => setTone(item.id)}
-							className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors duration-150 sm:min-h-7 ${
-								tone === item.id
-									? "bg-background text-foreground shadow-xs"
-									: "text-muted-foreground hover:text-foreground"
-							}`}
-						>
-							<span
-								aria-hidden="true"
-								className={`size-2 rounded-full ${item.dot}`}
-							/>
-							{item.label}
-						</button>
-					))}
+					{TONES.map((item) => {
+						const active = tone === item.id;
+						return (
+							<button
+								key={item.id}
+								type="button"
+								aria-label={`${item.label} tone`}
+								aria-pressed={active}
+								title={item.label}
+								onClick={() => setTone(item.id)}
+								className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 active:scale-95 sm:size-7"
+							>
+								<span
+									aria-hidden="true"
+									className={`size-2.5 rounded-full transition-[transform,box-shadow] duration-150 ease-out sm:size-3 ${item.dot} ${
+										active
+											? "scale-105 ring-2 ring-foreground/25 ring-offset-2 ring-offset-card dark:ring-white/35"
+											: "opacity-75 hover:opacity-100"
+									}`}
+								/>
+							</button>
+						);
+					})}
 				</div>
+
+				<span
+					aria-hidden="true"
+					className="mx-0.5 h-3.5 w-px bg-border/80 sm:mx-1"
+				/>
 
 				<div
 					role="group"
-					aria-label="Size"
-					className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5"
+					aria-label="Grid size"
+					className="inline-flex items-center gap-0.5"
 				>
-					{SIZES.map((item) => (
-						<button
-							key={item}
-							type="button"
-							aria-pressed={size === item}
-							onClick={() => setSize(item)}
-							className={`min-h-9 cursor-pointer rounded-md px-2.5 py-1 font-medium uppercase transition-colors duration-150 sm:min-h-7 sm:px-2 ${
-								size === item
-									? "bg-background text-foreground shadow-xs"
-									: "text-muted-foreground hover:text-foreground"
-							}`}
-						>
-							{item}
-						</button>
-					))}
+					{SIZES.map((item) => {
+						const active = size === item.id;
+						return (
+							<button
+								key={item.id}
+								type="button"
+								aria-label={`Size ${item.id}`}
+								aria-pressed={active}
+								onClick={() => setSize(item.id)}
+								className={`inline-flex h-6 min-w-5 cursor-pointer items-center justify-center rounded-full px-1.5 font-medium text-[11px] transition-[background-color,color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 active:scale-95 sm:min-w-6 sm:px-2 ${
+									active
+										? "bg-foreground/[0.08] text-foreground dark:bg-white/[0.11]"
+										: "text-muted-foreground/75 hover:text-foreground"
+								}`}
+							>
+								{item.label}
+							</button>
+						);
+					})}
 				</div>
 
-				<div
-					role="group"
-					aria-label="Container variant"
-					className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5"
-				>
-					{VARIANTS.map((item) => (
-						<button
-							key={item}
-							type="button"
-							aria-pressed={variant === item}
-							onClick={() => setVariant(item)}
-							className={`min-h-9 cursor-pointer rounded-md px-2.5 py-1 font-medium capitalize transition-colors duration-150 sm:min-h-7 ${
-								variant === item
-									? "bg-background text-foreground shadow-xs"
-									: "text-muted-foreground hover:text-foreground"
-							}`}
-						>
-							{item}
-						</button>
-					))}
-				</div>
+				<span
+					aria-hidden="true"
+					className="mx-0.5 h-3.5 w-px bg-border/80 sm:mx-1"
+				/>
 
 				<button
 					type="button"
 					aria-pressed={loupe}
 					onClick={() => setLoupe((prev) => !prev)}
-					className={`min-h-10 cursor-pointer rounded-lg border px-3 py-1.5 font-medium transition-colors duration-150 sm:min-h-8 sm:px-2.5 ${
+					className={`inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2 font-medium text-[11px] transition-[background-color,color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 active:scale-95 sm:px-2.5 ${
 						loupe
-							? "border-border bg-background text-foreground shadow-xs"
-							: "border-border/70 bg-muted/40 text-muted-foreground hover:text-foreground"
+							? "bg-foreground/[0.08] text-foreground dark:bg-white/[0.11]"
+							: "text-muted-foreground/75 hover:text-foreground"
 					}`}
 				>
-					Loupe {loupe ? "on" : "off"}
+					<span
+						aria-hidden="true"
+						className={`size-1.5 rounded-full transition-colors duration-150 ${
+							loupe ? "bg-foreground/80" : "bg-muted-foreground/35"
+						}`}
+					/>
+					Loupe
 				</button>
 			</div>
 
@@ -195,48 +208,12 @@ export default function ContributionHeatDemo() {
 					aria-label="Repository commits over 26 weeks"
 					data={DEMO_DATA}
 					loupe={loupe}
-					onValueChange={setSelectedDay}
 					size={size}
 					summaryLabel="Last 26 weeks"
 					tone={tone}
 					unit={["commit", "commits"]}
-					value={selectedDay?.date ?? null}
-					variant={variant}
 					weeks={26}
 				/>
-			</div>
-
-			<div className="flex min-h-11 w-full max-w-lg items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/30 px-3.5 py-2 text-muted-foreground text-xs">
-				{selectedDay ? (
-					<>
-						<div className="min-w-0">
-							<p className="truncate font-medium text-foreground tabular-nums">
-								{selectedDay.date} &middot; {selectedDay.count}{" "}
-								{selectedDay.count === 1 ? "commit" : "commits"}
-								{selectedDay.label ? ` — ${selectedDay.label}` : ""}
-							</p>
-							<p className="truncate text-[11px] text-muted-foreground">
-								{selectedMilestone
-									? selectedMilestone.detail
-									: selectedDay.count === 0
-										? "Rest day with no recorded commits."
-										: "Use arrow keys to step across neighboring days or press Escape to clear."}
-							</p>
-						</div>
-						<button
-							type="button"
-							onClick={() => setSelectedDay(null)}
-							className="min-h-9 shrink-0 cursor-pointer rounded-md border border-border/80 bg-background px-3 py-1 font-medium text-[11px] text-foreground transition-colors hover:bg-muted sm:min-h-7 sm:px-2"
-						>
-							Clear
-						</button>
-					</>
-				) : (
-					<p className="text-[11px]">
-						Hover or tap any day to inspect and pin it, scroll across weeks on
-						mobile, or tap a legend swatch to isolate an intensity level.
-					</p>
-				)}
 			</div>
 		</div>
 	);

@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import {
 	type ComponentProps,
+	type CSSProperties,
 	type KeyboardEvent,
 	type ReactNode,
 	type PointerEvent as ReactPointerEvent,
@@ -69,12 +70,8 @@ export interface ContributionHeatSummary {
 }
 
 export interface ContributionHeatReadoutState {
-	/** Currently inspected day (hovered, keyboard-focused, or pinned), or `null` at rest. */
+	/** Currently inspected day (hovered or keyboard-focused), or `null` at rest. */
 	activeDay: ContributionHeatResolvedDay | null;
-	/** Currently pinned/selected day, or `null` when nothing is pinned. */
-	selectedDay: ContributionHeatResolvedDay | null;
-	/** Whether `activeDay` is pinned. */
-	isPinned: boolean;
 	/** Active legend intensity filter (`0`–`4`), or `null` when unfiltered. */
 	filteredLevel: ContributionHeatLevel | null;
 	/** Period summary metrics for the rendered range. */
@@ -125,19 +122,13 @@ export interface ContributionHeatProps
 	variant?: ContributionHeatVariant;
 	/** Cell geometry and typography scale. Defaults to `"md"`. */
 	size?: ContributionHeatSize;
-	/** Controlled pinned/selected ISO date (`YYYY-MM-DD`), or `null`. */
-	value?: string | null;
-	/** Initial pinned/selected ISO date when uncontrolled. */
-	defaultValue?: string | null;
-	/** Called whenever a day is pinned or unpinned. */
-	onValueChange?: (day: ContributionHeatDay | null) => void;
 	/** Called as pointer hover or keyboard focus moves between days. */
 	onActiveDayChange?: (day: ContributionHeatDay | null) => void;
 	/** Show the spring-driven optical hover loupe over the grid. Defaults to `true`. */
 	loupe?: boolean;
 	/** Show month labels aligned above week columns. Defaults to `true`. */
 	showMonthLabels?: boolean;
-	/** Show compact weekday labels (`Mon`, `Wed`, `Fri`) beside rows. Defaults to `true`. */
+	/** Show compact weekday labels (`Mon`, `Wed`, `Fri`) beside rows. Defaults to `false`. */
 	showWeekdayLabels?: boolean;
 	/** Show the interactive `Less`–`More` intensity legend below the grid. Defaults to `true`. */
 	showLegend?: boolean;
@@ -162,7 +153,7 @@ interface SizeMetrics {
 	loupeSize: number;
 	magnification: number;
 	weekdayWidth: number;
-	monthText: string;
+	axisText: string;
 	readoutText: string;
 	metaText: string;
 	cardPadding: string;
@@ -175,11 +166,11 @@ const SIZE_METRICS: Record<ContributionHeatSize, SizeMetrics> = {
 		radius: 2.5,
 		loupeSize: 58,
 		magnification: 1.72,
-		weekdayWidth: 26,
-		monthText: "text-[10px]",
+		weekdayWidth: 24,
+		axisText: "text-[10px] tracking-[0.01em]",
 		readoutText: "text-xs",
 		metaText: "text-[11px]",
-		cardPadding: "p-3 sm:p-3.5",
+		cardPadding: "p-3.5 sm:p-4",
 	},
 	md: {
 		cell: 12,
@@ -187,11 +178,11 @@ const SIZE_METRICS: Record<ContributionHeatSize, SizeMetrics> = {
 		radius: 3,
 		loupeSize: 68,
 		magnification: 1.68,
-		weekdayWidth: 28,
-		monthText: "text-[11px]",
+		weekdayWidth: 26,
+		axisText: "text-[11px] tracking-[0.01em]",
 		readoutText: "text-[13px]",
-		metaText: "text-xs",
-		cardPadding: "p-3.5 sm:p-4",
+		metaText: "text-[11.5px]",
+		cardPadding: "p-4 sm:p-5",
 	},
 	lg: {
 		cell: 14,
@@ -199,99 +190,98 @@ const SIZE_METRICS: Record<ContributionHeatSize, SizeMetrics> = {
 		radius: 3.5,
 		loupeSize: 78,
 		magnification: 1.62,
-		weekdayWidth: 30,
-		monthText: "text-xs",
+		weekdayWidth: 28,
+		axisText: "text-[11.5px] tracking-[0.01em]",
 		readoutText: "text-sm",
 		metaText: "text-xs",
-		cardPadding: "p-4 sm:p-5",
+		cardPadding: "p-4.5 sm:p-5.5",
 	},
 };
 
 interface TonePalette {
 	cells: Record<ContributionHeatLevel, string>;
 	loupeText: Record<ContributionHeatLevel, string>;
-	accentDot: string;
 	focusRing: string;
 	focalRing: string;
 }
 
+const EMPTY_CELL =
+	"bg-foreground/[0.045] ring-foreground/[0.045] dark:bg-white/[0.045] dark:ring-white/[0.05]";
+
+// Calibrated 5-step perceptual ramps with monotonic lightness and quiet micro-hairlines.
 const TONE_PALETTES: Record<ContributionHeatTone, TonePalette> = {
 	emerald: {
 		cells: {
-			0: "bg-zinc-100 ring-zinc-950/[0.06] dark:bg-zinc-800/80 dark:ring-white/[0.06]",
-			1: "bg-emerald-200/90 ring-emerald-700/15 dark:bg-emerald-950/95 dark:ring-emerald-400/20",
-			2: "bg-emerald-400/85 ring-emerald-800/15 dark:bg-emerald-800/95 dark:ring-emerald-400/20",
-			3: "bg-emerald-600 ring-emerald-950/15 dark:bg-emerald-600/95 dark:ring-emerald-300/25",
-			4: "bg-emerald-800 ring-emerald-950/20 dark:bg-emerald-400 dark:ring-emerald-200/35",
+			0: EMPTY_CELL,
+			1: "bg-[#c8eed9] ring-[#0f5132]/[0.07] dark:bg-[#0e3423] dark:ring-[#34d399]/[0.12]",
+			2: "bg-[#6fd49e] ring-[#064e3b]/[0.08] dark:bg-[#145e3d] dark:ring-[#34d399]/[0.14]",
+			3: "bg-[#1ea463] ring-[#052e16]/[0.11] dark:bg-[#1e965d] dark:ring-[#6ee7b7]/[0.18]",
+			4: "bg-[#0e6b40] ring-[#052e16]/[0.15] dark:bg-[#41cf8b] dark:ring-[#a7f3d0]/[0.24]",
 		},
 		loupeText: {
-			0: "text-zinc-500 dark:text-zinc-400",
+			0: "text-muted-foreground",
 			1: "text-emerald-950 dark:text-emerald-200",
 			2: "text-emerald-950 dark:text-emerald-50",
 			3: "text-white dark:text-white",
 			4: "text-white dark:text-emerald-950",
 		},
-		accentDot: "bg-emerald-600 dark:bg-emerald-400",
 		focusRing:
 			"focus-visible:ring-emerald-600 dark:focus-visible:ring-emerald-400",
-		focalRing: "ring-zinc-950/80 dark:ring-white/90",
+		focalRing: "ring-foreground/80 dark:ring-white/85",
 	},
 	graphite: {
 		cells: {
-			0: "bg-zinc-100 ring-zinc-950/[0.06] dark:bg-zinc-800/75 dark:ring-white/[0.06]",
-			1: "bg-zinc-300/90 ring-zinc-950/[0.08] dark:bg-zinc-700/90 dark:ring-white/[0.09]",
-			2: "bg-zinc-500/85 ring-zinc-950/12 dark:bg-zinc-500/90 dark:ring-white/12",
-			3: "bg-zinc-700 ring-zinc-950/15 dark:bg-zinc-300/90 dark:ring-white/20",
-			4: "bg-zinc-950 ring-zinc-950/25 dark:bg-zinc-50 dark:ring-white/30",
+			0: EMPTY_CELL,
+			1: "bg-zinc-300/75 ring-zinc-950/[0.06] dark:bg-zinc-800 dark:ring-white/[0.07]",
+			2: "bg-zinc-400/85 ring-zinc-950/[0.09] dark:bg-zinc-600 dark:ring-white/[0.10]",
+			3: "bg-zinc-600 ring-zinc-950/[0.12] dark:bg-zinc-400 dark:ring-white/[0.16]",
+			4: "bg-zinc-900 ring-zinc-950/[0.20] dark:bg-zinc-100 dark:ring-white/[0.26]",
 		},
 		loupeText: {
-			0: "text-zinc-500 dark:text-zinc-400",
-			1: "text-zinc-800 dark:text-zinc-100",
-			2: "text-white dark:text-zinc-950",
+			0: "text-muted-foreground",
+			1: "text-zinc-800 dark:text-zinc-200",
+			2: "text-zinc-950 dark:text-zinc-50",
 			3: "text-white dark:text-zinc-950",
 			4: "text-white dark:text-zinc-950",
 		},
-		accentDot: "bg-zinc-800 dark:bg-zinc-200",
-		focusRing: "focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100",
-		focalRing: "ring-zinc-950/85 dark:ring-white/90",
+		focusRing: "focus-visible:ring-foreground",
+		focalRing: "ring-foreground/85 dark:ring-white/90",
 	},
 	amber: {
 		cells: {
-			0: "bg-zinc-100 ring-zinc-950/[0.06] dark:bg-zinc-800/80 dark:ring-white/[0.06]",
-			1: "bg-amber-200/90 ring-amber-800/15 dark:bg-amber-950/95 dark:ring-amber-400/20",
-			2: "bg-amber-400/85 ring-amber-800/15 dark:bg-amber-800/95 dark:ring-amber-400/20",
-			3: "bg-amber-600 ring-amber-950/15 dark:bg-amber-600/95 dark:ring-amber-300/25",
-			4: "bg-amber-800 ring-amber-950/20 dark:bg-amber-400 dark:ring-amber-200/35",
+			0: EMPTY_CELL,
+			1: "bg-[#fce6b8] ring-[#78350f]/[0.07] dark:bg-[#3a240c] dark:ring-[#fbbf24]/[0.12]",
+			2: "bg-[#f5bd5c] ring-[#78350f]/[0.09] dark:bg-[#6d410e] dark:ring-[#fbbf24]/[0.15]",
+			3: "bg-[#dc8218] ring-[#451a03]/[0.12] dark:bg-[#b56c16] dark:ring-[#fcd34d]/[0.18]",
+			4: "bg-[#974c0a] ring-[#451a03]/[0.16] dark:bg-[#f0a93c] dark:ring-[#fde68a]/[0.24]",
 		},
 		loupeText: {
-			0: "text-zinc-500 dark:text-zinc-400",
+			0: "text-muted-foreground",
 			1: "text-amber-950 dark:text-amber-200",
 			2: "text-amber-950 dark:text-amber-50",
 			3: "text-white dark:text-white",
 			4: "text-white dark:text-amber-950",
 		},
-		accentDot: "bg-amber-600 dark:bg-amber-400",
 		focusRing: "focus-visible:ring-amber-600 dark:focus-visible:ring-amber-400",
-		focalRing: "ring-zinc-950/80 dark:ring-white/90",
+		focalRing: "ring-foreground/80 dark:ring-white/85",
 	},
 	cobalt: {
 		cells: {
-			0: "bg-zinc-100 ring-zinc-950/[0.06] dark:bg-zinc-800/80 dark:ring-white/[0.06]",
-			1: "bg-blue-200/90 ring-blue-800/15 dark:bg-blue-950/95 dark:ring-blue-400/20",
-			2: "bg-blue-400/85 ring-blue-800/15 dark:bg-blue-800/95 dark:ring-blue-400/20",
-			3: "bg-blue-600 ring-blue-950/15 dark:bg-blue-600/95 dark:ring-blue-300/25",
-			4: "bg-blue-800 ring-blue-950/20 dark:bg-blue-400 dark:ring-blue-200/35",
+			0: EMPTY_CELL,
+			1: "bg-[#d0e4ff] ring-[#1e3a8a]/[0.07] dark:bg-[#11264b] dark:ring-[#60a5fa]/[0.12]",
+			2: "bg-[#80b5ff] ring-[#1e3a8a]/[0.09] dark:bg-[#1b4387] dark:ring-[#60a5fa]/[0.15]",
+			3: "bg-[#2f76e6] ring-[#172554]/[0.12] dark:bg-[#2d70de] dark:ring-[#93c5fd]/[0.18]",
+			4: "bg-[#194aa8] ring-[#172554]/[0.16] dark:bg-[#6aa6ff] dark:ring-[#bfdbfe]/[0.24]",
 		},
 		loupeText: {
-			0: "text-zinc-500 dark:text-zinc-400",
+			0: "text-muted-foreground",
 			1: "text-blue-950 dark:text-blue-200",
 			2: "text-blue-950 dark:text-blue-50",
 			3: "text-white dark:text-white",
 			4: "text-white dark:text-blue-950",
 		},
-		accentDot: "bg-blue-600 dark:bg-blue-400",
 		focusRing: "focus-visible:ring-blue-600 dark:focus-visible:ring-blue-400",
-		focalRing: "ring-zinc-950/80 dark:ring-white/90",
+		focalRing: "ring-foreground/80 dark:ring-white/85",
 	},
 };
 
@@ -324,10 +314,11 @@ const WEEKDAY_SHORT = [
 	"Sat",
 ] as const;
 
+// Critically damped spring: glides smoothly without overshoot and settles quickly.
 const LOUPE_SPRING = {
-	stiffness: 440,
-	damping: 36,
-	mass: 0.62,
+	stiffness: 460,
+	damping: 38,
+	mass: 0.58,
 } as const;
 
 const UI_EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -463,13 +454,10 @@ export function ContributionHeat({
 	tone = "emerald",
 	variant = "card",
 	size = "md",
-	value: controlledValue,
-	defaultValue = null,
-	onValueChange,
 	onActiveDayChange,
 	loupe = true,
 	showMonthLabels = true,
-	showWeekdayLabels = true,
+	showWeekdayLabels = false,
 	showLegend = true,
 	showReadout = true,
 	unit = ["contribution", "contributions"],
@@ -527,7 +515,7 @@ export function ContributionHeat({
 		const resolvedEnd =
 			explicitEnd ??
 			parsedDates[parsedDates.length - 1] ??
-			new Date(Date.UTC(2026, 10, 22));
+			new Date(Date.UTC(2026, 10, 21));
 
 		let resolvedStart: Date;
 		if (explicitStart) {
@@ -623,26 +611,48 @@ export function ContributionHeat({
 			}
 		}
 
-		// Compute non-colliding month labels aligned to week columns.
-		const monthLabels: Array<{ weekIndex: number; label: string }> = [];
+		// Compute non-colliding month labels aligned to week columns with optical spacing.
+		const minLabelWeeks = Math.max(2, Math.ceil(34 / step));
+		const rawMonthStarts: Array<{ weekIndex: number; label: string }> = [];
 		let lastMonth = -1;
-		let lastLabelWeek = -99;
 		for (let w = 0; w < weekCount; w++) {
-			const firstInRange =
-				days.slice(w * 7, w * 7 + 7).find((d) => !d.outside) ?? days[w * 7];
+			const weekDays = days.slice(w * 7, w * 7 + 7);
+			const firstInRange = weekDays.find((d) => !d.outside) ?? weekDays[0];
 			if (!firstInRange) continue;
-			const d = parseIsoUtc(firstInRange.date);
+			// Prefer the month containing the 1st of a month within this week, otherwise the first in-range day.
+			const firstOfMonth = weekDays.find(
+				(d) => !d.outside && d.date.endsWith("-01"),
+			);
+			const anchor = firstOfMonth ?? firstInRange;
+			const d = parseIsoUtc(anchor.date);
 			if (!d) continue;
 			const month = d.getUTCMonth();
 			if (month !== lastMonth) {
-				if (w - lastLabelWeek >= 2) {
-					monthLabels.push({
-						weekIndex: w,
-						label: MONTH_SHORT[month] ?? "",
-					});
-					lastLabelWeek = w;
-				}
+				rawMonthStarts.push({
+					weekIndex: w,
+					label: MONTH_SHORT[month] ?? "",
+				});
 				lastMonth = month;
+			}
+		}
+
+		// Drop a leading 1-2 week stub month if the next full month starts too close to week 0.
+		if (
+			rawMonthStarts.length >= 2 &&
+			(rawMonthStarts[1]?.weekIndex ?? 0) -
+				(rawMonthStarts[0]?.weekIndex ?? 0) <
+				minLabelWeeks
+		) {
+			rawMonthStarts.shift();
+		}
+
+		const monthLabels: Array<{ weekIndex: number; label: string }> = [];
+		let lastLabelWeek = -99;
+		for (const item of rawMonthStarts) {
+			const fitsTrailing = (weekCount - item.weekIndex) * step >= 24;
+			if (item.weekIndex - lastLabelWeek >= minLabelWeeks && fitsTrailing) {
+				monthLabels.push(item);
+				lastLabelWeek = item.weekIndex;
 			}
 		}
 
@@ -664,50 +674,15 @@ export function ContributionHeat({
 			levelCounts,
 			summary,
 		};
-	}, [data, startDate, endDate, weeks, weekStartsOn, customThresholds]);
+	}, [data, startDate, endDate, weeks, weekStartsOn, customThresholds, step]);
 
 	const gridWidth =
 		calendar.weekCount * metrics.cell + (calendar.weekCount - 1) * metrics.gap;
 	const gridHeight = 7 * metrics.cell + 6 * metrics.gap;
 	const contentWidth =
-		gridWidth + (showWeekdayLabels ? metrics.weekdayWidth + 6 : 0);
+		gridWidth + (showWeekdayLabels ? metrics.weekdayWidth + 8 : 0);
 
-	// Selection (pinned day) state: controlled or uncontrolled.
-	const isControlled = controlledValue !== undefined;
-	const [uncontrolledValue, setUncontrolledValue] = useState<string | null>(
-		defaultValue,
-	);
-	const selectedIso = isControlled ? controlledValue : uncontrolledValue;
-
-	const selectedDay = useMemo(() => {
-		if (!selectedIso) return null;
-		const idx = calendar.dayIndexByIso.get(selectedIso);
-		if (idx === undefined) return null;
-		const found = calendar.days[idx];
-		return found && !found.outside ? found : null;
-	}, [calendar, selectedIso]);
-
-	const commitSelection = useCallback(
-		(nextDay: ContributionHeatResolvedDay | null) => {
-			const nextIso = nextDay ? nextDay.date : null;
-			if (!isControlled) {
-				setUncontrolledValue(nextIso);
-			}
-			onValueChange?.(
-				nextDay
-					? {
-							date: nextDay.date,
-							count: nextDay.count,
-							level: nextDay.level,
-							...(nextDay.label !== undefined ? { label: nextDay.label } : {}),
-						}
-					: null,
-			);
-		},
-		[isControlled, onValueChange],
-	);
-
-	// Pointer hover, keyboard focus, and legend filter states.
+	// Pointer hover, keyboard focus, legend filter, and horizontal scroll-edge states.
 	const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 	const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
 	const [loupeVisible, setLoupeVisible] = useState(false);
@@ -720,17 +695,15 @@ export function ContributionHeat({
 	const [pinnedLevel, setPinnedLevel] = useState<ContributionHeatLevel | null>(
 		null,
 	);
+	const [scrollEdges, setScrollEdges] = useState({ left: false, right: false });
 
 	// Roving tabindex anchor (defaults to selected day or latest in-range day).
 	const defaultTabIndex = useMemo(() => {
-		if (selectedDay) {
-			return selectedDay.weekIndex * 7 + selectedDay.dayIndex;
-		}
 		for (let i = calendar.days.length - 1; i >= 0; i--) {
 			if (!calendar.days[i]?.outside) return i;
 		}
 		return 0;
-	}, [calendar.days, selectedDay]);
+	}, [calendar.days]);
 
 	const [rovingIndex, setRovingIndex] = useState<number>(defaultTabIndex);
 
@@ -753,8 +726,8 @@ export function ContributionHeat({
 			const day = calendar.days[focusedIndex];
 			if (day && !day.outside) return day;
 		}
-		return selectedDay;
-	}, [calendar.days, focusedIndex, hoveredIndex, selectedDay]);
+		return null;
+	}, [calendar.days, focusedIndex, hoveredIndex]);
 
 	// Notify consumer whenever the active inspected day changes.
 	const lastNotifiedIsoRef = useRef<string | null>(null);
@@ -788,6 +761,29 @@ export function ContributionHeat({
 	} | null>(null);
 	const isPointerScrubbingRef = useRef(false);
 	const suppressNextClickRef = useRef(false);
+
+	const updateScrollEdges = useCallback(() => {
+		const vp = viewportRef.current;
+		if (!vp) return;
+		const maxScroll = vp.scrollWidth - vp.clientWidth;
+		const left = maxScroll > 2 && vp.scrollLeft > 2;
+		const right = maxScroll > 2 && vp.scrollLeft < maxScroll - 2;
+		setScrollEdges((prev) =>
+			prev.left === left && prev.right === right ? prev : { left, right },
+		);
+	}, []);
+
+	useEffect(() => {
+		const vp = viewportRef.current;
+		const grid = gridRef.current;
+		if (!vp) return;
+		updateScrollEdges();
+		if (typeof ResizeObserver === "undefined") return;
+		const ro = new ResizeObserver(updateScrollEdges);
+		ro.observe(vp);
+		if (grid) ro.observe(grid);
+		return () => ro.disconnect();
+	}, [updateScrollEdges]);
 
 	// Motion values for the optical hover loupe:
 	// - rawGridX / rawGridY are in unzoomed grid pixel coordinates.
@@ -1013,7 +1009,7 @@ export function ContributionHeat({
 	);
 
 	const finishScrub = useCallback(
-		(event: ReactPointerEvent<HTMLDivElement>, commit: boolean) => {
+		(event: ReactPointerEvent<HTMLDivElement>) => {
 			const wasScrubbing = isPointerScrubbingRef.current;
 			pointerDownRef.current = null;
 			isPointerScrubbingRef.current = false;
@@ -1025,21 +1021,15 @@ export function ContributionHeat({
 			} catch {
 				// Ignore if capture was already released.
 			}
-			if (commit) {
-				const hit = resolvePointToDay(event.clientX, event.clientY);
-				if (hit) {
-					commitSelection(hit.day);
-				}
-			}
-			// Reset click suppression on next tick in case browser skips click after capture.
 			window.setTimeout(() => {
 				suppressNextClickRef.current = false;
 			}, 0);
 		},
-		[commitSelection, resolvePointToDay],
+		[],
 	);
 
 	const handleViewportScroll = useCallback(() => {
+		updateScrollEdges();
 		const geom = syncFrameOffset();
 		const vp = viewportRef.current;
 		if (loupeVisible && loupeCenter && geom && vp) {
@@ -1051,7 +1041,14 @@ export function ContributionHeat({
 				setLoupeVisible(false);
 			}
 		}
-	}, [loupeCenter, loupeVisible, metrics.cell, step, syncFrameOffset]);
+	}, [
+		loupeCenter,
+		loupeVisible,
+		metrics.cell,
+		step,
+		syncFrameOffset,
+		updateScrollEdges,
+	]);
 
 	const handleCellClick = useCallback(
 		(day: ContributionHeatResolvedDay, isTouchLike: boolean) => {
@@ -1059,23 +1056,13 @@ export function ContributionHeat({
 				suppressNextClickRef.current = false;
 				return;
 			}
-			const isAlreadySelected = selectedIso === day.date;
-			if (isAlreadySelected) {
-				commitSelection(null);
-				if (isTouchLike) {
-					setHoveredIndex(null);
-					setLoupeVisible(false);
-				}
-			} else {
-				commitSelection(day);
-				setRovingIndex(day.weekIndex * 7 + day.dayIndex);
-				if (isTouchLike && loupe) {
-					setHoveredIndex(day.weekIndex * 7 + day.dayIndex);
-					positionLoupeOnCell(day, true);
-				}
+			setRovingIndex(day.weekIndex * 7 + day.dayIndex);
+			if (isTouchLike && loupe) {
+				setHoveredIndex(day.weekIndex * 7 + day.dayIndex);
+				positionLoupeOnCell(day, true);
 			}
 		},
-		[commitSelection, loupe, positionLoupeOnCell, selectedIso],
+		[loupe, positionLoupeOnCell],
 	);
 
 	// Safeguard against missed pointerleave on fast flicks or window exits, and hide touch loupe on outside tap.
@@ -1121,7 +1108,7 @@ export function ContributionHeat({
 		};
 	}, [loupeVisible, metrics.gap]);
 
-	// Keyboard navigation: roving tabindex with instant response (no sluggish animation).
+	// Keyboard navigation: roving tabindex with instant response (never animate keyboard navigation).
 	const focusCellByIndex = useCallback(
 		(targetIndex: number, stepDir: 1 | -1) => {
 			let idx = Math.max(0, Math.min(calendar.days.length - 1, targetIndex));
@@ -1179,9 +1166,8 @@ export function ContributionHeat({
 					focusCellByIndex(calendar.days.length - 1, -1);
 					break;
 				case "Escape":
-					if (selectedIso !== null || pinnedLevel !== null) {
+					if (pinnedLevel !== null) {
 						event.preventDefault();
-						commitSelection(null);
 						setPinnedLevel(null);
 					}
 					break;
@@ -1189,13 +1175,7 @@ export function ContributionHeat({
 					break;
 			}
 		},
-		[
-			calendar.days.length,
-			commitSelection,
-			focusCellByIndex,
-			pinnedLevel,
-			selectedIso,
-		],
+		[calendar.days.length, focusCellByIndex, pinnedLevel],
 	);
 
 	// 5x5 local neighborhood rendered inside the optical loupe canvas.
@@ -1243,8 +1223,6 @@ export function ContributionHeat({
 
 	const readoutState: ContributionHeatReadoutState = {
 		activeDay,
-		selectedDay,
-		isPinned: Boolean(selectedDay && activeDay?.date === selectedDay.date),
 		filteredLevel: activeFilteredLevel,
 		summary: calendar.summary,
 	};
@@ -1253,6 +1231,26 @@ export function ContributionHeat({
 	const idleRangeText =
 		summaryLabel ??
 		formatCompactSpan(calendar.summary.startDate, calendar.summary.endDate);
+
+	const viewportMaskStyle: CSSProperties | undefined = useMemo(() => {
+		if (!scrollEdges.left && !scrollEdges.right) return undefined;
+		const leftStop = scrollEdges.left
+			? "transparent 0px, black 18px"
+			: "black 0px";
+		const rightStop = scrollEdges.right
+			? "black calc(100% - 18px), transparent 100%"
+			: "black 100%";
+		const gradient = `linear-gradient(to right, ${leftStop}, ${rightStop})`;
+		return {
+			maskImage: gradient,
+			WebkitMaskImage: gradient,
+		};
+	}, [scrollEdges.left, scrollEdges.right]);
+
+	const activeLevelDayCount =
+		activeFilteredLevel !== null
+			? calendar.levelCounts[activeFilteredLevel]
+			: null;
 
 	return (
 		<MotionConfig reducedMotion="user">
@@ -1266,7 +1264,7 @@ export function ContributionHeat({
 					"relative w-fit max-w-full select-none text-foreground [-webkit-tap-highlight-color:transparent]",
 					isCard &&
 						cn(
-							"rounded-2xl border border-border/80 bg-card/95 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-card/80 dark:shadow-[0_1px_2px_rgba(0,0,0,0.28)]",
+							"rounded-2xl border border-border/75 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.03),0_4px_16px_-6px_rgba(0,0,0,0.04)] dark:border-white/[0.08] dark:bg-card/90 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_8px_24px_-8px_rgba(0,0,0,0.45)]",
 							metrics.cardPadding,
 						),
 					className,
@@ -1278,7 +1276,7 @@ export function ContributionHeat({
 					<div
 						data-slot="contribution-heat-header"
 						className={cn(
-							"mb-3 flex min-h-6 flex-wrap items-center justify-between gap-x-3 gap-y-1.5",
+							"mb-3.5 flex min-h-6 items-center justify-between gap-3",
 							classNames?.header,
 						)}
 						style={{ width: contentWidth, maxWidth: "100%" }}
@@ -1300,17 +1298,17 @@ export function ContributionHeat({
 									<span
 										aria-hidden="true"
 										className={cn(
-											"inline-block size-2.5 shrink-0 rounded-[3px] ring-1 ring-inset transition-colors duration-150",
+											"inline-block size-2.5 shrink-0 rounded-[3px] ring-1 ring-inset transition-colors duration-150 ease-out",
 											palette.cells[activeDay.level],
 										)}
 									/>
-									<span className="leading-snug sm:truncate sm:leading-none">
-										<span className="font-semibold text-foreground tabular-nums">
+									<span className="truncate leading-none">
+										<span className="font-medium text-foreground tabular-nums tracking-[-0.015em]">
 											{formatCountWithUnit(activeDay.count, unit)}
 										</span>
 										<span
 											aria-hidden="true"
-											className="mx-1.5 text-muted-foreground/50"
+											className="mx-1.5 text-muted-foreground/40"
 										>
 											&middot;
 										</span>
@@ -1321,11 +1319,11 @@ export function ContributionHeat({
 											<>
 												<span
 													aria-hidden="true"
-													className="mx-1.5 text-muted-foreground/50"
+													className="mx-1.5 text-muted-foreground/40"
 												>
 													&middot;
 												</span>
-												<span className="text-foreground/80">
+												<span className="text-foreground/75">
 													{activeDay.label}
 												</span>
 											</>
@@ -1333,33 +1331,24 @@ export function ContributionHeat({
 									</span>
 								</>
 							) : (
-								<>
-									<span
-										aria-hidden="true"
-										className={cn(
-											"inline-block size-2 shrink-0 rounded-full",
-											palette.accentDot,
-										)}
-									/>
-									<span className="truncate leading-none">
-										<span className="font-semibold text-foreground tabular-nums">
-											{formatCountWithUnit(calendar.summary.total, unit)}
-										</span>
-										{idleRangeText && (
-											<>
-												<span
-													aria-hidden="true"
-													className="mx-1.5 text-muted-foreground/50"
-												>
-													&middot;
-												</span>
-												<span className="text-muted-foreground">
-													{idleRangeText}
-												</span>
-											</>
-										)}
+								<span className="truncate leading-none">
+									<span className="font-medium text-foreground tabular-nums tracking-[-0.015em]">
+										{formatCountWithUnit(calendar.summary.total, unit)}
 									</span>
-								</>
+									{idleRangeText && (
+										<>
+											<span
+												aria-hidden="true"
+												className="mx-1.5 text-muted-foreground/40"
+											>
+												&middot;
+											</span>
+											<span className="text-muted-foreground/80">
+												{idleRangeText}
+											</span>
+										</>
+									)}
+								</span>
 							)}
 						</div>
 
@@ -1375,7 +1364,7 @@ export function ContributionHeat({
 									data-slot="contribution-heat-filter-clear"
 									onClick={() => setPinnedLevel(null)}
 									className={cn(
-										"inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border/80 bg-muted/60 px-2.5 py-1 text-foreground/90 tabular-nums transition-[background-color,transform] duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 active:scale-[0.97] sm:min-h-0 sm:px-2 sm:py-0.5",
+										"inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-muted/50 px-2 text-foreground/90 tabular-nums transition-[background-color,border-color,transform] duration-150 ease-out hover:border-border hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-card active:scale-[0.97]",
 										palette.focusRing,
 									)}
 									aria-label={`Clear level ${pinnedLevel} filter`}
@@ -1387,37 +1376,15 @@ export function ContributionHeat({
 											palette.cells[pinnedLevel],
 										)}
 									/>
-									<span>
-										L{pinnedLevel} &middot; {calendar.levelCounts[pinnedLevel]}d
-									</span>
-									<span aria-hidden="true" className="text-muted-foreground">
-										&times;
-									</span>
-								</button>
-							) : selectedDay ? (
-								<button
-									type="button"
-									data-slot="contribution-heat-pin-clear"
-									onClick={() => {
-										commitSelection(null);
-										setHoveredIndex(null);
-										setLoupeVisible(false);
-									}}
-									className={cn(
-										"inline-flex min-h-8 items-center gap-1 rounded-full border border-border/80 bg-muted/60 px-2.5 py-1 text-foreground/90 transition-[background-color,transform] duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 active:scale-[0.97] sm:min-h-0 sm:px-2 sm:py-0.5",
-										palette.focusRing,
-									)}
-									aria-label="Unpin selected day"
-								>
-									<span>Pinned</span>
-									<span aria-hidden="true" className="text-muted-foreground">
+									<span>L{pinnedLevel}</span>
+									<span aria-hidden="true" className="text-muted-foreground/75">
 										&times;
 									</span>
 								</button>
 							) : !activeDay && calendar.summary.longestStreak > 0 ? (
 								<span
 									data-slot="contribution-heat-streak"
-									className="text-muted-foreground tabular-nums"
+									className="text-muted-foreground/75 tabular-nums"
 								>
 									{calendar.summary.longestStreak}d streak
 								</span>
@@ -1432,8 +1399,9 @@ export function ContributionHeat({
 						ref={viewportRef}
 						data-slot="contribution-heat-viewport"
 						onScroll={handleViewportScroll}
+						style={viewportMaskStyle}
 						className={cn(
-							"-mx-1 overflow-x-auto overscroll-x-contain px-1 py-1 [scrollbar-width:thin]",
+							"-mx-1 overflow-x-auto overscroll-x-contain px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
 							classNames?.gridViewport,
 						)}
 					>
@@ -1441,10 +1409,10 @@ export function ContributionHeat({
 							{showMonthLabels && (
 								<div
 									aria-hidden="true"
-									className="relative mb-1.5 h-4"
+									className="relative mb-1.5 h-3.5"
 									style={{
 										marginLeft: showWeekdayLabels
-											? metrics.weekdayWidth + 6
+											? metrics.weekdayWidth + 8
 											: 0,
 										width: gridWidth,
 									}}
@@ -1453,8 +1421,8 @@ export function ContributionHeat({
 										<span
 											key={`${month.weekIndex}-${month.label}`}
 											className={cn(
-												"absolute top-0 font-medium text-muted-foreground/85 leading-none",
-												metrics.monthText,
+												"absolute top-0 text-muted-foreground/65 leading-none",
+												metrics.axisText,
 											)}
 											style={{ left: month.weekIndex * step }}
 										>
@@ -1468,7 +1436,7 @@ export function ContributionHeat({
 								{showWeekdayLabels && (
 									<div
 										aria-hidden="true"
-										className="mr-1.5 flex shrink-0 flex-col"
+										className="mr-2 flex shrink-0 flex-col"
 										style={{
 											gap: metrics.gap,
 											width: metrics.weekdayWidth,
@@ -1478,8 +1446,8 @@ export function ContributionHeat({
 											<span
 												key={`wd-${rowIdx}`}
 												className={cn(
-													"flex items-center text-muted-foreground/75 leading-none",
-													metrics.monthText,
+													"flex items-center text-muted-foreground/55 leading-none",
+													metrics.axisText,
 												)}
 												style={{ height: metrics.cell }}
 											>
@@ -1499,8 +1467,8 @@ export function ContributionHeat({
 									onPointerLeave={handleGridPointerLeave}
 									onMouseLeave={handleGridPointerLeave}
 									onPointerDown={handleGridPointerDown}
-									onPointerUp={(e) => finishScrub(e, true)}
-									onPointerCancel={(e) => finishScrub(e, false)}
+									onPointerUp={(e) => finishScrub(e)}
+									onPointerCancel={(e) => finishScrub(e)}
 									className={cn(
 										"relative grid shrink-0 grid-flow-col grid-rows-7",
 										classNames?.grid,
@@ -1525,7 +1493,6 @@ export function ContributionHeat({
 											);
 										}
 
-										const isSelected = selectedIso === day.date;
 										const isActive =
 											hoveredIndex === idx || focusedIndex === idx;
 										const isDimmed =
@@ -1545,8 +1512,6 @@ export function ContributionHeat({
 												data-date={day.date}
 												data-level={day.level}
 												data-count={day.count}
-												data-selected={isSelected ? "true" : undefined}
-												aria-selected={isSelected}
 												aria-label={`${formatDayLabel(day)}: ${formatCountWithUnit(day.count, unit)}${day.label ? `, ${day.label}` : ""}`}
 												onClick={(e) => {
 													const isTouchLike =
@@ -1571,15 +1536,13 @@ export function ContributionHeat({
 												}}
 												onKeyDown={(e) => handleCellKeyDown(e, idx)}
 												className={cn(
-													"relative block cursor-pointer p-0 ring-1 ring-inset transition-opacity duration-150 ease-out focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+													"relative block cursor-pointer p-0 ring-1 ring-inset transition-opacity duration-150 ease-out focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-card",
 													palette.cells[day.level],
 													palette.focusRing,
-													isDimmed && "opacity-20",
-													isSelected &&
-														"z-[2] ring-[1.5px] ring-foreground/85 ring-offset-1 ring-offset-background",
+													isDimmed && "opacity-[0.18]",
 													isActive &&
 														!loupe &&
-														"z-[2] ring-[1.5px] ring-foreground/65",
+														"z-[2] ring-[1.5px] ring-foreground/65 ring-offset-1 ring-offset-card",
 													classNames?.cell,
 												)}
 												style={{
@@ -1604,11 +1567,19 @@ export function ContributionHeat({
 									aria-hidden="true"
 									data-slot="contribution-heat-loupe"
 									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{
-										duration: shouldReduceMotion ? 0.1 : 0.16,
-										ease: UI_EASE_OUT,
+									animate={{
+										opacity: 1,
+										transition: {
+											duration: shouldReduceMotion ? 0.1 : 0.14,
+											ease: UI_EASE_OUT,
+										},
+									}}
+									exit={{
+										opacity: 0,
+										transition: {
+											duration: shouldReduceMotion ? 0.08 : 0.11,
+											ease: UI_EASE_OUT,
+										},
 									}}
 									className="pointer-events-none absolute top-0 left-0 z-20 will-change-transform"
 									style={{
@@ -1618,15 +1589,26 @@ export function ContributionHeat({
 									}}
 								>
 									<motion.div
-										initial={shouldReduceMotion ? { scale: 1 } : { scale: 0.9 }}
-										animate={{ scale: 1 }}
-										exit={shouldReduceMotion ? { scale: 1 } : { scale: 0.92 }}
-										transition={{
-											duration: shouldReduceMotion ? 0.1 : 0.16,
-											ease: UI_EASE_OUT,
+										initial={
+											shouldReduceMotion ? { scale: 1 } : { scale: 0.92 }
+										}
+										animate={{
+											scale: 1,
+											transition: {
+												duration: shouldReduceMotion ? 0.1 : 0.14,
+												ease: UI_EASE_OUT,
+											},
 										}}
+										exit={
+											shouldReduceMotion
+												? { scale: 1 }
+												: {
+														scale: 0.94,
+														transition: { duration: 0.11, ease: UI_EASE_OUT },
+													}
+										}
 										className={cn(
-											"relative h-full w-full overflow-hidden rounded-full bg-background/95 shadow-[0_12px_28px_-6px_rgba(0,0,0,0.24),0_2px_6px_-1px_rgba(0,0,0,0.1)] ring-1 ring-zinc-950/15 dark:bg-zinc-950/95 dark:shadow-[0_14px_32px_-6px_rgba(0,0,0,0.72),0_2px_8px_-1px_rgba(0,0,0,0.45)] dark:ring-white/20 [@media(prefers-reduced-transparency:reduce)]:bg-background",
+											"relative h-full w-full overflow-hidden rounded-full bg-background/95 shadow-[0_10px_28px_-6px_rgba(0,0,0,0.20),0_2px_8px_-2px_rgba(0,0,0,0.09)] ring-1 ring-black/[0.12] dark:bg-zinc-950/95 dark:shadow-[0_14px_34px_-6px_rgba(0,0,0,0.78),0_2px_8px_-1px_rgba(0,0,0,0.48)] dark:ring-white/[0.18] [@media(prefers-reduced-transparency:reduce)]:bg-background",
 											classNames?.loupe,
 										)}
 									>
@@ -1651,10 +1633,10 @@ export function ContributionHeat({
 														className={cn(
 															"absolute flex items-center justify-center ring-1 ring-inset transition-opacity duration-150",
 															palette.cells[patchDay.level],
-															isDimmed && "opacity-25",
+															isDimmed && "opacity-20",
 															isFocal &&
 																cn(
-																	"z-10 shadow-[0_1px_3px_rgba(0,0,0,0.18)] ring-[1.5px]",
+																	"z-10 shadow-[0_1px_4px_rgba(0,0,0,0.16)] ring-[1.5px]",
 																	palette.focalRing,
 																),
 														)}
@@ -1674,7 +1656,7 @@ export function ContributionHeat({
 														{isFocal && (
 															<span
 																className={cn(
-																	"font-semibold tabular-nums leading-none tracking-tight",
+																	"font-semibold tabular-nums leading-none tracking-[-0.02em]",
 																	size === "sm"
 																		? "text-[9px]"
 																		: size === "lg"
@@ -1691,8 +1673,8 @@ export function ContributionHeat({
 											})}
 										</motion.div>
 
-										{/* Subtle convex optical glass highlight */}
-										<div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_22%,rgba(255,255,255,0.42),transparent_56%)] ring-1 ring-white/45 ring-inset dark:bg-[radial-gradient(circle_at_30%_22%,rgba(255,255,255,0.12),transparent_56%)] dark:ring-white/10 [@media(prefers-reduced-transparency:reduce)]:hidden" />
+										{/* Subtle optical glass rim vignette and top-left specular catch */}
+										<div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_22%,rgba(255,255,255,0.34),transparent_52%),radial-gradient(circle_at_50%_50%,transparent_64%,rgba(0,0,0,0.06)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:bg-[radial-gradient(circle_at_30%_22%,rgba(255,255,255,0.10),transparent_52%),radial-gradient(circle_at_50%_50%,transparent_64%,rgba(0,0,0,0.34)_100%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] [@media(prefers-reduced-transparency:reduce)]:hidden" />
 									</motion.div>
 								</motion.div>
 							)}
@@ -1704,15 +1686,32 @@ export function ContributionHeat({
 					<div
 						data-slot="contribution-heat-footer"
 						className={cn(
-							"mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-muted-foreground",
+							"mt-3.5 flex items-center justify-between gap-3 text-muted-foreground/75",
 							metrics.metaText,
 							classNames?.footer,
 						)}
 						style={{ width: contentWidth, maxWidth: "100%" }}
 					>
-						<span className="tabular-nums">
-							{calendar.summary.activeDays} of {calendar.summary.totalDays}{" "}
-							active days
+						<span className="truncate tabular-nums">
+							{activeFilteredLevel !== null && activeLevelDayCount !== null ? (
+								<>
+									<span className="text-foreground/85">
+										Level {activeFilteredLevel}
+									</span>
+									<span
+										aria-hidden="true"
+										className="mx-1.5 text-muted-foreground/40"
+									>
+										&middot;
+									</span>
+									<span>
+										{activeLevelDayCount}{" "}
+										{activeLevelDayCount === 1 ? "day" : "days"}
+									</span>
+								</>
+							) : (
+								<>{calendar.summary.activeDays} active days</>
+							)}
 						</span>
 
 						<div
@@ -1720,13 +1719,13 @@ export function ContributionHeat({
 							role="group"
 							aria-label="Filter by intensity level"
 							className={cn(
-								"inline-flex items-center gap-1.5",
+								"inline-flex shrink-0 items-center gap-1.5",
 								classNames?.legend,
 							)}
 							onMouseLeave={() => setHoveredLevel(null)}
 						>
-							<span className="text-[11px] text-muted-foreground/80">Less</span>
-							<div className="inline-flex items-center gap-0.5 sm:gap-1">
+							<span className="text-[11px] text-muted-foreground/65">Less</span>
+							<div className="inline-flex items-center gap-0 sm:gap-0.5">
 								{LEVELS.map((level) => {
 									const isLevelPinned = pinnedLevel === level;
 									const isLevelHovered = hoveredLevel === level;
@@ -1757,7 +1756,7 @@ export function ContributionHeat({
 												)
 											}
 											className={cn(
-												"inline-flex size-7 cursor-pointer items-center justify-center rounded-md p-0 transition-transform duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-background active:scale-95 sm:size-auto sm:p-0.5",
+												"inline-flex h-7 w-4.5 cursor-pointer items-center justify-center rounded-sm p-0 transition-transform duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-card active:scale-95 sm:size-auto sm:p-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-[1.16]",
 												palette.focusRing,
 											)}
 										>
@@ -1770,7 +1769,7 @@ export function ContributionHeat({
 														"ring-[1.5px] ring-foreground/80",
 													activeFilteredLevel !== null &&
 														activeFilteredLevel !== level &&
-														"opacity-35",
+														"opacity-30",
 												)}
 												style={{
 													width: Math.max(10, metrics.cell - 1),
@@ -1782,7 +1781,7 @@ export function ContributionHeat({
 									);
 								})}
 							</div>
-							<span className="text-[11px] text-muted-foreground/80">More</span>
+							<span className="text-[11px] text-muted-foreground/65">More</span>
 						</div>
 					</div>
 				)}

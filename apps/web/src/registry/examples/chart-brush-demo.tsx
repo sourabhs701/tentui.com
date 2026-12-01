@@ -1,7 +1,7 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
-
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 import {
 	ChartBrush,
 	type ChartBrushRange,
@@ -33,14 +33,16 @@ const latency = Array.from({ length: 48 }, (_, hour) => {
 	};
 });
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-	return (
-		<section className="flex w-full min-w-0 flex-col gap-3">
-			<p className="font-medium text-muted-foreground text-xs">{title}</p>
-			{children}
-		</section>
-	);
-}
+const LAST_SIGNUP = signups.length - 1;
+const PRESETS: { label: string; range: ChartBrushRange }[] = [
+	{ label: "7D", range: { start: LAST_SIGNUP - 6, end: LAST_SIGNUP } },
+	{ label: "14D", range: { start: LAST_SIGNUP - 13, end: LAST_SIGNUP } },
+	{ label: "30D", range: { start: LAST_SIGNUP - 29, end: LAST_SIGNUP } },
+	{ label: "All", range: { start: 0, end: LAST_SIGNUP } },
+];
+
+const cardClass =
+	"w-full min-w-0 rounded-2xl border border-border/70 bg-background p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-5 dark:border-border/80 dark:shadow-none";
 
 function ControlledBrush() {
 	const [range, setRange] = useState<ChartBrushRange>({ start: 42, end: 55 });
@@ -49,7 +51,7 @@ function ControlledBrush() {
 	const total = days.reduce((sum, day) => sum + day.value, 0);
 
 	return (
-		<div className="flex min-w-0 flex-col gap-2">
+		<section className={cardClass}>
 			<ChartBrush
 				label="Signups"
 				data={signups}
@@ -59,23 +61,61 @@ function ControlledBrush() {
 				minSpan={6}
 				dateFormat={utcDay}
 			/>
-			<p className="min-h-4 text-muted-foreground text-xs tabular-nums leading-relaxed">
-				{total.toLocaleString("en-US")} signups from{" "}
-				{formatDay.format(signups[range.start].date)} to{" "}
-				{formatDay.format(signups[range.end].date)}
-				{committed ? ` · saved ${committed.start}–${committed.end}` : ""}
-			</p>
-		</div>
+			<div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-border/60 border-t pt-3">
+				<p className="text-muted-foreground text-xs tabular-nums">
+					<span className="font-medium text-foreground">
+						{total.toLocaleString("en-US")}
+					</span>{" "}
+					total
+					<span className="px-1.5 text-muted-foreground/45">·</span>
+					{formatDay.format(signups[range.start].date)} –{" "}
+					{formatDay.format(signups[range.end].date)}
+					{committed &&
+					committed.start === range.start &&
+					committed.end === range.end ? (
+						<span className="ml-1.5 inline-block size-1.5 rounded-full bg-emerald-500 align-middle" />
+					) : null}
+				</p>
+				<div
+					role="group"
+					aria-label="Range presets"
+					className="inline-flex items-center gap-0.5 rounded-lg bg-muted/70 p-0.5 dark:bg-muted/50"
+				>
+					{PRESETS.map((preset) => {
+						const active =
+							range.start === preset.range.start &&
+							range.end === preset.range.end;
+						return (
+							<button
+								key={preset.label}
+								type="button"
+								aria-pressed={active}
+								onClick={() => {
+									setRange(preset.range);
+									setCommitted(preset.range);
+								}}
+								className={cn(
+									"h-6 rounded-md px-2 font-medium text-[11px] tabular-nums transition-[background-color,color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+									active
+										? "bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:bg-card dark:shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+										: "text-muted-foreground hover:text-foreground",
+								)}
+							>
+								{preset.label}
+							</button>
+						);
+					})}
+				</div>
+			</div>
+		</section>
 	);
 }
 
 function ChartBrushDemo() {
 	return (
-		<div className="flex w-full max-w-md flex-col gap-8 px-2 py-3 sm:gap-10 sm:px-3 sm:py-4">
-			<Section title="Controlled, at least a week selected">
-				<ControlledBrush />
-			</Section>
-			<Section title="Line, where down is good">
+		<div className="flex w-full max-w-[460px] flex-col gap-5 px-1 py-2 sm:px-2 sm:py-3">
+			<ControlledBrush />
+			<section className={cardClass}>
 				<ChartBrush
 					label="p95 latency"
 					data={latency}
@@ -95,7 +135,13 @@ function ChartBrushDemo() {
 					}}
 					height={140}
 				/>
-			</Section>
+				<div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-border/60 border-t pt-3 text-[11px] text-muted-foreground">
+					<span>Line variant · lower is better</span>
+					<span className="text-muted-foreground/75">
+						Double-click to reset
+					</span>
+				</div>
+			</section>
 		</div>
 	);
 }

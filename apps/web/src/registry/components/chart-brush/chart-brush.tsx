@@ -27,17 +27,23 @@ import {
 import { useWebHaptics } from "web-haptics/react";
 import { cn } from "@/lib/utils";
 
-/** Taps, keys, resets, and controlled changes glide on this spring. */
+/** Taps, keys, resets, and controlled changes glide on this critically damped spring. */
 const softSpring = {
 	type: "spring",
-	bounce: 0.15,
-	visualDuration: 0.35,
+	bounce: 0,
+	visualDuration: 0.3,
 } as const;
 /** Follows the pointer from point to point while dragging. */
-const dragSpring = { type: "spring", bounce: 0, visualDuration: 0.12 } as const;
+const dragSpring = { type: "spring", bounce: 0, visualDuration: 0.1 } as const;
+/** Crisp rotation spring for the directional arrow. */
+const arrowSpring = {
+	type: "spring",
+	bounce: 0,
+	visualDuration: 0.24,
+} as const;
 const digitTiming = {
-	duration: 450,
-	easing: "cubic-bezier(.2,.8,.2,1)",
+	duration: 350,
+	easing: "cubic-bezier(0.23, 1, 0.32, 1)",
 } as const;
 
 /** Minimum ms between ticks, so a fast drag never buzzes. */
@@ -231,7 +237,7 @@ function buildGeometry(
 	}
 	const top = PLOT_INSET_TOP;
 	const bottom = height - PLOT_INSET_BOTTOM;
-	const baseline = height - BASELINE_OFFSET;
+	const baseline = Math.round(height - BASELINE_OFFSET) + 0.5;
 	const ys = points.map(
 		(point) => bottom - ((point.value - low) / (high - low)) * (bottom - top),
 	);
@@ -288,7 +294,7 @@ function buildGeometry(
 		line,
 		area,
 		baseline,
-		grid: [0, 0.5, 1].map((f) => top + f * (bottom - top)),
+		grid: [0, 0.5, 1].map((f) => Math.round(top + f * (bottom - top)) + 0.5),
 		pointAt,
 		indexAt,
 	};
@@ -381,6 +387,7 @@ export function ChartBrush({
 		minSpan,
 	);
 	const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+	const [hoverMode, setHoverMode] = useState<Mode | null>(null);
 	const [announcement, setAnnouncement] = useState("");
 
 	const shouldReduceMotion = useReducedMotion() ?? false;
@@ -812,6 +819,7 @@ export function ChartBrush({
 		drag.active = true;
 		setDragMode(drag.mode);
 		setHoverIndex(null);
+		setHoverMode(null);
 		focusEdge(drag.mode);
 		if (plotRef.current) {
 			plotRef.current.style.cursor = cursorFor(drag.mode, true);
@@ -864,6 +872,7 @@ export function ChartBrush({
 			const x = localX(event.clientX);
 			const mode = modeAt(x);
 			event.currentTarget.style.cursor = cursorFor(mode, false);
+			setHoverMode(mode);
 			// The crosshair steps aside over a handle, which already marks its point.
 			setHoverIndex(
 				mode === "start" || mode === "end" || mode === "either"
@@ -1039,6 +1048,7 @@ export function ChartBrush({
 		dragRef.current = null;
 		setDragMode(null);
 		setHoverIndex(null);
+		setHoverMode(null);
 	}, [inactive]);
 
 	const from = points[range.start];
@@ -1049,6 +1059,9 @@ export function ChartBrush({
 	const hovered = hoverIndex !== null ? points[hoverIndex] : undefined;
 	const hoverPoint =
 		hoverIndex !== null && geometry ? geometry.pointAt(hoverIndex) : null;
+	const startHovered = !dragMode && hoverMode === "start";
+	const endHovered = !dragMode && hoverMode === "end";
+	const windowHovered = !dragMode && hoverMode === "pan";
 	const animated = !shouldReduceMotion;
 
 	const sliderClass =
@@ -1064,20 +1077,20 @@ export function ChartBrush({
 			data-state={dragMode ? "dragging" : "idle"}
 			data-disabled={inactive || undefined}
 			className={cn(
-				"@container/chart-brush group/chart-brush flex w-full min-w-0 select-none flex-col gap-3 text-sm [-webkit-tap-highlight-color:transparent] data-disabled:cursor-not-allowed",
+				"@container/chart-brush group/chart-brush flex w-full min-w-0 select-none flex-col gap-3.5 text-sm [-webkit-tap-highlight-color:transparent] data-disabled:cursor-not-allowed",
 				className,
 			)}
 			{...props}
 		>
 			<div
 				data-slot="chart-brush-header"
-				className="flex min-w-0 flex-col gap-1 tabular-nums"
+				className="flex min-w-0 flex-col gap-1.5 tabular-nums"
 			>
 				<div className="flex min-w-0 items-baseline gap-4">
 					<span
 						id={labelId}
 						className={cn(
-							"min-w-0 truncate font-medium text-muted-foreground",
+							"min-w-0 truncate font-medium text-[13px] text-muted-foreground tracking-[-0.005em]",
 							hideLabel && "sr-only",
 						)}
 					>
@@ -1086,7 +1099,10 @@ export function ChartBrush({
 					<span
 						aria-hidden
 						data-slot="chart-brush-span"
-						className="ml-auto shrink-0 text-muted-foreground text-xs"
+						className={cn(
+							"ml-auto shrink-0 text-xs tracking-[-0.005em] transition-colors duration-150 motion-reduce:transition-none",
+							hovered ? "text-foreground/80" : "text-muted-foreground/85",
+						)}
 					>
 						{hovered
 							? formatLongDate.format(hovered.date)
@@ -1096,11 +1112,11 @@ export function ChartBrush({
 					</span>
 				</div>
 				{/* Stacks cleanly left-aligned below 340px container width; shares baseline on wider views. */}
-				<div className="flex min-w-0 @[340px]/chart-brush:flex-row flex-col @[340px]/chart-brush:items-baseline @[340px]/chart-brush:justify-between gap-1 @[340px]/chart-brush:gap-x-4">
+				<div className="flex min-w-0 @[340px]/chart-brush:flex-row flex-col @[340px]/chart-brush:items-baseline @[340px]/chart-brush:justify-between gap-1.5 @[340px]/chart-brush:gap-x-4">
 					<div aria-hidden className="flex min-w-0 items-center gap-x-2">
 						<span
 							data-slot="chart-brush-change"
-							className="font-semibold @[340px]/chart-brush:text-2xl text-foreground text-xl tabular-nums leading-none tracking-tight"
+							className="font-semibold @[340px]/chart-brush:text-[26px] text-[22px] text-foreground tabular-nums leading-none tracking-[-0.03em]"
 						>
 							{count >= 2 ? (
 								<NumberFlow
@@ -1122,17 +1138,17 @@ export function ChartBrush({
 								data-slot="chart-brush-delta"
 								data-tone={tone}
 								className={cn(
-									"inline-flex h-5 shrink-0 items-center gap-0.5 rounded-full px-1.5 font-medium text-xs tabular-nums transition-colors duration-200 motion-reduce:transition-none",
-									"data-[tone=flat]:bg-muted data-[tone=flat]:text-muted-foreground",
-									"data-[tone=good]:bg-emerald-500/12 data-[tone=good]:text-emerald-700 dark:data-[tone=good]:text-emerald-400",
-									"data-[tone=bad]:bg-rose-500/12 data-[tone=bad]:text-rose-700 dark:data-[tone=bad]:text-rose-400",
+									"inline-flex h-[22px] shrink-0 items-center gap-0.5 rounded-full px-2 font-medium text-[11px] tabular-nums tracking-[-0.005em] ring-1 ring-inset transition-[background-color,color,box-shadow] duration-200 motion-reduce:transition-none",
+									"data-[tone=flat]:bg-muted/80 data-[tone=flat]:text-muted-foreground data-[tone=flat]:ring-border/60",
+									"data-[tone=good]:bg-emerald-500/[0.09] data-[tone=good]:text-emerald-700 data-[tone=good]:ring-emerald-500/12 dark:data-[tone=good]:bg-emerald-500/[0.12] dark:data-[tone=good]:text-emerald-400 dark:data-[tone=good]:ring-emerald-400/14",
+									"data-[tone=bad]:bg-rose-500/[0.09] data-[tone=bad]:text-rose-700 data-[tone=bad]:ring-rose-500/12 dark:data-[tone=bad]:bg-rose-500/[0.12] dark:data-[tone=bad]:text-rose-400 dark:data-[tone=bad]:ring-rose-400/14",
 								)}
 							>
 								<motion.span
 									className="flex [&_svg]:size-3"
 									initial={false}
 									animate={{ rotate: change > 0 ? 0 : change < 0 ? 90 : 45 }}
-									transition={animated ? softSpring : { duration: 0 }}
+									transition={animated ? arrowSpring : { duration: 0 }}
 								>
 									<ArrowUpRight strokeWidth={2.5} />
 								</motion.span>
@@ -1155,17 +1171,19 @@ export function ChartBrush({
 					<span
 						aria-hidden
 						data-slot="chart-brush-readout"
-						className="@[340px]/chart-brush:ml-auto text-left @[340px]/chart-brush:text-right text-muted-foreground text-xs"
+						className="@[340px]/chart-brush:ml-auto text-left @[340px]/chart-brush:text-right text-muted-foreground/85 text-xs tabular-nums"
 					>
 						{hovered ? (
-							<span className="text-foreground">
+							<span className="font-medium text-foreground">
 								{formatValue(hovered.value)}
 							</span>
 						) : from && to && count >= 2 ? (
 							<>
 								{formatValue(from.value)}
-								<span className="px-1 text-muted-foreground/60">→</span>
-								<span className="text-foreground">{formatValue(to.value)}</span>
+								<span className="px-1.5 text-muted-foreground/45">→</span>
+								<span className="font-medium text-foreground">
+									{formatValue(to.value)}
+								</span>
 							</>
 						) : null}
 					</span>
@@ -1185,7 +1203,10 @@ export function ChartBrush({
 							handlePointerUp(event);
 						}
 					}}
-					onPointerLeave={() => setHoverIndex(null)}
+					onPointerLeave={() => {
+						setHoverIndex(null);
+						setHoverMode(null);
+					}}
 					onDoubleClick={reset}
 					onContextMenu={(event) => {
 						if (dragRef.current) event.preventDefault();
@@ -1208,8 +1229,9 @@ export function ChartBrush({
 										x2={geometry.width}
 										y1={y}
 										y2={y}
-										className="stroke-foreground/[0.07]"
-										strokeDasharray="2 4"
+										className="stroke-foreground/[0.055] dark:stroke-foreground/[0.065]"
+										strokeWidth={1}
+										strokeDasharray="1.5 3.5"
 									/>
 								))}
 								<line
@@ -1217,12 +1239,13 @@ export function ChartBrush({
 									x2={geometry.width}
 									y1={geometry.baseline}
 									y2={geometry.baseline}
-									className="stroke-foreground/10"
+									className="stroke-foreground/[0.09] dark:stroke-foreground/[0.12]"
+									strokeWidth={1}
 								/>
 								<path
 									d={geometry.line}
 									fill="none"
-									className="stroke-foreground/25"
+									className="stroke-foreground/[0.17] dark:stroke-foreground/[0.2]"
 									strokeWidth={1.5}
 									strokeLinecap="round"
 									strokeLinejoin="round"
@@ -1233,6 +1256,7 @@ export function ChartBrush({
 								edge="start"
 								handleRef={startRef}
 								active={dragMode === "start"}
+								hovered={startHovered}
 								className={sliderClass}
 								inactive={inactive}
 								valueMax={range.end - minSpan}
@@ -1259,11 +1283,13 @@ export function ChartBrush({
 								aria-orientation="horizontal"
 								aria-disabled={inactive || undefined}
 								data-slot="chart-brush-window"
+								data-hovered={windowHovered || undefined}
+								data-active={dragMode === "pan" || undefined}
 								onKeyDown={handleKeyDown("window")}
 								style={{ height: geometry.baseline }}
 								className={cn(
 									sliderClass,
-									"z-[1] bg-foreground/[0.04] in-data-[modality=keyboard]:focus-visible:bg-foreground/[0.06] in-data-[modality=keyboard]:focus-visible:ring-2 in-data-[modality=keyboard]:focus-visible:ring-ring/50 in-data-[modality=keyboard]:focus-visible:ring-inset dark:bg-foreground/[0.065]",
+									"z-[1] bg-gradient-to-b from-transparent via-foreground/[0.02] to-foreground/[0.042] transition-opacity duration-150 in-data-[modality=keyboard]:focus-visible:ring-2 in-data-[modality=keyboard]:focus-visible:ring-ring/60 in-data-[modality=keyboard]:focus-visible:ring-inset data-active:via-foreground/[0.038] data-hovered:via-foreground/[0.03] data-active:to-foreground/[0.068] data-hovered:to-foreground/[0.056] motion-reduce:transition-none dark:from-transparent dark:via-foreground/[0.026] dark:to-foreground/[0.052] dark:data-active:via-foreground/[0.048] dark:data-hovered:via-foreground/[0.038] dark:data-active:to-foreground/[0.082] dark:data-hovered:to-foreground/[0.068]",
 								)}
 							/>
 
@@ -1283,7 +1309,12 @@ export function ChartBrush({
 											<stop
 												offset="0%"
 												stopColor="currentColor"
-												stopOpacity={0.16}
+												stopOpacity={0.13}
+											/>
+											<stop
+												offset="58%"
+												stopColor="currentColor"
+												stopOpacity={0.035}
 											/>
 											<stop
 												offset="100%"
@@ -1295,11 +1326,20 @@ export function ChartBrush({
 									{variant === "area" ? (
 										<path d={geometry.area} fill={`url(#${gradientId})`} />
 									) : null}
+									<line
+										x1={0}
+										x2={geometry.width}
+										y1={geometry.baseline}
+										y2={geometry.baseline}
+										stroke="currentColor"
+										strokeOpacity={0.32}
+										strokeWidth={1.5}
+									/>
 									<path
 										d={geometry.line}
 										fill="none"
 										stroke="currentColor"
-										strokeWidth={2}
+										strokeWidth={1.85}
 										strokeLinecap="round"
 										strokeLinejoin="round"
 									/>
@@ -1313,14 +1353,14 @@ export function ChartBrush({
 									className="pointer-events-none absolute inset-0 z-[3]"
 								>
 									<span
-										className="absolute top-0 left-0 w-px bg-foreground/15"
+										className="absolute top-0 left-0 w-px bg-foreground/20 [mask-image:linear-gradient(to_bottom,transparent,black_18%,black)]"
 										style={{
 											height: geometry.baseline,
 											transform: `translateX(${hoverPoint.x - 0.5}px)`,
 										}}
 									/>
 									<span
-										className="absolute top-0 left-0 size-2 rounded-full bg-foreground ring-2 ring-background"
+										className="absolute top-0 left-0 size-2 rounded-full bg-background shadow-xs ring-2 ring-foreground"
 										style={{
 											transform: `translate(${hoverPoint.x - 4}px, ${hoverPoint.y - 4}px)`,
 										}}
@@ -1332,6 +1372,7 @@ export function ChartBrush({
 								edge="end"
 								handleRef={endRef}
 								active={dragMode === "end"}
+								hovered={endHovered}
 								className={sliderClass}
 								inactive={inactive}
 								valueMin={range.start + minSpan}
@@ -1346,11 +1387,19 @@ export function ChartBrush({
 								height={height}
 								gripY={geometry.baseline}
 							/>
-							<Dot dotRef={startDotRef} active={dragMode === "start"} />
-							<Dot dotRef={endDotRef} active={dragMode === "end"} />
+							<Dot
+								dotRef={startDotRef}
+								active={dragMode === "start"}
+								hovered={startHovered}
+							/>
+							<Dot
+								dotRef={endDotRef}
+								active={dragMode === "end"}
+								hovered={endHovered}
+							/>
 						</>
 					) : count < 2 ? (
-						<div className="absolute inset-0 flex items-center justify-center rounded-lg border border-dashed text-muted-foreground text-xs">
+						<div className="absolute inset-0 flex items-center justify-center rounded-xl border border-border/70 border-dashed text-muted-foreground text-xs">
 							Not enough data
 						</div>
 					) : null}
@@ -1359,12 +1408,18 @@ export function ChartBrush({
 				<div
 					aria-hidden
 					data-slot="chart-brush-chips"
-					className="relative h-5 w-full overflow-hidden @[340px]/chart-brush:text-[11px] text-muted-foreground text-xs tabular-nums leading-5"
+					className="relative h-5 w-full overflow-hidden @[340px]/chart-brush:text-[11px] text-muted-foreground/85 text-xs tabular-nums leading-5"
 				>
 					{from && to && geometry ? (
 						<>
-							<Chip chipRef={startChipRef} active={dragMode === "start"} />
-							<Chip chipRef={endChipRef} active={dragMode === "end"} />
+							<Chip
+								chipRef={startChipRef}
+								active={dragMode === "start" || startHovered}
+							/>
+							<Chip
+								chipRef={endChipRef}
+								active={dragMode === "end" || endHovered}
+							/>
 							<Chip chipRef={mergedChipRef} active={dragMode !== null} />
 						</>
 					) : null}
@@ -1382,6 +1437,7 @@ function Handle({
 	edge,
 	handleRef,
 	active,
+	hovered,
 	className,
 	inactive,
 	valueMin = 0,
@@ -1395,6 +1451,7 @@ function Handle({
 	edge: "start" | "end";
 	handleRef: Ref<HTMLDivElement>;
 	active: boolean;
+	hovered: boolean;
 	className: string;
 	inactive: boolean;
 	valueMin?: number;
@@ -1421,6 +1478,7 @@ function Handle({
 			aria-disabled={inactive || undefined}
 			data-slot={`chart-brush-${edge}`}
 			data-active={active || undefined}
+			data-hovered={hovered || undefined}
 			onKeyDown={onKeyDown}
 			className={cn("group/handle z-[4] w-0", className)}
 			style={{ height }}
@@ -1433,15 +1491,23 @@ function Handle({
 			<span
 				aria-hidden
 				style={{ height: gripY }}
-				className="pointer-events-none absolute top-0 -left-[0.5px] w-px bg-foreground/35 transition-colors duration-150 group-data-active/handle:bg-foreground/70 motion-reduce:transition-none"
+				className="pointer-events-none absolute top-0 -left-[0.5px] w-px bg-foreground/28 transition-colors duration-150 [mask-image:linear-gradient(to_bottom,transparent,black_22%,black)] group-data-active/handle:bg-foreground/75 group-data-hovered/handle:bg-foreground/50 motion-reduce:transition-none"
 			/>
 			<span
 				aria-hidden
 				data-slot="chart-brush-grip"
 				style={{ top: gripY }}
-				className="pointer-events-none absolute -left-[6px] flex h-7 w-3 items-center justify-center gap-px rounded-full bg-background shadow-sm ring-1 ring-foreground/20 transition-[scale,box-shadow] duration-200 ease-out [translate:var(--grip-shift,0px)_-50%] in-data-[modality=keyboard]:group-focus-visible/handle:ring-2 in-data-[modality=keyboard]:group-focus-visible/handle:ring-ring in-data-[modality=keyboard]:group-has-[[data-slot=chart-brush-window]:focus-visible]/chart-brush:ring-2 in-data-[modality=keyboard]:group-has-[[data-slot=chart-brush-window]:focus-visible]/chart-brush:ring-ring group-data-active/handle:scale-[1.14] group-data-active/handle:ring-foreground/45 motion-reduce:transition-none motion-reduce:group-data-active/handle:scale-100 sm:-left-[5px] sm:h-6 sm:w-2.5 dark:bg-muted dark:ring-foreground/30"
+				className={cn(
+					"pointer-events-none absolute -left-[5.5px] flex h-6 w-[11px] items-center justify-center rounded-full bg-background [translate:var(--grip-shift,0px)_-50%] sm:-left-[5px] sm:h-[22px] sm:w-[10px]",
+					"shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_1px_color-mix(in_oklab,var(--foreground)_16%,transparent)]",
+					"dark:bg-card dark:shadow-[0_2px_5px_rgba(0,0,0,0.5),0_0_0_1px_color-mix(in_oklab,var(--foreground)_22%,transparent),inset_0_0.5px_0_rgba(255,255,255,0.14)]",
+					"transition-[scale,box-shadow,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+					"group-data-hovered/handle:scale-[1.05] group-data-hovered/handle:shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_1px_color-mix(in_oklab,var(--foreground)_30%,transparent)] dark:group-data-hovered/handle:shadow-[0_2px_6px_rgba(0,0,0,0.55),0_0_0_1px_color-mix(in_oklab,var(--foreground)_36%,transparent),inset_0_0.5px_0_rgba(255,255,255,0.18)]",
+					"group-data-active/handle:scale-[1.12] group-data-active/handle:shadow-[0_2px_6px_rgba(0,0,0,0.14),0_0_0_1px_color-mix(in_oklab,var(--foreground)_48%,transparent)] motion-reduce:group-data-active/handle:scale-100 motion-reduce:group-data-hovered/handle:scale-100 dark:group-data-active/handle:shadow-[0_3px_8px_rgba(0,0,0,0.6),0_0_0_1px_color-mix(in_oklab,var(--foreground)_55%,transparent),inset_0_0.5px_0_rgba(255,255,255,0.2)]",
+					"in-data-[modality=keyboard]:group-focus-visible/handle:ring-2 in-data-[modality=keyboard]:group-focus-visible/handle:ring-ring in-data-[modality=keyboard]:group-has-[[data-slot=chart-brush-window]:focus-visible]/chart-brush:ring-2 in-data-[modality=keyboard]:group-has-[[data-slot=chart-brush-window]:focus-visible]/chart-brush:ring-ring",
+				)}
 			>
-				<span className="h-3 w-px rounded-full bg-foreground/40 sm:h-2.5" />
+				<span className="h-2.5 w-[1.5px] rounded-full bg-foreground/35 transition-colors duration-150 group-data-active/handle:bg-foreground/90 group-data-hovered/handle:bg-foreground/65 motion-reduce:transition-none" />
 			</span>
 		</div>
 	);
@@ -1450,9 +1516,11 @@ function Handle({
 function Dot({
 	dotRef,
 	active,
+	hovered,
 }: {
 	dotRef: Ref<HTMLSpanElement>;
 	active: boolean;
+	hovered: boolean;
 }) {
 	return (
 		<span
@@ -1462,9 +1530,10 @@ function Dot({
 		>
 			<span
 				className={cn(
-					"absolute -top-1 -left-1 size-2 rounded-full bg-foreground ring-2 ring-background transition-[transform,box-shadow] duration-200 ease-out motion-reduce:transition-none",
+					"absolute top-0 left-0 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12)] ring-2 ring-background transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+					hovered && !active && "scale-[1.15] motion-reduce:scale-100",
 					active &&
-						"scale-125 shadow-[0_0_0_5px_color-mix(in_oklab,currentColor_14%,transparent)] motion-reduce:scale-100",
+						"scale-[1.28] shadow-[0_0_0_5px_color-mix(in_oklab,currentColor_14%,transparent)] motion-reduce:scale-100",
 				)}
 			/>
 		</span>
@@ -1484,8 +1553,8 @@ function Chip({
 			ref={chipRef}
 			data-shown="false"
 			className={cn(
-				"absolute top-0 left-0 max-w-full truncate whitespace-nowrap px-1 opacity-0 transition-colors duration-150 data-[shown=true]:opacity-100 motion-reduce:transition-none",
-				active && "font-medium text-foreground",
+				"absolute top-0 left-0 max-w-full truncate whitespace-nowrap px-1 font-medium opacity-0 transition-[color,opacity] duration-150 ease-out data-[shown=true]:opacity-100 motion-reduce:transition-none",
+				active && "text-foreground",
 			)}
 		/>
 	);

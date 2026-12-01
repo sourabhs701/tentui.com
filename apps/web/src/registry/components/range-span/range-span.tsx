@@ -28,15 +28,15 @@ import { cn } from "@/lib/utils";
 /** Shared spring for elastic release, track thickening, and jump transitions. */
 const softSpring = {
 	type: "spring",
-	bounce: 0.18,
-	visualDuration: 0.32,
+	bounce: 0.15,
+	visualDuration: 0.3,
 } as const;
 
 /** Critically damped micro-spring for coarse steps and magnetic mark detents. */
 const dragSpring = {
 	type: "spring",
 	bounce: 0,
-	visualDuration: 0.1,
+	visualDuration: 0.09,
 } as const;
 
 const digitTiming = {
@@ -70,30 +70,30 @@ const LABEL_UNMERGE_GAP_PX = 12;
 const sizes = {
 	sm: {
 		thin: 4,
-		thick: 7,
-		thumb: 14,
-		dot: 4,
+		thick: 6,
+		thumb: 15,
 		text: "text-xs",
-		pill: "h-5 px-1.5 text-[11px] leading-none",
-		pillRow: "h-6 mb-1.5",
+		pill: "h-5 px-2 text-[11px] leading-none",
+		pillRow: "h-[22px] mb-2",
+		autoPillRow: "h-[22px] mb-2",
 	},
 	md: {
-		thin: 6,
-		thick: 10,
+		thin: 5,
+		thick: 8,
 		thumb: 18,
-		dot: 5,
 		text: "text-sm",
-		pill: "h-6 px-2 text-xs leading-none",
-		pillRow: "h-7 mb-2",
+		pill: "h-6 px-2.5 text-xs leading-none",
+		pillRow: "h-[26px] mb-2",
+		autoPillRow: "h-[26px] mb-2",
 	},
 	lg: {
-		thin: 8,
-		thick: 12,
-		thumb: 22,
-		dot: 6,
+		thin: 6,
+		thick: 10,
+		thumb: 21,
 		text: "text-base",
-		pill: "h-7 px-2.5 text-xs leading-none",
-		pillRow: "h-8 mb-2",
+		pill: "h-7 px-3 text-xs leading-none",
+		pillRow: "h-[30px] mb-2.5",
+		autoPillRow: "h-[30px] mb-2.5",
 	},
 } as const;
 
@@ -1395,12 +1395,32 @@ export function RangeSpan({
 	);
 
 	const pillBaseClass = cn(
-		"inline-flex origin-bottom items-center justify-center whitespace-nowrap rounded-md border font-medium tabular-nums shadow-xs",
+		"inline-flex origin-bottom items-center justify-center whitespace-nowrap rounded-full font-medium tabular-nums tracking-[-0.01em]",
 		shouldReduceMotion
-			? "transition-[opacity,background-color,color,border-color] duration-150"
-			: "transition-[opacity,background-color,color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+			? "transition-[opacity,background-color,color,box-shadow] duration-150"
+			: "transition-[opacity,background-color,color,box-shadow,transform,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
 		sizeStyle.pill,
 	);
+
+	const pillInactiveClass =
+		"bg-background/95 text-foreground ring-1 ring-foreground/[0.09] shadow-[0_1px_2px_rgba(0,0,0,0.05),0_2px_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs dark:bg-card/95 dark:ring-foreground/[0.14] dark:shadow-[0_1px_3px_rgba(0,0,0,0.45),0_4px_10px_-3px_rgba(0,0,0,0.4)] [@media(prefers-reduced-transparency:reduce)]:bg-background [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none dark:[@media(prefers-reduced-transparency:reduce)]:bg-card";
+
+	const pillActiveClass =
+		"bg-foreground text-background ring-1 ring-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.22)] dark:shadow-[0_2px_10px_-2px_rgba(0,0,0,0.65)]";
+
+	const getThumbClass = (handle: HandleId) =>
+		cn(
+			"block rounded-full bg-background shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_0_0_1px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.10),0_3px_7px_-1px_rgba(0,0,0,0.12)] dark:bg-foreground dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0_0_1.5px_rgba(0,0,0,0.58),0_2px_6px_rgba(0,0,0,0.65),0_4px_12px_-2px_rgba(0,0,0,0.6)]",
+			shouldReduceMotion
+				? "transition-shadow duration-150"
+				: "transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:scale-[1.08] [@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_0_0_1px_rgba(0,0,0,0.18),0_2px_4px_rgba(0,0,0,0.12),0_5px_12px_-2px_rgba(0,0,0,0.15)] dark:[@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_0_0_1.5px_rgba(0,0,0,0.65),0_3px_8px_rgba(0,0,0,0.72),0_6px_16px_-2px_rgba(0,0,0,0.7)]",
+			activeDrag === handle &&
+				(shouldReduceMotion
+					? "ring-4 ring-foreground/[0.09] dark:ring-foreground/20"
+					: "scale-[1.12] ring-4 ring-foreground/[0.09] dark:ring-foreground/20"),
+			activeDrag === "span" && !shouldReduceMotion && "scale-[1.03]",
+			"group-focus-visible/range-span-thumb:ring-3 group-focus-visible/range-span-thumb:ring-ring/50 group-focus-visible/range-span-thumb:ring-offset-2 group-focus-visible/range-span-thumb:ring-offset-background",
+		);
 
 	return (
 		<div
@@ -1428,8 +1448,8 @@ export function RangeSpan({
 				<div
 					data-slot="range-span-header"
 					className={cn(
-						"flex items-baseline justify-between gap-3 transition-opacity duration-150 motion-reduce:transition-none",
-						liveLabels === "floating" ? "mb-1.5" : "mb-3",
+						"flex items-baseline justify-between gap-3 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+						liveLabels === "floating" ? "mb-2" : "mb-2.5",
 						liveLabels === "auto" && showFloatingPills && "opacity-0",
 						hideLabel && "justify-end",
 					)}
@@ -1437,7 +1457,7 @@ export function RangeSpan({
 					<span
 						id={labelId}
 						className={cn(
-							"truncate font-medium text-foreground",
+							"truncate font-medium text-foreground tracking-[-0.01em]",
 							hideLabel && "sr-only",
 						)}
 					>
@@ -1447,23 +1467,23 @@ export function RangeSpan({
 						<span
 							aria-hidden="true"
 							data-slot="range-span-readout"
-							className="flex shrink-0 items-center gap-1 text-muted-foreground tabular-nums"
+							className="flex shrink-0 items-center gap-1 font-medium text-muted-foreground tabular-nums tracking-[-0.01em]"
 						>
 							<span
 								data-slot="range-span-min-readout"
 								className={cn(
 									"transition-colors duration-150",
-									lowActive && "font-medium text-foreground",
+									lowActive && "text-foreground",
 								)}
 							>
 								{lowReadout}
 							</span>
-							<span className="text-muted-foreground/60">–</span>
+							<span className="text-muted-foreground/45">–</span>
 							<span
 								data-slot="range-span-max-readout"
 								className={cn(
 									"transition-colors duration-150",
-									highActive && "font-medium text-foreground",
+									highActive && "text-foreground",
 								)}
 							>
 								{highReadout}
@@ -1486,7 +1506,7 @@ export function RangeSpan({
 							"pointer-events-none relative z-30 w-full",
 							liveLabels === "floating"
 								? sizeStyle.pillRow
-								: "absolute inset-x-0 bottom-full mb-2 h-7",
+								: cn("absolute inset-x-0 bottom-full", sizeStyle.autoPillRow),
 						)}
 					>
 						<motion.div
@@ -1507,15 +1527,18 @@ export function RangeSpan({
 								className={cn(
 									pillBaseClass,
 									lowActive
-										? "border-transparent bg-foreground text-background shadow-sm"
-										: "border-border/80 bg-background/95 text-foreground backdrop-blur-xs [@media(prefers-reduced-transparency:reduce)]:bg-background [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
+										? pillActiveClass
+										: cn(
+												pillInactiveClass,
+												anyActive && "text-muted-foreground",
+											),
 									showFloatingPills && !isMerged
 										? lowActive && !shouldReduceMotion
-											? "-translate-y-0.5 scale-100 opacity-100"
-											: "translate-y-0 scale-100 opacity-100"
+											? "-translate-y-0.5 scale-100 opacity-100 blur-0"
+											: "translate-y-0 scale-100 opacity-100 blur-0"
 										: shouldReduceMotion
 											? "opacity-0"
-											: "translate-y-0.5 scale-95 opacity-0",
+											: "translate-y-0.5 scale-95 opacity-0 blur-[2px]",
 								)}
 							>
 								{lowReadout}
@@ -1540,15 +1563,18 @@ export function RangeSpan({
 								className={cn(
 									pillBaseClass,
 									highActive
-										? "border-transparent bg-foreground text-background shadow-sm"
-										: "border-border/80 bg-background/95 text-foreground backdrop-blur-xs [@media(prefers-reduced-transparency:reduce)]:bg-background [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
+										? pillActiveClass
+										: cn(
+												pillInactiveClass,
+												anyActive && "text-muted-foreground",
+											),
 									showFloatingPills && !isMerged
 										? highActive && !shouldReduceMotion
-											? "-translate-y-0.5 scale-100 opacity-100"
-											: "translate-y-0 scale-100 opacity-100"
+											? "-translate-y-0.5 scale-100 opacity-100 blur-0"
+											: "translate-y-0 scale-100 opacity-100 blur-0"
 										: shouldReduceMotion
 											? "opacity-0"
-											: "translate-y-0.5 scale-95 opacity-0",
+											: "translate-y-0.5 scale-95 opacity-0 blur-[2px]",
 								)}
 							>
 								{highReadout}
@@ -1573,16 +1599,14 @@ export function RangeSpan({
 								className={cn(
 									pillBaseClass,
 									"gap-1",
-									anyActive
-										? "border-transparent bg-foreground text-background shadow-sm"
-										: "border-border/80 bg-background/95 text-foreground backdrop-blur-xs [@media(prefers-reduced-transparency:reduce)]:bg-background [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
+									anyActive ? pillActiveClass : pillInactiveClass,
 									showFloatingPills && isMerged
 										? anyActive && !shouldReduceMotion
-											? "-translate-y-0.5 scale-100 opacity-100"
-											: "translate-y-0 scale-100 opacity-100"
+											? "-translate-y-0.5 scale-100 opacity-100 blur-0"
+											: "translate-y-0 scale-100 opacity-100 blur-0"
 										: shouldReduceMotion
 											? "opacity-0"
-											: "translate-y-0.5 scale-95 opacity-0",
+											: "translate-y-0.5 scale-95 opacity-0 blur-[2px]",
 								)}
 							>
 								{low === high ? (
@@ -1590,7 +1614,7 @@ export function RangeSpan({
 								) : (
 									<>
 										<span>{lowReadout}</span>
-										<span className="opacity-55">–</span>
+										<span className="opacity-45">–</span>
 										<span>{highReadout}</span>
 									</>
 								)}
@@ -1627,7 +1651,7 @@ export function RangeSpan({
 					{/* Stretchy track & clipped selected fill */}
 					<motion.div
 						data-slot="range-span-track"
-						className="pointer-events-none absolute inset-y-0 my-auto rounded-full bg-muted"
+						className="pointer-events-none absolute inset-y-0 my-auto rounded-full bg-foreground/[0.09] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-foreground/[0.13] dark:shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.06)]"
 						style={{
 							insetInlineStart: trackStart,
 							insetInlineEnd: trackEnd,
@@ -1703,34 +1727,12 @@ export function RangeSpan({
 							}}
 						>
 							<span
-								className={cn(
-									"flex items-center justify-center rounded-full border-2 border-foreground bg-background shadow-[0_1px_3px_rgba(0,0,0,0.16),0_1px_1px_rgba(0,0,0,0.08)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.5)]",
-									shouldReduceMotion
-										? "transition-shadow duration-150"
-										: "transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:scale-110",
-									activeDrag === "low" &&
-										(shouldReduceMotion
-											? "ring-4 ring-foreground/15"
-											: "scale-115 ring-4 ring-foreground/15"),
-									"group-focus-visible/range-span-thumb:ring-3 group-focus-visible/range-span-thumb:ring-ring/50 group-focus-visible/range-span-thumb:ring-offset-2 group-focus-visible/range-span-thumb:ring-offset-background",
-								)}
+								className={getThumbClass("low")}
 								style={{
 									width: sizeStyle.thumb,
 									height: sizeStyle.thumb,
 								}}
-							>
-								<span
-									aria-hidden="true"
-									className={cn(
-										"rounded-full bg-foreground/25 transition-colors duration-150 group-hover/range-span-thumb:bg-foreground/60",
-										activeDrag === "low" && "bg-foreground/80",
-									)}
-									style={{
-										width: sizeStyle.dot,
-										height: sizeStyle.dot,
-									}}
-								/>
-							</span>
+							/>
 						</button>
 					</motion.div>
 
@@ -1780,34 +1782,12 @@ export function RangeSpan({
 							}}
 						>
 							<span
-								className={cn(
-									"flex items-center justify-center rounded-full border-2 border-foreground bg-background shadow-[0_1px_3px_rgba(0,0,0,0.16),0_1px_1px_rgba(0,0,0,0.08)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.5)]",
-									shouldReduceMotion
-										? "transition-shadow duration-150"
-										: "transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:scale-110",
-									activeDrag === "high" &&
-										(shouldReduceMotion
-											? "ring-4 ring-foreground/15"
-											: "scale-115 ring-4 ring-foreground/15"),
-									"group-focus-visible/range-span-thumb:ring-3 group-focus-visible/range-span-thumb:ring-ring/50 group-focus-visible/range-span-thumb:ring-offset-2 group-focus-visible/range-span-thumb:ring-offset-background",
-								)}
+								className={getThumbClass("high")}
 								style={{
 									width: sizeStyle.thumb,
 									height: sizeStyle.thumb,
 								}}
-							>
-								<span
-									aria-hidden="true"
-									className={cn(
-										"rounded-full bg-foreground/25 transition-colors duration-150 group-hover/range-span-thumb:bg-foreground/60",
-										activeDrag === "high" && "bg-foreground/80",
-									)}
-									style={{
-										width: sizeStyle.dot,
-										height: sizeStyle.dot,
-									}}
-								/>
-							</span>
+							/>
 						</button>
 					</motion.div>
 				</div>
@@ -1818,13 +1798,14 @@ export function RangeSpan({
 						data-slot="range-span-marks"
 						className={cn(
 							"pointer-events-none relative mt-2",
-							labelledMarks ? "h-8" : "h-1",
+							labelledMarks ? "h-5.5" : "h-1",
 						)}
 					>
 						{scale.marks.map((mark) => {
 							const f = scale.fractionOf(mark.value);
 							const shift = (rtl ? 100 : -100) * labelShift(f);
 							const inRange = mark.value >= low && mark.value <= high;
+							const isEndpoint = mark.value === low || mark.value === high;
 							return (
 								<span
 									key={mark.value}
@@ -1833,12 +1814,12 @@ export function RangeSpan({
 								>
 									<span
 										className={cn(
-											"absolute top-0 h-1 w-px transition-colors duration-150",
-											inRange ? "bg-foreground/55" : "bg-foreground/20",
+											"absolute top-0 h-1 w-px rounded-full transition-colors duration-150",
+											inRange ? "bg-foreground/40" : "bg-foreground/15",
 										)}
 										style={{
 											insetInlineStart: 0,
-											translate: `${rtl ? 50 : -50}% 0`,
+											translate: `${shift}% 0`,
 										}}
 									/>
 									{mark.label ? (
@@ -1848,12 +1829,12 @@ export function RangeSpan({
 											disabled={inactive}
 											onClick={() => selectMark(mark.value)}
 											className={cn(
-												"pointer-events-auto absolute top-0 inline-flex min-h-8 cursor-pointer items-center whitespace-nowrap px-1.5 pt-1 text-xs tabular-nums leading-4 transition-colors duration-150 disabled:cursor-not-allowed",
-												mark.value === low || mark.value === high
-													? "font-medium text-foreground"
+												"pointer-events-auto absolute top-1.5 inline-flex cursor-pointer items-center whitespace-nowrap text-[11px] tabular-nums leading-4 tracking-[-0.01em] transition-colors duration-150 before:absolute before:-inset-x-2 before:-inset-y-2 before:content-[''] disabled:cursor-not-allowed",
+												isEndpoint
+													? "text-foreground"
 													: inRange
-														? "text-foreground/75 hover:text-foreground"
-														: "text-muted-foreground hover:text-foreground",
+														? "text-foreground/65 hover:text-foreground"
+														: "text-muted-foreground/80 hover:text-foreground",
 											)}
 											style={{
 												insetInlineStart: 0,

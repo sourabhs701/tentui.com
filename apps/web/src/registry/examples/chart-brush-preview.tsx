@@ -16,7 +16,7 @@ const revenue = Array.from({ length: 90 }, (_, day) => {
 
 function ChartBrushPreview() {
 	return (
-		<div className="w-full max-w-[420px] px-2 py-2 sm:px-3 sm:py-2">
+		<div className="w-full max-w-[420px] px-1 py-2 sm:px-2">
 			<ChartBrush
 				label="Revenue"
 				data={revenue}

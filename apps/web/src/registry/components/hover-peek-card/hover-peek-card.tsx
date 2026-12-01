@@ -46,22 +46,23 @@ type OpenSource = "pointer" | "keyboard" | "touch" | "controlled";
 
 const VIEWPORT_PADDING = 12;
 const TOUCH_SLOP = 10;
-const ENTER_OFFSET = 6;
+const ENTER_OFFSET = 5;
 const EXIT_OFFSET = 3;
-const MAX_TILT_DEG = 2;
+const MAX_TILT_DEG = 1.5;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
+// Critically damped spring (zero overshoot) for crisp, grounded elevation.
 const ENTER_SPRING = {
 	type: "spring" as const,
-	stiffness: 460,
-	damping: 36,
-	mass: 0.85,
+	stiffness: 520,
+	damping: 40,
+	mass: 0.8,
 };
 
 const TILT_SPRING = {
-	stiffness: 260,
-	damping: 26,
-	mass: 0.6,
+	stiffness: 280,
+	damping: 28,
+	mass: 0.55,
 };
 
 const OPPOSITE_SIDE: Record<HoverPeekCardSide, HoverPeekCardSide> = {
@@ -189,7 +190,7 @@ function computeCardPosition(
 		if (space[opposite] >= needed(opposite) || space[opposite] > space[side]) {
 			side = opposite;
 		}
-		// On narrow screens, if neither left nor right fits the card without overlapping the trigger, fall back to top/bottom.
+		// On narrow screens, if neither left nor right fits without overlapping the trigger, fall back to top/bottom.
 		if ((side === "left" || side === "right") && space[side] < needed(side)) {
 			side = space.bottom >= space.top ? "bottom" : "top";
 		}
@@ -236,13 +237,13 @@ function computeCardPosition(
 
 	let originX = clamp(
 		(triggerCenterX - x) / zoom,
-		12,
-		Math.max(12, cardWidth - 12),
+		14,
+		Math.max(14, cardWidth - 14),
 	);
 	let originY = clamp(
 		(triggerCenterY - y) / zoom,
-		12,
-		Math.max(12, cardHeight - 12),
+		14,
+		Math.max(14, cardHeight - 14),
 	);
 
 	if (side === "top") originY = cardHeight;
@@ -250,33 +251,34 @@ function computeCardPosition(
 	if (side === "left") originX = cardWidth;
 	if (side === "right") originX = 0;
 
-	// Span only the exact gap between card and trigger so sibling triggers never get occluded.
-	const gap = Math.max(sideOffset, 2);
+	// Span the gap between card and trigger with a 2px overlap into the card edge
+	// to avoid subpixel pointerleave flicker at fractional device pixel ratios.
+	const gap = Math.max(sideOffset, 2) + 2;
 	let bridge = { left: 0, top: 0, width: 0, height: 0 };
 	if (side === "top") {
 		bridge = {
 			left: 0,
-			top: cardHeight,
+			top: cardHeight - 2,
 			width: cardWidth,
 			height: gap,
 		};
 	} else if (side === "bottom") {
 		bridge = {
 			left: 0,
-			top: -gap,
+			top: -gap + 2,
 			width: cardWidth,
 			height: gap,
 		};
 	} else if (side === "left") {
 		bridge = {
-			left: cardWidth,
+			left: cardWidth - 2,
 			top: 0,
 			width: gap,
 			height: cardHeight,
 		};
 	} else {
 		bridge = {
-			left: -gap,
+			left: -gap + 2,
 			top: 0,
 			width: gap,
 			height: cardHeight,
@@ -332,8 +334,8 @@ interface GroupContextValue {
 	claimActive: (
 		id: string,
 		triggerRect: DOMRect | null,
-		closeFn: () => void,
-	) => { dx: number; dy: number };
+		closeFn: (handedOff: boolean) => void,
+	) => { dx: number; dy: number; wasHandoff: boolean };
 	releaseActive: (id: string) => void;
 }
 
@@ -356,7 +358,7 @@ export function HoverPeekCardGroup({
 	children,
 }: HoverPeekCardGroupProps) {
 	const activeIdRef = useRef<string | null>(null);
-	const activeCloseRef = useRef<(() => void) | null>(null);
+	const activeCloseRef = useRef<((handedOff: boolean) => void) | null>(null);
 	const lastRectRef = useRef<DOMRect | null>(null);
 	const lastClosedAtRef = useRef<number>(Number.NEGATIVE_INFINITY);
 
@@ -366,9 +368,14 @@ export function HoverPeekCardGroup({
 	}, [skipDelayDuration]);
 
 	const claimActive = useCallback(
-		(id: string, triggerRect: DOMRect | null, closeFn: () => void) => {
+		(
+			id: string,
+			triggerRect: DOMRect | null,
+			closeFn: (handedOff: boolean) => void,
+		) => {
 			let dx = 0;
 			let dy = 0;
+			let wasHandoff = false;
 
 			if (lastRectRef.current && triggerRect && activeIdRef.current !== id) {
 				const prevX = lastRectRef.current.left + lastRectRef.current.width / 2;
@@ -380,14 +387,15 @@ export function HoverPeekCardGroup({
 			}
 
 			if (activeIdRef.current && activeIdRef.current !== id) {
-				activeCloseRef.current?.();
+				wasHandoff = true;
+				activeCloseRef.current?.(true);
 			}
 
 			activeIdRef.current = id;
 			activeCloseRef.current = closeFn;
 			lastRectRef.current = triggerRect;
 
-			return { dx, dy };
+			return { dx, dy, wasHandoff };
 		},
 		[],
 	);
@@ -479,6 +487,7 @@ interface CardContextValue {
 	isPressing: boolean;
 	disabled: boolean;
 	handoffVector: { dx: number; dy: number };
+	closedByHandoff: boolean;
 	side: HoverPeekCardSide;
 	align: HoverPeekCardAlign;
 	sideOffset: number;
@@ -557,6 +566,7 @@ export function HoverPeekCard({
 	const [isPressing, setIsPressing] = useState(false);
 	const [hasTitle, setHasTitle] = useState(false);
 	const [handoffVector, setHandoffVector] = useState({ dx: 0, dy: 0 });
+	const [closedByHandoff, setClosedByHandoff] = useState(false);
 
 	const triggerRef = useRef<HTMLElement | null>(null);
 	const contentRef = useRef<HTMLDivElement | null>(null);
@@ -597,29 +607,39 @@ export function HoverPeekCard({
 		setIsPressing(false);
 	}, []);
 
-	const forceCloseFromGroup = useCallback(() => {
-		cancelTimers();
-		cancelLongPress();
-		if (!isControlled) {
-			setUncontrolledOpen(false);
-		}
-		onOpenChange?.(false);
-	}, [cancelLongPress, cancelTimers, isControlled, onOpenChange]);
+	const forceCloseFromGroup = useCallback(
+		(handedOff: boolean) => {
+			cancelTimers();
+			cancelLongPress();
+			setClosedByHandoff(handedOff);
+			if (!isControlled) {
+				setUncontrolledOpen(false);
+			}
+			onOpenChange?.(false);
+		},
+		[cancelLongPress, cancelTimers, isControlled, onOpenChange],
+	);
 
 	const setOpenState = useCallback(
 		(next: boolean, source: OpenSource) => {
 			if (disabled && next) return;
 			cancelTimers();
 			if (next) {
+				setClosedByHandoff(false);
 				setOpenSource(source);
 				if (group) {
 					const rect = triggerRef.current?.getBoundingClientRect() ?? null;
-					const vec = group.claimActive(cardId, rect, forceCloseFromGroup);
-					setHandoffVector(vec);
+					const { dx, dy } = group.claimActive(
+						cardId,
+						rect,
+						forceCloseFromGroup,
+					);
+					setHandoffVector({ dx, dy });
 				} else {
 					setHandoffVector({ dx: 0, dy: 0 });
 				}
 			} else {
+				setClosedByHandoff(false);
 				group?.releaseActive(cardId);
 				setHandoffVector({ dx: 0, dy: 0 });
 			}
@@ -958,6 +978,7 @@ export function HoverPeekCard({
 			isPressing,
 			disabled,
 			handoffVector,
+			closedByHandoff,
 			side,
 			align,
 			sideOffset,
@@ -988,6 +1009,7 @@ export function HoverPeekCard({
 			isPressing,
 			disabled,
 			handoffVector,
+			closedByHandoff,
 			side,
 			align,
 			sideOffset,
@@ -1121,7 +1143,7 @@ export function HoverPeekCardTrigger({
 			"aria-controls": ctx.open ? ctx.contentId : undefined,
 			"aria-haspopup": ctx.disabled ? undefined : "dialog",
 			className: cn(
-				"select-none transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] data-[pressing=true]:scale-[0.98] motion-reduce:data-[pressing=true]:scale-100",
+				"select-none outline-offset-2 transition-[color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-foreground/80 focus-visible:outline-solid active:scale-[0.98] data-[pressing=true]:scale-[0.97] motion-reduce:data-[pressing=true]:scale-100 motion-reduce:active:scale-100",
 				className,
 				childProps.className,
 			),
@@ -1181,7 +1203,7 @@ export function HoverPeekCardTrigger({
 			aria-controls={ctx.open ? ctx.contentId : undefined}
 			aria-haspopup={ctx.disabled ? undefined : "dialog"}
 			className={cn(
-				"inline-flex cursor-pointer select-none items-center gap-1.5 rounded-md font-medium text-foreground underline decoration-foreground/25 decoration-dashed underline-offset-4 outline-offset-2 transition-[color,text-decoration-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] hover:decoration-foreground/60 focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid active:scale-[0.98] data-[pressing=true]:scale-[0.97] motion-reduce:data-[pressing=true]:scale-100 motion-reduce:active:scale-100",
+				"inline-flex cursor-pointer select-none items-center gap-1.5 rounded-md font-medium text-foreground underline decoration-[1px] decoration-foreground/25 underline-offset-[3px] outline-offset-2 transition-[color,background-color,text-decoration-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] hover:decoration-foreground/65 focus-visible:outline-2 focus-visible:outline-foreground/80 focus-visible:outline-solid active:scale-[0.98] data-[pressing=true]:scale-[0.97] data-[state=open]:decoration-foreground/75 motion-reduce:data-[pressing=true]:scale-100 motion-reduce:active:scale-100",
 				className,
 			)}
 			onPointerEnter={handlePointerEnter}
@@ -1225,11 +1247,11 @@ export interface HoverPeekCardContentProps {
 
 const VARIANT_CLASSES: Record<HoverPeekCardVariant, string> = {
 	elevated:
-		"bg-popover text-popover-foreground ring-1 ring-foreground/[0.08] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.18),0_4px_12px_-2px_rgba(0,0,0,0.06)] dark:ring-foreground/[0.13] dark:shadow-[0_22px_48px_-14px_rgba(0,0,0,0.65),0_4px_14px_-2px_rgba(0,0,0,0.4)]",
+		"bg-popover text-popover-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.065),0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-4px_rgb(0_0_0/0.08),0_20px_48px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.095),inset_0_1px_0_rgb(255_255_255/0.06),0_2px_6px_rgb(0_0_0/0.35),0_18px_44px_-10px_rgb(0_0_0/0.68)]",
 	glass:
-		"bg-popover/80 text-popover-foreground backdrop-blur-xl backdrop-saturate-150 ring-1 ring-foreground/[0.1] shadow-[0_20px_44px_-14px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.45)] dark:bg-popover/74 dark:ring-white/[0.13] dark:shadow-[0_24px_52px_-14px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.08)] [@media(prefers-reduced-transparency:reduce)]:bg-popover [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
+		"bg-popover/78 text-popover-foreground backdrop-blur-2xl backdrop-saturate-[180%] shadow-[0_0_0_1px_rgb(0_0_0/0.065),inset_0_1px_0_rgb(255_255_255/0.7),0_10px_30px_-6px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.04)] dark:bg-popover/68 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12),inset_0_1px_0_rgb(255_255_255/0.12),0_22px_50px_-12px_rgb(0_0_0/0.74)] [@media(prefers-reduced-transparency:reduce)]:bg-popover [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
 	minimal:
-		"bg-card text-card-foreground border border-border shadow-[0_10px_28px_-10px_rgba(0,0,0,0.1)] dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.5)]",
+		"bg-card text-card-foreground shadow-[0_0_0_1px_var(--border),0_4px_18px_-4px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03)] dark:shadow-[0_0_0_1px_var(--border),0_12px_30px_-8px_rgb(0_0_0/0.48)]",
 };
 
 /**
@@ -1266,9 +1288,9 @@ export function HoverPeekCardContent({
 
 	const rotateX = useSpring(rawRotateX, TILT_SPRING);
 	const rotateY = useSpring(rawRotateY, TILT_SPRING);
-	const sheenAlpha = useSpring(sheenOpacity, { stiffness: 220, damping: 28 });
+	const sheenAlpha = useSpring(sheenOpacity, { stiffness: 240, damping: 30 });
 
-	const sheenBackground = useMotionTemplate`radial-gradient(240px circle at ${sheenX}% ${sheenY}%, color-mix(in oklab, var(--foreground) 7%, transparent), transparent 70%)`;
+	const sheenBackground = useMotionTemplate`radial-gradient(220px circle at ${sheenX}% ${sheenY}%, color-mix(in oklab, var(--foreground) 4.5%, transparent), transparent 72%)`;
 
 	useEffect(() => {
 		setMounted(true);
@@ -1399,30 +1421,62 @@ export function HoverPeekCardContent({
 
 	const activeSide = position?.side ?? preferredSide;
 	const instant = Boolean(shouldReduceMotion) || ctx.openSource === "keyboard";
+	const exitDuration =
+		ctx.openSource === "keyboard"
+			? 0
+			: ctx.closedByHandoff
+				? 0.065
+				: shouldReduceMotion
+					? 0.09
+					: 0.12;
 
 	const enterAxisOffset = (() => {
 		if (instant) return { x: 0, y: 0 };
-		const handoffNudgeX = ctx.handoffVector.dx * 4;
+		const handoffNudgeX = ctx.handoffVector.dx * 6;
 		const handoffNudgeY = ctx.handoffVector.dy * 4;
 		if (activeSide === "top") {
-			return { x: handoffNudgeX, y: ENTER_OFFSET + handoffNudgeY * 0.4 };
+			return { x: handoffNudgeX, y: ENTER_OFFSET + handoffNudgeY * 0.35 };
 		}
 		if (activeSide === "bottom") {
-			return { x: handoffNudgeX, y: -ENTER_OFFSET + handoffNudgeY * 0.4 };
+			return { x: handoffNudgeX, y: -ENTER_OFFSET + handoffNudgeY * 0.35 };
 		}
 		if (activeSide === "left") {
-			return { x: ENTER_OFFSET + handoffNudgeX * 0.4, y: handoffNudgeY };
+			return { x: ENTER_OFFSET + handoffNudgeX * 0.35, y: handoffNudgeY };
 		}
-		return { x: -ENTER_OFFSET + handoffNudgeX * 0.4, y: handoffNudgeY };
+		return { x: -ENTER_OFFSET + handoffNudgeX * 0.35, y: handoffNudgeY };
 	})();
 
 	const exitAxisOffset = (() => {
-		if (shouldReduceMotion) return { x: 0, y: 0 };
+		if (shouldReduceMotion || ctx.closedByHandoff) return { x: 0, y: 0 };
 		if (activeSide === "top") return { x: 0, y: EXIT_OFFSET };
 		if (activeSide === "bottom") return { x: 0, y: -EXIT_OFFSET };
 		if (activeSide === "left") return { x: EXIT_OFFSET, y: 0 };
 		return { x: -EXIT_OFFSET, y: 0 };
 	})();
+
+	const initialPose = instant
+		? {
+				opacity: shouldReduceMotion ? 0 : 1,
+				x: 0,
+				y: 0,
+				scale: 1,
+				filter: "blur(0px)",
+			}
+		: {
+				opacity: 0,
+				scale: 0.96,
+				x: enterAxisOffset.x,
+				y: enterAxisOffset.y,
+				filter: "blur(2px)",
+			};
+
+	const openPose = {
+		opacity: 1,
+		scale: 1,
+		x: 0,
+		y: 0,
+		filter: "blur(0px)",
+	};
 
 	const isTouchOpen = ctx.open && ctx.openSource === "touch";
 
@@ -1437,8 +1491,8 @@ export function HoverPeekCardContent({
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
-						transition={{ duration: 0.16, ease: EASE_OUT }}
-						className="fixed inset-0 z-40 bg-foreground/[0.06] backdrop-blur-[1px] [-webkit-tap-highlight-color:transparent] [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
+						transition={{ duration: 0.14, ease: EASE_OUT }}
+						className="fixed inset-0 z-40 bg-black/[0.06] [-webkit-tap-highlight-color:transparent] dark:bg-black/[0.32]"
 						onPointerDown={(event) => {
 							event.stopPropagation();
 							ctx.setOpenState(false, "touch");
@@ -1457,12 +1511,7 @@ export function HoverPeekCardContent({
 							opacity: 0,
 							pointerEvents: "none",
 							transition: {
-								duration:
-									ctx.openSource === "keyboard"
-										? 0
-										: shouldReduceMotion
-											? 0.1
-											: 0.13,
+								duration: exitDuration,
 								ease: EASE_OUT,
 							},
 						}}
@@ -1506,47 +1555,33 @@ export function HoverPeekCardContent({
 							data-state="open"
 							data-side={activeSide}
 							data-variant={variant}
-							initial={
-								instant
-									? {
-											opacity: shouldReduceMotion ? 0 : 1,
-											x: 0,
-											y: 0,
-											scale: 1,
-										}
-									: {
-											opacity: 0,
-											scale: 0.94,
-											x: enterAxisOffset.x,
-											y: enterAxisOffset.y,
-											filter: "blur(3px)",
-										}
-							}
-							animate={{
-								opacity: 1,
-								scale: 1,
-								x: 0,
-								y: 0,
-								filter: "blur(0px)",
-							}}
+							initial={initialPose}
+							animate={position ? openPose : initialPose}
 							exit={
 								ctx.openSource === "keyboard"
 									? { opacity: 0, transition: { duration: 0 } }
-									: shouldReduceMotion
-										? { opacity: 0, transition: { duration: 0.1 } }
+									: shouldReduceMotion || ctx.closedByHandoff
+										? {
+												opacity: 0,
+												transition: { duration: exitDuration, ease: EASE_OUT },
+											}
 										: {
 												opacity: 0,
-												scale: 0.96,
+												scale: 0.97,
 												x: exitAxisOffset.x,
 												y: exitAxisOffset.y,
-												filter: "blur(2px)",
-												transition: { duration: 0.13, ease: EASE_OUT },
+												filter: "blur(1.5px)",
+												transition: { duration: exitDuration, ease: EASE_OUT },
 											}
 							}
 							transition={
 								instant
-									? { duration: shouldReduceMotion ? 0.11 : 0 }
-									: ENTER_SPRING
+									? { duration: shouldReduceMotion ? 0.1 : 0 }
+									: {
+											...ENTER_SPRING,
+											opacity: { duration: 0.15, ease: EASE_OUT },
+											filter: { duration: 0.16, ease: EASE_OUT },
+										}
 							}
 							style={{
 								transformOrigin: position?.origin ?? "50% 100%",
@@ -1561,7 +1596,7 @@ export function HoverPeekCardContent({
 							onFocus={handleCardFocus}
 							onBlur={handleCardBlur}
 							className={cn(
-								"relative max-h-[calc(100dvh-24px)] w-80 max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-2xl will-change-transform",
+								"relative max-h-[calc(100dvh-24px)] w-80 max-w-[calc(100vw-24px)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl will-change-transform",
 								VARIANT_CLASSES[variant],
 								className,
 							)}
@@ -1633,7 +1668,7 @@ export function HoverPeekCardMedia({
 		>
 			<div
 				className={cn(
-					"relative overflow-hidden rounded-[11px] bg-muted ring-1 ring-foreground/[0.06] dark:ring-white/[0.08]",
+					"relative overflow-hidden rounded-[10px] bg-muted/50 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/[0.06] after:ring-inset dark:bg-white/[0.03] dark:after:ring-white/[0.08]",
 					ASPECT_CLASSES[aspect],
 				)}
 			>
@@ -1671,7 +1706,7 @@ export function HoverPeekCardHeader({
 	return (
 		<div
 			data-slot="hover-peek-card-header"
-			className={cn("flex flex-col gap-1 px-3.5 pt-3 pb-3", className)}
+			className={cn("flex flex-col gap-1 px-3.5 py-3", className)}
 			{...rest}
 		/>
 	);
@@ -1697,7 +1732,7 @@ export function HoverPeekCardTitle({
 			id={titleId}
 			data-slot="hover-peek-card-title"
 			className={cn(
-				"truncate font-medium text-[14px] text-foreground leading-5 tracking-[-0.015em]",
+				"truncate font-medium text-[13.5px] text-foreground leading-[1.35] tracking-[-0.014em]",
 				className,
 			)}
 			{...rest}
@@ -1719,7 +1754,7 @@ export function HoverPeekCardDescription({
 		<p
 			data-slot="hover-peek-card-description"
 			className={cn(
-				"line-clamp-3 text-[12.5px] text-muted-foreground leading-[1.45]",
+				"line-clamp-3 text-[12.5px] text-muted-foreground leading-[1.5]",
 				className,
 			)}
 			{...rest}
@@ -1741,7 +1776,7 @@ export function HoverPeekCardMeta({
 		<div
 			data-slot="hover-peek-card-meta"
 			className={cn(
-				"mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-muted-foreground tabular-nums",
+				"mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-muted-foreground tabular-nums",
 				className,
 			)}
 			{...rest}
@@ -1763,7 +1798,7 @@ export function HoverPeekCardFooter({
 		<div
 			data-slot="hover-peek-card-footer"
 			className={cn(
-				"flex items-center justify-between gap-2 border-border/70 border-t bg-muted/35 px-3.5 py-2 text-[11.5px] text-muted-foreground",
+				"flex items-center justify-between gap-2 border-border/55 border-t bg-foreground/[0.015] px-3.5 py-2.5 text-[11.5px] text-muted-foreground dark:bg-white/[0.02]",
 				className,
 			)}
 			{...rest}
