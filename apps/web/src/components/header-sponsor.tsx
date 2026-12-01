@@ -13,25 +13,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import {
+	getShownSponsors,
 	type HeaderSponsor as HeaderSponsorBrand,
 	sponsorHref,
 } from "@/config/sponsor";
-import { useShownSponsors } from "@/hooks/use-sponsor-slots";
 import { cn } from "@/lib/utils";
 
 export function HeaderSponsor() {
-	const shown = useShownSponsors();
+	const shown = getShownSponsors();
 
 	return (
 		<div className="flex items-center gap-1.5">
-			{shown?.headerOpen !== false ? <OpenSponsorSlot /> : null}
-			{shown === undefined ? (
-				<span aria-hidden className="size-8 rounded-md border" />
-			) : (
-				shown.header.map((sponsor) => (
-					<SponsoredMark key={sponsor.href} sponsor={sponsor} />
-				))
-			)}
+			{shown.headerOpen ? <OpenSponsorSlot /> : null}
+			{shown.header.map((sponsor) => (
+				<SponsoredMark key={sponsor.href} sponsor={sponsor} />
+			))}
 		</div>
 	);
 }

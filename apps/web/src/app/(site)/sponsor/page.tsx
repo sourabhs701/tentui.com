@@ -1,10 +1,19 @@
+import { MailIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { SITE_INFO } from "@/config/site";
-import { SPONSOR_EMAIL, sponsorMailto } from "@/config/sponsor";
+import {
+	getPlacementAvailability,
+	SPONSOR_EMAIL,
+	SPONSOR_PLACEMENT_IDS,
+	SPONSOR_PLACEMENTS,
+	sponsorMailto,
+} from "@/config/sponsor";
 import { breadcrumbJsonLd, JsonLdScript } from "@/lib/json-ld";
+import { cn } from "@/lib/utils";
 
-import { BookSlot } from "./_components/book-slot";
+import { SoftButton } from "../_components/soft-button";
+
 import { CopyAddressButton } from "./_components/copy-address-button";
 
 export const dynamic = "force-static";
@@ -80,9 +89,9 @@ export default function SponsorPage() {
 									<div className="min-w-0">
 										<h3 className="font-semibold tracking-tight">Feed card</h3>
 										<p className="mt-1 text-muted-foreground text-sm leading-relaxed sm:text-base">
-											Your image or video in the first three rows of the
-											components page, one of three sponsor cards. It sits with
-											the components around it, with a small Sponsored tag.
+											Your image or video mixed into the top rows of the
+											components page, one of three sponsor cards. It rotates
+											across positions with a small Sponsored tag.
 										</p>
 									</div>
 								</div>
@@ -103,22 +112,79 @@ export default function SponsorPage() {
 								Book a slot
 							</h2>
 							<p className="mt-2 max-w-lg font-medium text-muted-foreground text-sm sm:text-base">
-								Pick a placement, upload your logo and pay by card. Billed
-								monthly, cancel any time.
+								Pick a placement and send us an email with your product link and
+								logo. Billed monthly, cancel any time.
 							</p>
 						</div>
-						<BookSlot />
+						<ul className="divide-y">
+							{SPONSOR_PLACEMENT_IDS.map((id) => {
+								const info = SPONSOR_PLACEMENTS[id];
+								const { total, remaining, available } =
+									getPlacementAvailability(id);
+
+								return (
+									<li
+										key={id}
+										className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-5"
+									>
+										<div className="min-w-0 flex-1">
+											<p className="flex items-center gap-2 font-semibold tracking-tight">
+												{info.label}
+												<span
+													className={cn(
+														"rounded-full border px-1.5 py-px font-medium text-[11px]",
+														available
+															? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+															: "text-muted-foreground",
+													)}
+												>
+													{available
+														? `${remaining} of ${total} open`
+														: "Booked"}
+												</span>
+											</p>
+											<p className="mt-1 text-muted-foreground text-sm">
+												{info.summary}
+											</p>
+										</div>
+										<p className="font-semibold tabular-nums tracking-tight">
+											${info.price}
+											<span className="font-medium text-muted-foreground text-sm">
+												{" "}
+												/ month
+											</span>
+										</p>
+										{available ? (
+											<SoftButton href={sponsorMailto(id)} size="sm">
+												<MailIcon className="size-3.5" />
+												Email to book
+											</SoftButton>
+										) : (
+											<SoftButton
+												type="button"
+												size="sm"
+												disabled
+												className="disabled:pointer-events-none disabled:opacity-50"
+											>
+												Booked
+											</SoftButton>
+										)}
+									</li>
+								);
+							})}
+						</ul>
 					</div>
 
 					<div className="mt-6 flex max-w-2xl flex-wrap items-center justify-between gap-3 px-1">
 						<p className="text-muted-foreground text-sm">
-							Questions first? Email{" "}
+							Or email{" "}
 							<a
 								href={mailto}
 								className="font-medium text-foreground hover:underline"
 							>
 								{SPONSOR_EMAIL}
-							</a>
+							</a>{" "}
+							directly.
 						</p>
 						<CopyAddressButton email={SPONSOR_EMAIL} />
 					</div>
@@ -164,7 +230,7 @@ function FeedCardDiagram() {
 					<span
 						key={id}
 						className={
-							id === "c"
+							id === "b"
 								? "h-3.5 rounded-[4px] bg-foreground ring-2 ring-foreground/15"
 								: "h-3.5 rounded-[4px] bg-muted"
 						}
