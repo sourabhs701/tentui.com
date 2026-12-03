@@ -55,3 +55,6 @@ coverage
 .cache
 tmp
 temp
+
+# SEO bot state (local, not committed)
+reports/seo-bot/
