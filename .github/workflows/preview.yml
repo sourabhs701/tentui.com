@@ -1,0 +1,92 @@
+name: Preview
+
+# Deploys every same-repo pull request to its own throwaway Worker,
+# https://tent-web-pr-<number>.<subdomain>.workers.dev, posts the link on the
+# PR, and deletes the Worker when the PR is closed. Production is untouched.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  deploy:
+    name: Deploy preview
+    # Fork PRs get no secrets; only preview branches pushed to this repo.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Write .env.prod
+        env:
+          ENV_PROD: ${{ secrets.ENV_PROD }}
+        run: |
+          if [ -z "$ENV_PROD" ]; then
+            echo "::error::ENV_PROD secret is not set"
+            exit 1
+          fi
+          printf '%s\n' "$ENV_PROD" > packages/env/.env.prod
+
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(pnpm --silent --dir apps/web preview:deploy "pr-${{ github.event.pull_request.number }}" | tail -n 1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment preview link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body=$(printf '<!-- tentui-preview -->\n**Preview:** %s\n\nBuilt from %s. Updates on every push; deleted when this PR closes.' "$URL" "$SHA")
+          id=$(gh api "repos/${{ github.repository }}/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- tentui-preview -->")) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh pr comment "$PR" --repo "${{ github.repository }}" --body "$body"
+          fi
+
+  cleanup:
+    name: Delete preview
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Write .env.prod
+        env:
+          ENV_PROD: ${{ secrets.ENV_PROD }}
+        run: printf '%s\n' "$ENV_PROD" > packages/env/.env.prod
+
+      - name: Delete preview Worker
+        run: pnpm --dir apps/web preview:delete "pr-${{ github.event.pull_request.number }}" || true

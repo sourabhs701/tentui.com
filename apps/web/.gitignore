@@ -25,6 +25,7 @@
 # Deployment
 .netlify
 .wrangler
+wrangler.preview.jsonc
 .alchemy
 
 # Environment & local files
