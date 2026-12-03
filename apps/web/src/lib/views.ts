@@ -55,3 +55,13 @@ export async function getViews(slug: string) {
 		.first<{ count: number }>();
 	return row?.count ?? 0;
 }
+
+export async function getAllViews() {
+	const db = getDb();
+	if (!db) return {};
+
+	const { results } = await db
+		.prepare("SELECT slug, count FROM component_views")
+		.all<{ slug: string; count: number }>();
+	return Object.fromEntries(results.map((row) => [row.slug, row.count]));
+}
