@@ -4,7 +4,7 @@ seoTitle: Install Tent UI Components with the shadcn CLI
 description: Configure the Tent UI registry and add your first component with the shadcn CLI.
 order: 2
 createdAt: 2026-07-26
-updatedAt: 2026-11-15
+updatedAt: 2026-12-01
 ---
 
 To install Tent UI components, add the `@tentui` registry to your `components.json`, then run `npx shadcn@latest add @tentui/<name>`. The shadcn CLI copies each component's source into your project, so there is no Tent UI runtime package to add or maintain.
@@ -78,3 +78,25 @@ Your local changes belong to your project. Reconcile them manually when replacin
 ## Next steps
 
 Browse the [component library](/components), explore complete [blocks](/blocks), or connect the [MCP server](/docs/mcp) to discover and install Tent UI items from an AI-enabled editor.
+
+## FAQ
+
+### How do I configure the `@tentui` registry in `components.json`?
+
+Add `"@tentui": "https://tentui.com/r/{name}.json"` inside the `registries` object in your project's `components.json`. If you already use other custom shadcn registries, keep those entries intact and add `@tentui` alongside them.
+
+### Can I install a Tent UI component without editing `components.json`?
+
+Yes. Pass the item's full registry JSON URL directly to the shadcn CLI, such as `npx shadcn@latest add https://tentui.com/r/animated-arrow.json`. The CLI fetches the item, copies its source into your project, and installs any declared dependencies.
+
+### How can I inspect a component before the shadcn CLI writes files?
+
+Run `npx shadcn@latest view @tentui/<name>` (or pass the full `.json` URL) to print the registry payload, dependencies, target paths, and source code without modifying your repository. You can also inspect the **Manual** tab on any component page.
+
+### Does installing a Tent UI component add a Tent UI npm runtime package?
+
+No. The shadcn CLI copies the component's TypeScript source directly into your repository and installs only the third-party packages that component needs (such as `motion` or `@base-ui/react`). Once installed, the code belongs to your project.
+
+### Are Tent UI components and blocks free to use?
+
+Yes. Tent UI is free and source-available: you can install, modify, and ship its components and blocks in unlimited personal and client projects under the [TentUI License](/license), though redistributing or reselling the items themselves is not permitted.

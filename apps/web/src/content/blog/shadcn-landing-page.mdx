@@ -5,7 +5,7 @@ author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 createdAt: "2026-07-28"
-updatedAt: "2026-11-19"
+updatedAt: "2026-12-01"
 ---
 
 To build a shadcn landing page, install a hero, social proof, pricing, FAQ,
@@ -54,13 +54,17 @@ install command, so compare them there before you commit to one:
 | Section | Category page | Variants today |
 | --- | --- | --- |
 | Hero | [Shadcn hero section blocks](/blocks/hero) | Hero 01, an animated hero with availability, service CTAs, and a technology carousel; Hero 02, an editorial hero with a pricing CTA and dashboard preview |
-| Pricing | [Shadcn pricing blocks](/blocks/pricing) | Pricing 01 with a billing toggle and usage comparison; Pricing 02 with tabbed project pricing and a retainer; Pricing 03, a focused two-plan section with an ambient fluid treatment |
+| Pricing | [Shadcn pricing blocks](/blocks/pricing) | Pricing 01 with a billing toggle and usage comparison; Pricing 02 with tabbed project pricing and a retainer; [Pricing 03](/blocks/pricing#pricing-03), a focused two-plan section with an ambient WebGL fluid wave on the popular plan |
 | FAQ | [Shadcn FAQ blocks](/blocks/faq) | FAQ 01, a split layout; FAQ 02, numbered editorial rows; FAQ 03, chat bubbles with a contact prompt |
 | Footer | [Shadcn footer blocks](/blocks/footer) | Footer 01 with newsletter, status, and theme controls; Footer 02, grain-textured with an oversized wordmark; Footer 03, a rounded dark footer with centered calls to action |
+| 404 page | [Shadcn 404 page blocks](/blocks/404) | [404 01](/blocks/404), an interactive not-found page with Figma-inspired vector controls and editable Bézier points |
 
 The [testimonial](/blocks/testimonials) and [CTA](/blocks/cta) categories cover
 the proof and final-action sections. Any variant installs the same way as the
-commands below; only the registry name changes.
+commands below; only the registry name changes—for example, swap
+`@tentui/pricing-01` for `@tentui/pricing-03` when you only have two tiers, and
+add `@tentui/404-01` to `app/not-found.tsx` so broken marketing links land on a
+polished recovery page instead of a default framework error.
 
 If you were looking for a single shadcn landing page template, this is the
 closest equivalent TentUI offers: a set of sections you assemble, rather than

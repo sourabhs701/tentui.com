@@ -5,7 +5,7 @@ author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 createdAt: "2026-07-29"
-updatedAt: "2026-07-29"
+updatedAt: "2026-12-01"
 ---
 
 Adding animation to a shadcn component is easy. Deciding what should move,
@@ -71,15 +71,23 @@ copied into a shadcn project:
 
 | Component | Best fit | Animation approach |
 | --- | --- | --- |
-| [Animated Tabs](/components/animated-tabs) | Preserve continuity when a selection changes | Motion shared-layout spring |
-| [Stateful Button](/components/stateful-button) | Show loading, success, and error feedback | Motion label and icon transitions |
-| [Animated Arrow](/components/animated-arrow) | Reinforce direction on a link or button | CSS transform transition |
+| [Animated Tabs](/components/animated-tabs) | Preserve continuity when a selection changes | Motion shared-layout spring (`layoutId`) |
+| [Stateful Button](/components/stateful-button) | Show loading, success, and error feedback | State machine with Motion label and icon transitions |
+| [Snap Sheet](/components/snap-sheet) | Drag a bottom sheet between snap points on mobile | `MotionValue` velocity projection + rubber-band springs on Base UI Dialog |
+| [Morph Dialog](/components/morph-dialog) | Expand a card or button directly into its own dialog | Shared surface morph with pull-to-rewind gesture |
+| [Fluid Tooltip](/components/fluid-tooltip) | Glide one tooltip bubble across a toolbar or dock | Shared spring container + label cross-fade |
+| [Contribution Heat](/components/contribution-heat) | Inspect dense calendar activity without layout shift | Critically damped `useSpring` optical hover loupe |
+| [Chart Brush](/components/chart-brush) | Select a time range directly on an SVG curve | `MotionValue` clip-path mask + rolling NumberFlow digits |
+| [Animated Arrow](/components/animated-arrow) | Reinforce direction on a link or button | Zero-dependency CSS transform transition |
+| [Text Scramble](/components/text-scramble) | Reveal a short headline or label with zero layout shift | Optical-width glyph cycling with no animation dependency |
 | [Scribbled Text](/components/scribbled-text) | Draw attention to a short phrase as it enters view | Motion SVG path drawing |
 | [Peeping Button](/components/peeping-button) | Add a playful, nonessential discovery moment | Timed state and Motion springs |
 
-Use the first three when motion needs to clarify interaction state. The last
-two are more decorative, so confirm that they support the page's purpose and
-remain still when reduced motion is requested.
+Use the functional patterns when motion clarifies continuity, range selection,
+or async status. Keep decorative treatments such as Scribbled Text, Text
+Scramble, and Peeping Button targeted to a single emphasis point, and verify
+every component remains clear when reduced motion is requested. For the full
+catalog grouped by job, see [Best Animated shadcn/ui Components in 2026](/blog/best-animated-shadcn-ui-components-2026).
 
 ## Check the licenses in a shadcn animation stack
 
@@ -300,6 +308,28 @@ Use this short review on every animated shadcn component:
 
 Animation should make state easier to follow, not turn the state change into a
 performance or accessibility cost.
+
+## FAQ
+
+### What is the best animation library to use with shadcn/ui components?
+
+Motion (`motion/react`) pairs well with shadcn/ui for shared-layout transitions, gesture-driven springs, and interruptible `MotionValue` updates. For simple hover shifts, opacity fades, or disclosure rings, plain Tailwind CSS transitions avoid adding any runtime JavaScript at all.
+
+### Should I animate the Radix or Base UI primitive directly or wrap a child?
+
+Keep the accessible primitive responsible for focus, keyboard navigation, and ARIA state, and animate a visual child or slot such as an `aria-hidden` active indicator, label, or surface wrapper. That preserves semantics and prevents animation code from breaking screen-reader or keyboard behavior.
+
+### How do I respect `prefers-reduced-motion` in animated shadcn components?
+
+Wrap Motion subtrees in `<MotionConfig reducedMotion="user">` (or check `useReducedMotion()` to swap springs for short opacity cross-fades or direct updates), and pair Tailwind animations with `motion-reduce:transition-none` and `motion-reduce:transform-none`. Always remove movement rather than removing state feedback.
+
+### How do I install pre-built animated shadcn/ui components from TentUI?
+
+Add `"@tentui": "https://tentui.com/r/{name}.json"` to the `registries` field of `components.json` and run `npx shadcn@latest add @tentui/<name>`, such as `@tentui/animated-tabs` or `@tentui/stateful-button`. The CLI copies the full TypeScript source into your repo so you can edit timing and styles directly.
+
+### Can I use animated shadcn components in Next.js App Router with Server Components?
+
+Yes. Animated components that use hooks, gestures, or Motion include `"use client"` at the top of the file so they render cleanly as client leaves inside Server Component pages. Keep the client boundary scoped to the interactive control rather than marking an entire page as a client component.
 
 ## Start with one meaningful transition
 
