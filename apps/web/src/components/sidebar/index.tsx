@@ -6,6 +6,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
+import type { RegistryItem } from "shadcn/schema";
 import { Button } from "@/components/ui/button";
 import {
 	Sheet,
@@ -19,8 +20,15 @@ import {
 	ComponentSidebarContent,
 	type ComponentSidebarContentProps,
 	ComponentSidebarIcon,
+	type ComponentSidebarItem,
 	type ComponentSidebarLinkProps,
 } from "@/registry/components/component-sidebar";
+import {
+	createSidebarPreviewHandle,
+	SidebarPreviewCard,
+	SidebarPreviewTrigger,
+	useCanHover,
+} from "./sidebar-preview-card";
 
 const DEFAULT_SIDEBAR_OPEN = true;
 
@@ -138,17 +146,41 @@ function MobileSidebar({ children }: { children: React.ReactNode }) {
 type SidebarContentProps = Omit<
 	ComponentSidebarContentProps,
 	"activeHref" | "onItemCrossCenter" | "renderLink"
->;
+> & {
+	/** Registry items keyed by sidebar href; those links get a hover preview. */
+	previews?: Readonly<Record<string, RegistryItem>>;
+};
 
-export function SidebarContent(props: SidebarContentProps) {
+export function SidebarContent({ previews, ...props }: SidebarContentProps) {
 	const pathname = usePathname();
+	const canHover = useCanHover();
+	const [handle] = React.useState(createSidebarPreviewHandle);
+	const showPreviews = canHover && previews !== undefined;
+
+	const renderLink = React.useCallback(
+		(linkProps: ComponentSidebarLinkProps, item: ComponentSidebarItem) => {
+			const component = showPreviews ? previews[item.href] : undefined;
+			if (!component) return renderNextLink(linkProps);
+			return (
+				<SidebarPreviewTrigger
+					component={component}
+					handle={handle}
+					link={renderNextLink(linkProps)}
+				/>
+			);
+		},
+		[handle, previews, showPreviews],
+	);
 
 	return (
-		<ComponentSidebarContent
-			{...props}
-			activeHref={pathname}
-			renderLink={renderNextLink}
-		/>
+		<>
+			<ComponentSidebarContent
+				{...props}
+				activeHref={pathname}
+				renderLink={renderLink}
+			/>
+			{showPreviews ? <SidebarPreviewCard handle={handle} /> : null}
+		</>
 	);
 }
 

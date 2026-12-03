@@ -4,9 +4,8 @@ import {
 	ArrowUpRightIcon,
 	CheckIcon,
 	CopyIcon,
-	FileCode2Icon,
+	FileTextIcon,
 	GitPullRequestIcon,
-	SparklesIcon,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -19,7 +18,6 @@ import {
 	HoverPeekCardHeader,
 	HoverPeekCardMedia,
 	HoverPeekCardMeta,
-	type HoverPeekCardSide,
 	HoverPeekCardTitle,
 	HoverPeekCardTrigger,
 	type HoverPeekCardVariant,
@@ -31,99 +29,110 @@ const VARIANTS: Array<{ id: HoverPeekCardVariant; label: string }> = [
 	{ id: "minimal", label: "Minimal" },
 ];
 
-const SIDES: Array<{ id: HoverPeekCardSide; label: string }> = [
-	{ id: "top", label: "Top" },
-	{ id: "bottom", label: "Bottom" },
-];
+const INLINE_CHIP_CLASS =
+	"inline-flex items-center gap-1.5 rounded-[7px] bg-foreground/[0.045] px-2 py-[2.5px] font-medium text-[13px] leading-[18px] text-foreground no-underline ring-1 ring-inset ring-foreground/[0.08] transition-[background-color,box-shadow,color,transform] duration-150 hover:bg-foreground/[0.08] hover:ring-foreground/[0.14] data-[state=open]:bg-foreground/[0.09] data-[state=open]:ring-foreground/[0.18]";
 
-function SpecDiagram() {
+function SpringResponseArtwork() {
 	return (
 		<svg
-			viewBox="0 0 320 140"
+			viewBox="0 0 300 132"
 			fill="none"
 			aria-hidden="true"
-			className="size-full bg-gradient-to-br from-muted/80 via-background to-muted/50"
+			className="size-full bg-muted/40 dark:bg-white/[0.02]"
 		>
-			<g stroke="currentColor" strokeOpacity="0.08">
-				<line x1="0" y1="35" x2="320" y2="35" />
-				<line x1="0" y1="70" x2="320" y2="70" />
-				<line x1="0" y1="105" x2="320" y2="105" />
-				<line x1="80" y1="0" x2="80" y2="140" />
-				<line x1="160" y1="0" x2="160" y2="140" />
-				<line x1="240" y1="0" x2="240" y2="140" />
+			<defs>
+				<linearGradient
+					id="spring-curve-fill"
+					x1="0"
+					y1="30"
+					x2="0"
+					y2="132"
+					gradientUnits="userSpaceOnUse"
+				>
+					<stop offset="0%" stopColor="currentColor" stopOpacity="0.1" />
+					<stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+				</linearGradient>
+			</defs>
+
+			{/* Subtle reference axes */}
+			<g stroke="currentColor" strokeOpacity="0.06" strokeWidth="1">
+				<line x1="0" y1="36" x2="300" y2="36" />
+				<line x1="0" y1="72" x2="300" y2="72" />
+				<line x1="0" y1="108" x2="300" y2="108" />
+				<line x1="75" y1="0" x2="75" y2="132" />
+				<line x1="150" y1="0" x2="150" y2="132" />
+				<line x1="225" y1="0" x2="225" y2="132" />
 			</g>
-			<rect
-				x="24"
-				y="26"
-				width="92"
-				height="88"
-				rx="10"
-				fill="var(--card)"
-				stroke="currentColor"
-				strokeOpacity="0.14"
-			/>
-			<rect
-				x="36"
-				y="40"
-				width="48"
-				height="7"
-				rx="3.5"
-				fill="currentColor"
-				fillOpacity="0.7"
-			/>
-			<rect
-				x="36"
-				y="56"
-				width="66"
-				height="5"
-				rx="2.5"
-				fill="currentColor"
-				fillOpacity="0.2"
-			/>
-			<rect
-				x="36"
-				y="67"
-				width="54"
-				height="5"
-				rx="2.5"
-				fill="currentColor"
-				fillOpacity="0.15"
-			/>
-			<rect
-				x="36"
-				y="86"
-				width="44"
-				height="16"
-				rx="5"
-				fill="currentColor"
-				fillOpacity="0.88"
-			/>
-			<path
-				d="M116 70 H164"
-				stroke="currentColor"
-				strokeOpacity="0.35"
-				strokeWidth="1.5"
-				strokeDasharray="3 3"
-			/>
-			<rect
-				x="164"
-				y="22"
-				width="132"
-				height="96"
-				rx="12"
-				fill="var(--card)"
+
+			{/* Target settle line */}
+			<line
+				x1="18"
+				y1="36"
+				x2="282"
+				y2="36"
 				stroke="currentColor"
 				strokeOpacity="0.18"
+				strokeDasharray="3 4"
+			/>
+
+			{/* Quiet labels */}
+			<text
+				x="18"
+				y="23"
+				fill="currentColor"
+				fillOpacity="0.5"
+				fontSize="9.5"
+				fontWeight="500"
+				letterSpacing="0.01em"
+				fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+			>
+				CRITICALLY DAMPED · ζ 1.0
+			</text>
+			<text
+				x="282"
+				y="23"
+				textAnchor="end"
+				fill="currentColor"
+				fillOpacity="0.4"
+				fontSize="9.5"
+				fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+			>
+				220ms
+			</text>
+
+			{/* Linear baseline comparison */}
+			<path
+				d="M18 108 L206 36"
+				stroke="currentColor"
+				strokeOpacity="0.16"
+				strokeWidth="1.25"
+				strokeDasharray="2 3"
+			/>
+
+			{/* Critically damped spring response */}
+			<path
+				d="M18 108 C42 62, 68 42, 118 37.5 C164 36.2, 224 36, 282 36 L282 132 L18 132 Z"
+				fill="url(#spring-curve-fill)"
 			/>
 			<path
-				d="M180 94 L204 72 L228 80 L256 46 L280 54"
+				d="M18 108 C42 62, 68 42, 118 37.5 C164 36.2, 224 36, 282 36"
 				stroke="currentColor"
-				strokeOpacity="0.7"
-				strokeWidth="1.75"
+				strokeOpacity="0.78"
+				strokeWidth="1.6"
 				strokeLinecap="round"
-				strokeLinejoin="round"
 			/>
-			<circle cx="256" cy="46" r="3.5" fill="currentColor" />
+
+			{/* Anchor points */}
+			<circle cx="18" cy="108" r="2.75" fill="currentColor" fillOpacity="0.5" />
+			<circle cx="118" cy="37.5" r="7" fill="currentColor" fillOpacity="0.08" />
+			<circle
+				cx="118"
+				cy="37.5"
+				r="3"
+				fill="var(--popover)"
+				stroke="currentColor"
+				strokeWidth="1.5"
+			/>
 		</svg>
 	);
 }
@@ -143,7 +152,7 @@ function CopyRefButton({ value }: { value: string }) {
 		<button
 			type="button"
 			onClick={handleCopy}
-			className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-2 py-1 font-medium text-[11px] text-foreground transition-colors hover:bg-foreground/[0.07] focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid active:scale-[0.97] sm:min-h-6 sm:px-1.5 sm:py-0.5"
+			className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 font-medium text-[11px] text-foreground transition-[background-color,transform] duration-150 hover:bg-foreground/[0.06] focus-visible:outline-2 focus-visible:outline-foreground/80 focus-visible:outline-solid active:scale-[0.97] sm:min-h-6 sm:px-1.5"
 		>
 			{copied ? (
 				<>
@@ -156,7 +165,7 @@ function CopyRefButton({ value }: { value: string }) {
 						aria-hidden="true"
 						className="size-3 text-muted-foreground"
 					/>
-					Copy ref
+					Copy
 				</>
 			)}
 		</button>
@@ -165,124 +174,85 @@ function CopyRefButton({ value }: { value: string }) {
 
 export default function HoverPeekCardDemo() {
 	const [variant, setVariant] = useState<HoverPeekCardVariant>("elevated");
-	const [side, setSide] = useState<HoverPeekCardSide>("top");
 
 	return (
-		<div className="flex w-full max-w-lg flex-col items-center gap-5 px-2 py-2 sm:gap-6 sm:px-0">
-			{/* Controls */}
-			<div className="flex flex-wrap items-center justify-center gap-2">
-				<div
-					role="radiogroup"
-					aria-label="Card surface variant"
-					className="inline-flex items-center rounded-lg bg-muted/75 p-0.5 ring-1 ring-foreground/[0.06]"
-				>
-					{VARIANTS.map((item) => {
-						const active = variant === item.id;
-						return (
-							<button
-								key={item.id}
-								type="button"
-								role="radio"
-								aria-checked={active}
-								onClick={() => setVariant(item.id)}
-								className={`min-h-10 cursor-pointer rounded-[6px] px-3 py-1 font-medium text-xs transition-colors sm:min-h-7 sm:px-2.5 ${
-									active
-										? "bg-background text-foreground shadow-xs"
-										: "text-muted-foreground hover:text-foreground"
-								}`}
-							>
-								{item.label}
-							</button>
-						);
-					})}
-				</div>
-
-				<div
-					role="radiogroup"
-					aria-label="Preferred placement"
-					className="inline-flex items-center rounded-lg bg-muted/75 p-0.5 ring-1 ring-foreground/[0.06]"
-				>
-					{SIDES.map((item) => {
-						const active = side === item.id;
-						return (
-							<button
-								key={item.id}
-								type="button"
-								role="radio"
-								aria-checked={active}
-								onClick={() => setSide(item.id)}
-								className={`min-h-10 cursor-pointer rounded-[6px] px-3 py-1 font-medium text-xs transition-colors sm:min-h-7 sm:px-2.5 ${
-									active
-										? "bg-background text-foreground shadow-xs"
-										: "text-muted-foreground hover:text-foreground"
-								}`}
-							>
-								{item.label}
-							</button>
-						);
-					})}
-				</div>
+		<div className="flex w-full max-w-[520px] flex-col items-center gap-6 px-2 py-3 sm:px-0">
+			{/* Single restrained surface variant switcher */}
+			<div
+				role="radiogroup"
+				aria-label="Card surface variant"
+				className="inline-flex items-center rounded-full bg-muted/65 p-0.5 ring-1 ring-foreground/[0.06] ring-inset"
+			>
+				{VARIANTS.map((item) => {
+					const active = variant === item.id;
+					return (
+						<button
+							key={item.id}
+							type="button"
+							role="radio"
+							aria-checked={active}
+							onClick={() => setVariant(item.id)}
+							className={`min-h-8 cursor-pointer rounded-full px-3.5 py-1 font-medium text-xs transition-[background-color,color,box-shadow] duration-150 sm:min-h-7 sm:px-3 ${
+								active
+									? "bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-foreground/[0.06]"
+									: "text-muted-foreground hover:text-foreground"
+							}`}
+						>
+							{item.label}
+						</button>
+					);
+				})}
 			</div>
 
-			{/* Editorial surface with coordinated HoverPeekCardGroup */}
+			{/* Editorial changelog surface with coordinated HoverPeekCardGroup */}
 			<HoverPeekCardGroup
 				variant={variant}
-				side={side}
+				side="top"
 				openDelay={220}
-				closeDelay={170}
+				closeDelay={165}
 				skipDelayDuration={380}
 			>
-				<div className="w-full rounded-2xl border border-border/80 bg-card/70 p-4 shadow-xs sm:p-5">
-					<div className="flex items-center justify-between gap-2 pb-3 text-muted-foreground text-xs">
-						<span className="font-medium text-foreground">
-							Release notes &middot; Q4
-						</span>
+				<div className="w-full rounded-2xl border border-border/70 bg-card/55 px-5 py-5 shadow-[0_1px_2px_rgb(0_0_0/0.025)] sm:px-6 sm:py-5 dark:bg-card/45">
+					<div className="flex items-center justify-between gap-2 pb-3.5 text-muted-foreground text-xs">
+						<span className="font-medium text-foreground">Changelog</span>
 						<span className="font-mono text-[11px] tabular-nums">v2.14.0</span>
 					</div>
 
-					<p className="text-muted-foreground text-sm leading-9 sm:leading-7">
+					<p className="text-[14.5px] text-muted-foreground leading-[1.95]">
 						In this cycle{" "}
 						<HoverPeekCard>
-							<HoverPeekCardTrigger
-								asChild
-								className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-muted/80 px-2 py-1 font-medium text-[13px] text-foreground ring-1 ring-foreground/[0.08] hover:bg-muted sm:px-1.5 sm:py-0.5"
-							>
+							<HoverPeekCardTrigger asChild className={INLINE_CHIP_CLASS}>
 								<button type="button">
 									<span
 										aria-hidden="true"
-										className="grid size-4 place-items-center rounded-full bg-foreground font-semibold text-[9px] text-background"
+										className="grid size-4 shrink-0 place-items-center rounded-full bg-foreground font-semibold text-[8.5px] text-background tracking-tight"
 									>
 										MC
 									</span>
 									@maya
 								</button>
 							</HoverPeekCardTrigger>
-							<HoverPeekCardContent className="w-[296px]">
+							<HoverPeekCardContent className="w-[280px]">
 								<HoverPeekCardHeader>
 									<div className="flex items-center gap-2.5">
-										<div className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground font-semibold text-background text-xs">
+										<div className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground font-semibold text-[11px] text-background">
 											MC
 										</div>
 										<div className="min-w-0">
 											<HoverPeekCardTitle>Maya Chen</HoverPeekCardTitle>
-											<p className="truncate text-muted-foreground text-xs">
-												Staff Design Engineer &middot; Systems
+											<p className="truncate text-[12px] text-muted-foreground">
+												Staff Design Engineer
 											</p>
 										</div>
 									</div>
 									<HoverPeekCardDescription className="mt-2">
 										Maintains motion primitives, floating surface positioning,
-										and high-contrast accessibility tokens across the web app.
+										and optical tokens across the web app.
 									</HoverPeekCardDescription>
 									<HoverPeekCardMeta>
-										<span className="inline-flex items-center gap-1 text-foreground">
-											<span className="size-1.5 rounded-full bg-emerald-500" />
-											Online
-										</span>
-										<span>&middot;</span>
 										<span>San Francisco</span>
 										<span>&middot;</span>
-										<span>142 PRs</span>
+										<span>Design Systems</span>
 									</HoverPeekCardMeta>
 								</HoverPeekCardHeader>
 								<HoverPeekCardFooter>
@@ -293,69 +263,62 @@ export default function HoverPeekCardDemo() {
 						</HoverPeekCard>{" "}
 						merged{" "}
 						<HoverPeekCard>
-							<HoverPeekCardTrigger className="inline-flex items-center gap-1 rounded-md bg-muted/80 px-2 py-1 font-medium font-mono text-[12.5px] text-foreground no-underline ring-1 ring-foreground/[0.08] hover:bg-muted sm:px-1.5 sm:py-0.5">
+							<HoverPeekCardTrigger
+								className={`${INLINE_CHIP_CLASS} font-mono text-[12.5px]`}
+							>
 								<GitPullRequestIcon
 									aria-hidden="true"
 									className="size-3.5 text-emerald-600 dark:text-emerald-400"
 								/>
 								#418
 							</HoverPeekCardTrigger>
-							<HoverPeekCardContent className="w-[312px]">
+							<HoverPeekCardContent className="w-[296px]">
 								<HoverPeekCardMedia aspect="2/1">
-									<SpecDiagram />
+									<SpringResponseArtwork />
 								</HoverPeekCardMedia>
 								<HoverPeekCardHeader>
-									<HoverPeekCardTitle>
-										Origin-aware spring overlays
-									</HoverPeekCardTitle>
-									<HoverPeekCardDescription>
-										Replaces fixed-duration fades with critically damped springs
-										anchored to trigger edges and safe-corridor pointer grace.
-									</HoverPeekCardDescription>
-									<HoverPeekCardMeta>
-										<span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+									<div className="flex items-center justify-between gap-2">
+										<HoverPeekCardTitle>
+											Origin-aware spring overlays
+										</HoverPeekCardTitle>
+										<span className="shrink-0 font-medium text-[11px] text-emerald-600 dark:text-emerald-400">
 											Merged
 										</span>
-										<span>&middot;</span>
-										<span className="font-mono">+412 &minus;188</span>
-										<span>&middot;</span>
-										<span>6 files</span>
-									</HoverPeekCardMeta>
+									</div>
+									<HoverPeekCardDescription>
+										Replaces fixed fades with critically damped springs anchored
+										to trigger edges and safe-corridor grace.
+									</HoverPeekCardDescription>
 								</HoverPeekCardHeader>
 								<HoverPeekCardFooter>
-									<span className="font-mono text-[11px]">tentui#418</span>
+									<span className="font-mono text-[11px] tabular-nums">
+										+412 &minus;188
+									</span>
 									<CopyRefButton value="tentui#418" />
 								</HoverPeekCardFooter>
 							</HoverPeekCardContent>
 						</HoverPeekCard>{" "}
 						and updated{" "}
 						<HoverPeekCard>
-							<HoverPeekCardTrigger className="inline-flex items-center gap-1 rounded-md bg-muted/80 px-2 py-1 font-medium text-[13px] text-foreground no-underline ring-1 ring-foreground/[0.08] hover:bg-muted sm:px-1.5 sm:py-0.5">
-								<FileCode2Icon
+							<HoverPeekCardTrigger className={INLINE_CHIP_CLASS}>
+								<FileTextIcon
 									aria-hidden="true"
 									className="size-3.5 text-muted-foreground"
 								/>
 								motion-spec.md
 							</HoverPeekCardTrigger>
-							<HoverPeekCardContent className="w-[292px]">
+							<HoverPeekCardContent className="w-[280px]">
 								<HoverPeekCardHeader>
 									<div className="flex items-center justify-between gap-2">
 										<HoverPeekCardTitle>motion-spec.md</HoverPeekCardTitle>
-										<span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-medium text-[10.5px] text-foreground">
-											<SparklesIcon aria-hidden="true" className="size-2.5" />
-											Draft v4
+										<span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+											v4
 										</span>
 									</div>
 									<HoverPeekCardDescription>
 										Defines response budgets under 300ms, asymmetric exit
-										curves, and touch long-press thresholds across interactive
-										surfaces.
+										curves, and touch long-press thresholds across surfaces.
 									</HoverPeekCardDescription>
-									<HoverPeekCardMeta>
-										<span>docs/architecture</span>
-										<span>&middot;</span>
-										<span>4 min read</span>
-									</HoverPeekCardMeta>
 								</HoverPeekCardHeader>
 								<HoverPeekCardFooter>
 									<span className="font-mono text-[11px]">
@@ -368,15 +331,14 @@ export default function HoverPeekCardDemo() {
 								</HoverPeekCardFooter>
 							</HoverPeekCardContent>
 						</HoverPeekCard>{" "}
-						with zero layout shift across mobile and desktop.
-					</p>
-
-					<p className="mt-4 border-border/60 border-t pt-3 text-[11.5px] text-muted-foreground">
-						Hover or glide between pills on desktop, Tab on keyboard, or tap or
-						press and hold on touch.
+						with zero layout shift across devices.
 					</p>
 				</div>
 			</HoverPeekCardGroup>
+
+			<p className="text-[11.5px] text-muted-foreground/75 [@media(hover:hover)]:hidden">
+				Tap or press and hold any reference to preview
+			</p>
 		</div>
 	);
 }

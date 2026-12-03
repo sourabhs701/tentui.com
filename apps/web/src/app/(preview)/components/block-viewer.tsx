@@ -72,6 +72,12 @@ import { getRegistryItemNamespace } from "@/utils/registry";
 
 type View = "preview" | "code";
 
+type BlockCodeFile = {
+	target?: string;
+	content?: string;
+	highlightedContent: string;
+};
+
 type BlockViewerContext = {
 	item: RegistryItem;
 
@@ -81,11 +87,9 @@ type BlockViewerContext = {
 	setActiveFile: (file: string) => void;
 
 	tree: ReturnType<typeof createFileTreeForRegistryItemFiles> | null;
-	highlightedFiles:
-		| (NonNullable<RegistryItem["files"]>[number] & {
-				highlightedContent: string;
-		  })[]
-		| null;
+	// Loaded from /block-code/<name> the first time the Code tab opens.
+	codeFiles: BlockCodeFile[] | null;
+	loadCode: () => void;
 
 	iframeKey?: number;
 	setIframeKey?: React.Dispatch<React.SetStateAction<number>>;
@@ -108,9 +112,8 @@ function useBlockViewer() {
 function BlockViewerProvider({
 	item,
 	tree,
-	highlightedFiles,
 	children,
-}: Pick<BlockViewerContext, "item" | "tree" | "highlightedFiles"> & {
+}: Pick<BlockViewerContext, "item" | "tree"> & {
 	children: React.ReactNode;
 }) {
 	const pathname = usePathname();
@@ -118,7 +121,24 @@ function BlockViewerProvider({
 
 	const [activeFile, setActiveFile] = useState<
 		BlockViewerContext["activeFile"]
-	>(highlightedFiles?.[0].target ?? null);
+	>(item.files?.[0]?.target ?? null);
+	const [codeFiles, setCodeFiles] = useState<BlockCodeFile[] | null>(null);
+	const codeRequestRef = useRef<Promise<void> | null>(null);
+
+	const loadCode = () => {
+		if (codeRequestRef.current) return;
+		codeRequestRef.current = fetch(`/block-code/${item.name}`)
+			.then((response) => {
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+				return response.json() as Promise<BlockCodeFile[]>;
+			})
+			.then(setCodeFiles)
+			.catch((error) => {
+				// Let the next tab open retry.
+				codeRequestRef.current = null;
+				console.error(`[block-viewer] ${item.name}:`, error);
+			});
+	};
 
 	const [iframeKey, setIframeKey] = useState(0);
 
@@ -172,7 +192,8 @@ function BlockViewerProvider({
 				activeFile,
 				setActiveFile,
 				tree,
-				highlightedFiles,
+				codeFiles,
+				loadCode,
 				iframeKey,
 				setIframeKey,
 				resizablePanelRef,
@@ -196,6 +217,7 @@ function BlockViewerProvider({
 				<Tabs
 					value={view}
 					onValueChange={(value) => {
+						if (value === "code") loadCode();
 						setView(value as View);
 						trackEvent({
 							name: "block_viewer_tab_change",
@@ -210,24 +232,11 @@ function BlockViewerProvider({
 	);
 }
 
-type BlockViewerProps = Pick<
-	BlockViewerContext,
-	"item" | "tree" | "highlightedFiles"
->;
+type BlockViewerProps = Pick<BlockViewerContext, "item" | "tree">;
 
-export function BlockViewer({
-	item,
-	tree,
-	highlightedFiles,
-	...props
-}: BlockViewerProps) {
+export function BlockViewer({ item, tree, ...props }: BlockViewerProps) {
 	return (
-		<BlockViewerProvider
-			item={item}
-			tree={tree}
-			highlightedFiles={highlightedFiles}
-			{...props}
-		>
+		<BlockViewerProvider item={item} tree={tree} {...props}>
 			<BlockViewerToolbar />
 			<BlockViewerView />
 			<BlockViewerCode />
@@ -237,7 +246,8 @@ export function BlockViewer({
 }
 
 function BlockViewerToolbar() {
-	const { setView, item, resizablePanelRef, setIframeKey } = useBlockViewer();
+	const { setView, item, resizablePanelRef, setIframeKey, loadCode } =
+		useBlockViewer();
 
 	const { state, copy } = useCopyToClipboard();
 
@@ -247,7 +257,12 @@ function BlockViewerToolbar() {
 				<TabsTrigger className="px-3" value="preview">
 					Preview
 				</TabsTrigger>
-				<TabsTrigger className="px-3" value="code">
+				<TabsTrigger
+					className="px-3"
+					value="code"
+					onPointerEnter={loadCode}
+					onFocus={loadCode}
+				>
 					Code
 				</TabsTrigger>
 			</TabsList>
@@ -429,11 +444,15 @@ function BlockViewerIframe({ className }: { className?: string }) {
 }
 
 function BlockViewerCode() {
-	const { highlightedFiles, activeFile } = useBlockViewer();
+	const { item, codeFiles, activeFile } = useBlockViewer();
 
 	const file = useMemo(() => {
-		return highlightedFiles?.find((file) => file.target === activeFile);
-	}, [highlightedFiles, activeFile]);
+		return item.files?.find((file) => file.target === activeFile);
+	}, [item.files, activeFile]);
+
+	const highlightedContent = codeFiles?.find(
+		(codeFile) => codeFile.target === activeFile,
+	)?.highlightedContent;
 
 	if (!file) {
 		return null;
@@ -465,11 +484,18 @@ function BlockViewerCode() {
 					<BlockCopyCodeButton />
 				</figcaption>
 
-				<div
-					key={file?.path}
-					className="[&_pre]:no-scrollbar [&_pre]:scroll-fade h-full overflow-hidden rounded-[9px] border bg-code [&_pre]:h-full [&_pre]:overflow-y-auto"
-					dangerouslySetInnerHTML={{ __html: file?.highlightedContent ?? "" }}
-				/>
+				{highlightedContent === undefined ? (
+					<div
+						aria-busy="true"
+						className="h-full animate-pulse rounded-[9px] border bg-code"
+					/>
+				) : (
+					<div
+						key={file.path}
+						className="[&_pre]:no-scrollbar [&_pre]:scroll-fade h-full overflow-hidden rounded-[9px] border bg-code [&_pre]:h-full [&_pre]:overflow-y-auto"
+						dangerouslySetInnerHTML={{ __html: highlightedContent }}
+					/>
+				)}
 			</figure>
 		</TabsContent>
 	);
@@ -572,15 +598,17 @@ function Tree({ item, index }: { item: FileTree; index: number }) {
 }
 
 function BlockCopyCodeButton() {
-	const { item, activeFile } = useBlockViewer();
+	const { item, codeFiles, activeFile } = useBlockViewer();
 
 	const file = useMemo(() => {
 		return item.files?.find((file) => file.target === activeFile);
 	}, [item.files, activeFile]);
 
-	const content = file?.content;
+	const content = codeFiles?.find(
+		(codeFile) => codeFile.target === activeFile,
+	)?.content;
 
-	if (!content) {
+	if (!file || !content) {
 		return null;
 	}
 

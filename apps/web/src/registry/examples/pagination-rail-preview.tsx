@@ -10,7 +10,7 @@ export default function PaginationRailPreview() {
 	const [page, setPage] = useState(2);
 
 	return (
-		<div className="flex flex-col items-center gap-4 pt-10 pb-2">
+		<div className="flex flex-col items-center pt-6 pb-2">
 			<PaginationRail
 				aria-label="Preview pagination"
 				onPageChange={setPage}
@@ -21,7 +21,9 @@ export default function PaginationRailPreview() {
 					return (
 						<span className="inline-flex items-center gap-1.5 tabular-nums">
 							<span className="font-medium text-foreground">Page {p}</span>
-							<span className="text-muted-foreground">&middot;</span>
+							<span aria-hidden="true" className="text-muted-foreground/50">
+								&middot;
+							</span>
 							<span className="text-muted-foreground">
 								Items {start}&ndash;{end}
 							</span>

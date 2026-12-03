@@ -85,6 +85,8 @@ interface GraphemeSlot {
 	scramblable: boolean;
 	/** Optical-width-safe candidate glyphs for this slot. */
 	pool: string[];
+	/** Per-glyph horizontal fit scale (<= 1) so even custom sets never collide. */
+	poolScales: number[];
 	/** Settle timestamp in ms relative to animation start. */
 	settleAt: number;
 	/** Next allowed glyph swap timestamp in ms relative to animation start. */
@@ -258,10 +260,13 @@ function getMeasureContext() {
 
 /**
  * Filters a glyph pool so proportional fonts never swap a narrow slot (`i`, `l`)
- * with an oversized glyph (`W`, `M`) that would collide with neighbouring letters.
+ * with an oversized glyph (`W`, `M`) that would collide with neighbouring letters,
+ * nor collapse a wide slot (`a`, `m`) into a skinny stem (`i`, `l`) that leaves
+ * uneven whitespace holes.
  */
 function selectWidthMatchedPool(
 	pool: string[],
+	targetChar: string,
 	slotWidth: number,
 	widthCache: Map<string, number>,
 	ctx: CanvasRenderingContext2D | null,
@@ -276,19 +281,46 @@ function selectWidthMatchedPool(
 		return measured;
 	};
 
-	const maxAllowed = slotWidth * 1.16;
-	const fitting: string[] = [];
-	for (const glyph of pool) {
-		if (getWidth(glyph) <= maxAllowed) fitting.push(glyph);
-	}
-	if (fitting.length >= 4) return fitting;
+	const targetWidth = getWidth(targetChar) || slotWidth;
+	const referenceWidth = Math.min(targetWidth, slotWidth * 1.04);
 
-	// Fallback for ultra-narrow letters: pick the closest-width glyphs in the pool.
+	// Tight optical band: prevents both neighbor collisions and gaping thin holes.
+	const tight: string[] = [];
+	const relaxed: string[] = [];
+	for (const glyph of pool) {
+		const width = getWidth(glyph);
+		if (width >= referenceWidth * 0.78 && width <= referenceWidth * 1.04) {
+			tight.push(glyph);
+		}
+		if (width >= referenceWidth * 0.66 && width <= referenceWidth * 1.08) {
+			relaxed.push(glyph);
+		}
+	}
+	if (tight.length >= 4) return tight;
+	if (relaxed.length >= 4) return relaxed;
+
+	// Fallback for narrow slots (e.g. `i`, `l`, `j`): stay strictly near or below
+	// slot width so narrow characters never crash into adjacent letters.
+	const nonOverflowing = pool
+		.filter(
+			(glyph) =>
+				getWidth(glyph) <= Math.max(referenceWidth * 1.12, slotWidth * 1.06),
+		)
+		.sort(
+			(a, b) =>
+				Math.abs(getWidth(a) - referenceWidth) -
+				Math.abs(getWidth(b) - referenceWidth),
+		);
+	if (nonOverflowing.length >= 3) {
+		return nonOverflowing.slice(0, Math.min(6, nonOverflowing.length));
+	}
+
 	const ranked = [...pool].sort(
 		(a, b) =>
-			Math.abs(getWidth(a) - slotWidth) - Math.abs(getWidth(b) - slotWidth),
+			Math.abs(getWidth(a) - referenceWidth) -
+			Math.abs(getWidth(b) - referenceWidth),
 	);
-	return ranked.slice(0, Math.min(6, ranked.length));
+	return ranked.slice(0, Math.min(5, ranked.length));
 }
 
 function commonPrefixGraphemeCount(prev: string, next: string) {
@@ -331,6 +363,7 @@ class TextScrambleEngine {
 	private destroyed = false;
 	private viewed = false;
 	private runSeed = 1;
+	private waveDuration = 540;
 	private startTime: number | null = null;
 	private frame = 0;
 	private resizeFrame = 0;
@@ -717,6 +750,7 @@ class TextScrambleEngine {
 		const duration = clamp(this.options.duration, 150, 5000);
 		const speed = clamp(this.options.speed, 16, 200);
 		const waveDuration = Math.max(duration - LOCK_SETTLE_MS, 100);
+		this.waveDuration = waveDuration;
 		const leadMs = Math.min(speed * 2.2, waveDuration * 0.25);
 		const sweepSpan = Math.max(waveDuration - leadMs, 60);
 
@@ -739,8 +773,22 @@ class TextScrambleEngine {
 			);
 			const shouldScramble = scramblable && !isSkippedPrefix;
 			const pool = shouldScramble
-				? selectWidthMatchedPool(rawPool, box.width, widthCache, ctx)
+				? selectWidthMatchedPool(rawPool, box.text, box.width, widthCache, ctx)
 				: [box.text];
+			const poolScales = shouldScramble
+				? pool.map((glyph) => {
+						if (!ctx || box.width <= 0) return 1;
+						let measured = widthCache.get(glyph);
+						if (measured === undefined) {
+							measured = ctx.measureText(glyph).width;
+							widthCache.set(glyph, measured);
+						}
+						if (measured > box.width * 1.06) {
+							return clamp((box.width * 1.02) / measured, 0.72, 1);
+						}
+						return 1;
+					})
+				: [1];
 
 			const relativeIndex = Math.max(i - skipLeadingCount, 0);
 			let order = 0;
@@ -797,6 +845,7 @@ class TextScrambleEngine {
 				order: normalized,
 				scramblable: shouldScramble,
 				pool,
+				poolScales,
 				settleAt,
 				nextFlipAt: 0,
 				lastGlyphIndex: -1,
@@ -811,20 +860,31 @@ class TextScrambleEngine {
 		return slots.some((slot) => slot.scramblable);
 	}
 
-	private pickGlyph(slot: GraphemeSlot, index: number, step: number) {
+	private pickGlyph(
+		slot: GraphemeSlot,
+		index: number,
+		step: number,
+		prevGlyph: string | null,
+	) {
 		const pool = slot.pool;
-		if (pool.length <= 1) return pool[0] ?? slot.text;
+		if (pool.length <= 1) return { glyph: pool[0] ?? slot.text, scale: 1 };
 		let pick = Math.floor(
 			hash(index * 131 + this.runSeed * 17, step * 53) * pool.length,
 		);
-		if (pick === slot.lastGlyphIndex || pool[pick] === slot.text) {
-			pick = (pick + 1) % pool.length;
-		}
-		if (pool[pick] === slot.text && pool.length > 2) {
+		for (let attempt = 0; attempt < 3; attempt++) {
+			const candidate = pool[pick];
+			const repeatsSelf = pick === slot.lastGlyphIndex;
+			const matchesFinal = candidate === slot.text && pool.length > 2;
+			const matchesNeighbor =
+				prevGlyph !== null && candidate === prevGlyph && pool.length > 3;
+			if (!repeatsSelf && !matchesFinal && !matchesNeighbor) break;
 			pick = (pick + 1) % pool.length;
 		}
 		slot.lastGlyphIndex = pick;
-		return pool[pick]!;
+		return {
+			glyph: pool[pick]!,
+			scale: slot.poolScales[pick] ?? 1,
+		};
 	}
 
 	private tick(now: number) {
@@ -848,10 +908,14 @@ class TextScrambleEngine {
 	private paint(elapsed: number) {
 		const baseSpeed = clamp(this.options.speed, 16, 200);
 		let allFinished = true;
+		let prevScrambleGlyph: string | null = null;
 
 		for (let i = 0; i < this.slots.length; i++) {
 			const slot = this.slots[i]!;
-			if (slot.finished) continue;
+			if (slot.finished) {
+				prevScrambleGlyph = null;
+				continue;
+			}
 
 			if (!slot.settled) {
 				if (elapsed >= slot.settleAt) {
@@ -863,22 +927,36 @@ class TextScrambleEngine {
 						slot.span.className = "";
 					}
 					slot.span.style.opacity = "1";
+					prevScrambleGlyph = null;
 				} else {
 					allFinished = false;
 					const remaining = slot.settleAt - elapsed;
-					// Decelerate flip cadence as the resolve front closes in.
+					// Decelerate flip cadence quadratically as the resolve front closes in.
 					const decelProgress =
 						remaining < DECEL_WINDOW_MS ? 1 - remaining / DECEL_WINDOW_MS : 0;
-					const interval = baseSpeed * (1 + decelProgress * 1.35);
+					const interval =
+						baseSpeed * (1 + decelProgress * decelProgress * 1.65);
 
 					if (elapsed >= slot.nextFlipAt) {
 						const step = Math.floor(elapsed / baseSpeed) + 1;
-						slot.span.textContent = this.pickGlyph(slot, i, step);
+						const next = this.pickGlyph(slot, i, step, prevScrambleGlyph);
+						slot.span.textContent = next.glyph;
+						slot.span.style.transform =
+							next.scale < 0.995
+								? `translate3d(-50%, 0, 0) scaleX(${next.scale.toFixed(3)})`
+								: "translate3d(-50%, 0, 0)";
 						slot.nextFlipAt = elapsed + interval;
 					}
+					prevScrambleGlyph = slot.span.textContent;
 
-					// Soften scrambling ink, brightening gently right before locking in.
-					const ink = 0.48 + decelProgress * 0.24;
+					// Directional tonal gradient: far tail softly receded, resolve front brightens smoothly.
+					const tailFade = clamp(
+						remaining / Math.max(this.waveDuration, 1),
+						0,
+						1,
+					);
+					const baseInk = 0.56 - tailFade * 0.2;
+					const ink = baseInk + decelProgress * decelProgress * 0.32;
 					slot.span.style.opacity = ink.toFixed(2);
 					continue;
 				}

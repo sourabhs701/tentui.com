@@ -12,7 +12,7 @@ updatedAt: 2026-11-23
 Contribution Heat is a React calendar heatmap component for shadcn/ui that pairs
 a dense activity grid with a spring-driven optical hover loupe and a steady
 day-by-day readout bar. TentUI is free and source-available: sweep across weeks
-with zero layout shift, pin days to inspect milestones, filter intensity levels
+with zero layout shift, inspect milestones, filter intensity levels
 from the legend, navigate with arrow keys, and style every slot with Tailwind
 CSS.
 
@@ -30,8 +30,8 @@ CSS.
   without flicker or clipping on top, bottom, or side grid edges.
 - Displays a zero-layout-shift readout bar that summarizes total activity and
   longest streak at rest, then switches immediately to the exact count, formatted
-  date, and optional milestone note on hover, focus, or click.
-- Supports click-to-pin selection, pointer drag scrubbing across cells, and
+  date, and optional milestone note on hover or focus.
+- Supports pointer drag scrubbing across cells and
   interactive `Less`–`More` legend swatches that isolate any intensity level
   (`0`–`4`) on hover or click.
 - Ships four calibrated light/dark color ramps (`emerald`, `graphite`, `amber`,
@@ -117,18 +117,13 @@ Pick from `emerald` (default), `graphite`, `amber`, or `cobalt`, combine with
 />
 ```
 
-### Controlled selection and custom readout
+### Custom readout
 
-Control the pinned date with `value` and `onValueChange`, or customize the
-header summary with `renderReadout`.
+Customize the header summary with `renderReadout`.
 
 ```tsx
-const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
 <ContributionHeat
   data={activity}
-  value={selectedDate}
-  onValueChange={(day) => setSelectedDate(day?.date ?? null)}
   renderReadout={({ activeDay, summary }) =>
     activeDay ? (
       <span>
@@ -146,15 +141,14 @@ const [selectedDate, setSelectedDate] = useState<string | null>(null);
 | Input | Action |
 | --- | --- |
 | Hover across the grid | Glides the optical loupe over cells and updates the day-by-day readout |
-| Click or tap a day | Pins or unpins that day in the readout bar (on touch, also previews the loupe) |
-| Click and drag across cells | Scrubs continuously through days and pins the release day |
+| Tap a day (touch) | Previews the loupe on that day |
+| Click and drag across cells | Scrubs continuously through days |
 | Hover or click a legend swatch | Highlights days matching that intensity level (`0`–`4`) and dims all others |
 | `←` / `→` | Moves focus to the same weekday in the previous or next week |
 | `↑` / `↓` | Moves focus to the previous or next calendar day |
 | `PageUp` / `PageDown` | Jumps focus backward or forward by four weeks |
 | `Home` / `End` | Jumps focus to the first or last day in the range |
-| `Enter` / `Space` | Pins or unpins the currently focused day |
-| `Escape` | Clears any pinned day or active intensity level filter |
+| `Escape` | Clears the active intensity level filter |
 
 ## Accessibility
 
@@ -165,8 +159,7 @@ single Tab stop while arrow keys, `PageUp`/`PageDown`, and `Home`/`End` move
 directly between days with zero animation delay.
 
 Every cell exposes a human-readable `aria-label` combining the formatted date,
-activity count, and optional milestone note, along with `aria-selected` when
-pinned. The readout bar uses `aria-live="polite"` for calm updates, and legend
+activity count, and optional milestone note. The readout bar uses `aria-live="polite"` for calm updates, and legend
 filter buttons expose `aria-pressed` and day counts for each level.
 
 With `prefers-reduced-motion: reduce`, the optical loupe snaps directly to the
@@ -228,17 +221,14 @@ four-number `thresholds` tuple or setting `level` directly on individual days.
 ### Is Contribution Heat keyboard and screen-reader accessible?
 
 Yes. The calendar grid uses a single roving `tabIndex` with arrow keys,
-`PageUp`/`PageDown`, `Home`/`End`, `Enter`/`Space` to pin a day, and `Escape` to
-clear selection or level filters. Every cell announces its formatted date and
+`PageUp`/`PageDown`, `Home`/`End`, and `Escape` to clear level filters. Every cell announces its formatted date and
 count via `aria-label`, and `prefers-reduced-motion` replaces spring motion with
 direct updates.
 
-### Can I control the selected day or customize the readout?
+### Can I customize the readout?
 
-Yes. Pass `value` and `onValueChange` (with an ISO `YYYY-MM-DD` string or
-`null`) to control pinned selection in React state, URL search params, or forms,
-or use `defaultValue` for uncontrolled usage. You can also supply `formatDate`,
-`unit`, or `renderReadout` to tailor the day-by-day summary.
+Yes. Supply `formatDate`, `unit`, or `renderReadout` to tailor the day-by-day
+summary.
 
 ### Is Contribution Heat free to use?
 

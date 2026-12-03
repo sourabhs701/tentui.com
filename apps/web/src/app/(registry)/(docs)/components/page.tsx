@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ComponentsGrid } from "@/components/components-grid";
 import { getComponentDocs } from "@/lib/documents";
 import {
@@ -70,25 +69,6 @@ export default function ComponentsPage() {
 					{ name: "Components", href: "/components" },
 				])}
 			/>
-
-			<header className="px-2 pt-12 pb-8 sm:pb-10 lg:pt-10">
-				<h1 className="max-w-3xl text-balance font-medium text-3xl tracking-tight sm:text-4xl">
-					{title}
-				</h1>
-				<p className="mt-4 max-w-2xl text-pretty text-muted-foreground leading-relaxed">
-					TentUI is a free, source-available collection of interactive React
-					components for shadcn/ui projects. Each component has a documentation
-					page with a live demo, and most include a shadcn CLI install command,
-					usage examples, and an API reference. New to TentUI? Start with the{" "}
-					<Link
-						href="/docs/installation"
-						className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
-					>
-						installation guide
-					</Link>
-					.
-				</p>
-			</header>
 
 			<ComponentsGrid />
 			<ComponentsDirectory groups={getComponentGroups(components)} />

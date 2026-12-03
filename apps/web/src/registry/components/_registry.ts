@@ -30,6 +30,27 @@ export const components: Registry["items"] = [
 		docs: "https://tentui.com/components/date-scrub-field",
 	},
 	{
+		name: "typing-indicator",
+		type: "registry:component",
+		title: "Typing Indicator",
+		description:
+			"A typing state drawn as a looping calligraphic ink stroke, spring-coupled dots, or cadence wave with multi-user avatars and zero runtime dependencies.",
+		files: [
+			{
+				path: "components/typing-indicator/typing-indicator.tsx",
+				type: "registry:component",
+				target: "@components/typing-indicator.tsx",
+			},
+		],
+		categories: ["feedback"],
+		meta: {
+			createdAt: "2026-11-23",
+			image: "https://cdn.tentui.com/images/components/typing-indicator?v=1",
+			video: "https://cdn.tentui.com/videos/components/typing-indicator?v=1",
+		},
+		docs: "https://tentui.com/components/typing-indicator",
+	},
+	{
 		name: "contribution-heat",
 		type: "registry:component",
 		title: "Contribution Heat",
@@ -68,8 +89,8 @@ export const components: Registry["items"] = [
 		categories: ["overlays"],
 		meta: {
 			createdAt: "2026-11-21",
-			image: "https://cdn.tentui.com/images/components/hover-peek-card?v=1",
-			video: "https://cdn.tentui.com/videos/components/hover-peek-card?v=1",
+			image: "https://cdn.tentui.com/images/components/hover-peek-card?v=2",
+			video: "https://cdn.tentui.com/videos/components/hover-peek-card?v=2",
 		},
 		docs: "https://tentui.com/components/hover-peek-card",
 	},
@@ -95,8 +116,8 @@ export const components: Registry["items"] = [
 		categories: ["inputs"],
 		meta: {
 			createdAt: "2026-11-20",
-			image: "https://cdn.tentui.com/images/components/range-span?v=1",
-			video: "https://cdn.tentui.com/videos/components/range-span?v=1",
+			image: "https://cdn.tentui.com/images/components/range-span?v=3",
+			video: "https://cdn.tentui.com/videos/components/range-span?v=3",
 		},
 		docs: "https://tentui.com/components/range-span",
 	},
@@ -238,8 +259,8 @@ export const components: Registry["items"] = [
 		categories: ["overlays"],
 		meta: {
 			createdAt: "2026-11-19",
-			image: "https://cdn.tentui.com/images/components/morph-dialog?v=1",
-			video: "https://cdn.tentui.com/videos/components/morph-dialog?v=1",
+			image: "https://cdn.tentui.com/images/components/morph-dialog?v=2",
+			video: "https://cdn.tentui.com/videos/components/morph-dialog?v=2",
 		},
 		docs: "https://tentui.com/components/morph-dialog",
 	},
@@ -260,8 +281,8 @@ export const components: Registry["items"] = [
 		categories: ["lists"],
 		meta: {
 			createdAt: "2026-11-16",
-			image: "https://cdn.tentui.com/images/components/scroll-accordion?v=1",
-			video: "https://cdn.tentui.com/videos/components/scroll-accordion?v=1",
+			image: "https://cdn.tentui.com/images/components/scroll-accordion?v=2",
+			video: "https://cdn.tentui.com/videos/components/scroll-accordion?v=2",
 		},
 		docs: "https://tentui.com/components/scroll-accordion",
 	},
@@ -613,8 +634,8 @@ export const components: Registry["items"] = [
 		categories: ["inputs"],
 		meta: {
 			createdAt: "2026-11-01",
-			image: "https://cdn.tentui.com/images/components/time-ring",
-			video: "https://cdn.tentui.com/videos/components/time-ring",
+			image: "https://cdn.tentui.com/images/components/time-ring?v=2",
+			video: "https://cdn.tentui.com/videos/components/time-ring?v=2",
 		},
 		docs: "https://tentui.com/components/time-ring",
 	},

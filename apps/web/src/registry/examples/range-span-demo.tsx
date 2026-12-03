@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 
 import { RangeSpan } from "@/registry/components/range-span/range-span";
 
@@ -29,32 +29,25 @@ const presets: ReadonlyArray<{ label: string; value: [number, number] }> = [
 	{ label: "Full", value: [0, 100] },
 ];
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-	return (
-		<section className="flex w-full min-w-0 flex-col gap-3">
-			<p className="font-medium text-muted-foreground text-xs">{title}</p>
-			{children}
-		</section>
-	);
-}
-
 function ControlledRange() {
-	const [span, setSpan] = useState<[number, number]>([25, 75]);
-	const [committed, setCommitted] = useState<string[]>([]);
+	const [span, setSpan] = useState<[number, number]>([20, 80]);
+	const [committed, setCommitted] = useState<string | null>(null);
 
 	return (
-		<div className="flex min-w-0 flex-col gap-3.5">
+		<div className="flex min-w-0 flex-col gap-4">
 			<RangeSpan
 				label="Exposure window"
 				value={span}
 				onValueChange={setSpan}
-				onValueCommit={(next) =>
-					setCommitted((list) => [`${next[0]}–${next[1]}`, ...list].slice(0, 3))
-				}
+				onValueCommit={(next) => setCommitted(`${next[0]}–${next[1]}`)}
 				step={5}
 			/>
-			<div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-				<div className="flex flex-wrap items-center gap-1.5">
+			<div className="flex flex-wrap items-center justify-between gap-2.5">
+				<div
+					role="group"
+					aria-label="Exposure presets"
+					className="inline-flex items-center rounded-lg bg-foreground/[0.05] p-0.5 dark:bg-foreground/[0.08]"
+				>
 					{presets.map((preset) => {
 						const active =
 							span[0] === preset.value[0] && span[1] === preset.value[1];
@@ -62,11 +55,15 @@ function ControlledRange() {
 							<button
 								key={preset.label}
 								type="button"
-								onClick={() => setSpan(preset.value)}
+								aria-pressed={active}
+								onClick={() => {
+									setSpan(preset.value);
+									setCommitted(`${preset.value[0]}–${preset.value[1]}`);
+								}}
 								className={
 									active
-										? "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-foreground px-3.5 font-medium text-background text-xs transition-[color,background-color,transform] duration-150 active:scale-[0.97] sm:min-h-8 sm:rounded-md sm:px-2.5"
-										: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background px-3.5 font-medium text-muted-foreground text-xs transition-[color,background-color,transform] duration-150 hover:text-foreground active:scale-[0.97] sm:min-h-8 sm:rounded-md sm:px-2.5"
+										? "inline-flex h-7 cursor-pointer items-center justify-center rounded-md bg-background px-2.5 font-medium text-foreground text-xs shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-[color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] dark:bg-foreground/15 dark:shadow-none"
+										: "inline-flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 font-medium text-muted-foreground text-xs transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97]"
 								}
 							>
 								{preset.label}
@@ -74,11 +71,9 @@ function ControlledRange() {
 						);
 					})}
 				</div>
-				<p className="min-h-4 text-muted-foreground text-xs tabular-nums leading-relaxed">
-					{committed.length
-						? `Committed: ${committed.join(", ")}`
-						: "Release to commit"}
-				</p>
+				<span className="text-muted-foreground/80 text-xs tabular-nums tracking-[-0.01em]">
+					{committed ? `Committed ${committed}` : "Drag or pick preset"}
+				</span>
 			</div>
 		</div>
 	);
@@ -86,8 +81,8 @@ function ControlledRange() {
 
 function RangeSpanDemo() {
 	return (
-		<div className="flex w-full max-w-sm flex-col gap-9 px-4 py-3 sm:gap-10 sm:px-5 sm:py-4">
-			<Section title="Floating live labels with marks">
+		<div className="flex w-full max-w-[380px] flex-col divide-y divide-border/60 px-4 py-2 sm:px-5">
+			<div className="py-5 first:pt-1">
 				<RangeSpan
 					label="Budget"
 					min={0}
@@ -98,9 +93,9 @@ function RangeSpanDemo() {
 					marks={priceMarks}
 					format={formatCurrency}
 				/>
-			</Section>
+			</div>
 
-			<Section title="Auto labels with minimum gap">
+			<div className="py-5">
 				<RangeSpan
 					label="Active hours"
 					liveLabels="auto"
@@ -111,13 +106,13 @@ function RangeSpanDemo() {
 					defaultValue={[9, 17]}
 					format={formatHour}
 				/>
-			</Section>
+			</div>
 
-			<Section title="Controlled with presets">
+			<div className="py-5">
 				<ControlledRange />
-			</Section>
+			</div>
 
-			<Section title="Compact header readout">
+			<div className="py-5">
 				<RangeSpan
 					label="Temperature"
 					liveLabels="header"
@@ -129,11 +124,17 @@ function RangeSpanDemo() {
 					defaultValue={[19.5, 24]}
 					format={(value) => `${value.toFixed(1)}°C`}
 				/>
-			</Section>
+			</div>
 
-			<Section title="Disabled">
-				<RangeSpan label="Locked range" defaultValue={[30, 70]} disabled />
-			</Section>
+			<div className="py-5 last:pb-1">
+				<RangeSpan
+					label="Locked range"
+					liveLabels="header"
+					size="sm"
+					defaultValue={[30, 70]}
+					disabled
+				/>
+			</div>
 		</div>
 	);
 }

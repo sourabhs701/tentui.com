@@ -19,7 +19,7 @@ const photo = {
 };
 
 /**
- * A compact card and dialog that fit the 480x360 frame whole. The still shows
+ * A small card and dialog that sit in the 480x360 frame with room around them. The still shows
  * the dialog open over its card, since the morph is the point. Motion takes
  * load the page with `?motion` and start on the card, so the scripted click
  * opens it.
@@ -35,40 +35,40 @@ export function MorphDialogCapture() {
 	return (
 		<>
 			<MorphDialog defaultOpen={open}>
-				<MorphDialogTrigger className="w-56 rounded-2xl bg-card p-2 shadow-black/5 shadow-sm ring-1 ring-foreground/10">
+				<MorphDialogTrigger className="w-44 rounded-xl bg-card p-1.5 shadow-black/5 shadow-sm ring-1 ring-foreground/10">
 					<MorphDialogMedia
 						{...photo}
-						className="aspect-[4/3] w-full rounded-lg"
+						className="aspect-[4/3] w-full rounded-md"
 					/>
-					<span className="block px-1.5 pt-2.5 pb-1">
-						<MorphDialogTitle className="text-[15px] leading-5">
+					<span className="block px-1 pt-2 pb-0.5">
+						<MorphDialogTitle className="text-[13px] leading-[18px]">
 							Above the cloud line
 						</MorphDialogTitle>
-						<MorphDialogSubtitle className="mt-0.5 text-[13px] leading-5">
+						<MorphDialogSubtitle className="text-[11px] leading-4">
 							A slow week in the Dolomites
 						</MorphDialogSubtitle>
 					</span>
 				</MorphDialogTrigger>
-				<MorphDialogContent className="w-80">
-					<div className="p-2">
+				<MorphDialogContent className="w-60">
+					<div className="p-1.5">
 						<MorphDialogMedia
 							{...photo}
-							className="aspect-[2/1] w-full rounded-2xl"
+							className="aspect-[2/1] w-full rounded-xl"
 						/>
 					</div>
-					<div className="px-5 pt-2 pb-4">
-						<MorphDialogTitle className="text-xl leading-7">
+					<div className="px-4 pt-1.5 pb-4">
+						<MorphDialogTitle className="text-[15px] leading-5">
 							Above the cloud line
 						</MorphDialogTitle>
-						<MorphDialogSubtitle className="text-sm leading-5">
+						<MorphDialogSubtitle className="text-xs leading-4">
 							A slow week in the Dolomites
 						</MorphDialogSubtitle>
-						<MorphDialogDescription className="mt-3 text-muted-foreground text-sm leading-relaxed">
+						<MorphDialogDescription className="mt-2.5 text-muted-foreground text-xs leading-relaxed">
 							Seven days hut to hut from Val Gardena, above the fog every
 							morning.
 						</MorphDialogDescription>
 					</div>
-					<MorphDialogClose />
+					<MorphDialogClose className="top-2.5 right-2.5 size-7 [&_svg]:size-3.5" />
 				</MorphDialogContent>
 			</MorphDialog>
 			{open ? (

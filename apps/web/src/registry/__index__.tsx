@@ -293,6 +293,24 @@ export const Index = {
 		categories: ["inputs"],
 		meta: {"createdAt":"2026-11-24","image":"https://cdn.tentui.com/images/components/date-scrub-field?v=1","video":"https://cdn.tentui.com/videos/components/date-scrub-field?v=1"},
 	},
+	"typing-indicator": {
+		name: "typing-indicator",
+		title: "Typing Indicator",
+		description: "A typing state drawn as a looping calligraphic ink stroke, spring-coupled dots, or cadence wave with multi-user avatars and zero runtime dependencies.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/typing-indicator/typing-indicator.tsx","type":"registry:component","target":"@components/typing-indicator.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/typing-indicator/typing-indicator")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for typing-indicator");
+			}
+			return { default: module.default };
+		}),
+		categories: ["feedback"],
+		meta: {"createdAt":"2026-11-23","image":"https://cdn.tentui.com/images/components/typing-indicator?v=1","video":"https://cdn.tentui.com/videos/components/typing-indicator?v=1"},
+	},
 	"contribution-heat": {
 		name: "contribution-heat",
 		title: "Contribution Heat",
@@ -327,7 +345,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["overlays"],
-		meta: {"createdAt":"2026-11-21","image":"https://cdn.tentui.com/images/components/hover-peek-card?v=1","video":"https://cdn.tentui.com/videos/components/hover-peek-card?v=1"},
+		meta: {"createdAt":"2026-11-21","image":"https://cdn.tentui.com/images/components/hover-peek-card?v=2","video":"https://cdn.tentui.com/videos/components/hover-peek-card?v=2"},
 	},
 	"range-span": {
 		name: "range-span",
@@ -345,7 +363,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["inputs"],
-		meta: {"createdAt":"2026-11-20","image":"https://cdn.tentui.com/images/components/range-span?v=1","video":"https://cdn.tentui.com/videos/components/range-span?v=1"},
+		meta: {"createdAt":"2026-11-20","image":"https://cdn.tentui.com/images/components/range-span?v=3","video":"https://cdn.tentui.com/videos/components/range-span?v=3"},
 	},
 	"chart-brush": {
 		name: "chart-brush",
@@ -453,7 +471,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["overlays"],
-		meta: {"createdAt":"2026-11-19","image":"https://cdn.tentui.com/images/components/morph-dialog?v=1","video":"https://cdn.tentui.com/videos/components/morph-dialog?v=1"},
+		meta: {"createdAt":"2026-11-19","image":"https://cdn.tentui.com/images/components/morph-dialog?v=2","video":"https://cdn.tentui.com/videos/components/morph-dialog?v=2"},
 	},
 	"scroll-accordion": {
 		name: "scroll-accordion",
@@ -471,7 +489,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["lists"],
-		meta: {"createdAt":"2026-11-16","image":"https://cdn.tentui.com/images/components/scroll-accordion?v=1","video":"https://cdn.tentui.com/videos/components/scroll-accordion?v=1"},
+		meta: {"createdAt":"2026-11-16","image":"https://cdn.tentui.com/images/components/scroll-accordion?v=2","video":"https://cdn.tentui.com/videos/components/scroll-accordion?v=2"},
 	},
 	"agent-thinking": {
 		name: "agent-thinking",
@@ -741,7 +759,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["inputs"],
-		meta: {"createdAt":"2026-11-01","image":"https://cdn.tentui.com/images/components/time-ring","video":"https://cdn.tentui.com/videos/components/time-ring"},
+		meta: {"createdAt":"2026-11-01","image":"https://cdn.tentui.com/images/components/time-ring?v=2","video":"https://cdn.tentui.com/videos/components/time-ring?v=2"},
 	},
 	"wheel-picker": {
 		name: "wheel-picker",
@@ -1210,6 +1228,42 @@ export const Index = {
 		}),
 		categories: undefined,
 		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
+	},
+	"typing-indicator-preview": {
+		name: "typing-indicator-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/typing-indicator-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/typing-indicator-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for typing-indicator-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"typing-indicator-demo": {
+		name: "typing-indicator-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/typing-indicator-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/typing-indicator-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for typing-indicator-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
 	},
 	"contribution-heat-preview": {
 		name: "contribution-heat-preview",

@@ -1008,6 +1008,108 @@ export const scenarios = {
 		},
 	},
 
+	"range-span": {
+		rest: { x: 432, y: 318 },
+		async run(d) {
+			const low = '[data-slot="range-span-thumb"][data-handle="low"]';
+			const high = '[data-slot="range-span-thumb"][data-handle="high"]';
+			// Drags a thumb through the given x offsets, then back to where it started.
+			const drag = async (thumb, offsets) => {
+				await d.move(thumb, 620);
+				await d.wait(160);
+				const from = await d.point(thumb);
+				await d.down();
+				for (const [dx, ms] of offsets) {
+					await d.move({ x: from.x + dx, y: from.y }, ms);
+					await d.wait(120);
+				}
+				await d.move(from, 520);
+				await d.wait(120);
+				await d.up();
+			};
+
+			await d.wait(400);
+			// Pull the low thumb down to the floor, then up past the middle.
+			await drag(low, [
+				[-80, 560],
+				[70, 620],
+			]);
+			await d.wait(280);
+			// Stretch the high thumb to the ceiling, then squeeze it into the gap.
+			await drag(high, [
+				[80, 560],
+				[-90, 640],
+			]);
+			await d.wait(300);
+			await d.move(d.rest, 640);
+			await d.wait(500);
+		},
+	},
+
+	"time-ring": {
+		rest: { x: 432, y: 318 },
+		async run(d) {
+			const dial = '[data-slot="time-ring-dial"]';
+			const end = '[data-slot="time-ring-end"]';
+			const box = await d.page.locator(dial).boundingBox();
+			const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+			const polar = (p) => ({
+				angle: Math.atan2(p.y - center.y, p.x - center.x),
+				radius: Math.hypot(p.x - center.x, p.y - center.y),
+			});
+			const at = (angle, radius) => ({
+				x: center.x + Math.cos(angle) * radius,
+				y: center.y + Math.sin(angle) * radius,
+			});
+			// Drags along the ring from `from` through each angle offset in turn,
+			// in small steps so the pointer follows the circle, not a chord.
+			const sweep = async (from, offsets) => {
+				const { angle, radius } = polar(from);
+				let current = angle;
+				await d.down();
+				for (const [delta, ms] of offsets) {
+					const target = angle + delta;
+					const steps = 12;
+					const step = (target - current) / steps;
+					for (let i = 1; i <= steps; i++) {
+						await d.move(
+							at(current + step * i, radius),
+							ms / steps,
+							{},
+							(t) => t,
+						);
+					}
+					current = target;
+					await d.wait(140);
+				}
+				await d.up();
+			};
+
+			await d.wait(400);
+			// Sleep in: pull the wake-up handle two hours later, then back.
+			await d.move(end, 620);
+			await d.wait(160);
+			const endPoint = await d.point(end);
+			await sweep(endPoint, [
+				[Math.PI / 6, 720],
+				[0, 620],
+			]);
+			await d.wait(300);
+			// Grab the arc's middle and shift the whole night, then return it.
+			const { angle: endAngle, radius } = polar(endPoint);
+			const mid = at(endAngle - Math.PI / 3, radius);
+			await d.move(mid, 560);
+			await d.wait(160);
+			await sweep(mid, [
+				[-Math.PI / 4, 760],
+				[0, 680],
+			]);
+			await d.wait(300);
+			await d.move(d.rest, 640);
+			await d.wait(500);
+		},
+	},
+
 	"contribution-heat": {
 		rest: { x: 432, y: 318 },
 		async run(d) {
@@ -1042,6 +1144,32 @@ export const scenarios = {
 			await d.wait(650);
 			await d.move(d.rest, 600);
 			await d.wait(500);
+		},
+	},
+
+	"typing-indicator": {
+		rest: { x: 430, y: 315 },
+		async run(d) {
+			const mode = (id) => `[data-typing-mode="${id}"]`;
+
+			// Let the calligraphic ink stroke complete a full expressive pass.
+			await d.wait(1550);
+			// Switch to spring-coupled dots and multi-user presence ("Maya and Sam").
+			await d.move(mode("dots"), 560, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(1650);
+			// Switch to rhythmic wave bars.
+			await d.move(mode("wave"), 460, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(1450);
+			// Return to the calligraphic ink stroke so the loop matches frame 1 cleanly.
+			await d.move(mode("ink"), 500, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.move(d.rest, 580);
+			await d.wait(450);
 		},
 	},
 
