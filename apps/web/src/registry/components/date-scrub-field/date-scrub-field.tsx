@@ -523,7 +523,7 @@ function VernierLoupe({
 							? "Fine"
 							: atLimit
 								? "Limit"
-								: "Drag"}
+								: null}
 				</span>
 			</div>
 
