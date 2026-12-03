@@ -58,7 +58,7 @@ export interface DateScrubFieldProps {
 	locale?: string;
 	/** Horizontal pointer travel in pixels per scrub step. Defaults to `18`. */
 	sensitivity?: number;
-	/** Roll day across month/year boundaries when scrubbing past month edges. Defaults to `true`. */
+	/** Wrap a part around its own range when scrubbing past an edge (day 31 → 1, Dec → Jan) without changing the other parts. When `false`, the part stops at its edge. Defaults to `true`. */
 	rollover?: boolean;
 	/** Show the leading calendar icon. Defaults to `true`. */
 	showIcon?: boolean;
@@ -143,7 +143,7 @@ const SIZES = {
 		root: "min-h-8 gap-1 px-2 text-xs rounded-lg",
 		trailing: "pr-1",
 		icon: "size-3.5",
-		segment: "px-1.5 py-0.5 rounded-md",
+		segment: "px-1 py-0.5 rounded-md",
 		weekday: "h-5 px-1.5 text-[10px] rounded-md",
 		divider: "h-3.5",
 	},
@@ -159,7 +159,7 @@ const SIZES = {
 		root: "min-h-12 gap-2 px-3.5 text-base rounded-xl",
 		trailing: "pr-2",
 		icon: "size-[18px]",
-		segment: "px-2 py-1.5 rounded-lg",
+		segment: "px-1.5 py-1.5 rounded-lg",
 		weekday: "h-7 px-2 text-xs rounded-lg",
 		divider: "h-5",
 	},
@@ -265,6 +265,97 @@ function clampCalendarDate(
 	return normalized;
 }
 
+/**
+ * Keep an edit to one part from rewriting the others at `min` / `max`. In
+ * range, the candidate stands. Out of range, a month or year edit that lands
+ * in the bound's own month may pull the day to the bound (the same way a
+ * shorter month shortens the day); anything else is refused, so the caller
+ * stays put and shows the limit instead of snapping the whole date.
+ */
+function confineToBounds(
+	candidate: CalendarDate,
+	current: CalendarDate,
+	part: DatePart,
+	min: CalendarDate | null,
+	max: CalendarDate | null,
+): CalendarDate {
+	const bound =
+		min && compareDates(candidate, min) < 0
+			? min
+			: max && compareDates(candidate, max) > 0
+				? max
+				: null;
+	if (!bound) return candidate;
+	if (
+		part !== "day" &&
+		candidate.year === bound.year &&
+		candidate.month === bound.month
+	) {
+		return { ...candidate, day: bound.day };
+	}
+	return current;
+}
+
+/** Set one part, keeping the others; the day only shrinks to fit the month. */
+function withPart(
+	current: CalendarDate,
+	part: DatePart,
+	value: number,
+	preferredDay: number,
+): CalendarDate {
+	if (part === "day") {
+		return {
+			...current,
+			day: clampNumber(value, 1, daysInMonth(current.year, current.month)),
+		};
+	}
+	if (part === "month") {
+		const month = clampNumber(value, 1, 12);
+		return {
+			year: current.year,
+			month,
+			day: Math.min(preferredDay, daysInMonth(current.year, month)),
+		};
+	}
+	const year = clampNumber(value, MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR);
+	return {
+		year,
+		month: current.month,
+		day: Math.min(preferredDay, daysInMonth(year, current.month)),
+	};
+}
+
+/** The values a part can take with the other parts held where they are. */
+function getPartRange(
+	current: CalendarDate,
+	part: DatePart,
+	min: CalendarDate | null,
+	max: CalendarDate | null,
+): { min: number; max: number } {
+	if (part === "year") {
+		return {
+			min: min?.year ?? MIN_SUPPORTED_YEAR,
+			max: max?.year ?? MAX_SUPPORTED_YEAR,
+		};
+	}
+	if (part === "month") {
+		return {
+			min: min && current.year === min.year ? min.month : 1,
+			max: max && current.year === max.year ? max.month : 12,
+		};
+	}
+	const sameMonth = (bound: CalendarDate | null) =>
+		bound !== null &&
+		bound.year === current.year &&
+		bound.month === current.month;
+	return {
+		min: sameMonth(min) ? (min as CalendarDate).day : 1,
+		max: sameMonth(max)
+			? (max as CalendarDate).day
+			: daysInMonth(current.year, current.month),
+	};
+}
+
 function toLocalDate(date: CalendarDate) {
 	return new Date(date.year, date.month - 1, date.day);
 }
@@ -280,6 +371,8 @@ function stepCalendarPart(
 	rollover: boolean,
 	min: CalendarDate | null,
 	max: CalendarDate | null,
+	/** Day to aim for when a month or year change has to shorten the day. */
+	preferredDay: number = current.day,
 ): {
 	next: CalendarDate;
 	changed: boolean;
@@ -300,36 +393,32 @@ function stepCalendarPart(
 	let crossedBoundary = false;
 
 	if (part === "day") {
+		const maxDay = daysInMonth(current.year, current.month);
 		if (rollover) {
-			const shifted = new Date(
-				Date.UTC(current.year, current.month - 1, current.day + delta),
-			);
-			candidate = {
-				year: shifted.getUTCFullYear(),
-				month: shifted.getUTCMonth() + 1,
-				day: shifted.getUTCDate(),
-			};
-			crossedBoundary =
-				candidate.month !== current.month || candidate.year !== current.year;
+			const raw = current.day - 1 + delta;
+			const nextDay = (((raw % maxDay) + maxDay) % maxDay) + 1;
+			candidate = { ...current, day: nextDay };
+			crossedBoundary = raw < 0 || raw >= maxDay;
 		} else {
-			const maxDay = daysInMonth(current.year, current.month);
 			const nextDay = clampNumber(current.day + delta, 1, maxDay);
 			if (nextDay === current.day) hitLimit = true;
 			candidate = { ...current, day: nextDay };
 		}
 	} else if (part === "month") {
 		if (rollover) {
-			const totalMonths = current.year * 12 + (current.month - 1) + delta;
-			const nextYear = Math.floor(totalMonths / 12);
-			const nextMonth = (((totalMonths % 12) + 12) % 12) + 1;
-			const nextDay = Math.min(current.day, daysInMonth(nextYear, nextMonth));
-			candidate = { year: nextYear, month: nextMonth, day: nextDay };
-			crossedBoundary = candidate.year !== current.year;
+			const raw = current.month - 1 + delta;
+			const nextMonth = (((raw % 12) + 12) % 12) + 1;
+			const nextDay = Math.min(
+				preferredDay,
+				daysInMonth(current.year, nextMonth),
+			);
+			candidate = { year: current.year, month: nextMonth, day: nextDay };
+			crossedBoundary = raw < 0 || raw >= 12;
 		} else {
 			const nextMonth = clampNumber(current.month + delta, 1, 12);
 			if (nextMonth === current.month) hitLimit = true;
 			const nextDay = Math.min(
-				current.day,
+				preferredDay,
 				daysInMonth(current.year, nextMonth),
 			);
 			candidate = { year: current.year, month: nextMonth, day: nextDay };
@@ -341,17 +430,20 @@ function stepCalendarPart(
 			MAX_SUPPORTED_YEAR,
 		);
 		if (nextYear === current.year) hitLimit = true;
-		const nextDay = Math.min(current.day, daysInMonth(nextYear, current.month));
+		const nextDay = Math.min(
+			preferredDay,
+			daysInMonth(nextYear, current.month),
+		);
 		candidate = { year: nextYear, month: current.month, day: nextDay };
 	}
 
-	const clamped = clampCalendarDate(candidate, min, max);
-	if (!equalDates(clamped, candidate)) {
+	const confined = confineToBounds(candidate, current, part, min, max);
+	if (!equalDates(confined, candidate)) {
 		hitLimit = true;
 	}
-	const changed = !equalDates(clamped, current);
+	const changed = !equalDates(confined, current);
 	return {
-		next: clamped,
+		next: confined,
 		changed,
 		hitLimit: hitLimit || !changed,
 		crossedBoundary: changed && crossedBoundary,
@@ -399,22 +491,17 @@ function getAdjacentPartLabel(
 		);
 	}
 	if (part === "day") {
+		const maxDay = daysInMonth(date.year, date.month);
 		if (rollover) {
-			const shifted = new Date(
-				Date.UTC(date.year, date.month - 1, date.day + delta),
-			);
+			const wrapped =
+				((((date.day - 1 + delta) % maxDay) + maxDay) % maxDay) + 1;
 			return formatPartLabel(
-				{
-					year: shifted.getUTCFullYear(),
-					month: shifted.getUTCMonth() + 1,
-					day: shifted.getUTCDate(),
-				},
+				{ ...date, day: wrapped },
 				"day",
 				monthFormat,
 				shortMonths,
 			);
 		}
-		const maxDay = daysInMonth(date.year, date.month);
 		const raw = date.day + delta;
 		if (raw < 1 || raw > maxDay) return "·";
 		return formatPartLabel(
@@ -610,8 +697,8 @@ interface SegmentPillProps {
 	rubberX: MotionValue<number>;
 	sizeClass: string;
 	reducedMotion: boolean;
-	/** Hug the trailing edge so a following comma sits flush ("Sep 8,"). */
-	alignEnd: boolean;
+	/** Punctuation that belongs to this part ("14," in "May 14, 2026"). */
+	suffix: string | null;
 	ariaMin: number;
 	ariaMax: number;
 	ariaValueText: string;
@@ -640,7 +727,7 @@ function SegmentPill({
 	rubberX,
 	sizeClass,
 	reducedMotion,
-	alignEnd,
+	suffix,
 	ariaMin,
 	ariaMax,
 	ariaValueText,
@@ -758,18 +845,18 @@ function SegmentPill({
 						</AnimatePresence>
 					</span>
 				) : (
-					<span
-						className={cn(
-							"inline-grid items-center",
-							alignEnd ? "justify-items-end" : "justify-items-center",
-						)}
-					>
-						<span
-							aria-hidden
-							className="pointer-events-none invisible col-start-1 row-start-1"
-						>
-							{part === "year" ? "8888" : "88"}
-						</span>
+					// Day and numeric month size to their digits so "Jun 1," sits
+					// tight; NumberFlow animates the width when a digit is added.
+					// The year is always four digits, so it keeps a fixed slot.
+					<span className="inline-grid min-w-[1.25ch] place-items-center">
+						{part === "year" ? (
+							<span
+								aria-hidden
+								className="pointer-events-none invisible col-start-1 row-start-1"
+							>
+								8888
+							</span>
+						) : null}
 						<NumberFlow
 							aria-hidden
 							value={numericValue}
@@ -786,6 +873,15 @@ function SegmentPill({
 						/>
 					</span>
 				)}
+				{suffix ? (
+					<span
+						aria-hidden
+						data-slot="date-scrub-separator"
+						className="pointer-events-none ml-px select-none opacity-45"
+					>
+						{suffix}
+					</span>
+				) : null}
 			</motion.div>
 		</div>
 	);
@@ -897,6 +993,17 @@ export function DateScrubField({
 	useLayoutEffect(() => {
 		dateRef.current = date;
 	});
+
+	// The day the user last chose. A month or year change may have to shorten
+	// it (Jan 31 -> Feb 28), but moving on to a longer month restores it.
+	const preferredDayRef = useRef(date.day);
+	useLayoutEffect(() => {
+		const expected = Math.min(
+			preferredDayRef.current,
+			daysInMonth(date.year, date.month),
+		);
+		if (date.day !== expected) preferredDayRef.current = date.day;
+	}, [date.year, date.month, date.day]);
 
 	const shortMonths = useMemo(() => {
 		const formatter = new Intl.DateTimeFormat(locale, {
@@ -1032,6 +1139,41 @@ export function DateScrubField({
 		[controlled, onValueChange],
 	);
 
+	/** Set one part to `value` within `min` / `max` without moving the others. */
+	const resolvePart = useCallback(
+		(part: DatePart, value: number) => {
+			const current = dateRef.current;
+			return confineToBounds(
+				withPart(current, part, value, preferredDayRef.current),
+				current,
+				part,
+				minDate,
+				maxDate,
+			);
+		},
+		[minDate, maxDate],
+	);
+
+	/** Apply a typed or jumped-to value: emit, cue, and commit it. */
+	const commitPart = useCallback(
+		(
+			part: DatePart,
+			value: number,
+			{ notify = true, cue = "step" as "step" | "limit" } = {},
+		) => {
+			const next = resolvePart(part, value);
+			if (emitDate(next, part)) {
+				playCue(cue);
+				if (notify) onValueCommit?.(toLocalDate(next), toIsoDate(next));
+				return true;
+			}
+			// Refused at min / max: say so instead of silently doing nothing.
+			if (next[part] !== value) playCue("limit");
+			return false;
+		},
+		[resolvePart, emitDate, playCue, onValueCommit],
+	);
+
 	const commitCurrentDraft = useCallback(
 		(notifyCommit = true) => {
 			clearDraftTimer();
@@ -1042,53 +1184,13 @@ export function DateScrubField({
 			const numeric = Number.parseInt(activeDraft.text, 10);
 			if (Number.isNaN(numeric)) return;
 
-			const current = dateRef.current;
-			let candidate: CalendarDate = current;
-			if (activeDraft.part === "month") {
-				const clampedMonth = clampNumber(numeric, 1, 12);
-				candidate = {
-					year: current.year,
-					month: clampedMonth,
-					day: Math.min(current.day, daysInMonth(current.year, clampedMonth)),
-				};
-			} else if (activeDraft.part === "day") {
-				const maxDay = daysInMonth(current.year, current.month);
-				candidate = {
-					...current,
-					day: clampNumber(numeric, 1, maxDay),
-				};
-			} else {
-				const resolvedYear =
-					activeDraft.text.length <= 2 ? 2000 + numeric : numeric;
-				const clampedYear = clampNumber(
-					resolvedYear,
-					MIN_SUPPORTED_YEAR,
-					MAX_SUPPORTED_YEAR,
-				);
-				candidate = {
-					year: clampedYear,
-					month: current.month,
-					day: Math.min(current.day, daysInMonth(clampedYear, current.month)),
-				};
-			}
-
-			const clamped = clampCalendarDate(candidate, minDate, maxDate);
-			if (emitDate(clamped, activeDraft.part)) {
-				playCue("step");
-				if (notifyCommit) {
-					onValueCommit?.(toLocalDate(clamped), toIsoDate(clamped));
-				}
-			}
+			const value =
+				activeDraft.part === "year" && activeDraft.text.length <= 2
+					? 2000 + numeric
+					: numeric;
+			commitPart(activeDraft.part, value, { notify: notifyCommit });
 		},
-		[
-			clearDraftTimer,
-			updateDraft,
-			minDate,
-			maxDate,
-			emitDate,
-			playCue,
-			onValueCommit,
-		],
+		[clearDraftTimer, updateDraft, commitPart],
 	);
 
 	const stepPart = useCallback(
@@ -1103,6 +1205,7 @@ export function DateScrubField({
 				rollover,
 				minDate,
 				maxDate,
+				preferredDayRef.current,
 			);
 
 			if (result.changed) {
@@ -1327,6 +1430,7 @@ export function DateScrubField({
 				rollover,
 				minDate,
 				maxDate,
+				preferredDayRef.current,
 			);
 
 			if (result.changed) {
@@ -1447,58 +1551,13 @@ export function DateScrubField({
 			stepPart(part, step, true);
 			return;
 		}
-		if (event.key === "Home") {
+		if (event.key === "Home" || event.key === "End") {
 			event.preventDefault();
 			commitCurrentDraft(false);
-			const current = dateRef.current;
-			const target =
-				part === "month"
-					? { ...current, month: 1, day: Math.min(current.day, 31) }
-					: part === "day"
-						? { ...current, day: 1 }
-						: {
-								year: minDate?.year ?? MIN_SUPPORTED_YEAR,
-								month: current.month,
-								day: Math.min(
-									current.day,
-									daysInMonth(
-										minDate?.year ?? MIN_SUPPORTED_YEAR,
-										current.month,
-									),
-								),
-							};
-			const clamped = clampCalendarDate(target, minDate, maxDate);
-			if (emitDate(clamped, part, -1)) {
-				playCue("limit");
-				onValueCommit?.(toLocalDate(clamped), toIsoDate(clamped));
-			}
-			return;
-		}
-		if (event.key === "End") {
-			event.preventDefault();
-			commitCurrentDraft(false);
-			const current = dateRef.current;
-			const target =
-				part === "month"
-					? { ...current, month: 12, day: Math.min(current.day, 31) }
-					: part === "day"
-						? { ...current, day: daysInMonth(current.year, current.month) }
-						: {
-								year: maxDate?.year ?? MAX_SUPPORTED_YEAR,
-								month: current.month,
-								day: Math.min(
-									current.day,
-									daysInMonth(
-										maxDate?.year ?? MAX_SUPPORTED_YEAR,
-										current.month,
-									),
-								),
-							};
-			const clamped = clampCalendarDate(target, minDate, maxDate);
-			if (emitDate(clamped, part, 1)) {
-				playCue("limit");
-				onValueCommit?.(toLocalDate(clamped), toIsoDate(clamped));
-			}
+			const range = getPartRange(dateRef.current, part, minDate, maxDate);
+			commitPart(part, event.key === "Home" ? range.min : range.max, {
+				cue: "limit",
+			});
 			return;
 		}
 		if (event.key === "Backspace") {
@@ -1534,43 +1593,13 @@ export function DateScrubField({
 			if (part === "month") {
 				if (nextText.length === 1 && numeric >= 2) {
 					updateDraft(null);
-					const current = dateRef.current;
-					const candidate = clampCalendarDate(
-						{
-							year: current.year,
-							month: numeric,
-							day: Math.min(current.day, daysInMonth(current.year, numeric)),
-						},
-						minDate,
-						maxDate,
-					);
-					if (emitDate(candidate, "month")) {
-						playCue("step");
-						onValueCommit?.(toLocalDate(candidate), toIsoDate(candidate));
-					}
+					commitPart("month", numeric);
 					focusAdjacentPart(part, 1);
 					return;
 				}
 				if (nextText.length >= 2) {
 					updateDraft(null);
-					const clampedMonth = clampNumber(numeric, 1, 12);
-					const current = dateRef.current;
-					const candidate = clampCalendarDate(
-						{
-							year: current.year,
-							month: clampedMonth,
-							day: Math.min(
-								current.day,
-								daysInMonth(current.year, clampedMonth),
-							),
-						},
-						minDate,
-						maxDate,
-					);
-					if (emitDate(candidate, "month")) {
-						playCue("step");
-						onValueCommit?.(toLocalDate(candidate), toIsoDate(candidate));
-					}
+					commitPart("month", clampNumber(numeric, 1, 12));
 					focusAdjacentPart(part, 1);
 					return;
 				}
@@ -1586,29 +1615,13 @@ export function DateScrubField({
 				const maxDay = daysInMonth(dateRef.current.year, dateRef.current.month);
 				if (nextText.length === 1 && numeric >= 4) {
 					updateDraft(null);
-					const candidate = clampCalendarDate(
-						{ ...dateRef.current, day: clampNumber(numeric, 1, maxDay) },
-						minDate,
-						maxDate,
-					);
-					if (emitDate(candidate, "day")) {
-						playCue("step");
-						onValueCommit?.(toLocalDate(candidate), toIsoDate(candidate));
-					}
+					commitPart("day", clampNumber(numeric, 1, maxDay));
 					focusAdjacentPart(part, 1);
 					return;
 				}
 				if (nextText.length >= 2) {
 					updateDraft(null);
-					const candidate = clampCalendarDate(
-						{ ...dateRef.current, day: clampNumber(numeric, 1, maxDay) },
-						minDate,
-						maxDate,
-					);
-					if (emitDate(candidate, "day")) {
-						playCue("step");
-						onValueCommit?.(toLocalDate(candidate), toIsoDate(candidate));
-					}
+					commitPart("day", clampNumber(numeric, 1, maxDay));
 					focusAdjacentPart(part, 1);
 					return;
 				}
@@ -1623,27 +1636,10 @@ export function DateScrubField({
 			// Year segment accepts up to 4 digits.
 			if (nextText.length >= 4) {
 				updateDraft(null);
-				const clampedYear = clampNumber(
-					numeric,
-					MIN_SUPPORTED_YEAR,
-					MAX_SUPPORTED_YEAR,
+				commitPart(
+					"year",
+					clampNumber(numeric, MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR),
 				);
-				const candidate = clampCalendarDate(
-					{
-						year: clampedYear,
-						month: dateRef.current.month,
-						day: Math.min(
-							dateRef.current.day,
-							daysInMonth(clampedYear, dateRef.current.month),
-						),
-					},
-					minDate,
-					maxDate,
-				);
-				if (emitDate(candidate, "year")) {
-					playCue("step");
-					onValueCommit?.(toLocalDate(candidate), toIsoDate(candidate));
-				}
 				focusAdjacentPart(part, 1);
 				return;
 			}
@@ -1669,23 +1665,7 @@ export function DateScrubField({
 				const candidateIndex = (start - 1 + offset) % 12;
 				if (shortMonths[candidateIndex]?.toLowerCase().startsWith(letter)) {
 					event.preventDefault();
-					const nextMonth = candidateIndex + 1;
-					const candidate = clampCalendarDate(
-						{
-							year: dateRef.current.year,
-							month: nextMonth,
-							day: Math.min(
-								dateRef.current.day,
-								daysInMonth(dateRef.current.year, nextMonth),
-							),
-						},
-						minDate,
-						maxDate,
-					);
-					if (emitDate(candidate, "month")) {
-						playCue("step");
-						onValueCommit?.(toLocalDate(candidate), toIsoDate(candidate));
-					}
+					commitPart("month", candidateIndex + 1);
 					break;
 				}
 			}
@@ -1802,16 +1782,8 @@ export function DateScrubField({
 	const sizeStyle = SIZES[size];
 	const variantStyle = VARIANTS[variant];
 
-	const getPartBounds = (part: DatePart) => {
-		if (part === "month") return { min: 1, max: 12 };
-		if (part === "day") {
-			return { min: 1, max: daysInMonth(date.year, date.month) };
-		}
-		return {
-			min: minDate?.year ?? MIN_SUPPORTED_YEAR,
-			max: maxDate?.year ?? MAX_SUPPORTED_YEAR,
-		};
-	};
+	const getPartBounds = (part: DatePart) =>
+		getPartRange(date, part, minDate, maxDate);
 
 	return (
 		<div
@@ -1852,10 +1824,7 @@ export function DateScrubField({
 				/>
 			) : null}
 
-			<div
-				data-slot="date-scrub-segments"
-				className="inline-flex items-center gap-0.5"
-			>
+			<div data-slot="date-scrub-segments" className="inline-flex items-center">
 				{parts.map((part, index) => {
 					const separator = getSeparator(order, monthFormat, index);
 					const bounds = getPartBounds(part);
@@ -1878,6 +1847,7 @@ export function DateScrubField({
 							rollover,
 							minDate,
 							maxDate,
+							preferredDayRef.current,
 						);
 						const nextStep = stepCalendarPart(
 							date,
@@ -1886,6 +1856,7 @@ export function DateScrubField({
 							rollover,
 							minDate,
 							maxDate,
+							preferredDayRef.current,
 						);
 						loupeNode = (
 							<VernierLoupe
@@ -1936,7 +1907,7 @@ export function DateScrubField({
 								rubberX={rubberX}
 								sizeClass={sizeStyle.segment}
 								reducedMotion={shouldReduceMotion}
-								alignEnd={Boolean(separator?.compact)}
+								suffix={separator?.compact ? separator.text : null}
 								ariaMin={bounds.min}
 								ariaMax={bounds.max}
 								ariaValueText={currentLabel}
@@ -1961,14 +1932,11 @@ export function DateScrubField({
 								}}
 								loupe={loupeNode}
 							/>
-							{separator ? (
+							{separator && !separator.compact ? (
 								<span
 									aria-hidden
 									data-slot="date-scrub-separator"
-									className={cn(
-										"pointer-events-none relative select-none text-muted-foreground/60",
-										separator.compact ? "mr-0.5 -ml-0.5" : "px-px",
-									)}
+									className="pointer-events-none select-none px-0.5 text-muted-foreground/60"
 								>
 									{separator.text}
 								</span>

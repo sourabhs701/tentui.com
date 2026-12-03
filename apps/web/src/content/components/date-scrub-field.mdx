@@ -13,7 +13,7 @@ Date Scrub Field is a free and source-available React date input for shadcn/ui
 that lets you click any date part and drag horizontally to scrub the month, day,
 or year directly in place. Instead of opening a heavy calendar popover, each
 segment behaves like a tactile mechanical dial with a floating vernier ruler
-loupe, rolling digits, calendar-aware rollover, and full keyboard typing.
+loupe, rolling digits, per-part wraparound, and full keyboard typing.
 Install it with `npx shadcn@latest add @tentui/date-scrub-field`.
 
 ## Example
@@ -31,10 +31,11 @@ Install it with `npx shadcn@latest add @tentui/date-scrub-field`.
 - Rolls digits and short month names smoothly in the direction you scrub using
   NumberFlow and zero-shift locale-measured month slots, with a live weekday
   readout that stays in sync.
-- Respects real calendar arithmetic: rolling past the last day of a month
-  advances into the next month (or clamps when `rollover={false}`), leap years
-  are handled accurately, and changing month or year clamps days like `31` or
-  Feb `29` automatically.
+- Edits one part at a time: scrubbing past the last day wraps back to the 1st
+  of the same month, and scrubbing past December wraps to January of the same
+  year (or stops at the edge when `rollover={false}`). A month or year change
+  only shortens the day when the new month needs it, and remembers it, so
+  Jan 31 → Feb 28 → Mar 31 and leap days survive a year round trip.
 - Pushes back with rubber-band resistance at `min` and `max` bounds, paired with
   throttled `@rexa-developer/tiks` audio ticks and `web-haptics` cues that can
   be toggled independently.
@@ -185,11 +186,12 @@ HTML form.
 
 ### How does it handle month lengths, leap years, and min or max limits?
 
-Date Scrub Field uses pure calendar arithmetic without UTC timezone drift, so
-changing a month or year clamps days like `31` or February `29` to valid dates
-automatically. With `rollover` enabled by default, scrubbing past the end of a
-month rolls seamlessly into the next month, while `min` and `max` stop scrubbing
-at a rubber-band soft wall.
+Each part changes on its own: the day wraps within its month and the month
+wraps within its year, so scrubbing never moves another part. When a month or
+year change makes the day invalid, such as `31` in June or February `29` in a
+non-leap year, the day shortens to fit and returns once the month allows it.
+`min` and `max` stop scrubbing at a rubber-band soft wall instead of rewriting
+the date.
 
 ### Is the Date Scrub Field free to use?
 

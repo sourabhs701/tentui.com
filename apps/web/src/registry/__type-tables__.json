@@ -2730,7 +2730,7 @@
 				},
 				{
 					"name": "rollover",
-					"description": "Roll day across month/year boundaries when scrubbing past month edges. Defaults to `true`.",
+					"description": "Wrap a part around its own range when scrubbing past an edge (day 31 → 1, Dec → Jan) without changing the other parts. When `false`, the part stops at its edge. Defaults to `true`.",
 					"tags": [
 						{
 							"name": "component-prop",
