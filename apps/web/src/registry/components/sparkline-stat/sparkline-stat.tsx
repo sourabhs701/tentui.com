@@ -1,8 +1,8 @@
 "use client";
 
+import NumberFlow, { type Format } from "@number-flow/react";
 import { ArrowUpRight } from "lucide-react";
 import {
-	AnimatePresence,
 	type AnimationPlaybackControls,
 	animate,
 	motion,
@@ -10,7 +10,6 @@ import {
 	useMotionValueEvent,
 	useReducedMotion,
 	useTransform,
-	type Variants,
 } from "motion/react";
 import {
 	type ComponentProps,
@@ -36,10 +35,16 @@ const arrowSpring = {
 	bounce: 0,
 	visualDuration: 0.24,
 } as const;
-const swapTransition = {
-	duration: 0.18,
-	ease: [0.23, 1, 0.32, 1],
+/**
+ * Settled changes (leaving the line, new data) roll only the digits that
+ * change, on a quick ease-out. While scrubbing the value updates instantly,
+ * so a fast sweep never leaves digits spinning.
+ */
+const digitTiming = {
+	duration: 320,
+	easing: "cubic-bezier(0.23, 1, 0.32, 1)",
 } as const;
+const digitFade = { duration: 160, easing: "ease-out" } as const;
 
 /** The SVG is drawn in a 100-unit-wide box and stretched to the plot's width. */
 const VIEW_WIDTH = 100;
@@ -65,8 +70,11 @@ export interface SparklineStatProps
 	label?: string;
 	/** Shown under the value when no point is active. Defaults to the last point's label. */
 	caption?: string;
-	/** Formats the headline, the delta in `number` mode, and spoken values. */
-	format?: (value: number) => string;
+	/**
+	 * `Intl.NumberFormat` options for the headline, the delta in `number`
+	 * mode, and spoken values, e.g. `{ style: "currency", currency: "USD" }`.
+	 */
+	format?: Format;
 	/** Names a point by index, e.g. a weekday. Shown while a point is active. */
 	formatLabel?: (index: number) => string;
 	/** A change badge beside the label. Its sign sets the color. */
@@ -185,57 +193,6 @@ function buildPaths(shape: number[], height: number): Paths | null {
 	return { line, area: `${line}V${height}H0Z`, ys };
 }
 
-const swapVariants: Variants = {
-	enter: ({ direction, reduce }: SwapCustom) => ({
-		opacity: 0,
-		y: reduce ? 0 : direction * 6,
-		filter: reduce ? "blur(0px)" : "blur(2px)",
-	}),
-	center: { opacity: 1, y: 0, filter: "blur(0px)" },
-	exit: ({ direction, reduce }: SwapCustom) => ({
-		opacity: 0,
-		y: reduce ? 0 : direction * -6,
-		filter: reduce ? "blur(0px)" : "blur(2px)",
-	}),
-};
-
-interface SwapCustom {
-	/** 1 slides the new text up from below, -1 down from above, 0 fades in place. */
-	direction: number;
-	reduce: boolean;
-}
-
-/** Crossfades text in place: the old value lifts out while the new one settles. */
-function Swap({
-	text,
-	direction,
-	reduce,
-}: {
-	text: string;
-	direction: number;
-	reduce: boolean;
-}) {
-	const custom: SwapCustom = { direction, reduce };
-	return (
-		<span className="relative inline-flex max-w-full">
-			<AnimatePresence mode="popLayout" initial={false} custom={custom}>
-				<motion.span
-					key={text}
-					custom={custom}
-					variants={swapVariants}
-					initial="enter"
-					animate="center"
-					exit="exit"
-					transition={swapTransition}
-					className="inline-block truncate whitespace-pre"
-				>
-					{text}
-				</motion.span>
-			</AnimatePresence>
-		</span>
-	);
-}
-
 export function SparklineStat({
 	data,
 	value: valueProp,
@@ -279,11 +236,10 @@ export function SparklineStat({
 	const activeRef = useRef(activeIndex);
 	activeRef.current = activeIndex;
 
-	const defaultFormat = useMemo(() => {
-		const formatter = new Intl.NumberFormat(locale);
+	const format = useMemo(() => {
+		const formatter = new Intl.NumberFormat(locale, formatProp);
 		return (n: number) => formatter.format(n);
-	}, [locale]);
-	const format = formatProp ?? defaultFormat;
+	}, [locale, formatProp]);
 
 	// Draws in once, the first time the tile is on screen; re-renders never replay it.
 	const [drawn, setDrawn] = useState(false);
@@ -449,25 +405,12 @@ export function SparklineStat({
 	// ── Text ─────────────────────────────────────────────────────────────────
 	const headline =
 		activeIndex !== null ? series[activeIndex] : (valueProp ?? series[last]);
-	const headlineText = headline === undefined ? "—" : format(headline);
 	const labelFor = (index: number) =>
 		formatLabel?.(index) ?? `Point ${index + 1} of ${count}`;
 	const captionText =
 		activeIndex !== null
 			? labelFor(activeIndex)
 			: (caption ?? (formatLabel && count > 0 ? formatLabel(last) : ""));
-
-	// The new value slides in from the side it came from: up for a rise.
-	const previousHeadlineRef = useRef(headline);
-	const directionRef = useRef(0);
-	if (previousHeadlineRef.current !== headline) {
-		const before = previousHeadlineRef.current;
-		directionRef.current =
-			before === undefined || headline === undefined
-				? 0
-				: Math.sign(headline - before);
-		previousHeadlineRef.current = headline;
-	}
 
 	const trend =
 		delta !== undefined
@@ -566,22 +509,31 @@ export function SparklineStat({
 					data-slot="sparkline-stat-value"
 					className="flex min-w-0 font-semibold @[300px]/sparkline-stat:text-[34px] text-[28px] text-foreground tabular-nums leading-[1.1] tracking-[-0.035em]"
 				>
-					<Swap
-						text={headlineText}
-						direction={directionRef.current}
-						reduce={reduce}
-					/>
+					{headline === undefined ? (
+						"—"
+					) : (
+						<NumberFlow
+							value={headline}
+							locales={locale}
+							format={formatProp}
+							animated={!reduce && activeIndex === null}
+							respectMotionPreference={false}
+							transformTiming={digitTiming}
+							spinTiming={digitTiming}
+							opacityTiming={digitFade}
+						/>
+					)}
 				</div>
 				<div
 					data-slot="sparkline-stat-caption"
 					className={cn(
-						"flex h-4 min-w-0 text-xs leading-4 tracking-[-0.005em] transition-colors duration-150 motion-reduce:transition-none",
+						"h-4 min-w-0 truncate text-xs tabular-nums leading-4 tracking-[-0.005em] transition-colors duration-150 motion-reduce:transition-none",
 						activeIndex === null
 							? "text-muted-foreground/85"
 							: "text-foreground/80",
 					)}
 				>
-					<Swap text={captionText} direction={0} reduce={reduce} />
+					{captionText}
 				</div>
 			</div>
 

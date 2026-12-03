@@ -278,7 +278,7 @@ export const Index = {
 	"sparkline-stat": {
 		name: "sparkline-stat",
 		title: "Sparkline Stat",
-		description: "A stat tile with a sparkline that draws itself in on first view. Hover, touch, or arrow keys scrub the line, and the headline crossfades to that point's value and label.",
+		description: "A stat tile with a sparkline that draws itself in on first view. Hover, touch, or arrow keys scrub the line, and the headline follows each point, then rolls back to the latest value.",
 		type: "registry:component",
 		files: [{"path":"src/registry/components/sparkline-stat/sparkline-stat.tsx","type":"registry:component","target":"@components/sparkline-stat.tsx"}],
 		component: React.lazy(async () => {

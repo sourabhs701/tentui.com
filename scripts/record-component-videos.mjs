@@ -132,7 +132,16 @@ async function installCursor(page, isDark) {
 function syncFrame({ now, previous, cursor }) {
 	window.__captureAnimationStarts ??= new WeakMap();
 	const starts = window.__captureAnimationStarts;
-	for (const animation of document.getAnimations()) {
+	// document.getAnimations() skips shadow roots, so web components such as
+	// NumberFlow would keep animating on wall-clock time, out of step with
+	// every other frame (rolling digits show unmasked mid-spin).
+	const animations = document.getAnimations();
+	for (const element of document.querySelectorAll("*")) {
+		if (element.shadowRoot) {
+			animations.push(...element.shadowRoot.getAnimations());
+		}
+	}
+	for (const animation of animations) {
 		if (animation.playState === "finished") continue;
 		// Scroll-driven animations follow scroll position, not time.
 		if (!(animation.timeline instanceof DocumentTimeline)) continue;

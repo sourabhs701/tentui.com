@@ -9765,15 +9765,15 @@
 				},
 				{
 					"name": "format",
-					"description": "Formats the headline, the delta in `number` mode, and spoken values.",
+					"description": "`Intl.NumberFormat` options for the headline, the delta in `number`\nmode, and spoken values, e.g. `{ style: \"currency\", currency: \"USD\" }`.",
 					"tags": [
 						{
 							"name": "component-prop",
 							"text": ""
 						}
 					],
-					"type": "((value: number) => string) | undefined",
-					"simplifiedType": "function",
+					"type": "Format | undefined",
+					"simplifiedType": "Format",
 					"required": false,
 					"deprecated": false
 				},

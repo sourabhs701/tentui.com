@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { SparklineStat } from "@/registry/components/sparkline-stat/sparkline-stat";
+import {
+	SparklineStat,
+	type SparklineStatProps,
+} from "@/registry/components/sparkline-stat/sparkline-stat";
 
 const formatDay = new Intl.DateTimeFormat("en-US", {
 	month: "short",
@@ -32,35 +35,22 @@ type FormatKey = "currency" | "percent" | "compact";
 /** Each format reads the same 0–1 series as a different metric. */
 const FORMATS: Record<
 	FormatKey,
-	{ label: string; scale: number; format: (n: number) => string }
+	{ label: string; scale: number; format: SparklineStatProps["format"] }
 > = {
 	currency: {
 		label: "Revenue",
 		scale: 80_000,
-		format: (n) =>
-			new Intl.NumberFormat("en-US", {
-				style: "currency",
-				currency: "USD",
-				maximumFractionDigits: 0,
-			}).format(n),
+		format: { style: "currency", currency: "USD", maximumFractionDigits: 0 },
 	},
 	percent: {
 		label: "Retention",
 		scale: 1,
-		format: (n) =>
-			new Intl.NumberFormat("en-US", {
-				style: "percent",
-				maximumFractionDigits: 1,
-			}).format(n),
+		format: { style: "percent", maximumFractionDigits: 1 },
 	},
 	compact: {
 		label: "Page views",
 		scale: 2_400_000,
-		format: (n) =>
-			new Intl.NumberFormat("en-US", {
-				notation: "compact",
-				maximumFractionDigits: 1,
-			}).format(n),
+		format: { notation: "compact", maximumFractionDigits: 1 },
 	},
 };
 
@@ -202,7 +192,11 @@ function SyncedTiles() {
 			<SparklineStat
 				label="p95 latency"
 				data={latency}
-				format={(n) => `${n} ms`}
+				format={{
+					style: "unit",
+					unit: "millisecond",
+					unitDisplay: "narrow",
+				}}
 				formatLabel={dayLabel}
 				caption="Last 14 days"
 				positive="down"

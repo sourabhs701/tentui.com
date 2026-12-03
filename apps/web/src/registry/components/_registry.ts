@@ -6,8 +6,13 @@ export const components: Registry["items"] = [
 		type: "registry:component",
 		title: "Sparkline Stat",
 		description:
-			"A stat tile with a sparkline that draws itself in on first view. Hover, touch, or arrow keys scrub the line, and the headline crossfades to that point's value and label.",
-		dependencies: ["lucide-react", "motion", "web-haptics"],
+			"A stat tile with a sparkline that draws itself in on first view. Hover, touch, or arrow keys scrub the line, and the headline follows each point, then rolls back to the latest value.",
+		dependencies: [
+			"@number-flow/react",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
 		files: [
 			{
 				path: "components/sparkline-stat/sparkline-stat.tsx",

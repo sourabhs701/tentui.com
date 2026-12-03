@@ -2,9 +2,9 @@
 title: Sparkline Stat
 description: A React sparkline stat tile for shadcn/ui that draws its trend line in on view and scrubs to any point on hover, touch, or arrow keys.
 seoTitle: React Sparkline Stat Card Component for shadcn/ui
-seoDescription: Sparkline Stat is a React KPI tile for shadcn/ui with a sparkline that draws in on view, a spring marker, crossfading values, and keyboard support.
+seoDescription: Sparkline Stat is a React KPI tile for shadcn/ui with a sparkline that draws in on view, a spring marker, rolling digits, and keyboard support.
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-04
 ---
 
 <ComponentPreview name="sparkline-stat-preview" />
@@ -12,9 +12,8 @@ updatedAt: 2026-12-03
 Sparkline Stat is a React stat tile for shadcn/ui: a headline number, an
 optional change badge, and a small trend line under it. The line draws itself
 in the first time the tile scrolls into view. Hover or touch the line and a
-marker springs to the nearest point while the headline crossfades to that
-point's value and label, then settles back on the latest value when you let
-go. Use it for dashboard KPIs like revenue, signups, latency, or retention. It
+marker springs to the nearest point and the headline follows that point's
+value and date, then rolls back to the latest value when you let go. Use it for dashboard KPIs like revenue, signups, latency, or retention. It
 needs no chart library.
 
 ## Example
@@ -27,8 +26,10 @@ needs no chart library.
   on screen. Re-renders never replay it, and the fill and the end dot fade up
   after the line lands.
 - Hover with a mouse, or press and slide a finger, to scrub the line. The
-  marker snaps to the nearest point on a short spring, and the headline
-  crossfades to that point, sliding up for a rise and down for a fall.
+  marker snaps to the nearest point on a short spring. While you scrub, the
+  headline and date update instantly with tabular digits, so a fast sweep
+  never leaves numbers spinning or shifting sideways. When you let go, or
+  new data arrives, only the digits that change roll to the new value.
 - New `data` reshapes the line on a spring from the old series to the new
   one, even when the number of points changes. Passing a new array with the
   same values does nothing.
@@ -63,7 +64,7 @@ npx shadcn@latest add @tentui/sparkline-stat
 <Step>Install the following dependencies</Step>
 
 ```bash
-npm install lucide-react motion web-haptics
+npm install @number-flow/react lucide-react motion web-haptics
 ```
 
 <Step>Copy and paste the following code into your project</Step>
@@ -88,15 +89,15 @@ import { SparklineStat } from "@/components/sparkline-stat";
 <SparklineStat
   label="Revenue"
   data={[12_400, 18_100, 15_200, 22_900, 27_300, 31_800, 29_400]}
-  format={(n) => `$${n.toLocaleString()}`}
+  format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
   delta={{ value: 0.12, format: "percent" }}
 />
 ```
 
 `data` is a plain `number[]`, oldest first. The headline shows `value`, or the
-last point when `value` is omitted. `format` formats the headline, the spoken
-values, and a `delta` with `format: "number"`; without it numbers use
-`Intl.NumberFormat` in the given `locale`.
+last point when `value` is omitted. `format` takes `Intl.NumberFormat`
+options and applies to the headline, the spoken values, and a `delta` with
+`format: "number"`. Numbers are formatted in the given `locale`.
 
 `formatLabel` names a point by its index, for example a date. It is shown
 under the value while a point is active. At rest that line shows `caption`, or
@@ -106,7 +107,7 @@ the last point's label.
 <SparklineStat
   label="p95 latency"
   data={latency}
-  format={(n) => `${n} ms`}
+  format={{ style: "unit", unit: "millisecond", unitDisplay: "narrow" }}
   formatLabel={(i) => days[i]}
   caption="Last 14 days"
   positive="down"
@@ -156,7 +157,8 @@ move. The focus ring shows only for keyboard focus, and the active point
 resets when focus leaves.
 
 With reduced motion enabled, the line appears without drawing in, the marker
-and the line jump instead of springing, and values change with a plain fade.
+and the line jump instead of springing, and the headline changes without
+rolling.
 
 ## API reference
 
@@ -178,7 +180,7 @@ Run `npx shadcn@latest add @tentui/sparkline-stat` after adding the `@tentui`
 registry to `components.json` ([installation guide](/docs/installation)), or
 run `npx shadcn@latest add https://tentui.com/r/sparkline-stat.json` without
 it. The CLI copies `sparkline-stat.tsx` into your project and installs
-`motion`, `lucide-react`, and `web-haptics`.
+`@number-flow/react`, `motion`, `lucide-react`, and `web-haptics`.
 
 ### Do I need Recharts or another chart library for a sparkline?
 

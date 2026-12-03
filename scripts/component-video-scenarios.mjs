@@ -1224,7 +1224,7 @@ export const scenarios = {
 			const y = plot.y + plot.height * 0.5;
 			await d.wait(500);
 			// Enter from below and scrub back through the month: the marker
-			// springs point to point and the headline crossfades each value.
+			// springs point to point and the headline follows each value.
 			await d.move({ x: xAt(24), y }, 700);
 			await d.wait(350);
 			await d.move({ x: xAt(6), y }, 1500);
@@ -1232,7 +1232,8 @@ export const scenarios = {
 			// Glide forward to a weekly peak and rest on it.
 			await d.move({ x: xAt(16), y }, 900);
 			await d.wait(700);
-			// Leave the line: the marker springs home to today's value.
+			// Leave the line: the marker springs home and the digits roll back
+			// to today's value.
 			await d.move(d.rest, 750);
 			await d.wait(900);
 		},

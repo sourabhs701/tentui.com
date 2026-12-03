@@ -15,11 +15,6 @@ const formatDay = new Intl.DateTimeFormat("en-US", {
 	day: "numeric",
 	timeZone: "UTC",
 });
-const usd = new Intl.NumberFormat("en-US", {
-	style: "currency",
-	currency: "USD",
-	maximumFractionDigits: 0,
-});
 
 function SparklineStatPreview() {
 	return (
@@ -27,7 +22,11 @@ function SparklineStatPreview() {
 			<SparklineStat
 				label="Revenue"
 				data={revenue}
-				format={(n) => usd.format(n)}
+				format={{
+					style: "currency",
+					currency: "USD",
+					maximumFractionDigits: 0,
+				}}
 				formatLabel={(index) => formatDay.format(Date.UTC(2026, 10, 4 + index))}
 				caption="Today"
 				delta={{ value: 0.124, format: "percent" }}
