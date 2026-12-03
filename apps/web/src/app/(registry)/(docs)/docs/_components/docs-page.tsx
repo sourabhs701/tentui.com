@@ -20,9 +20,9 @@ import {
 	ComponentContentCol,
 	ComponentRightCol,
 } from "@/components/sidebar/component-page-layout";
-import { SITE_INFO } from "@/config/site";
 import type { Doc } from "@/lib/documents";
 import { findNeighbour, getDocs } from "@/lib/documents";
+import { faqPageJsonLd, getFaqItems } from "@/lib/faq";
 import {
 	absoluteUrl,
 	breadcrumbJsonLd,
@@ -67,6 +67,7 @@ export function getDocsPageMetadata(doc: Doc): Metadata {
 
 function techArticleJsonLd(doc: Doc) {
 	const url = getDocHref(doc.slug);
+	const canonicalUrl = absoluteUrl(url);
 	const ogImage =
 		doc.metadata.image ||
 		`/og/simple?title=${encodeURIComponent(doc.metadata.title)}&description=${encodeURIComponent(doc.metadata.description)}`;
@@ -74,18 +75,20 @@ function techArticleJsonLd(doc: Doc) {
 	return {
 		"@context": "https://schema.org",
 		"@type": "TechArticle",
-		"@id": absoluteUrl(url),
+		"@id": canonicalUrl,
+		mainEntityOfPage: {
+			"@type": "WebPage",
+			"@id": canonicalUrl,
+		},
 		headline: doc.metadata.title,
 		description: doc.metadata.description,
 		image: absoluteUrl(ogImage),
-		url: absoluteUrl(url),
+		url: canonicalUrl,
+		inLanguage: "en-US",
 		datePublished: new Date(doc.metadata.createdAt).toISOString(),
 		dateModified: new Date(doc.metadata.updatedAt).toISOString(),
-		author: {
-			"@type": "Organization",
-			name: SITE_INFO.name,
-			url: SITE_INFO.url,
-		},
+		author: { "@id": JSON_LD_ID.organization },
+		publisher: { "@id": JSON_LD_ID.organization },
 		isPartOf: { "@id": JSON_LD_ID.website },
 	};
 }
@@ -94,6 +97,7 @@ export function DocsPage({ doc }: { doc: Doc }) {
 	const toc = getTableOfContents(doc.content);
 	const { previous, next } = findNeighbour(getDocs(), doc.slug);
 	const url = getDocHref(doc.slug);
+	const faq = getFaqItems(doc.content);
 
 	return (
 		<div className="mb-5 flex min-w-0 px-2">
@@ -109,6 +113,9 @@ export function DocsPage({ doc }: { doc: Doc }) {
 								: [{ name: doc.metadata.title, href: url }]),
 						])}
 					/>
+					{faq.length > 0 ? (
+						<JsonLdScript data={faqPageJsonLd(faq, absoluteUrl(url))} />
+					) : null}
 					<DocKeyboardShortcuts
 						previous={previous ? getDocHref(previous.slug) : null}
 						next={next ? getDocHref(next.slug) : null}

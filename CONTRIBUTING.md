@@ -41,7 +41,7 @@ Create a focused branch from `main` using one of these prefixes:
 | Change | Pattern | Example |
 | --- | --- | --- |
 | Feature or enhancement | `feat/<name>` | `feat/improve-animated-tabs` |
-| Bug fix | `fix/<name>` | `fix/world-map-keyboard-navigation` |
+| Bug fix | `fix/<name>` | `fix/wheel-picker-keyboard-navigation` |
 | Documentation | `docs/<name>` | `docs/clarify-registry-setup` |
 | Maintenance | `chore/<name>` | `chore/update-biome-config` |
 

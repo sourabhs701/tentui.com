@@ -8,6 +8,21 @@ import { getRegistryItemNamespace } from "@/utils/registry";
 export const revalidate = false;
 export const dynamic = "force-static";
 
+function getDocHtmlUrl(slug: string) {
+	return slug === "introduction"
+		? `${SITE_INFO.url}/docs`
+		: `${SITE_INFO.url}/docs/${slug}`;
+}
+
+function getBlockHtmlUrl(item: { name: string; categories?: string[] }) {
+	const category = item.categories?.find((categoryName) =>
+		blockCategories.some((candidate) => candidate.name === categoryName),
+	);
+	return category
+		? `${SITE_INFO.url}/blocks/${category}#${item.name}`
+		: `${SITE_INFO.url}/blocks`;
+}
+
 export async function GET() {
 	const components = getComponentDocs();
 	const docs = getDocs();
@@ -17,7 +32,7 @@ export async function GET() {
 
 > ${LLMS_SUMMARY}
 
-Add the registry to the \`registries\` field of \`components.json\` with \`"@tentui": "${SITE_INFO.url}/r/{name}.json"\`, then run \`npx shadcn@latest add @tentui/<name>\`. Without the registry entry, run \`npx shadcn@latest add ${SITE_INFO.url}/r/<name>.json\`. Every page below is linked as Markdown; drop the \`.mdx\` suffix for the HTML page.
+Add the registry to the \`registries\` field of \`components.json\` with \`"@tentui": "${SITE_INFO.url}/r/{name}.json"\`, then run \`npx shadcn@latest add @tentui/<name>\`. Without the registry entry, run \`npx shadcn@latest add ${SITE_INFO.url}/r/<name>.json\`. Each entry below links to its Markdown (\`.mdx\`) document and includes its canonical HTML URL for browsing and citations. Requests to \`/components/<slug>\`, \`/docs\`, \`/docs/<slug>\`, and \`/blog/<slug>\` with \`Accept: text/markdown\` also return Markdown directly.
 
 - [Complete documentation](${SITE_INFO.url}/llms-full.txt): All TentUI component documentation, block source, and blog guides in one document.
 - [Getting started](${SITE_INFO.url}/docs): Installation, registry, and MCP setup guides.
@@ -28,11 +43,11 @@ Add the registry to the \`registries\` field of \`components.json\` with \`"@ten
 
 ## Getting started
 
-${docs.map((item) => `- [${item.metadata.title}](${SITE_INFO.url}/docs/${item.slug}.mdx): ${item.metadata.description}`).join("\n")}
+${docs.map((item) => `- [${item.metadata.title}](${SITE_INFO.url}/docs/${item.slug}.mdx) ([HTML](${getDocHtmlUrl(item.slug)})): ${item.metadata.description}`).join("\n")}
 
 ## Components
 
-${components.map((item) => `- [${item.metadata.title}](${SITE_INFO.url}/components/${item.slug}.mdx): ${item.metadata.description} Install: \`npx shadcn@latest add ${getRegistryItemNamespace(item.slug)}\``).join("\n")}
+${components.map((item) => `- [${item.metadata.title}](${SITE_INFO.url}/components/${item.slug}.mdx) ([HTML](${SITE_INFO.url}/components/${item.slug})): ${item.metadata.description} Install: \`npx shadcn@latest add ${getRegistryItemNamespace(item.slug)}\``).join("\n")}
 
 ## Block categories
 
@@ -40,11 +55,11 @@ ${blockCategories.map((category) => `- [${category.heading}](${SITE_INFO.url}/bl
 
 ## Blocks
 
-${blocks.map((item) => `- [${item.title ?? item.name}](${SITE_INFO.url}/blocks/${item.name}.mdx): ${item.description ?? "A production-ready TentUI block."}`).join("\n")}
+${blocks.map((item) => `- [${item.title ?? item.name}](${SITE_INFO.url}/blocks/${item.name}.mdx) ([HTML](${getBlockHtmlUrl(item)})): ${item.description ?? "A production-ready TentUI block."}`).join("\n")}
 
 ## Blog
 
-${posts.map((item) => `- [${item.metadata.title}](${SITE_INFO.url}/blog/${item.slug}.mdx): ${item.metadata.description}`).join("\n")}
+${posts.map((item) => `- [${item.metadata.title}](${SITE_INFO.url}/blog/${item.slug}.mdx) ([HTML](${SITE_INFO.url}/blog/${item.slug})): ${item.metadata.description}`).join("\n")}
 `;
 
 	return new Response(content, {

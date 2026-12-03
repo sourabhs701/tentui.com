@@ -11,6 +11,9 @@ import { components } from "@/registry/components/_registry";
 import { getComponentGroups } from "./_components/component-groups";
 import { ComponentsDirectory } from "./_components/components-directory";
 
+export const dynamic = "force-static";
+export const revalidate = false;
+
 const title = "Interactive React Components for shadcn/ui";
 const description =
 	"Browse free, source-available interactive React components for shadcn/ui: buttons, sliders, pickers, menus, and sheets, each with a live demo and usage docs.";

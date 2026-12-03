@@ -479,8 +479,8 @@ export async function buildRegistry(sourceRegistry: Registry) {
 
 	const publicRegistry = {
 		$schema: "https://ui.shadcn.com/schema/registry.json",
-		name: "tentui",
-		homepage: "https://tentui.com/blocks",
+		name: parsed.data.name,
+		homepage: parsed.data.homepage,
 		items: parsed.data.items
 			.filter((item) => item.type !== "registry:example")
 			.map(withLocalFilePaths),

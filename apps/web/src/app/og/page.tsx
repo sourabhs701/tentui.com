@@ -1,10 +1,21 @@
 import { cn } from "@tentui.com/ui/lib/utils";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { TentUiMark } from "@/components/tentui-mark";
 import { SITE_INFO } from "@/config/site";
+
+export const metadata: Metadata = {
+	title: "OG Image",
+	robots: { index: false, follow: false },
+};
 
 const CODE_LINES = ["w-[72%]", "w-[88%]", "w-[56%]"] as const;
 
 export default function OgImage() {
+	if (process.env.NODE_ENV !== "development") {
+		notFound();
+	}
+
 	return (
 		<div className="flex h-screen w-screen items-center justify-center">
 			<main className="relative h-[1080px] w-[1920px] shrink-0 overflow-hidden bg-blue-500 font-sans text-white">
