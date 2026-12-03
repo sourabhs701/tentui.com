@@ -128,6 +128,8 @@ const DOTS_PERIOD_MS = 1240;
 const WAVE_PERIOD_MS = 1140;
 
 const INK_INITIAL_PHASE = 0.42;
+const INK_TRACE_OPACITY = 0.2;
+const INK_HALO_OPACITY = 0.12;
 const DOTS_INITIAL_PHASE = 0.28;
 const WAVE_INITIAL_PHASE = 0.24;
 
@@ -135,46 +137,46 @@ const DOT_KEYS = ["dot-0", "dot-1", "dot-2"] as const;
 const WAVE_KEYS = ["bar-0", "bar-1", "bar-2", "bar-3"] as const;
 
 const REDUCED_DOT_OPACITIES = [0.92, 0.62, 0.36] as const;
-const REDUCED_WAVE_SCALES = [0.55, 0.88, 0.68, 0.42] as const;
+const REDUCED_WAVE_SCALES = [0.56, 0.88, 0.7, 0.46] as const;
 const REDUCED_WAVE_OPACITIES = [0.62, 0.92, 0.74, 0.46] as const;
 
 // Six C1-continuous cubic Bézier segments forming an organic handwritten ink wave.
 const INK_SEGMENTS: CubicSegment[] = [
 	[
-		{ x: 3.0, y: 10.4 },
-		{ x: 5.0, y: 10.4 },
-		{ x: 6.2, y: 4.0 },
-		{ x: 8.6, y: 4.0 },
+		{ x: 3.0, y: 10.0 },
+		{ x: 5.0, y: 10.0 },
+		{ x: 6.2, y: 5.0 },
+		{ x: 8.6, y: 5.0 },
 	],
 	[
-		{ x: 8.6, y: 4.0 },
-		{ x: 11.0, y: 4.0 },
-		{ x: 11.4, y: 11.4 },
-		{ x: 13.8, y: 11.4 },
+		{ x: 8.6, y: 5.0 },
+		{ x: 11.0, y: 5.0 },
+		{ x: 11.4, y: 10.8 },
+		{ x: 13.8, y: 10.8 },
 	],
 	[
-		{ x: 13.8, y: 11.4 },
-		{ x: 16.2, y: 11.4 },
-		{ x: 16.8, y: 3.4 },
-		{ x: 19.4, y: 3.4 },
+		{ x: 13.8, y: 10.8 },
+		{ x: 16.2, y: 10.8 },
+		{ x: 16.8, y: 4.6 },
+		{ x: 19.4, y: 4.6 },
 	],
 	[
-		{ x: 19.4, y: 3.4 },
-		{ x: 22.0, y: 3.4 },
-		{ x: 22.4, y: 11.2 },
-		{ x: 24.8, y: 11.2 },
+		{ x: 19.4, y: 4.6 },
+		{ x: 22.0, y: 4.6 },
+		{ x: 22.4, y: 10.6 },
+		{ x: 24.8, y: 10.6 },
 	],
 	[
-		{ x: 24.8, y: 11.2 },
-		{ x: 27.2, y: 11.2 },
-		{ x: 27.8, y: 5.4 },
-		{ x: 30.0, y: 5.4 },
+		{ x: 24.8, y: 10.6 },
+		{ x: 27.2, y: 10.6 },
+		{ x: 27.8, y: 6.2 },
+		{ x: 30.0, y: 6.2 },
 	],
 	[
-		{ x: 30.0, y: 5.4 },
-		{ x: 31.6, y: 5.4 },
-		{ x: 32.0, y: 9.4 },
-		{ x: 33.4, y: 9.4 },
+		{ x: 30.0, y: 6.2 },
+		{ x: 31.6, y: 6.2 },
+		{ x: 32.0, y: 9.0 },
+		{ x: 33.4, y: 9.0 },
 	],
 ];
 
@@ -290,7 +292,7 @@ function evaluateInkFrame(u: number) {
 	const nibOpacity =
 		smoothstep(0.01, 0.08, u) * (1 - smoothstep(0.54, 0.66, u));
 	const writeProgress = clamp01(u / 0.58);
-	const nibScale = 0.86 + 0.22 * Math.sin(writeProgress * Math.PI);
+	const nibScale = 0.92 + 0.12 * Math.sin(writeProgress * Math.PI);
 	const nibPoint = sampleInkPoint(head);
 
 	return {
@@ -328,10 +330,10 @@ function evaluateDotFrame(u: number, index: number, liftPx: number) {
 }
 
 const WAVE_BAR_BOUNDS: readonly [number, number][] = [
-	[0.28, 0.78],
-	[0.34, 1.0],
-	[0.3, 0.88],
-	[0.24, 0.68],
+	[0.36, 0.78],
+	[0.4, 1.0],
+	[0.38, 0.88],
+	[0.34, 0.7],
 ];
 const WAVE_STAGGER = 0.13;
 
@@ -439,8 +441,8 @@ const SIZE_CONFIG: Record<
 	sm: {
 		markHeightClass: "h-3.5",
 		inkClass: "h-3.5 w-7",
-		inkStrokeWidth: 2.15,
-		inkNibRadius: 1.55,
+		inkStrokeWidth: 2.1,
+		inkNibRadius: 1.3,
 		dotSize: 4.5,
 		dotGap: 3.5,
 		dotLift: 2.4,
@@ -456,13 +458,13 @@ const SIZE_CONFIG: Record<
 	md: {
 		markHeightClass: "h-4",
 		inkClass: "h-4 w-9",
-		inkStrokeWidth: 2.05,
-		inkNibRadius: 1.65,
+		inkStrokeWidth: 2.0,
+		inkNibRadius: 1.25,
 		dotSize: 5.5,
 		dotGap: 4.5,
 		dotLift: 3.2,
 		waveHeight: 14,
-		waveBarWidth: 2,
+		waveBarWidth: 2.5,
 		waveGap: 3,
 		textClass: "text-[13px] leading-4",
 		gapClass: "gap-2",
@@ -473,13 +475,13 @@ const SIZE_CONFIG: Record<
 	lg: {
 		markHeightClass: "h-5",
 		inkClass: "h-5 w-11",
-		inkStrokeWidth: 2.0,
-		inkNibRadius: 1.7,
+		inkStrokeWidth: 1.9,
+		inkNibRadius: 1.2,
 		dotSize: 6.5,
 		dotGap: 5.5,
 		dotLift: 3.8,
 		waveHeight: 16,
-		waveBarWidth: 2.5,
+		waveBarWidth: 3,
 		waveGap: 3.5,
 		textClass: "text-sm leading-5",
 		gapClass: "gap-2.5",
@@ -638,7 +640,7 @@ export function TypingIndicator({
 						"r",
 						(metrics.inkNibRadius * 1.75 * frame.nibScale).toFixed(2),
 					);
-					halo.style.opacity = (frame.nibOpacity * 0.22).toFixed(3);
+					halo.style.opacity = (frame.nibOpacity * INK_HALO_OPACITY).toFixed(3);
 				}
 			} else if (variant === "dots") {
 				for (let index = 0; index < 3; index++) {
@@ -692,7 +694,7 @@ export function TypingIndicator({
 						"r",
 						(metrics.inkNibRadius * 1.75 * frame.nibScale).toFixed(2),
 					);
-					halo.style.opacity = (frame.nibOpacity * 0.22).toFixed(3);
+					halo.style.opacity = (frame.nibOpacity * INK_HALO_OPACITY).toFixed(3);
 				}
 			} else if (variant === "dots") {
 				const u =
@@ -787,7 +789,7 @@ export function TypingIndicator({
 			data-slot="typing-indicator-mark"
 			aria-hidden="true"
 			className={cn(
-				"inline-flex shrink-0 items-center justify-center text-foreground/85",
+				"inline-flex shrink-0 items-center justify-center text-foreground/70",
 				metrics.markHeightClass,
 				reducedMotionPulseClass,
 				markClassName,
@@ -809,7 +811,7 @@ export function TypingIndicator({
 						strokeWidth={metrics.inkStrokeWidth - 0.2}
 						strokeLinecap="round"
 						strokeLinejoin="round"
-						opacity={0.14}
+						opacity={INK_TRACE_OPACITY}
 					/>
 					<path
 						ref={activeStrokeRef}
@@ -829,7 +831,7 @@ export function TypingIndicator({
 						cy={initialInk.nibPoint.y}
 						r={metrics.inkNibRadius * 1.75 * initialInk.nibScale}
 						fill="currentColor"
-						style={{ opacity: initialInk.nibOpacity * 0.22 }}
+						style={{ opacity: initialInk.nibOpacity * INK_HALO_OPACITY }}
 					/>
 					<circle
 						ref={nibRef}
@@ -904,7 +906,7 @@ export function TypingIndicator({
 			<span
 				data-slot="typing-indicator-avatars"
 				aria-hidden="true"
-				className="inline-flex shrink-0 items-center -space-x-1.5"
+				className="inline-flex shrink-0 items-center -space-x-1"
 			>
 				{visibleAvatars.map((user, index) => {
 					const fallbackClass =
@@ -914,14 +916,14 @@ export function TypingIndicator({
 						: undefined;
 					return (
 						<span
-							key={user.name}
+							key={`${index}-${user.name}`}
 							className={cn(
 								"relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-medium ring-2",
 								metrics.avatarClass,
 								AVATAR_RING_CLASSES[surface],
 								!user.color && !user.avatar && fallbackClass,
 							)}
-							style={customStyle}
+							style={{ zIndex: visibleAvatars.length - index, ...customStyle }}
 						>
 							{user.avatar ? (
 								// biome-ignore lint/performance/noImgElement: standalone registry component cannot depend on next/image
