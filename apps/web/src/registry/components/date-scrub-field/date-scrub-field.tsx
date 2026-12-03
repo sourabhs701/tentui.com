@@ -523,7 +523,7 @@ function VernierLoupe({
 							? "Fine"
 							: atLimit
 								? "Limit"
-								: "Drag"}
+								: null}
 				</span>
 			</div>
 
@@ -686,6 +686,7 @@ function SegmentPill({
 				onPointerMove={onPointerMove}
 				onPointerUp={onPointerUp}
 				onPointerCancel={onPointerCancel}
+				onLostPointerCapture={onPointerCancel}
 				onKeyDown={onKeyDown}
 				onFocus={onFocus}
 				onBlur={onBlur}
@@ -1196,7 +1197,9 @@ export function DateScrubField({
 		part: DatePart,
 		event: PointerEvent<HTMLDivElement>,
 	) => {
-		if (inactive || event.button !== 0 || dragRef.current !== null) return;
+		if (inactive || event.button !== 0) return;
+		// A drag still open here lost its release; close it before starting anew.
+		if (dragRef.current) endScrub(false);
 		if (draftRef.current) commitCurrentDraft(true);
 
 		event.preventDefault();
@@ -1696,13 +1699,54 @@ export function DateScrubField({
 		}
 	}, [inactive, endScrub]);
 
+	// A scrub must never outlive the gesture. If the browser drops the release
+	// (button let go outside the window, focus switched away, capture lost), the
+	// next interaction anywhere ends it so the global cursor and loupe reset.
+	// These run after the segment's own React handlers, which clear `dragRef`
+	// first on a normal release, so they only catch stale drags.
 	useEffect(() => {
-		const onWindowBlur = () => {
+		const endStaleScrub = () => {
 			if (dragRef.current) endScrub(false);
 		};
-		window.addEventListener("blur", onWindowBlur);
+		const onWindowPointerDown = (event: globalThis.PointerEvent) => {
+			const drag = dragRef.current;
+			if (!drag) return;
+			const segment = segmentRefs.current[drag.part];
+			if (
+				drag.pointerId !== event.pointerId ||
+				!(event.target instanceof Node) ||
+				!segment?.contains(event.target)
+			) {
+				endScrub(false);
+			}
+		};
+		const onWindowPointerMove = (event: globalThis.PointerEvent) => {
+			const drag = dragRef.current;
+			if (
+				drag &&
+				event.pointerType === "mouse" &&
+				event.pointerId === drag.pointerId &&
+				event.buttons === 0
+			) {
+				endScrub(false);
+			}
+		};
+		const onVisibilityChange = () => {
+			if (document.visibilityState === "hidden") endStaleScrub();
+		};
+		window.addEventListener("blur", endStaleScrub);
+		window.addEventListener("pointerup", endStaleScrub);
+		window.addEventListener("pointercancel", endStaleScrub);
+		window.addEventListener("pointerdown", onWindowPointerDown);
+		window.addEventListener("pointermove", onWindowPointerMove);
+		document.addEventListener("visibilitychange", onVisibilityChange);
 		return () => {
-			window.removeEventListener("blur", onWindowBlur);
+			window.removeEventListener("blur", endStaleScrub);
+			window.removeEventListener("pointerup", endStaleScrub);
+			window.removeEventListener("pointercancel", endStaleScrub);
+			window.removeEventListener("pointerdown", onWindowPointerDown);
+			window.removeEventListener("pointermove", onWindowPointerMove);
+			document.removeEventListener("visibilitychange", onVisibilityChange);
 			clearDraftTimer();
 			restoreGlobalCursor();
 		};
