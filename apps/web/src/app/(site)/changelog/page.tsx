@@ -269,7 +269,7 @@ function buildDynamicReleases(): Release[] {
 	const items: DatedChange[] = [];
 
 	for (const doc of getComponentDocs()) {
-		const createdAt = doc.metadata.createdAt;
+		const createdAt = toIsoDate(doc.metadata.createdAt);
 		if (!createdAt || createdAt <= LAST_CURATED_DATE) continue;
 		items.push({
 			type: "component",
@@ -300,7 +300,7 @@ function buildDynamicReleases(): Release[] {
 	}
 
 	for (const post of getBlogPosts()) {
-		const createdAt = post.metadata.createdAt;
+		const createdAt = toIsoDate(post.metadata.createdAt);
 		if (!createdAt || createdAt <= LAST_CURATED_DATE) continue;
 		items.push({
 			type: "blog",
@@ -557,4 +557,15 @@ function ChangeType({ type }: { type: Change["type"] }) {
 			<span className="max-sm:sr-only">{changeLabels[type]}</span>
 		</div>
 	);
+}
+
+// Unquoted YAML dates in frontmatter parse as Date objects, quoted ones as
+// strings. Normalize both to YYYY-MM-DD.
+function toIsoDate(value: unknown): string | undefined {
+	if (value instanceof Date) {
+		return Number.isNaN(value.getTime())
+			? undefined
+			: value.toISOString().slice(0, 10);
+	}
+	return typeof value === "string" && value ? value : undefined;
 }
