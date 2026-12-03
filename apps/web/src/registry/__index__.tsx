@@ -327,7 +327,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["overlays"],
-		meta: {"createdAt":"2026-11-21","image":"https://cdn.tentui.com/images/components/hover-peek-card?v=1","video":"https://cdn.tentui.com/videos/components/hover-peek-card?v=1"},
+		meta: {"createdAt":"2026-11-21","image":"https://cdn.tentui.com/images/components/hover-peek-card?v=2","video":"https://cdn.tentui.com/videos/components/hover-peek-card?v=2"},
 	},
 	"range-span": {
 		name: "range-span",
@@ -345,7 +345,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["inputs"],
-		meta: {"createdAt":"2026-11-20","image":"https://cdn.tentui.com/images/components/range-span?v=1","video":"https://cdn.tentui.com/videos/components/range-span?v=1"},
+		meta: {"createdAt":"2026-11-20","image":"https://cdn.tentui.com/images/components/range-span?v=3","video":"https://cdn.tentui.com/videos/components/range-span?v=3"},
 	},
 	"chart-brush": {
 		name: "chart-brush",
@@ -453,7 +453,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["overlays"],
-		meta: {"createdAt":"2026-11-19","image":"https://cdn.tentui.com/images/components/morph-dialog?v=1","video":"https://cdn.tentui.com/videos/components/morph-dialog?v=1"},
+		meta: {"createdAt":"2026-11-19","image":"https://cdn.tentui.com/images/components/morph-dialog?v=2","video":"https://cdn.tentui.com/videos/components/morph-dialog?v=2"},
 	},
 	"scroll-accordion": {
 		name: "scroll-accordion",
@@ -471,7 +471,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["lists"],
-		meta: {"createdAt":"2026-11-16","image":"https://cdn.tentui.com/images/components/scroll-accordion?v=1","video":"https://cdn.tentui.com/videos/components/scroll-accordion?v=1"},
+		meta: {"createdAt":"2026-11-16","image":"https://cdn.tentui.com/images/components/scroll-accordion?v=2","video":"https://cdn.tentui.com/videos/components/scroll-accordion?v=2"},
 	},
 	"agent-thinking": {
 		name: "agent-thinking",
@@ -741,7 +741,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["inputs"],
-		meta: {"createdAt":"2026-11-01","image":"https://cdn.tentui.com/images/components/time-ring","video":"https://cdn.tentui.com/videos/components/time-ring"},
+		meta: {"createdAt":"2026-11-01","image":"https://cdn.tentui.com/images/components/time-ring?v=2","video":"https://cdn.tentui.com/videos/components/time-ring?v=2"},
 	},
 	"wheel-picker": {
 		name: "wheel-picker",

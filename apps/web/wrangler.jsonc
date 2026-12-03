@@ -36,19 +36,6 @@
 		{
 			"binding": "NEXT_INC_CACHE_R2_BUCKET",
 			"bucket_name": "tentui-opennext-cache"
-		},
-		{
-			// Sponsor logos and images, under sponsors/<order id>/.
-			"binding": "SPONSOR_MEDIA",
-			"bucket_name": "tentui"
-		}
-	],
-	"send_email": [
-		{
-			// Sponsor receipts (src/lib/sponsors/email.ts). tentui.com must be
-			// onboarded in Cloudflare Email Service → Domains.
-			"name": "EMAIL",
-			"allowed_sender_addresses": ["sourabh@tentui.com"]
 		}
 	],
 	"durable_objects": {

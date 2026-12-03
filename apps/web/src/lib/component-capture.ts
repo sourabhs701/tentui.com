@@ -65,9 +65,9 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"ripple-reveal": { zoom: 1.2 },
 	"rotary-knob": { zoom: 1.5 },
 	"scratch-card": { zoom: 1.3 },
-	// A tall panel; scaled down so the whole card, tray edge to edge, fits.
+	// A tall panel; scaled well down so the card sits in the frame with room around it.
 	"scroll-accordion": {
-		zoom: 0.8,
+		zoom: 0.66,
 		className: "place-items-center content-center px-8",
 	},
 	"search-command": { zoom: 2 },
@@ -78,7 +78,7 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"text-scramble": { className: "px-6" },
 	"theme-toggle": { zoom: 2.4 },
 	"tick-ruler": { zoom: 1.15 },
-	"time-ring": { zoom: 1.1 },
+	"time-ring": { zoom: 0.82 },
 	"typing-indicator": { zoom: 1.15, className: "px-6" },
 	"variable-font-hover": { className: "px-6" },
 	"wheel-picker": { zoom: 1.3 },
