@@ -1,0 +1,212 @@
+---
+title: Sparkline Stat
+description: A React sparkline stat tile for shadcn/ui that draws its trend line in on view and scrubs to any point on hover, touch, or arrow keys.
+seoTitle: React Sparkline Stat Card Component for shadcn/ui
+seoDescription: Sparkline Stat is a React KPI tile for shadcn/ui with a sparkline that draws in on view, a spring marker, crossfading values, and keyboard support.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+---
+
+<ComponentPreview name="sparkline-stat-preview" />
+
+Sparkline Stat is a React stat tile for shadcn/ui: a headline number, an
+optional change badge, and a small trend line under it. The line draws itself
+in the first time the tile scrolls into view. Hover or touch the line and a
+marker springs to the nearest point while the headline crossfades to that
+point's value and label, then settles back on the latest value when you let
+go. Use it for dashboard KPIs like revenue, signups, latency, or retention. It
+needs no chart library.
+
+## Example
+
+<ComponentPreview name="sparkline-stat-demo" />
+
+## Features
+
+- The line draws in left to right once, when at least a third of the tile is
+  on screen. Re-renders never replay it, and the fill and the end dot fade up
+  after the line lands.
+- Hover with a mouse, or press and slide a finger, to scrub the line. The
+  marker snaps to the nearest point on a short spring, and the headline
+  crossfades to that point, sliding up for a rise and down for a fall.
+- New `data` reshapes the line on a spring from the old series to the new
+  one, even when the number of points changes. Passing a new array with the
+  same values does nothing.
+- Color follows the trend: green when it moves the good way, red when it
+  doesn't, and neutral when it is flat. The badge arrow carries direction
+  too, so color is never the only cue. `positive="down"` flips it for
+  latency, costs, or churn.
+- Empty, single-point, and flat series all render cleanly, with no `NaN`
+  paths. A flat series sits mid-plot; an empty one shows a placeholder at the
+  same height, so nothing shifts when data arrives.
+- The SVG stretches to any width without measuring, and the stroke stays
+  crisp at every size, so the tile renders on the server with no layout shift.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/sparkline-stat
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install lucide-react motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="sparkline-stat" title="components/sparkline-stat.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { SparklineStat } from "@/components/sparkline-stat";
+```
+
+```tsx
+<SparklineStat
+  label="Revenue"
+  data={[12_400, 18_100, 15_200, 22_900, 27_300, 31_800, 29_400]}
+  format={(n) => `$${n.toLocaleString()}`}
+  delta={{ value: 0.12, format: "percent" }}
+/>
+```
+
+`data` is a plain `number[]`, oldest first. The headline shows `value`, or the
+last point when `value` is omitted. `format` formats the headline, the spoken
+values, and a `delta` with `format: "number"`; without it numbers use
+`Intl.NumberFormat` in the given `locale`.
+
+`formatLabel` names a point by its index, for example a date. It is shown
+under the value while a point is active. At rest that line shows `caption`, or
+the last point's label.
+
+```tsx
+<SparklineStat
+  label="p95 latency"
+  data={latency}
+  format={(n) => `${n} ms`}
+  formatLabel={(i) => days[i]}
+  caption="Last 14 days"
+  positive="down"
+  variant="line"
+/>
+```
+
+The component has no card chrome, so it drops into your own card, grid cell,
+or popover. `height` sets the sparkline's height in px.
+
+### Controlled
+
+The active point is an index into `data`, or `null` for the latest value. Use
+`activeIndex` and `onActiveIndexChange` to control it, for example to scrub
+several tiles together:
+
+```tsx
+const [active, setActive] = useState<number | null>(null);
+
+<SparklineStat data={visitors} activeIndex={active} onActiveIndexChange={setActive} />
+<SparklineStat data={latency} activeIndex={active} onActiveIndexChange={setActive} />
+```
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Hover the line | Moves the marker to the nearest point |
+| Press and slide a finger | Scrubs the line; lifting returns to the latest value |
+| Pointer leaves | Returns to the latest value |
+| `←` / `↓`, `→` / `↑` | Moves the active point by one |
+| `Home` / `End` | Jumps to the first or last point |
+| `Escape` | Returns to the latest value |
+
+The plot uses `touch-action: pan-y`, so vertical swipes still scroll the
+page. Each time touch or the keyboard moves the active point, supported
+devices play a light `selection` haptic; a mouse hover stays silent. Set
+`haptics={false}` to turn it off.
+
+## Accessibility
+
+The root is a `figure` whose `aria-label` sums up the stat, for example
+"Revenue, $1,904, up 12.4%". The SVG is hidden from assistive technology.
+The plot is a focusable `slider` named "Revenue history", with an
+`aria-valuetext` such as "Nov 21, $1,604" that screen readers read as you
+move. The focus ring shows only for keyboard focus, and the active point
+resets when focus leaves.
+
+With reduced motion enabled, the line appears without drawing in, the marker
+and the line jump instead of springing, and values change with a plain fade.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/sparkline-stat/sparkline-stat.tsx"
+  name="SparklineStatProps"
+/>
+
+<AutoTypeTable
+  path="src/registry/components/sparkline-stat/sparkline-stat.tsx"
+  name="SparklineStatDelta"
+/>
+
+## FAQ
+
+### How do I install the Sparkline Stat with shadcn?
+
+Run `npx shadcn@latest add @tentui/sparkline-stat` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)), or
+run `npx shadcn@latest add https://tentui.com/r/sparkline-stat.json` without
+it. The CLI copies `sparkline-stat.tsx` into your project and installs
+`motion`, `lucide-react`, and `web-haptics`.
+
+### Do I need Recharts or another chart library for a sparkline?
+
+No. The Sparkline Stat draws its own SVG line, fill, and marker from a plain
+`number[]`, so it works without Recharts, visx, or d3.
+
+### Is the Sparkline Stat keyboard accessible?
+
+Yes. The sparkline is a focusable `slider`: the arrow keys move the active
+point by one, `Home` and `End` jump to the first and last points, and
+`Escape` returns to the latest value. Its `aria-valuetext` reads each point's
+label and value, and the root `figure` has an `aria-label` that sums up the
+value and trend.
+
+### How do I control the hovered point or sync several tiles?
+
+Pass `activeIndex` and `onActiveIndexChange`. The index points into `data`,
+and `null` shows the latest value. Share one state between tiles and hovering
+any of them scrubs them all.
+
+### Can I show a metric where going down is good?
+
+Yes. Set `positive="down"` and a fall is colored green and a rise red, which
+suits latency, costs, or churn. The badge arrow shows direction either way.
+
+### Is the Sparkline Stat free to use?
+
+Yes. The Sparkline Stat is free and source-available: the shadcn CLI copies
+its source into your project, and you can use it in unlimited personal and
+client projects under the [TentUI License](/license). The license doesn't
+allow redistributing or reselling the component itself.

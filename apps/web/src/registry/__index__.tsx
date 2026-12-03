@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"sparkline-stat": {
+		name: "sparkline-stat",
+		title: "Sparkline Stat",
+		description: "A stat tile with a sparkline that draws itself in on first view. Hover, touch, or arrow keys scrub the line, and the headline crossfades to that point's value and label.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/sparkline-stat/sparkline-stat.tsx","type":"registry:component","target":"@components/sparkline-stat.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/sparkline-stat/sparkline-stat")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for sparkline-stat");
+			}
+			return { default: module.default };
+		}),
+		categories: ["charts"],
+		meta: {"createdAt":"2026-12-03","image":"https://cdn.tentui.com/images/components/sparkline-stat?v=1","video":"https://cdn.tentui.com/videos/components/sparkline-stat?v=1"},
+	},
 	"date-scrub-field": {
 		name: "date-scrub-field",
 		title: "Date Scrub Field",
@@ -1192,6 +1210,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"sparkline-stat-preview": {
+		name: "sparkline-stat-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/sparkline-stat-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/sparkline-stat-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for sparkline-stat-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[22rem] place-items-center content-center px-4"},
+	},
+	"sparkline-stat-demo": {
+		name: "sparkline-stat-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/sparkline-stat-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/sparkline-stat-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for sparkline-stat-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
 	},
 	"date-scrub-field-preview": {
 		name: "date-scrub-field-preview",

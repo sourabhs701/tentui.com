@@ -76,6 +76,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	},
 	"search-command": { zoom: 2 },
 	"snap-sheet": {},
+	// The tile is a narrow card; a little zoom lets the headline read at card size.
+	"sparkline-stat": { zoom: 1.2 },
 	"star-rating": { zoom: 1.5 },
 	"stateful-button": { zoom: 1.5 },
 	"swipe-actions": { zoom: 1.1 },

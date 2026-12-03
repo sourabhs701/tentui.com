@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "sparkline-stat",
+		type: "registry:component",
+		title: "Sparkline Stat",
+		description:
+			"A stat tile with a sparkline that draws itself in on first view. Hover, touch, or arrow keys scrub the line, and the headline crossfades to that point's value and label.",
+		dependencies: ["lucide-react", "motion", "web-haptics"],
+		files: [
+			{
+				path: "components/sparkline-stat/sparkline-stat.tsx",
+				type: "registry:component",
+				target: "@components/sparkline-stat.tsx",
+			},
+		],
+		categories: ["charts"],
+		meta: {
+			createdAt: "2026-12-03",
+			image: "https://cdn.tentui.com/images/components/sparkline-stat?v=1",
+			video: "https://cdn.tentui.com/videos/components/sparkline-stat?v=1",
+		},
+		docs: "https://tentui.com/components/sparkline-stat",
+	},
+	{
 		name: "date-scrub-field",
 		type: "registry:component",
 		title: "Date Scrub Field",
