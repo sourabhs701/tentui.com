@@ -9,6 +9,7 @@ import {
 import { useMemo } from "react";
 import type { PackageManager } from "@/hooks/use-package-manager";
 import { usePackageManager } from "@/hooks/use-package-manager";
+import { trackEvent } from "@/lib/events";
 import type { NpmCommands } from "@/types/unist";
 import { CopyButton } from "../../registry/components/copy-button/copy-button";
 import {
@@ -22,7 +23,8 @@ export function CodeBlockCommand({
 	__yarn__,
 	__npm__,
 	__bun__,
-}: NpmCommands) {
+	location = "mdx",
+}: NpmCommands & { location?: string }) {
 	const [packageManager, setPackageManager] = usePackageManager();
 
 	const tabs = useMemo(() => {
@@ -93,6 +95,16 @@ export function CodeBlockCommand({
 				variant="ghost"
 				size="icon-xs"
 				text={tabs[packageManager] || ""}
+				onCopySuccess={(copiedText) =>
+					trackEvent({
+						name: "copy_install_command",
+						properties: {
+							package_manager: packageManager,
+							command: copiedText,
+							location,
+						},
+					})
+				}
 			/>
 		</div>
 	);

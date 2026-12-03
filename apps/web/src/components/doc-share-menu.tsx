@@ -10,6 +10,8 @@ import {
 import { EllipsisIcon, LinkIcon, ShareIcon } from "lucide-react";
 import { toast } from "sonner";
 import { LinkedInIcon, XIcon } from "@/components/icons";
+import { SITE_INFO } from "@/config/site";
+import { trackEvent } from "@/lib/events";
 import { TOOLBAR_HIT_AREA, TOOLBAR_PRESS } from "@/lib/toolbar-button";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/utils/copy";
@@ -17,11 +19,10 @@ import { copyText } from "@/utils/copy";
 export function DocShareMenu({ title, url }: { title: string; url: string }) {
 	const absoluteUrl = url.startsWith("http")
 		? url
-		: typeof window !== "undefined"
-			? new URL(url, window.location.origin).toString()
-			: url;
+		: new URL(url, SITE_INFO.url).toString();
 
 	const urlEncoded = encodeURIComponent(absoluteUrl);
+	const shareTextEncoded = encodeURIComponent(`${title} — ${SITE_INFO.name}`);
 
 	return (
 		<DropdownMenu>
@@ -48,6 +49,14 @@ export function DocShareMenu({ title, url }: { title: string; url: string }) {
 					onClick={() => {
 						copyText(absoluteUrl);
 						toast.success("Link copied");
+						trackEvent({
+							name: "share_action",
+							properties: {
+								channel: "copy_link",
+								url: absoluteUrl,
+								title,
+							},
+						});
 					}}
 				>
 					<LinkIcon />
@@ -57,9 +66,19 @@ export function DocShareMenu({ title, url }: { title: string; url: string }) {
 				<DropdownMenuItem
 					render={
 						<a
-							href={`https://x.com/intent/tweet?url=${urlEncoded}`}
+							href={`https://x.com/intent/tweet?url=${urlEncoded}&text=${shareTextEncoded}`}
 							target="_blank"
 							rel="noopener"
+							onClick={() =>
+								trackEvent({
+									name: "share_action",
+									properties: {
+										channel: "x",
+										url: absoluteUrl,
+										title,
+									},
+								})
+							}
 						>
 							<XIcon />
 							Share on X
@@ -73,6 +92,16 @@ export function DocShareMenu({ title, url }: { title: string; url: string }) {
 							href={`https://www.linkedin.com/sharing/share-offsite?url=${urlEncoded}`}
 							target="_blank"
 							rel="noopener"
+							onClick={() =>
+								trackEvent({
+									name: "share_action",
+									properties: {
+										channel: "linkedin",
+										url: absoluteUrl,
+										title,
+									},
+								})
+							}
 						>
 							<LinkedInIcon />
 							Share on LinkedIn
@@ -84,6 +113,14 @@ export function DocShareMenu({ title, url }: { title: string; url: string }) {
 					<DropdownMenuItem
 						closeOnClick={false}
 						onClick={() => {
+							trackEvent({
+								name: "share_action",
+								properties: {
+									channel: "native_share",
+									url: absoluteUrl,
+									title,
+								},
+							});
 							navigator.share({ title, url: absoluteUrl }).catch(() => {});
 						}}
 					>

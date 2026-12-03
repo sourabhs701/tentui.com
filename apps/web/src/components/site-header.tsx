@@ -1,8 +1,11 @@
 import { Separator } from "@tentui.com/ui/components/separator";
+import type { Route } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { Suspense } from "react";
 
-import { MAIN_NAV, MOBILE_NAV } from "@/config/site";
+import { GITHUB_REPOSITORY, MAIN_NAV, MOBILE_NAV } from "@/config/site";
+import { getBlogPosts, getDocs } from "@/lib/documents";
 
 const SiteHeaderSearchCommand = dynamic(
 	() => import("@/components/command-menu"),
@@ -12,8 +15,10 @@ const BrandContextMenu = dynamic(
 );
 
 import { cn } from "@/lib/utils";
+import { GitHubStars } from "./github-stars";
 import { HeaderSponsor } from "./header-sponsor";
 import Marker from "./marker";
+import { NavItemGitHub } from "./nav-item-github";
 import {
 	headerCommandBlocks,
 	headerCommandComponents,
@@ -28,6 +33,21 @@ type SiteHeaderProps = {
 };
 
 export function SiteHeader({ showGutters = true }: SiteHeaderProps) {
+	const headerCommandDocs = getDocs().map((doc) => ({
+		title: doc.metadata.title,
+		description: doc.metadata.description,
+		href: (doc.slug === "introduction"
+			? "/docs"
+			: `/docs/${doc.slug}`) as Route,
+	}));
+
+	const headerCommandPosts = getBlogPosts().map((post) => ({
+		title: post.metadata.title,
+		description: post.metadata.description,
+		category: post.metadata.category,
+		href: `/blog/${post.slug}` as Route,
+	}));
+
 	return (
 		<header className="sticky top-0 z-50 mt-2 max-w-screen overflow-x-clip bg-background">
 			<div
@@ -72,12 +92,17 @@ export function SiteHeader({ showGutters = true }: SiteHeaderProps) {
 							<SiteHeaderSearchCommand
 								components={headerCommandComponents}
 								blocks={headerCommandBlocks}
+								docs={headerCommandDocs}
+								posts={headerCommandPosts}
 								enabledHotkeys
 							/>
 							<Separator
 								orientation="vertical"
 								className="mx-2 hidden data-vertical:h-5 data-vertical:self-center sm:block"
 							/>
+							<Suspense fallback={<GitHubStars repo={GITHUB_REPOSITORY} />}>
+								<NavItemGitHub />
+							</Suspense>
 							<SiteThemeToggle />
 							<SiteMobileNav items={MOBILE_NAV} className="ml-1 sm:hidden" />
 						</div>

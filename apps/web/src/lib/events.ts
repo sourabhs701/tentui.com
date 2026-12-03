@@ -2,13 +2,17 @@ import { op } from "./openpanel";
 
 // Plain types rather than a zod schema: the names and values are checked at
 // compile time, and this module ships to the browser on every page.
-type EventName =
+export type EventName =
 	| "copy_npm_command"
+	| "copy_install_command"
 	| "copy_code_block"
 	| "copy_block_code"
-	| "copy_email"
-	| "copy_phone_number"
-	| "play_name_pronunciation"
+	| "github_click"
+	| "article_to_component_click"
+	| "share_action"
+	| "llm_action"
+	| "rss_click"
+	| "component_preview_interact"
 	| "open_command_menu"
 	| "command_menu_search"
 	| "command_menu_action"
@@ -27,13 +31,14 @@ type EventName =
 	| "block_viewer_theme_change"
 	| "doc_sponsors_close";
 
+export type EventProperties = Record<string, string | number | boolean | null>;
+
 // declare type AllowedPropertyValues = string | number | boolean | null
 export type Event = {
 	name: EventName;
-	properties?: Record<string, string | number | boolean | null>;
+	properties?: EventProperties;
 };
 
 export function trackEvent(input: Event) {
-	console.log("trackEvent:", input);
 	op.track(input.name, input.properties);
 }

@@ -1,12 +1,14 @@
-import { FileTextIcon, HistoryIcon, RssIcon } from "lucide-react";
+import { BookOpenIcon, FileTextIcon, HistoryIcon, RssIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { TentUiMark } from "@/components/tentui-mark";
 import { blockCategories } from "@/config/registry";
+import { SOURCE_CODE_GITHUB_URL, X_PROFILE_URL } from "@/config/site";
 import { getBlogPosts } from "@/lib/documents";
 import { cn } from "@/lib/utils";
 import { components } from "@/registry/components/_registry";
 import FooterBigLogo from "./footer-big-logo";
+import { GitHubIcon } from "./icons";
 import Marker from "./marker";
 import Section from "./section";
 
@@ -17,19 +19,24 @@ type FooterLink = {
 	icon?: React.ReactElement;
 };
 
-const componentLinks: FooterLink[] = components
-	.slice(0, 10)
-	.map((component) => ({
+const componentLinks: FooterLink[] = [
+	{ label: "All components", href: "/components" },
+	...components.slice(0, 10).map((component) => ({
 		label: component.title ?? component.name,
 		href: `/components/${component.name}`,
-	}));
+	})),
+];
 
-const blockCategoryLinks: FooterLink[] = blockCategories.map((category) => ({
-	label: category.title,
-	href: `/blocks/${category.name}`,
-}));
+const blockCategoryLinks: FooterLink[] = [
+	{ label: "All blocks", href: "/blocks" },
+	...blockCategories.map((category) => ({
+		label: category.title,
+		href: `/blocks/${category.name}`,
+	})),
+];
 
 const blogLinks: FooterLink[] = [
+	{ label: "All posts", href: "/blog" },
 	...getBlogPosts()
 		.slice(0, 3)
 		.map((post) => ({
@@ -47,6 +54,11 @@ const legalLinks: FooterLink[] = [
 
 const brandLinks: FooterLink[] = [
 	{
+		label: "Docs",
+		href: "/docs",
+		icon: <BookOpenIcon className="size-3" aria-hidden="true" />,
+	},
+	{
 		label: "Sponsor",
 		href: "/sponsor",
 	},
@@ -61,13 +73,24 @@ const brandLinks: FooterLink[] = [
 		icon: <FileTextIcon className="size-3" aria-hidden="true" />,
 	},
 	{
+		label: "GitHub",
+		href: SOURCE_CODE_GITHUB_URL,
+		external: true,
+		icon: <GitHubIcon className="size-3" aria-hidden="true" />,
+	},
+	{
 		label: "X (formerly Twitter)",
-		href: "https://x.com/srbcode",
+		href: X_PROFILE_URL,
 		external: true,
 	},
 	{
 		label: "RSS",
 		href: "/rss",
+		icon: <RssIcon className="size-3" aria-hidden="true" />,
+	},
+	{
+		label: "Blog RSS",
+		href: "/blog/rss",
 		icon: <RssIcon className="size-3" aria-hidden="true" />,
 	},
 ];

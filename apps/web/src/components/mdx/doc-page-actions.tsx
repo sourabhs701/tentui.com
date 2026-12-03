@@ -23,8 +23,9 @@ import {
 	MarkdownIcon,
 	OpenAIIcon,
 } from "@/components/icons";
-import { SOURCE_CODE_GITHUB_URL } from "@/config/site";
+import { SITE_INFO, SOURCE_CODE_GITHUB_URL } from "@/config/site";
 import type { CopyState } from "@/hooks/use-copy-to-clipboard";
+import { trackEvent } from "@/lib/events";
 import { TOOLBAR_GROUP_HIT_AREA, TOOLBAR_PRESS } from "@/lib/toolbar-button";
 import { cn } from "@/lib/utils";
 import { CopyStateIcon } from "@/registry/components/copy-button/copy-button";
@@ -70,6 +71,13 @@ export function LLMCopyButton({ markdownUrl }: { markdownUrl: string }) {
 			}
 			toast.success("Page copied to clipboard");
 			setState("done");
+			trackEvent({
+				name: "llm_action",
+				properties: {
+					action: "copy_markdown",
+					markdown_url: markdownUrl,
+				},
+			});
 		} catch {
 			toast.error("Could not copy page");
 			setState("error");
@@ -126,10 +134,7 @@ export function ViewOptions({
 	isComponent?: boolean;
 }) {
 	const items = useMemo(() => {
-		const fullMarkdownUrl =
-			typeof window !== "undefined"
-				? new URL(markdownUrl, window.location.origin).toString()
-				: markdownUrl;
+		const fullMarkdownUrl = new URL(markdownUrl, SITE_INFO.url).toString();
 
 		const q = getPrompt(fullMarkdownUrl, isComponent);
 
@@ -138,11 +143,27 @@ export function ViewOptions({
 				title: "View as Markdown",
 				href: fullMarkdownUrl,
 				icon: MarkdownIcon,
+				onClick: () =>
+					trackEvent({
+						name: "llm_action",
+						properties: {
+							action: "view_markdown",
+							markdown_url: markdownUrl,
+						},
+					}),
 			},
 			{
 				title: "Open in GitHub",
 				href: `${SOURCE_CODE_GITHUB_URL}/blob/main/apps/web/src/content/${markdownUrl.replace(/^\//, "")}`,
 				icon: GitHubIcon,
+				onClick: () =>
+					trackEvent({
+						name: "github_click",
+						properties: {
+							location: "doc_page_actions",
+							markdown_url: markdownUrl,
+						},
+					}),
 			},
 			{
 				title: "Open in ChatGPT",
@@ -151,6 +172,14 @@ export function ViewOptions({
 					q,
 				})}`,
 				icon: OpenAIIcon,
+				onClick: () =>
+					trackEvent({
+						name: "llm_action",
+						properties: {
+							action: "open_chatgpt",
+							markdown_url: markdownUrl,
+						},
+					}),
 			},
 			{
 				title: "Open in Claude",
@@ -158,6 +187,14 @@ export function ViewOptions({
 					q,
 				})}`,
 				icon: ClaudeIcon,
+				onClick: () =>
+					trackEvent({
+						name: "llm_action",
+						properties: {
+							action: "open_claude",
+							markdown_url: markdownUrl,
+						},
+					}),
 			},
 			{
 				title: "Open in Cursor",
@@ -165,6 +202,14 @@ export function ViewOptions({
 					text: q,
 				})}`,
 				icon: CursorIcon,
+				onClick: () =>
+					trackEvent({
+						name: "llm_action",
+						properties: {
+							action: "open_cursor",
+							markdown_url: markdownUrl,
+						},
+					}),
 			},
 		];
 
@@ -193,11 +238,11 @@ export function ViewOptions({
 				// collisionPadding={16}
 				finalFocus={false}
 			>
-				{items.map(({ title, href, icon: Icon }) => (
+				{items.map(({ title, href, icon: Icon, onClick }) => (
 					<DropdownMenuItem
 						key={href}
 						render={
-							<a href={href} rel="noopener" target="_blank">
+							<a href={href} rel="noopener" target="_blank" onClick={onClick}>
 								<Icon />
 								{title}
 							</a>

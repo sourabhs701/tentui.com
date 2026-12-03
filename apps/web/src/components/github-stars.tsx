@@ -9,6 +9,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { UTM_PARAMS } from "@/config/site";
+import { trackEvent } from "@/lib/events";
 import { addQueryParams } from "@/utils/url";
 
 import { GitHubIcon } from "./icons";
@@ -95,6 +96,15 @@ export function GitHubStars({ repo, stargazersCount }: GitHubStarsProps) {
 								onMouseLeave={() => setHovered(false)}
 								onFocus={() => setHovered(true)}
 								onBlur={() => setHovered(false)}
+								onClick={() =>
+									trackEvent({
+										name: "github_click",
+										properties: {
+											location: "header_stars",
+											repo,
+										},
+									})
+								}
 							>
 								<span className="relative flex size-5 items-center justify-center">
 									<motion.span
