@@ -1,32 +1,26 @@
-import { cache } from "react";
-import { BlockViewer } from "@/app/(preview)/components/block-viewer";
 import {
-	createFileTreeForRegistryItemFiles,
-	getRegistryItem,
-} from "@/lib/registry";
+	BlockViewer,
+	type BlockViewerItem,
+} from "@/app/(preview)/components/block-viewer";
+import { getRegistryDisplayItem } from "@/lib/registry";
 
 export async function BlockDisplay({ name }: { name: string }) {
-	const item = await getCachedRegistryItem(name);
+	const item = getRegistryDisplayItem(name);
 
 	if (!item?.files?.length) {
 		return null;
 	}
 
-	const tree = await getCachedFileTree(item.files);
+	const previewItem: BlockViewerItem = {
+		name: item.name,
+		title: item.title,
+		description: item.description,
+		categories: item.categories,
+		meta:
+			item.meta?.iframeHeight !== undefined
+				? { iframeHeight: item.meta.iframeHeight }
+				: undefined,
+	};
 
-	// File contents stay out of the page: the Code tab fetches them from
-	// /block-code/<name> when it first opens.
-	const files = item.files.map(({ content: _content, ...file }) => file);
-
-	return <BlockViewer item={{ ...item, files }} tree={tree} />;
+	return <BlockViewer item={previewItem} />;
 }
-
-const getCachedRegistryItem = cache(async (name: string) =>
-	getRegistryItem(name),
-);
-
-const getCachedFileTree = cache(
-	async (files: Array<{ path: string; target?: string }>) => {
-		return createFileTreeForRegistryItemFiles(files);
-	},
-);

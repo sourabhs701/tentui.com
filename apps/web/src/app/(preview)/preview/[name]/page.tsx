@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { type ComponentType, cache } from "react";
 
+import { PreviewReturnBar } from "@/app/(preview)/preview/_components/preview-return-bar";
 import { previewRobots } from "@/app/(preview)/preview/preview-robots";
+import { getComponentDocs } from "@/lib/documents";
 import { absoluteUrl } from "@/lib/json-ld";
-import { getRegistryItem } from "@/lib/registry";
+import { getRegistryItem, type RegistryDisplayItem } from "@/lib/registry";
 import { cn } from "@/lib/utils";
 import { Index } from "@/registry/__index__";
 
@@ -21,6 +23,57 @@ export const dynamicParams = false;
 export const revalidate = false;
 
 const getCachedRegistryItem = cache(getRegistryItem);
+
+function getPreviewReturnTarget(item: RegistryDisplayItem): {
+	href: string;
+	label: string;
+} {
+	if (item.type === "registry:block") {
+		const category = item.categories?.[0];
+		return {
+			href: category
+				? `/blocks/${category}#${item.name}`
+				: `/blocks#${item.name}`,
+			label: item.title ?? item.name,
+		};
+	}
+
+	const componentDocs = getComponentDocs();
+	const docsBySlug = new Map(componentDocs.map((doc) => [doc.slug, doc]));
+
+	for (const dependency of item.registryDependencies ?? []) {
+		const match = /\/r\/([^/]+)\.json$/.exec(dependency);
+		const doc = match ? docsBySlug.get(match[1]) : undefined;
+		if (doc) {
+			return {
+				href: `/components/${doc.slug}`,
+				label: doc.metadata.title,
+			};
+		}
+	}
+
+	let bestPrefixMatch: (typeof componentDocs)[number] | undefined;
+	for (const doc of componentDocs) {
+		if (
+			(item.name === doc.slug || item.name.startsWith(`${doc.slug}-`)) &&
+			(!bestPrefixMatch || doc.slug.length > bestPrefixMatch.slug.length)
+		) {
+			bestPrefixMatch = doc;
+		}
+	}
+
+	if (bestPrefixMatch) {
+		return {
+			href: `/components/${bestPrefixMatch.slug}`,
+			label: bestPrefixMatch.metadata.title,
+		};
+	}
+
+	return {
+		href: "/components",
+		label: "Components",
+	};
+}
 
 export function generateStaticParams() {
 	return Object.values(previewIndex)
@@ -78,9 +131,12 @@ export default async function PreviewPage({
 
 	if (!item || !Component) notFound();
 
+	const returnTarget = getPreviewReturnTarget(item);
+
 	return (
 		<div className={cn("style-preview min-h-svh", item.meta?.previewClassName)}>
 			<Component />
+			<PreviewReturnBar href={returnTarget.href} label={returnTarget.label} />
 		</div>
 	);
 }
