@@ -47,8 +47,22 @@ function initials(name: string) {
 		.join("");
 }
 
+export function BlogArchiveFallback({ posts }: { posts: BlogPost[] }) {
+	const categories = [
+		ALL_POSTS,
+		...new Set(posts.map((post) => post.metadata.category)),
+	];
+
+	return (
+		<BlogArchiveView
+			posts={posts}
+			categories={categories}
+			category={ALL_POSTS}
+		/>
+	);
+}
+
 export function BlogArchive({ posts }: { posts: BlogPost[] }) {
-	const featured = posts.find((post) => post.metadata.featured) ?? posts[0];
 	const categories = [
 		ALL_POSTS,
 		...new Set(posts.map((post) => post.metadata.category)),
@@ -61,12 +75,6 @@ export function BlogArchive({ posts }: { posts: BlogPost[] }) {
 		selectedCategory && categories.includes(selectedCategory)
 			? selectedCategory
 			: ALL_POSTS;
-	const isActiveCategory = (item: string) => item === category;
-	const visiblePosts = posts.filter((post) =>
-		category === ALL_POSTS
-			? post.slug !== featured?.slug
-			: post.metadata.category === category,
-	);
 	const setCategory = (item: string) => {
 		const params = new URLSearchParams(searchParams.toString());
 		if (item === ALL_POSTS) {
@@ -82,6 +90,35 @@ export function BlogArchive({ posts }: { posts: BlogPost[] }) {
 	};
 
 	return (
+		<BlogArchiveView
+			posts={posts}
+			categories={categories}
+			category={category}
+			onSelectCategory={setCategory}
+		/>
+	);
+}
+
+function BlogArchiveView({
+	posts,
+	categories,
+	category,
+	onSelectCategory,
+}: {
+	posts: BlogPost[];
+	categories: string[];
+	category: string;
+	onSelectCategory?: (item: string) => void;
+}) {
+	const featured = posts.find((post) => post.metadata.featured) ?? posts[0];
+	const isActiveCategory = (item: string) => item === category;
+	const visiblePosts = posts.filter((post) =>
+		category === ALL_POSTS
+			? post.slug !== featured?.slug
+			: post.metadata.category === category,
+	);
+
+	return (
 		<div className="text-foreground">
 			{featured && category === ALL_POSTS ? (
 				<FeaturedPost post={featured} />
@@ -93,7 +130,9 @@ export function BlogArchive({ posts }: { posts: BlogPost[] }) {
 						<li key={item}>
 							<button
 								type="button"
-								onClick={() => setCategory(item)}
+								onClick={
+									onSelectCategory ? () => onSelectCategory(item) : undefined
+								}
 								aria-pressed={isActiveCategory(item)}
 								className={cn(
 									ARCHIVE_SIDEBAR_ROW,
@@ -137,7 +176,7 @@ function AuthorAvatar({
 	decorative?: boolean;
 }) {
 	return (
-		<Avatar size="sm">
+		<Avatar size="sm" aria-hidden={decorative || undefined}>
 			{post.metadata.authorImage ? (
 				<AvatarImage
 					src={post.metadata.authorImage}
@@ -157,10 +196,12 @@ function ArticleRow({ post }: { post: BlogPost }) {
 			className="group mb-2 block rounded-sm px-6 py-2 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 active:bg-muted/70 md:px-8"
 		>
 			<div className="flex items-baseline justify-between gap-6">
-				<h2 className="flex gap-2 font-medium text-[16px] text-foreground leading-snug tracking-[-0.01em] transition-colors group-hover:text-primary group-hover:underline">
-					{post.metadata.title}
-					<AuthorAvatar post={post} />
-				</h2>
+				<div className="flex items-center gap-2">
+					<h2 className="font-medium text-[16px] text-foreground leading-snug tracking-[-0.01em] transition-colors group-hover:text-primary group-hover:underline">
+						{post.metadata.title}
+					</h2>
+					<AuthorAvatar post={post} decorative />
+				</div>
 				<time
 					dateTime={post.metadata.createdAt}
 					className="shrink-0 whitespace-nowrap pt-1 text-right font-mono text-[12px] text-muted-foreground tabular-nums"

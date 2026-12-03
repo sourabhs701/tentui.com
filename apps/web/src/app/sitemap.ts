@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 
+import { COMPONENT_GROUP_DEFINITIONS } from "@/app/(registry)/(docs)/components/_components/component-groups";
 import { blockCategories } from "@/config/registry";
 import { SITE_INFO } from "@/config/site";
+import { COMPONENT_CATEGORIES } from "@/lib/component-category-seo";
 import { getBlogPosts, getComponentDocs, getDocs } from "@/lib/documents";
 import { blocks } from "@/registry/blocks/_registry";
 
@@ -62,6 +64,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		]),
 	}));
 
+	const componentDateBySlug = new Map(
+		componentDocs.map((doc) => [
+			doc.slug,
+			doc.metadata.updatedAt ?? doc.metadata.createdAt,
+		]),
+	);
+	const componentGroupById = new Map(
+		COMPONENT_GROUP_DEFINITIONS.map((group) => [group.id, group]),
+	);
+	const componentCategoryUrls = COMPONENT_CATEGORIES.map((category) => {
+		const group = componentGroupById.get(category.id);
+		const latestComponentDate = latestDate(
+			(group?.components ?? []).map((slug) => componentDateBySlug.get(slug)),
+		);
+
+		return {
+			url: `${SITE_INFO.url}/components/category/${category.id}`,
+			lastModified: latestComponentDate ?? new Date(category.updatedAt),
+		};
+	});
+
 	const componentsUpdatedAt = latestDate(
 		componentDocs.map((doc) => doc.metadata.updatedAt),
 	);
@@ -83,6 +106,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 			lastModified: new Date(updatedAt),
 		})),
 		...docs,
+		...componentCategoryUrls,
 		...components,
 		...blogPosts,
 		...blockCategoriesUrls,

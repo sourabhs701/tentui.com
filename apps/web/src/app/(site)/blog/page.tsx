@@ -1,4 +1,6 @@
+import { RssIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Section from "@/components/section";
 import type { BlogPost } from "@/lib/documents";
 import { getBlogPosts } from "@/lib/documents";
@@ -8,7 +10,7 @@ import {
 	JSON_LD_ID,
 	JsonLdScript,
 } from "@/lib/json-ld";
-import { BlogArchive } from "./_components/blog-archive";
+import { BlogArchive, BlogArchiveFallback } from "./_components/blog-archive";
 
 export const dynamic = "force-static";
 export const revalidate = false;
@@ -76,20 +78,33 @@ export default function BlogPage() {
 			/>
 			<Section line={false}>
 				<header className="px-4 py-16 md:py-20">
-					<h1
-						className="max-w-2xl font-normal text-4xl text-foreground leading-[1.08] tracking-[-0.02em] md:text-5xl"
-						style={{ fontFamily: SERIF }}
-					>
-						React and shadcn/ui guides
-					</h1>
-					<p className="mt-5 max-w-xl text-[15px] text-muted-foreground leading-relaxed">
-						{DESCRIPTION}
-					</p>
+					<div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+						<div>
+							<h1
+								className="max-w-2xl font-normal text-4xl text-foreground leading-[1.08] tracking-[-0.02em] md:text-5xl"
+								style={{ fontFamily: SERIF }}
+							>
+								React and shadcn/ui guides
+							</h1>
+							<p className="mt-5 max-w-xl text-[15px] text-muted-foreground leading-relaxed">
+								{DESCRIPTION}
+							</p>
+						</div>
+						<a
+							href="/blog/rss"
+							className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 font-mono text-muted-foreground text-xs transition-colors hover:border-foreground/20 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+						>
+							<RssIcon aria-hidden="true" className="size-3.5" />
+							Subscribe via RSS
+						</a>
+					</div>
 				</header>
 
 				<div className="pb-24">
 					{posts.length > 0 ? (
-						<BlogArchive posts={posts} />
+						<Suspense fallback={<BlogArchiveFallback posts={posts} />}>
+							<BlogArchive posts={posts} />
+						</Suspense>
 					) : (
 						<p className="py-24 text-center text-[14px] text-muted-foreground">
 							No posts yet. Check back soon.
