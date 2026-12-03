@@ -141,24 +141,27 @@ const PART_ORDER: Record<DateOrder, readonly [DatePart, DatePart, DatePart]> = {
 const SIZES = {
 	sm: {
 		root: "min-h-8 gap-1 px-2 text-xs rounded-lg",
+		trailing: "pr-1",
 		icon: "size-3.5",
 		segment: "px-1.5 py-0.5 rounded-md",
-		weekday: "text-[11px] pl-1.5",
-		divider: "h-3",
+		weekday: "h-5 px-1.5 text-[10px] rounded-md",
+		divider: "h-3.5",
 	},
 	md: {
 		root: "min-h-10 gap-1.5 px-2.5 text-sm rounded-xl",
+		trailing: "pr-1.5",
 		icon: "size-4",
-		segment: "px-2 py-1 rounded-lg",
-		weekday: "text-xs pl-2",
-		divider: "h-3.5",
+		segment: "px-1.5 py-1 rounded-lg",
+		weekday: "h-6 px-1.5 text-[11px] rounded-md",
+		divider: "h-4",
 	},
 	lg: {
 		root: "min-h-12 gap-2 px-3.5 text-base rounded-xl",
+		trailing: "pr-2",
 		icon: "size-[18px]",
-		segment: "px-2.5 py-1.5 rounded-lg",
-		weekday: "text-xs pl-2.5",
-		divider: "h-4",
+		segment: "px-2 py-1.5 rounded-lg",
+		weekday: "h-7 px-2 text-xs rounded-lg",
+		divider: "h-5",
 	},
 } as const;
 
@@ -607,6 +610,8 @@ interface SegmentPillProps {
 	rubberX: MotionValue<number>;
 	sizeClass: string;
 	reducedMotion: boolean;
+	/** Hug the trailing edge so a following comma sits flush ("Sep 8,"). */
+	alignEnd: boolean;
 	ariaMin: number;
 	ariaMax: number;
 	ariaValueText: string;
@@ -635,6 +640,7 @@ function SegmentPill({
 	rubberX,
 	sizeClass,
 	reducedMotion,
+	alignEnd,
 	ariaMin,
 	ariaMax,
 	ariaValueText,
@@ -751,7 +757,12 @@ function SegmentPill({
 						</AnimatePresence>
 					</span>
 				) : (
-					<span className="inline-grid place-items-center">
+					<span
+						className={cn(
+							"inline-grid items-center",
+							alignEnd ? "justify-items-end" : "justify-items-center",
+						)}
+					>
 						<span
 							aria-hidden
 							className="pointer-events-none invisible col-start-1 row-start-1"
@@ -1778,6 +1789,7 @@ export function DateScrubField({
 			className={cn(
 				"relative inline-flex w-fit max-w-full items-center transition-[border-color,box-shadow,background-color] duration-150 data-disabled:cursor-not-allowed data-disabled:opacity-50",
 				sizeStyle.root,
+				showWeekday && sizeStyle.trailing,
 				variantStyle,
 				className,
 			)}
@@ -1880,6 +1892,7 @@ export function DateScrubField({
 								rubberX={rubberX}
 								sizeClass={sizeStyle.segment}
 								reducedMotion={shouldReduceMotion}
+								alignEnd={Boolean(separator?.compact)}
 								ariaMin={bounds.min}
 								ariaMax={bounds.max}
 								ariaValueText={currentLabel}
@@ -1909,8 +1922,8 @@ export function DateScrubField({
 									aria-hidden
 									data-slot="date-scrub-separator"
 									className={cn(
-										"select-none text-muted-foreground/55",
-										separator.compact ? "mr-1 -ml-0.5" : "px-0.5",
+										"pointer-events-none relative select-none text-muted-foreground/60",
+										separator.compact ? "mr-0.5 -ml-0.5" : "px-px",
 									)}
 								>
 									{separator.text}
@@ -1922,11 +1935,25 @@ export function DateScrubField({
 			</div>
 
 			{showWeekday ? (
+				<span
+					aria-hidden
+					data-slot="date-scrub-divider"
+					className={cn(
+						"w-px shrink-0 rounded-full bg-border",
+						sizeStyle.divider,
+					)}
+				/>
+			) : null}
+
+			{showWeekday ? (
 				<div
 					aria-hidden
 					data-slot="date-scrub-weekday"
 					className={cn(
-						"ml-0.5 inline-flex shrink-0 items-center border-border/75 border-l font-medium text-muted-foreground/80 tabular-nums",
+						"inline-flex shrink-0 items-center justify-center bg-muted/70 font-medium tabular-nums transition-colors duration-150 dark:bg-muted/60",
+						scrubbingPart || focusedPart
+							? "text-foreground"
+							: "text-muted-foreground",
 						sizeStyle.weekday,
 					)}
 				>
