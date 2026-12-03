@@ -463,6 +463,33 @@
       "type": "registry:block"
     },
     {
+      "name": "sparkline-stat",
+      "title": "Sparkline Stat",
+      "description": "A stat tile with a sparkline that draws itself in on first view. Hover, touch, or arrow keys scrub the line, and the headline crossfades to that point's value and label.",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/sparkline-stat/sparkline-stat.tsx",
+          "type": "registry:component",
+          "target": "@components/sparkline-stat.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-03",
+        "image": "https://cdn.tentui.com/images/components/sparkline-stat?v=1",
+        "video": "https://cdn.tentui.com/videos/components/sparkline-stat?v=1"
+      },
+      "docs": "https://tentui.com/components/sparkline-stat",
+      "categories": [
+        "charts"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "contribution-heat",
       "title": "Contribution Heat",
       "description": "A calendar heatmap with a spring-driven optical hover loupe, zero-shift day-by-day readout, click-to-pin inspection, and interactive intensity filtering.",

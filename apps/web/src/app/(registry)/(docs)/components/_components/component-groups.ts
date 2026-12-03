@@ -78,7 +78,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Charts and data",
 		description:
 			"Read a series over time, inspect activity patterns, and pick out the stretch that matters.",
-		components: ["chart-brush", "contribution-heat"],
+		components: ["chart-brush", "contribution-heat", "sparkline-stat"],
 	},
 	{
 		id: "feedback-and-status",
