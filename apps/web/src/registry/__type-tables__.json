@@ -4923,6 +4923,164 @@
 			]
 		}
 	],
+	"src/registry/components/kinetic-heading/kinetic-heading.tsx#KineticHeadingHandle#": [
+		{
+			"id": "kinetic-heading.tsx-KineticHeadingHandle",
+			"name": "KineticHeadingHandle",
+			"description": "",
+			"entries": [
+				{
+					"name": "replay",
+					"description": "Restart the reveal from the hidden state, even mid-reveal.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "() => void",
+					"simplifiedType": "function",
+					"required": true,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/kinetic-heading/kinetic-heading.tsx#KineticHeadingProps#": [
+		{
+			"id": "kinetic-heading.tsx-KineticHeadingProps",
+			"name": "KineticHeadingProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "children",
+					"description": "The heading text. Line breaks (`\\n`) are preserved.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "as",
+					"description": "Heading level to render.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "KineticHeadingLevel | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "split",
+					"description": "Reveal word by word or letter (grapheme) by letter.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "KineticHeadingSplit | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "trigger",
+					"description": "Play on mount, or once when the heading scrolls into view.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "KineticHeadingTrigger | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "stagger",
+					"description": "Delay between units in ms. Defaults to 40 for words and 18 for letters.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "delay",
+					"description": "Delay in ms before the first unit starts.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptic",
+					"description": "Fire a single light haptic tick when the reveal completes.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onComplete",
+					"description": "Called once every unit has settled.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(() => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "ref",
+					"description": "Imperative handle exposing `replay()`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "Ref<KineticHeadingHandle> | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/liquid-glass-carousel/liquid-glass-carousel.tsx#LiquidGlassCarouselProps#": [
 		{
 			"id": "liquid-glass-carousel.tsx-LiquidGlassCarouselProps",

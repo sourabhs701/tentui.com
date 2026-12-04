@@ -1231,4 +1231,26 @@ export const scenarios = {
 			await d.wait(900);
 		},
 	},
+
+	"kinetic-heading": {
+		rest: { x: 420, y: 318 },
+		async run(d) {
+			const replay = '[data-slot="kinetic-heading-replay"]';
+			// Open on the settled headline, then reach for Replay.
+			await d.wait(600);
+			await d.move(replay, 620, { x: 0.5, y: 0.55 });
+			await d.wait(160);
+			// Words drop below their masks and rise back one beat at a time.
+			await d.click();
+			await d.wait(1500);
+			// Replay again, then interrupt mid-reveal: it restarts from hidden
+			// without flashing the settled text.
+			await d.click();
+			await d.wait(260);
+			await d.click();
+			await d.wait(1500);
+			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
 };

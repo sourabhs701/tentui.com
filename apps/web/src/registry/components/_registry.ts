@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "kinetic-heading",
+		type: "registry:component",
+		title: "Kinetic Heading",
+		description:
+			"A heading that rises word by word or letter by letter from a masked baseline on mount or scroll, with springs, grapheme-safe splitting, and one real heading for screen readers.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/kinetic-heading/kinetic-heading.tsx",
+				type: "registry:component",
+				target: "@components/kinetic-heading.tsx",
+			},
+		],
+		categories: ["typography"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/kinetic-heading?v=1",
+			video: "https://cdn.tentui.com/videos/components/kinetic-heading?v=1",
+		},
+		docs: "https://tentui.com/components/kinetic-heading",
+	},
+	{
 		name: "sparkline-stat",
 		type: "registry:component",
 		title: "Sparkline Stat",
