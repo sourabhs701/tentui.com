@@ -2,6 +2,34 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "like-burst",
+		type: "registry:component",
+		title: "Like Burst",
+		description:
+			"A like button whose heart overshoots and sheds a burst of coloured dots while the count rolls up, with controlled state, haptics, and reduced motion.",
+		dependencies: [
+			"@number-flow/react",
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/like-burst/like-burst.tsx",
+				type: "registry:component",
+				target: "@components/like-burst.tsx",
+			},
+		],
+		categories: ["buttons"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/like-burst?v=1",
+			video: "https://cdn.tentui.com/videos/components/like-burst?v=1",
+		},
+		docs: "https://tentui.com/components/like-burst",
+	},
+	{
 		name: "kinetic-heading",
 		type: "registry:component",
 		title: "Kinetic Heading",

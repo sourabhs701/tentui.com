@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "like-burst-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("like-burst")],
+		files: [
+			{
+				path: "examples/like-burst-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center",
+		},
+	},
+	{
+		name: "like-burst-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("like-burst")],
+		files: [
+			{
+				path: "examples/like-burst-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[30rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "kinetic-heading-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("kinetic-heading")],

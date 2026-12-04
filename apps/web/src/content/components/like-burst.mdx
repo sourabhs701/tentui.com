@@ -1,0 +1,193 @@
+---
+title: Like Burst
+description: A React like button for shadcn/ui whose heart overshoots and sheds a burst of coloured dots while the count rolls up, with controlled state, haptics, optional sound, and reduced motion.
+seoTitle: "React Animated Like Button Component for shadcn/ui"
+seoDescription: Like Burst is an animated React like button for shadcn/ui with a springy heart, a particle burst, a rolling count, haptics, and full keyboard and screen reader support.
+createdAt: 2026-12-04
+updatedAt: 2026-12-04
+---
+
+<ComponentPreview name="like-burst-preview" />
+
+Like Burst is a free and source-available React like button for shadcn/ui.
+Liking pops the heart past full size on a spring, throws a small ring of
+coloured dots outward, and rolls the count up a digit. Unliking dips the heart
+quietly and rolls the count back down. Install it with
+`npx shadcn@latest add @tentui/like-burst` for feeds, comments, and any post
+that people can react to.
+
+## Example
+
+<ComponentPreview name="like-burst-demo" />
+
+## Features
+
+- Overshooting heart. A like scales the heart to 1.25, then a spring
+  (stiffness 500, damping 18) lets it dip to about 0.95 before it settles.
+- Particle burst. 6 to 10 dots (8 by default) leave the heart at evenly
+  spaced, slightly jittered angles, drift 28 to 36 px, and fade over 600 ms.
+  Each dot gets its own small random delay.
+- One burst at a time. A new like replaces the dots still in flight, and an
+  unlike cancels them, so rapid taps never stack particles.
+- Rolling count. The count rolls up on like and down on unlike in a 250 ms
+  digit roll powered by NumberFlow, with any `Intl.NumberFormat` options.
+- Custom palette. `colors` sets the dot colours; the default palette reads on
+  light and dark cards, and dots brighten slightly in dark mode.
+- Haptics and sound. A medium impact on like and a light tick on unlike on
+  supported devices; `sound` adds a short pop, off by default.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/like-burst
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install @number-flow/react @rexa-developer/tiks lucide-react motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="like-burst" title="components/like-burst.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { LikeBurst } from "@/components/like-burst";
+```
+
+```tsx
+<LikeBurst defaultCount={128} />
+```
+
+Uncontrolled, Like Burst keeps its own liked state and moves the count by one
+on each toggle, starting from `defaultLiked` and `defaultCount`.
+
+### Controlled
+
+Pass `liked` and `count`, and update both from `onLikedChange`, which receives
+the next liked state and the next count.
+
+```tsx
+const [liked, setLiked] = useState(false);
+const [count, setCount] = useState(128);
+
+<LikeBurst
+  liked={liked}
+  count={count}
+  onLikedChange={(next, nextCount) => {
+    setLiked(next);
+    setCount(nextCount);
+    void saveLike(postId, next);
+  }}
+/>
+```
+
+### Colours, size, and format
+
+```tsx
+<LikeBurst
+  defaultCount={12_400}
+  colors={["#f43f5e", "#f59e0b", "#8b5cf6"]}
+  particles={10}
+  size="lg"
+  format={{ notation: "compact" }}
+/>
+```
+
+Set `burst={false}` to keep the heart spring and count roll without dots, or
+`showCount={false}` for a heart-only button.
+
+### Sound and haptics
+
+`haptics` is on by default and fires only on devices that support it. `sound`
+is off by default; turn it on to play a pop on like and a soft toggle on
+unlike.
+
+```tsx
+<LikeBurst defaultCount={42} sound />
+```
+
+## Accessibility
+
+Like Burst is a native `button` with `aria-pressed`, so Enter and Space toggle
+it and screen readers announce it as a toggle button named "Like" (set `label`
+to change it) along with its pressed state. The name stays the same in both
+states, as the ARIA toggle button pattern recommends, so assistive tech does
+not hear a contradictory "Unlike, pressed". The count is described by an
+`aria-live="polite"` region that reads, for example, "129 likes" after each
+toggle; pass `countLabel` to change the noun. The heart, the rolling digits,
+and the particles are `aria-hidden`.
+
+Under `prefers-reduced-motion: reduce`, the heart does not scale, no dots are
+drawn, and the count changes instantly. Haptics and sound still fire when they
+are enabled. `disabled` blocks interaction and dims the button to 50% opacity.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/like-burst/like-burst.tsx"
+  name="LikeBurstProps"
+/>
+
+## FAQ
+
+### How do I install Like Burst with shadcn?
+
+Run `npx shadcn@latest add @tentui/like-burst` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `like-burst.tsx` into your project and installs
+`@number-flow/react`, `@rexa-developer/tiks`, `lucide-react`, `motion`, and
+`web-haptics`.
+
+### Is Like Burst accessible with a keyboard and screen readers?
+
+Yes. It is a native `button` with `aria-pressed`, so Enter and Space toggle it
+and its pressed state is announced, while the count is read from a polite live
+region after each change. The heart and particles are hidden from assistive
+tech, and reduced motion removes the scale and the burst.
+
+### How do I control the liked state and count from my own state?
+
+Pass `liked` and `count`, then update both in `onLikedChange`, which receives
+the next liked state and the next count. Use `defaultLiked` and `defaultCount`
+instead when the button can keep its own state.
+
+### Can I change the burst colours or turn the burst off?
+
+Yes. Pass any CSS colours to `colors`, set `particles` from 6 to 10, or set
+`burst={false}` to keep only the heart spring and count roll.
+
+### What happens when someone taps it rapidly?
+
+Only one burst exists at a time. Each like restarts the heart spring and
+replaces the dots still in flight, and each unlike cancels them, so particles
+never pile up.
+
+### Is Like Burst free to use?
+
+Yes. Like Burst is free and source-available: the shadcn CLI copies its source
+into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).

@@ -24,6 +24,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"copy-button",
 			"glass-toggle",
 			"hold-to-confirm",
+			"like-burst",
 			"peeping-button",
 			"pull-cord",
 			"stateful-button",
