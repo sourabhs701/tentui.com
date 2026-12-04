@@ -6,7 +6,7 @@ authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 featured: true
 createdAt: "2026-11-15"
-updatedAt: "2026-12-01"
+updatedAt: "2026-12-04"
 ---
 
 The best animated shadcn/ui component is the one whose motion explains a state
@@ -277,6 +277,11 @@ through optical-width-matched glyphs and decelerates onto the final word with
 zero layout shift, keeping the underlying text selectable and screen-reader
 friendly with zero animation library dependencies.
 
+**[Kinetic Heading](/components/kinetic-heading)** reveals a heading word by
+word or letter by letter as each unit rises out of a masked baseline on its own
+spring, on mount or on scroll, with zero layout shift and one clean
+accessible name.
+
 **[Variable Font Hover](/components/variable-font-hover)** swells a variable
 font's weight, width, or custom OpenType axes toward the pointer on per-glyph
 springs with zero layout shift while keeping real, selectable text.
@@ -291,6 +296,7 @@ the viewport. Use it to emphasise one phrase, not a paragraph.
 
 ```bash
 npx shadcn@latest add @tentui/text-scramble
+npx shadcn@latest add @tentui/kinetic-heading
 npx shadcn@latest add @tentui/variable-font-hover
 npx shadcn@latest add @tentui/ascii-decode-text
 npx shadcn@latest add @tentui/scribbled-text
