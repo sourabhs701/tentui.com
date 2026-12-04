@@ -1670,6 +1670,383 @@
 			]
 		}
 	],
+	"src/registry/components/coach-tour/coach-tour.tsx#CoachTourHandle#": [
+		{
+			"id": "coach-tour.tsx-CoachTourHandle",
+			"name": "CoachTourHandle",
+			"description": "",
+			"entries": [
+				{
+					"name": "start",
+					"description": "Open the tour at `stepIndex` (default `0`).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(stepIndex?: number) => void",
+					"simplifiedType": "function",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "close",
+					"description": "Close the tour without completing it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "() => void",
+					"simplifiedType": "function",
+					"required": true,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/coach-tour/coach-tour.tsx#CoachTourProps#": [
+		{
+			"id": "coach-tour.tsx-CoachTourProps",
+			"name": "CoachTourProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "steps",
+					"description": "Ordered steps. Each one spotlights the element matched by its `target`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "CoachTourStep[]",
+					"simplifiedType": "array",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "open",
+					"description": "Controlled open state.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultOpen",
+					"description": "Open state on mount, when uncontrolled. Opening on mount does not move focus.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onOpenChange",
+					"description": "",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((open: boolean) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "stepIndex",
+					"description": "Controlled step index.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultStepIndex",
+					"description": "Step to show when an uncontrolled tour opens.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onStepChange",
+					"description": "",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((stepIndex: number) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onComplete",
+					"description": "Called when Done is pressed on the last step.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(() => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onDismiss",
+					"description": "Called with the current step when the tour is skipped or dismissed.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((stepIndex: number) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "padding",
+					"description": "Space between the target and the edge of the spotlight, in px.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "radius",
+					"description": "Corner radius of the spotlight, in px.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "dismissOnOverlayClick",
+					"description": "Dismiss the tour when the dimmed overlay is clicked.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "closeOnEscape",
+					"description": "Dismiss the tour when Escape is pressed.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "container",
+					"description": "Scope the tour to a positioned, non-scrolling element instead of the\nviewport. Targets are looked up inside it and the overlay is clipped to it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "RefObject<HTMLElement | null> | undefined",
+					"simplifiedType": "object",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Light haptic tick on step change, on supported devices.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "sound",
+					"description": "Soft click on step change.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "labels",
+					"description": "Button text, for localisation.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "Partial<CoachTourLabels> | undefined",
+					"simplifiedType": "Partial<object>",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "className",
+					"description": "Class name for the tour card.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "ref",
+					"description": "Imperative handle exposing `start()` and `close()`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "Ref<CoachTourHandle> | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/coach-tour/coach-tour.tsx#CoachTourStep#": [
+		{
+			"id": "coach-tour.tsx-CoachTourStep",
+			"name": "CoachTourStep",
+			"description": "",
+			"entries": [
+				{
+					"name": "target",
+					"description": "Selector, element, or ref of the element to spotlight.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "CoachTourTarget",
+					"simplifiedType": "CoachTourTarget",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "title",
+					"description": "Step title. Labels the dialog and is announced on step change.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "body",
+					"description": "Step body.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "placement",
+					"description": "Card side for this step. Defaults to `auto`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "CoachTourPlacement | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/component-sidebar/component-sidebar.tsx#ComponentSidebarContentProps#": [
 		{
 			"id": "component-sidebar.tsx-ComponentSidebarContentProps",
@@ -2546,7 +2923,7 @@
 							"text": ""
 						}
 					],
-					"type": "React.ReactNode",
+					"type": "ReactNode",
 					"simplifiedType": "ReactNode",
 					"required": false,
 					"deprecated": false
@@ -2560,7 +2937,7 @@
 							"text": ""
 						}
 					],
-					"type": "React.ReactNode",
+					"type": "ReactNode",
 					"simplifiedType": "ReactNode",
 					"required": false,
 					"deprecated": false
@@ -2574,7 +2951,7 @@
 							"text": ""
 						}
 					],
-					"type": "React.ReactNode",
+					"type": "ReactNode",
 					"simplifiedType": "ReactNode",
 					"required": false,
 					"deprecated": false
