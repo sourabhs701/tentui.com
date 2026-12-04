@@ -463,6 +463,32 @@
       "type": "registry:block"
     },
     {
+      "name": "letter-index",
+      "title": "Letter Index",
+      "description": "An A-to-Z jump rail for long alphabetical lists that magnifies the letter under your finger with a spring fisheye, shows a scrub bubble, dims empty letters, and supports full keyboard control.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/letter-index/letter-index.tsx",
+          "type": "registry:component",
+          "target": "@components/letter-index.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-04",
+        "image": "https://cdn.tentui.com/images/components/letter-index?v=1",
+        "video": "https://cdn.tentui.com/videos/components/letter-index?v=1"
+      },
+      "docs": "https://tentui.com/components/letter-index",
+      "categories": [
+        "navigation"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "kinetic-heading",
       "title": "Kinetic Heading",
       "description": "A heading that rises word by word or letter by letter from a masked baseline on mount or scroll, with springs, grapheme-safe splitting, and one real heading for screen readers.",

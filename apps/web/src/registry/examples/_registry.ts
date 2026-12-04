@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "letter-index-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("letter-index")],
+		files: [
+			{
+				path: "examples/letter-index-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "letter-index-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("letter-index")],
+		files: [
+			{
+				path: "examples/letter-index-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "kinetic-heading-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("kinetic-heading")],
