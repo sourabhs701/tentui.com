@@ -1253,4 +1253,28 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"like-burst": {
+		rest: { x: 420, y: 318 },
+		async run(d) {
+			const button = '[data-slot="like-burst-button"]';
+			await d.wait(600);
+			await d.move(button, 650, { x: 0.3, y: 0.55 });
+			await d.wait(180);
+			// Like: the heart overshoots, sheds its dots and the count rolls up.
+			await d.click();
+			await d.wait(1100);
+			// Unlike: a quiet dip and the count rolls back down.
+			await d.click();
+			await d.wait(700);
+			// Like again for the loop's last beat.
+			await d.click();
+			await d.wait(1100);
+			// Unlike so the clip ends where it started.
+			await d.click();
+			await d.wait(500);
+			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
 };
