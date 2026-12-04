@@ -10,6 +10,7 @@ import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-captu
 import { InkFilterBarCapture } from "@/components/capture/ink-filter-bar-capture";
 import { KineticHeadingCapture } from "@/components/capture/kinetic-heading-capture";
 import { LiquidGlassMenuCapture } from "@/components/capture/liquid-glass-menu-capture";
+import { MentionFieldCapture } from "@/components/capture/mention-field-capture";
 import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
 import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
@@ -42,6 +43,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"ascii-decode-text": AsciiDecodeTextCapture,
 	"ink-filter-bar": InkFilterBarCapture,
 	"kinetic-heading": KineticHeadingCapture,
+	"mention-field": MentionFieldCapture,
 	"morph-dialog": MorphDialogCapture,
 	"morph-lightbox": MorphLightboxCapture,
 	"prompt-chip-input": PromptChipInputCapture,
