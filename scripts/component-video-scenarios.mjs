@@ -1126,19 +1126,8 @@ export const scenarios = {
 			await d.wait(420);
 			await d.move(cell("2026-10-29"), 740, { x: 0.5, y: 0.5 });
 			await d.wait(450);
-			// Pin the release milestone day, then glide over to the latest sprint ship.
-			await d.click();
-			await d.wait(480);
 			await d.move(cell("2026-11-12"), 520, { x: 0.5, y: 0.5 });
 			await d.wait(420);
-			// Unpin via the header pill so the resting frame matches frame 1 cleanly.
-			await d.move('[data-slot="contribution-heat-pin-clear"]', 480, {
-				x: 0.5,
-				y: 0.5,
-			});
-			await d.wait(160);
-			await d.click();
-			await d.wait(280);
 			// Briefly preview level 4 peak days on the interactive legend.
 			await d.move(legendLevel(4), 520, { x: 0.5, y: 0.5 });
 			await d.wait(650);
@@ -1196,12 +1185,16 @@ export const scenarios = {
 			};
 
 			await d.wait(450);
-			// Scrub day forward 5 steps (+94px past 4px deadzone) and back 5 steps (-90px).
-			await scrub("day", 94, 90, 820);
-			// Scrub month forward 3 steps (4 + 3 * 24.3 = 77px) and back 3 steps (-73px).
-			await scrub("month", 78, 73, 760);
-			// Scrub year forward 2 steps (4 + 2 * 20.7 = 46px) and back 2 steps (-42px).
-			await scrub("year", 47, 42, 640);
+			// Step sizes: day 18px, month 24.3px, year 20.7px. The first ~4-7px only
+			// arms the drag, and the remainder carries across the reversal, so aim
+			// each leg mid-step: forward = arm + n*step + step/2, back = forward
+			// travel past arming + step/2. That lands back on the start value.
+			// Day forward 5 steps and back 5.
+			await scrub("day", 106, 108, 820);
+			// Month forward 3 steps and back 3.
+			await scrub("month", 92, 97, 760);
+			// Year forward 2 steps and back 2.
+			await scrub("year", 59, 62, 640);
 			// Blur focus so the resting frame matches frame 1 identically.
 			await d.page.evaluate(() => {
 				if (document.activeElement instanceof HTMLElement) {

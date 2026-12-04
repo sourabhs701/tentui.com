@@ -51,22 +51,7 @@ export function TypingIndicatorCapture() {
 					</div>
 				</div>
 
-				<div className="flex items-end gap-2">
-					<span
-						aria-hidden="true"
-						className="inline-flex size-6 shrink-0 select-none items-center justify-center rounded-full bg-sky-600 font-medium text-[11px] text-white"
-					>
-						M
-					</span>
-					<TypingIndicator
-						variant={current.id}
-						surface="bubble"
-						size="lg"
-						ariaLabel="Maya is typing"
-					/>
-				</div>
-
-				<div className="flex items-center pl-8">
+				<div className="flex items-center">
 					<TypingIndicator
 						variant={current.id}
 						surface="pill"
