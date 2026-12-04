@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "coach-tour",
+		type: "registry:component",
+		title: "Coach Tour",
+		description:
+			"A step-by-step onboarding tour that spotlights one element at a time through a rounded hole in the overlay, gliding between targets on a spring with a flipping card, progress dots, and full keyboard support.",
+		dependencies: ["motion", "web-haptics", "@rexa-developer/tiks"],
+		files: [
+			{
+				path: "components/coach-tour/coach-tour.tsx",
+				type: "registry:component",
+				target: "@components/coach-tour.tsx",
+			},
+		],
+		categories: ["overlays"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/coach-tour?v=1",
+			video: "https://cdn.tentui.com/videos/components/coach-tour?v=1",
+		},
+		docs: "https://tentui.com/components/coach-tour",
+	},
+	{
 		name: "kinetic-heading",
 		type: "registry:component",
 		title: "Kinetic Heading",
