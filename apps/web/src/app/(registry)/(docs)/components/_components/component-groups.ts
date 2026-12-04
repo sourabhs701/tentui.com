@@ -91,13 +91,14 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "text-and-visual-effects",
 		title: "Text and visual effects",
 		description:
-			"Annotate and decode text, reveal content, and add pointer-reactive visuals.",
+			"Annotate, decode and reveal text and content, and add pointer-reactive visuals.",
 		components: [
 			"ascii-decode-text",
 			"before-after-compare",
 			"bubble-wrap",
 			"email-dock",
 			"interactive-sprite",
+			"kinetic-heading",
 			"ripple-reveal",
 			"scratch-card",
 			"scribbled-text",

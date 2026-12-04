@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"kinetic-heading": {
+		name: "kinetic-heading",
+		title: "Kinetic Heading",
+		description: "A heading that rises word by word or letter by letter from a masked baseline on mount or scroll, with springs, grapheme-safe splitting, and one real heading for screen readers.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/kinetic-heading/kinetic-heading.tsx","type":"registry:component","target":"@components/kinetic-heading.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/kinetic-heading/kinetic-heading")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for kinetic-heading");
+			}
+			return { default: module.default };
+		}),
+		categories: ["typography"],
+		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/kinetic-heading?v=1","video":"https://cdn.tentui.com/videos/components/kinetic-heading?v=1"},
+	},
 	"sparkline-stat": {
 		name: "sparkline-stat",
 		title: "Sparkline Stat",
@@ -1210,6 +1228,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"kinetic-heading-preview": {
+		name: "kinetic-heading-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/kinetic-heading-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/kinetic-heading-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for kinetic-heading-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"kinetic-heading-demo": {
+		name: "kinetic-heading-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/kinetic-heading-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/kinetic-heading-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for kinetic-heading-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
 	},
 	"sparkline-stat-preview": {
 		name: "sparkline-stat-preview",

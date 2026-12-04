@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "kinetic-heading-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("kinetic-heading")],
+		files: [
+			{
+				path: "examples/kinetic-heading-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "kinetic-heading-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("kinetic-heading")],
+		files: [
+			{
+				path: "examples/kinetic-heading-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "sparkline-stat-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("sparkline-stat")],
