@@ -89,6 +89,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"time-ring": { zoom: 0.82 },
 	"typing-indicator": { zoom: 1.15, className: "px-6" },
 	"variable-font-hover": { className: "px-6" },
+	// The player is a slim row; a little zoom lets the bars and readout read at card size.
+	"waveform-player": { zoom: 1.15 },
 	"wheel-picker": { zoom: 1.3 },
 };
 

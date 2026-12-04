@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"waveform-player": {
+		name: "waveform-player",
+		title: "Waveform Player",
+		description: "An audio player with a scrubbable waveform from peaks or decoded audio, a spring playhead, 1x/1.5x/2x speed, controlled state, and slider keyboard support.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/waveform-player/waveform-player.tsx","type":"registry:component","target":"@components/waveform-player.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/waveform-player/waveform-player")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for waveform-player");
+			}
+			return { default: module.default };
+		}),
+		categories: ["media"],
+		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/waveform-player?v=1","video":"https://cdn.tentui.com/videos/components/waveform-player?v=1"},
+	},
 	"kinetic-heading": {
 		name: "kinetic-heading",
 		title: "Kinetic Heading",
@@ -1228,6 +1246,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"waveform-player-preview": {
+		name: "waveform-player-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/waveform-player-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/waveform-player-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for waveform-player-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"waveform-player-demo": {
+		name: "waveform-player-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/waveform-player-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/waveform-player-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for waveform-player-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
 	},
 	"kinetic-heading-preview": {
 		name: "kinetic-heading-preview",
