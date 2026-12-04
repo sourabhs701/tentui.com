@@ -82,6 +82,12 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		components: ["chart-brush", "contribution-heat", "sparkline-stat"],
 	},
 	{
+		id: "media",
+		title: "Media",
+		description: "Play, scrub, and control audio.",
+		components: ["waveform-player"],
+	},
+	{
 		id: "feedback-and-status",
 		title: "Feedback and status",
 		description: "Show that something is working, and how much has been done.",

@@ -1253,4 +1253,43 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"waveform-player": {
+		rest: { x: 420, y: 318 },
+		async run(d) {
+			const toggle = '[data-slot="waveform-player-toggle"]';
+			const wave = '[data-slot="waveform-player-wave"]';
+			const speed = '[data-slot="waveform-player-speed"]';
+			// Open mid-clip, then press play: played bars fill as the playhead moves.
+			await d.wait(600);
+			await d.move(toggle, 620);
+			await d.wait(160);
+			await d.click();
+			await d.wait(1400);
+			// Hover the waveform: bars lift and the preview shows the time.
+			await d.move(wave, 620, { x: 0.25, y: 0.5 });
+			await d.wait(400);
+			// Drag scrub back, past the waveform's edge, then let go: playback resumes.
+			await d.down();
+			await d.move(wave, 700, { x: 0.08, y: 0.5 });
+			await d.move(wave, 600, { x: 0.62, y: 0.5 });
+			await d.wait(120);
+			await d.up();
+			await d.wait(900);
+			// Speed up to 1.5x, then 2x.
+			await d.move(speed, 600);
+			await d.wait(140);
+			await d.click();
+			await d.wait(700);
+			await d.click();
+			await d.wait(1100);
+			// Pause and rest.
+			await d.move(toggle, 700);
+			await d.wait(140);
+			await d.click();
+			await d.wait(500);
+			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
 };
