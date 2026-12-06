@@ -1,0 +1,205 @@
+---
+title: Morphing Words
+description: A React rotating text component for shadcn/ui that morphs a headline word letter by letter, keeping shared letters in place while new ones rise in and the slot width springs to fit.
+seoTitle: "React Rotating Text Component for shadcn/ui"
+seoDescription: Morphing Words is a React rotating headline for shadcn/ui that cycles words with a shared-letter morph, a width spring, hover pause, controlled index and reduced motion.
+createdAt: 2026-12-06
+updatedAt: 2026-12-06
+---
+
+<ComponentPreview name="morphing-words-preview" />
+
+Morphing Words is a free and source-available React rotating text component
+for shadcn/ui. It cycles a phrase slot through a list of words, and instead of
+swapping them whole it morphs one into the next: letters the two words share
+slide to their new spots, the rest lift away or rise in, and the slot's width
+springs so the surrounding sentence reflows smoothly. Install it with
+`npx shadcn@latest add @tentui/morphing-words` for hero headlines, rotating
+claims, and taglines.
+
+## Example
+
+<ComponentPreview name="morphing-words-demo" />
+
+## Features
+
+- Shared-letter morph. Outgoing and incoming words are paired along their
+  longest common subsequence, so "designers" to "developers" keeps its d, e,
+  e, r and s, and shared letters never cross each other on the way.
+- One spring for everything. Shared letters, entering letters and the slot
+  width all use the same spring (stiffness 320, damping 30), so the box and
+  the letters land together. New letters cascade 25 ms apart.
+- Real text metrics. Letter offsets are measured from the word's own text
+  run, so kerning matches static text, and grapheme splitting keeps emoji and
+  accents whole.
+- Width that reflows, or reserves. By default the slot fits each word and the
+  text around it moves with it. `minWidth="longest"` reserves the widest word
+  so nothing around it ever moves.
+- Calm by default. Cycling holds while a mouse hovers the word and while the
+  tab is hidden, `paused` stops it from your own toggle, and `loop={false}`
+  stops on the last word.
+- Controlled or uncontrolled. Pass `index` with `onIndexChange` to drive it
+  from state, or let it cycle on its own from `defaultIndex`.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/morphing-words
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="morphing-words"
+  title="components/morphing-words.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { MorphingWords } from "@/components/morphing-words";
+```
+
+```tsx
+<p>
+  Built for{" "}
+  <MorphingWords words={["designers", "developers", "teams"]} interval={2400} />{" "}
+  who care about motion.
+</p>
+```
+
+Morphing Words renders an inline `span`, so it inherits font, size, weight,
+and color from its parent. Style the word itself with `className`. `interval`
+is the time each word stays on screen in milliseconds, counted from the start
+of its morph.
+
+### Reserve the width
+
+Pass `minWidth="longest"` to size the slot to the widest word from the first
+paint, so the surrounding text never moves. Any CSS length works too, such as
+`minWidth="8ch"`. The word sits at the start of a reserved slot.
+
+```tsx
+<MorphingWords words={["ship", "build", "launch"]} minWidth="longest" />
+```
+
+### Controlled index
+
+`index` makes the visible word controlled. The timer still advances it by
+calling `onIndexChange` with the next index, so you can mirror it in tabs or
+buttons, or ignore the call to hold a word.
+
+```tsx
+const [index, setIndex] = useState(0);
+
+<MorphingWords words={words} index={index} onIndexChange={setIndex} />;
+```
+
+### Pause and loop
+
+Cycling holds while a mouse pointer is over the word (`pauseOnHover`, on by
+default) and while the browser tab is hidden. Wire `paused` to a toggle so
+everyone can stop the motion. With `loop={false}` the last word stays.
+
+```tsx
+const [paused, setPaused] = useState(false);
+
+<>
+  <h1>
+    Built for <MorphingWords words={words} paused={paused} />
+  </h1>
+  <button onClick={() => setPaused(!paused)}>
+    {paused ? "Play" : "Pause"}
+  </button>
+</>
+```
+
+## Accessibility
+
+The animated letters are `aria-hidden`, and a visually hidden copy of the
+current word sits inline in the sentence, so a screen reader reads the whole
+phrase, such as "Built for designers", as one string. Word changes are not
+announced by default, because a headline that speaks every 2.4 seconds is
+noise; set `announce` to turn the copy into a polite live region.
+
+Content that moves on its own for more than five seconds needs a way to stop
+it (WCAG 2.2.2), so pair a rotating headline with a pause toggle wired to
+`paused`, as the preview does. Keep that button outside the heading, so its
+label does not become part of the heading's name.
+
+Under `prefers-reduced-motion: reduce`, words crossfade in place with no
+letter movement or blur, and the width changes instantly.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/morphing-words/morphing-words.tsx"
+  name="MorphingWordsProps"
+/>
+
+## FAQ
+
+### How do I install Morphing Words with shadcn?
+
+Run `npx shadcn@latest add @tentui/morphing-words` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `morphing-words.tsx` into your project and installs `motion`.
+
+### Is Morphing Words accessible to screen readers?
+
+Yes. The animated letters are hidden from assistive tech and a visually
+hidden copy of the current word reads inline with the sentence, so the phrase
+is heard once. Live announcements are off unless you set `announce`, and
+`prefers-reduced-motion` swaps the morph for a plain crossfade.
+
+### Can I control which word is shown?
+
+Yes. Pass `index` and `onIndexChange` to control it from React state, or use
+`defaultIndex` and let it cycle on its own. Use `paused` to hold the current
+word and `loop={false}` to stop on the last one.
+
+### Does Morphing Words cause layout shift?
+
+Not on load: the current word renders on the server at its real size before
+the animated letters take over. Between words the slot width springs to fit,
+which moves the text after it on purpose; use `minWidth="longest"` to keep it
+fixed.
+
+### How is Morphing Words different from Text Scramble?
+
+[Text Scramble](/components/text-scramble) cycles each letter through random
+glyphs before settling on one word. Morphing Words never shows random
+characters: it moves the letters two words share and fades the rest, and it
+rotates through a whole list on a timer.
+
+### Is Morphing Words free to use?
+
+Yes. Morphing Words is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).

@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"morphing-words": {
+		name: "morphing-words",
+		title: "Morphing Words",
+		description: "A rotating headline word that morphs letter by letter, keeping shared letters in place while new ones rise in and the slot width springs to fit.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/morphing-words/morphing-words.tsx","type":"registry:component","target":"@components/morphing-words.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/morphing-words/morphing-words")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for morphing-words");
+			}
+			return { default: module.default };
+		}),
+		categories: ["typography"],
+		meta: {"createdAt":"2026-12-06","image":"https://cdn.tentui.com/images/components/morphing-words?v=1","video":"https://cdn.tentui.com/videos/components/morphing-words?v=1"},
+	},
 	"kinetic-heading": {
 		name: "kinetic-heading",
 		title: "Kinetic Heading",
@@ -1228,6 +1246,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"morphing-words-preview": {
+		name: "morphing-words-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/morphing-words-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/morphing-words-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for morphing-words-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"morphing-words-demo": {
+		name: "morphing-words-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/morphing-words-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/morphing-words-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for morphing-words-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
 	},
 	"kinetic-heading-preview": {
 		name: "kinetic-heading-preview",

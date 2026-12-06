@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "morphing-words-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("morphing-words")],
+		files: [
+			{
+				path: "examples/morphing-words-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "morphing-words-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("morphing-words")],
+		files: [
+			{
+				path: "examples/morphing-words-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "kinetic-heading-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("kinetic-heading")],

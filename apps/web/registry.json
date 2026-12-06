@@ -463,6 +463,31 @@
       "type": "registry:block"
     },
     {
+      "name": "morphing-words",
+      "title": "Morphing Words",
+      "description": "A rotating headline word that morphs letter by letter, keeping shared letters in place while new ones rise in and the slot width springs to fit.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/morphing-words/morphing-words.tsx",
+          "type": "registry:component",
+          "target": "@components/morphing-words.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-06",
+        "image": "https://cdn.tentui.com/images/components/morphing-words?v=1",
+        "video": "https://cdn.tentui.com/videos/components/morphing-words?v=1"
+      },
+      "docs": "https://tentui.com/components/morphing-words",
+      "categories": [
+        "typography"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "kinetic-heading",
       "title": "Kinetic Heading",
       "description": "A heading that rises word by word or letter by letter from a masked baseline on mount or scroll, with springs, grapheme-safe splitting, and one real heading for screen readers.",
