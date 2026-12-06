@@ -4,6 +4,35 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "story-reels-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("story-reels")],
+		files: [
+			{
+				path: "examples/story-reels-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[28rem] place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "story-reels-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("story-reels")],
+		files: [
+			{
+				path: "examples/story-reels-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName:
+				"min-h-[40rem] place-items-center content-center px-4 py-8",
+		},
+	},
+	{
 		name: "kinetic-heading-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("kinetic-heading")],

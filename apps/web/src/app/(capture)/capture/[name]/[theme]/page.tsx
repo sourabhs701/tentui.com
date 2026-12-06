@@ -15,6 +15,7 @@ import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-captur
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
 import { ScrollAccordionCapture } from "@/components/capture/scroll-accordion-capture";
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
+import { StoryReelsCapture } from "@/components/capture/story-reels-capture";
 import { TextScrambleCapture } from "@/components/capture/text-scramble-capture";
 import { TypingIndicatorCapture } from "@/components/capture/typing-indicator-capture";
 import {
@@ -48,6 +49,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"liquid-glass-menu": LiquidGlassMenuCapture,
 	"scroll-accordion": ScrollAccordionCapture,
 	"sparkline-stat": SparklineStatCapture,
+	"story-reels": StoryReelsCapture,
 	"text-scramble": TextScrambleCapture,
 	"typing-indicator": TypingIndicatorCapture,
 };

@@ -81,6 +81,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The tile is a narrow card; a little zoom lets the headline read at card size.
 	"sparkline-stat": { zoom: 1.2 },
 	"star-rating": { zoom: 1.5 },
+	// A 9:16 reel; scaled down so the whole card sits inside the 360px height.
+	"story-reels": { zoom: 0.86, className: "place-items-center content-center" },
 	"stateful-button": { zoom: 1.5 },
 	"swipe-actions": { zoom: 1.1 },
 	"text-scramble": { className: "px-6" },
