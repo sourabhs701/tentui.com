@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 
 import { AgentThinkingCapture } from "@/components/capture/agent-thinking-capture";
 import { AsciiDecodeTextCapture } from "@/components/capture/ascii-decode-text-capture";
+import { AvatarStackCapture } from "@/components/capture/avatar-stack-capture";
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { FluidTooltipCapture } from "@/components/capture/fluid-tooltip-capture";
 import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-capture";
@@ -37,6 +38,7 @@ const captureIndex = Index as Record<string, CaptureIndexItem>;
 // Capture-only framings for demos that don't fit the 4:3 frame.
 const captureScenes: Record<string, ComponentType> = {
 	"agent-thinking": AgentThinkingCapture,
+	"avatar-stack": AvatarStackCapture,
 	"fluid-tooltip": FluidTooltipCapture,
 	"hover-peek-card": HoverPeekCardCapture,
 	"ascii-decode-text": AsciiDecodeTextCapture,

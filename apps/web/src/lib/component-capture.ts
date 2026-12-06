@@ -21,6 +21,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The scene stacks four variants; the card folds up when the run ends.
 	"agent-thinking": { zoom: 1.1 },
 	"animated-arrow": { zoom: 1.6 },
+	// Fanned out, the stack is about 300px wide, so it scales to fill the card.
+	"avatar-stack": { zoom: 1.3 },
 	// The capture scene sizes the headline itself, so the art stays at 1:1.
 	"ascii-decode-text": { className: "px-6" },
 	"animated-tabs": { zoom: 1.6 },

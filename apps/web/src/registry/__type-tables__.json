@@ -753,6 +753,206 @@
 			]
 		}
 	],
+	"src/registry/components/avatar-stack/avatar-stack.tsx#AvatarStackPerson#": [
+		{
+			"id": "avatar-stack.tsx-AvatarStackPerson",
+			"name": "AvatarStackPerson",
+			"description": "",
+			"entries": [
+				{
+					"name": "name",
+					"description": "Full name, used for the label, the accessible name and the initials.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "src",
+					"description": "Image URL. Falls back to initials when missing or when it fails to load.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "id",
+					"description": "Stable key. Defaults to the name and position.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "href",
+					"description": "Renders the avatar as a link, for example to a profile page.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/avatar-stack/avatar-stack.tsx#AvatarStackProps#": [
+		{
+			"id": "avatar-stack.tsx-AvatarStackProps",
+			"name": "AvatarStackProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "people",
+					"description": "People in the stack, in display order.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "AvatarStackPerson[]",
+					"simplifiedType": "array",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "max",
+					"description": "Most avatars to show (at least 1) before the rest collapse into a \"+N\" badge.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "size",
+					"description": "Avatar diameter: `sm` 28px, `md` 36px, `lg` 44px.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"sm\" | \"md\" | \"lg\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Prefix for the group's accessible name, for example \"Team\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "activeIndex",
+					"description": "Controlled index of the lifted, labelled avatar. `null` for none.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | null | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultActiveIndex",
+					"description": "Initial active index when uncontrolled.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | null | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onActiveIndexChange",
+					"description": "Called when the active avatar changes from hover, focus or touch.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((index: number | null) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onOverflowClick",
+					"description": "Called with the hidden people when the \"+N\" badge is pressed.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((hidden: AvatarStackPerson[]) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Fire a light haptic tick when a tap opens the stack on touch devices.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/before-after-compare/before-after-compare.tsx#BeforeAfterCompareClassNames#": [
 		{
 			"id": "before-after-compare.tsx-BeforeAfterCompareClassNames",

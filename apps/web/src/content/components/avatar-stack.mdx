@@ -1,0 +1,212 @@
+---
+title: Avatar Stack
+description: A React avatar group for shadcn/ui whose overlapping avatars fan apart on hover, focus or tap, lift the one you reach for and show its name, with a +N overflow badge and initials fallback.
+seoTitle: "React Avatar Stack (Avatar Group) Component for shadcn/ui"
+seoDescription: Avatar Stack is a React avatar group for shadcn/ui with overlapping faces that fan out on hover, a name label, a +N overflow badge, initials fallback, keyboard and touch support.
+createdAt: 2026-12-06
+updatedAt: 2026-12-06
+---
+
+<ComponentPreview name="avatar-stack-preview" />
+
+Avatar Stack is a free and source-available React avatar group for shadcn/ui.
+It keeps a team compact as an overlapping facepile, then fans the faces apart
+when you reach for one, lifting it and showing that person's name. Install it
+with `npx shadcn@latest add @tentui/avatar-stack` for collaborator lists,
+document presence, assignees, and project members.
+
+## Example
+
+<ComponentPreview name="avatar-stack-demo" />
+
+## Features
+
+- Fans out around the avatar you reach for. That avatar stays still under the
+  pointer while its neighbours spring apart (stiffness 380, damping 32) with a
+  20 ms stagger per step away from it, so the row never jumps out from under
+  the cursor.
+- The active avatar lifts 4 px and scales to 1.08, and a name label fades in
+  and rises 4 px over 150 ms. Moving across the row retargets every spring from
+  its current position.
+- `max` sets how many avatars show; the rest collapse into a `+N` badge that
+  lists the hidden names on hover and passes them to `onOverflowClick`.
+- Initials sit under every photo, so a slow image never shows an empty circle
+  and a broken one falls back to tinted initials picked from the name.
+- One model for every input: mouse hover, keyboard focus, and touch, where a
+  tap opens the stack with a light haptic tick and a tap outside closes it.
+- Three sizes (`sm` 28 px, `md` 36 px, `lg` 44 px) and a cut-out ring that
+  follows your surface through the `--avatar-stack-ring` CSS variable.
+- No layout shift. The stack reserves its collapsed width and fans out with
+  transforms only.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/avatar-stack
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="avatar-stack" title="components/avatar-stack.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { AvatarStack } from "@/components/avatar-stack";
+```
+
+```tsx
+<AvatarStack
+  label="Team"
+  people={[
+    { name: "Ada Lovelace", src: "/avatars/ada.png" },
+    { name: "Grace Hopper", src: "/avatars/grace.png" },
+    { name: "Alan Turing" },
+  ]}
+  max={4}
+  size="md"
+/>
+```
+
+Each person needs a `name`. `src` is optional; without it, or when it fails to
+load, the avatar shows initials. Pass `href` to render that avatar as a link,
+for example to a profile page. On touch, the first tap on a link shows the name
+and the second tap follows it.
+
+### Overflow
+
+`max` defaults to 5. People past it collapse into a `+N` badge. Hovering or
+focusing the badge names the first two hidden people, and pressing it calls
+`onOverflowClick` with every hidden person, so you can open a full list.
+
+```tsx
+<AvatarStack
+  people={members}
+  max={3}
+  onOverflowClick={(hidden) => openMembersDialog(hidden)}
+/>
+```
+
+Without `onOverflowClick` the badge is not a button, but it still takes focus
+so keyboard users can hear who is hidden.
+
+### Controlled active avatar
+
+Pass `activeIndex` and `onActiveIndexChange` to drive which avatar is lifted,
+for example to highlight whoever is speaking. Any non-null index fans the stack
+open; `null` folds it back. Use `defaultActiveIndex` to start uncontrolled with
+an avatar open.
+
+```tsx
+const [speaker, setSpeaker] = useState<number | null>(null);
+
+<AvatarStack
+  people={callParticipants}
+  activeIndex={speaker}
+  onActiveIndexChange={setSpeaker}
+/>
+```
+
+### Ring colour
+
+Each avatar is outlined with a 2 px ring in `var(--background)` so overlaps
+read as cut-outs. On another surface, set `--avatar-stack-ring` on the stack or
+any parent.
+
+```tsx
+<div className="rounded-xl bg-card p-4 [--avatar-stack-ring:var(--card)]">
+  <AvatarStack people={people} />
+</div>
+```
+
+## Accessibility
+
+The root is a `role="group"` named after everyone in it, for example "Team:
+Ada Lovelace, Grace Hopper, and 3 others". Each avatar has its name as an
+`aria-label`, and the visual name label is `aria-hidden` so it is not read
+twice. `Tab` focuses each avatar in order, and focus fans the stack out and
+shows the name exactly like hover, and focus leaving the group folds it back. The
+`+N` badge is a real `button` whose name lists the hidden count and people.
+
+With `prefers-reduced-motion: reduce`, the fan-out and lift are instant and the
+name label appears without moving.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/avatar-stack/avatar-stack.tsx"
+  name="AvatarStackProps"
+/>
+
+### AvatarStackPerson
+
+<AutoTypeTable
+  path="src/registry/components/avatar-stack/avatar-stack.tsx"
+  name="AvatarStackPerson"
+/>
+
+## FAQ
+
+### How do I install the Avatar Stack with shadcn?
+
+Run `npx shadcn@latest add @tentui/avatar-stack` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `avatar-stack.tsx` into your project and installs `motion` and
+`web-haptics`.
+
+### Is the Avatar Stack accessible with a keyboard and screen readers?
+
+Yes. The stack is a `role="group"` labelled with everyone in it, each avatar
+has its name as an `aria-label`, and `Tab` focuses each avatar in order with
+the same fan-out and name label as hover. With `onOverflowClick`, the `+N`
+badge is a native button, and reduced motion makes every movement instant.
+
+### How do I show a "+N more" count for large teams?
+
+Set `max` to the number of avatars to show (5 by default). Everyone past it is
+grouped into a `+N` badge, and `onOverflowClick` receives the hidden people so
+you can open a full member list.
+
+### Can I control which avatar is highlighted?
+
+Yes. Pass `activeIndex` and `onActiveIndexChange` to control the lifted avatar,
+or `defaultActiveIndex` to start uncontrolled with one open. Any non-null index
+fans the stack out, and `null` collapses it.
+
+### What happens when an avatar image fails to load?
+
+The avatar shows the person's initials on a tinted background picked from their
+name. Initials also show while an image is loading and when a person has no
+`src`.
+
+### Is the Avatar Stack free to use?
+
+Yes. The Avatar Stack is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).
