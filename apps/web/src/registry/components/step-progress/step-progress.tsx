@@ -286,7 +286,7 @@ function StepProgressItem({
 			aria-current={state === "current" ? "step" : undefined}
 			className={cn(
 				"relative min-w-0",
-				horizontal ? "flex flex-1 basis-0 justify-center" : "flex",
+				horizontal ? "@container flex flex-1 basis-0 justify-center" : "flex",
 				!horizontal && !last && "pb-7",
 			)}
 		>
@@ -324,7 +324,7 @@ function StepProgressItem({
 				className={cn(
 					"group/step flex min-w-0 rounded-lg outline-none",
 					horizontal
-						? "-mx-1 -mt-1 flex-col items-center gap-2 px-1 pt-1 pb-0.5 text-center"
+						? "-mt-1 flex-col items-center gap-2 px-1 pt-1 pb-0.5 text-center"
 						: "-m-1 flex-row items-start gap-3 p-1 text-start",
 					interactive &&
 						"[-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50",
@@ -366,7 +366,9 @@ function StepProgressItem({
 					<span
 						data-slot="step-progress-label"
 						className={cn(
-							"text-balance break-words font-medium text-[13px] leading-5 transition-colors duration-200",
+							"text-balance break-words font-medium leading-5 transition-colors duration-200",
+							// Columns narrower than 72px, e.g. five steps on a phone, step down a size.
+							horizontal ? "@[4.5rem]:text-[13px] text-xs" : "text-[13px]",
 							look === "upcoming" && "text-muted-foreground",
 							look === "current" && "text-foreground",
 							look === "complete" &&
