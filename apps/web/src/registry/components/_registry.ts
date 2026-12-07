@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "step-progress",
+		type: "registry:component",
+		title: "Step Progress",
+		description:
+			"A multi-step progress rail whose spring fill ticks from one completed step to the next, with clickable completed steps, error states, and horizontal or vertical layouts.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/step-progress/step-progress.tsx",
+				type: "registry:component",
+				target: "@components/step-progress.tsx",
+			},
+		],
+		categories: ["feedback"],
+		meta: {
+			createdAt: "2026-12-07",
+			image: "https://cdn.tentui.com/images/components/step-progress?v=1",
+			video: "https://cdn.tentui.com/videos/components/step-progress?v=1",
+		},
+		docs: "https://tentui.com/components/step-progress",
+	},
+	{
 		name: "kinetic-heading",
 		type: "registry:component",
 		title: "Kinetic Heading",
