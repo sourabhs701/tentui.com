@@ -379,6 +379,12 @@ export function WaveformPlayer({
 		if (reducedMotion) progressSpring.jump(progress);
 	}, [progress, progressValue, progressSpring, reducedMotion]);
 	const playheadLeft = useTransform(progressSpring, (v) => `${v * 100}%`);
+	// The played bars are a second, foreground copy of the row clipped to the
+	// playhead, so the fill and the playhead ride the same spring.
+	const playedClip = useTransform(
+		progressSpring,
+		(v) => `inset(0 ${(1 - v) * 100}% 0 0)`,
+	);
 
 	const seek = useCallback(
 		(next: number) => {
@@ -441,6 +447,8 @@ export function WaveformPlayer({
 			ArrowDown: () => seek(time - step),
 			ArrowRight: () => seek(time + step),
 			ArrowUp: () => seek(time + step),
+			PageDown: () => seek(time - SEEK_STEP_LARGE),
+			PageUp: () => seek(time + SEEK_STEP_LARGE),
 			Home: () => seek(0),
 			End: () => seek(duration),
 			" ": () => setPlaying(!playing),
@@ -468,9 +476,53 @@ export function WaveformPlayer({
 		hoverX !== null && width > 0 ? (hoverX / width) * duration : null;
 	const previewX = scrubTime !== null ? progress * width : hoverX;
 	const previewTime = scrubTime ?? hoverTime;
+	// Bars spread edge to edge, so the pitch absorbs the leftover width.
+	const pitch = count > 1 ? (width - barWidth) / (count - 1) : 1;
 	const hoverIndex =
-		hoverX !== null ? Math.floor(hoverX / (barWidth + barGap)) : null;
-	const playedBars = Math.round(progress * count * 1000) / 1000;
+		hoverX !== null && canPlay ? (hoverX - barWidth / 2) / pitch : null;
+	const playedBars = progress * count;
+	const pending = !bars || status === "loading";
+	const hoverPreview = canPlay && hoverX !== null && scrubTime === null;
+
+	const renderBars = (layer: "base" | "hover" | "played") => (
+		<div
+			aria-hidden="true"
+			className="absolute inset-0 flex items-center justify-between"
+			style={{ gap: barGap }}
+		>
+			{Array.from({ length: count }, (_, index) => {
+				const height = bars?.[index] ?? 0.18;
+				const lift =
+					hoverIndex !== null
+						? Math.max(0, 1 - Math.abs(index - hoverIndex) / 4) * 0.18
+						: 0;
+				return (
+					<span
+						// Bars are positional; the index is their identity.
+						key={index}
+						data-slot={layer === "base" ? "waveform-player-bar" : undefined}
+						data-played={
+							layer === "base" && playedBars - index >= 1 ? "" : undefined
+						}
+						className={cn(
+							"shrink-0 rounded-full transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+							layer === "played" && "bg-foreground",
+							layer === "hover" &&
+								"bg-muted-foreground/50 dark:bg-muted-foreground/55",
+							layer === "base" &&
+								"bg-muted-foreground/25 dark:bg-muted-foreground/30",
+							pending && "animate-pulse motion-reduce:animate-none",
+						)}
+						style={{
+							width: barWidth,
+							height: `${height * 100}%`,
+							transform: lift ? `scaleY(${1 + lift})` : undefined,
+						}}
+					/>
+				);
+			})}
+		</div>
+	);
 	const showPreview = canPlay && previewX !== null && previewTime !== null;
 	const elapsed = formatWaveformTime(shownTime);
 	const total = formatWaveformTime(duration);
@@ -508,14 +560,16 @@ export function WaveformPlayer({
 						<motion.span
 							key={playing ? "pause" : "play"}
 							aria-hidden="true"
-							initial={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+							initial={{ opacity: 0, scale: 0.6, filter: "blur(3px)" }}
 							animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-							exit={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+							exit={{ opacity: 0, scale: 0.6, filter: "blur(3px)" }}
 							transition={
 								reducedMotion
 									? { duration: 0 }
-									: { type: "spring", duration: 0.2, bounce: 0 }
+									: { type: "spring", duration: 0.25, bounce: 0 }
 							}
+							// JS-driven, so frame-stepped captures play it too.
+							onUpdate={noop}
 							className="grid place-items-center"
 						>
 							{playing ? (
@@ -550,7 +604,7 @@ export function WaveformPlayer({
 					}}
 					onKeyDown={onKeyDown}
 					className={cn(
-						"relative h-10 w-full touch-none select-none rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+						"relative h-10 w-full touch-none select-none outline-none before:pointer-events-none before:absolute before:-inset-x-1.5 before:-inset-y-1 before:rounded-lg before:content-[''] focus-visible:before:ring-3 focus-visible:before:ring-ring/50",
 						canPlay ? "cursor-pointer" : "cursor-default",
 					)}
 				>
@@ -572,53 +626,35 @@ export function WaveformPlayer({
 							</button>
 						</div>
 					) : (
-						<div
-							aria-hidden="true"
-							className="absolute inset-0 flex items-center"
-							style={{ gap: barGap }}
-						>
-							{Array.from({ length: count }, (_, index) => {
-								const height = bars?.[index] ?? 0.18;
-								const fill = Math.min(1, Math.max(0, playedBars - index));
-								const lift =
-									hoverIndex !== null && canPlay
-										? Math.max(0, 1 - Math.abs(index - hoverIndex) / 4) * 0.18
-										: 0;
-								return (
-									<span
-										// Bars are positional; the index is their identity.
-										key={index}
-										data-slot="waveform-player-bar"
-										data-played={fill >= 1 ? "" : undefined}
-										className={cn(
-											"relative shrink-0 overflow-hidden rounded-full bg-muted-foreground/25 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none dark:bg-muted-foreground/30",
-											(!bars || status === "loading") &&
-												"animate-pulse motion-reduce:animate-none",
-										)}
-										style={{
-											width: barWidth,
-											height: `${height * 100}%`,
-											transform: `scaleY(${1 + lift})`,
-										}}
-									>
-										<span
-											className="absolute inset-0 origin-left bg-foreground transition-opacity duration-200 ease-out motion-reduce:transition-none"
-											style={{
-												opacity: fill > 0 ? 1 : 0,
-												clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)`,
-											}}
-										/>
-									</span>
-								);
-							})}
-						</div>
+						<>
+							{renderBars("base")}
+							{/* Shades the bars up to the pointer, so a click's landing point reads first. */}
+							<div
+								aria-hidden="true"
+								className="pointer-events-none absolute inset-0 transition-opacity duration-150 ease-out motion-reduce:transition-none"
+								style={{
+									opacity: hoverPreview ? 1 : 0,
+									clipPath: `inset(0 ${Math.max(0, width - (hoverX ?? 0))}px 0 0)`,
+								}}
+							>
+								{renderBars("hover")}
+							</div>
+							<motion.div
+								aria-hidden="true"
+								data-slot="waveform-player-played"
+								className="pointer-events-none absolute inset-0"
+								style={{ clipPath: playedClip }}
+							>
+								{renderBars("played")}
+							</motion.div>
+						</>
 					)}
 
 					{canPlay ? (
 						<motion.span
 							aria-hidden="true"
 							data-slot="waveform-player-playhead"
-							className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-primary"
+							className="pointer-events-none absolute -inset-y-0.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
 							style={{ left: playheadLeft }}
 						/>
 					) : null}
@@ -628,11 +664,16 @@ export function WaveformPlayer({
 							<motion.span
 								aria-hidden="true"
 								data-slot="waveform-player-preview"
-								initial={{ opacity: 0, y: 4 }}
-								animate={{ opacity: 1, y: 0 }}
-								exit={{ opacity: 0, y: 4 }}
-								transition={{ duration: reducedMotion ? 0 : 0.15 }}
-								className="pointer-events-none absolute bottom-full mb-1.5 -translate-x-1/2 rounded-md bg-foreground px-1.5 py-0.5 font-medium text-[11px] text-background tabular-nums shadow-sm"
+								initial={{ opacity: 0, y: 4, scale: 0.96 }}
+								animate={{ opacity: 1, y: 0, scale: 1 }}
+								exit={{ opacity: 0, y: 2, scale: 0.98 }}
+								transition={
+									reducedMotion
+										? { duration: 0 }
+										: { duration: 0.15, ease: [0.23, 1, 0.32, 1] }
+								}
+								onUpdate={noop}
+								className="pointer-events-none absolute bottom-full mb-2 origin-bottom -translate-x-1/2 rounded-md bg-foreground px-1.5 py-0.5 font-medium text-[11px] text-background tabular-nums shadow-[0_4px_12px_-2px_rgba(0,0,0,0.18)]"
 								style={{
 									left: Math.min(width - 18, Math.max(18, previewX ?? 0)),
 								}}
@@ -661,8 +702,10 @@ export function WaveformPlayer({
 				disabled={status === "error"}
 				className="h-7 w-11 shrink-0 cursor-pointer rounded-full bg-muted/70 font-semibold text-[11px] text-foreground tabular-nums outline-none transition-[background-color,transform] duration-150 ease-out [-webkit-tap-highlight-color:transparent] hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.95] disabled:cursor-default disabled:opacity-40 motion-reduce:transition-none dark:bg-muted/50"
 			>
-				{speed}x
+				{speed}×
 			</button>
 		</div>
 	);
 }
+
+function noop() {}

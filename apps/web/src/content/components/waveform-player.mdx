@@ -4,7 +4,7 @@ description: A React audio player for shadcn/ui with a scrubbable waveform drawn
 seoTitle: "React Audio Waveform Player Component for shadcn/ui"
 seoDescription: Waveform Player is a React audio player for shadcn/ui with a drag-to-scrub waveform, time preview, playback speed, controlled state, loading and error states, and keyboard seeking.
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-08
 ---
 
 <ComponentPreview name="waveform-player-preview" />
@@ -30,8 +30,9 @@ podcast clips, and audio messages in chat.
   waveform, a time preview follows the pointer, and the playhead glides on a
   spring. Playback holds while you drag and resumes on release if it was
   playing.
-- Played and unplayed bars. Each bar fills from left to right as the playhead
-  crosses it, and bars near the pointer lift on hover.
+- Played and unplayed bars. The played bars fill on the same spring as the
+  playhead, so a jump glides instead of snapping. On hover, the bars up to the
+  pointer shade in and the ones under it lift, so you see where a click lands.
 - Speed control. The speed button cycles 1x, 1.5x, and 2x.
 - Controlled or uncontrolled. Control `currentTime`, `playing`, and `speed`, or
   let the player manage them.
@@ -141,7 +142,7 @@ state yourself, for example while you fetch a signed URL.
 ### Appearance
 
 Bars use `bg-muted-foreground` for the unplayed part and `bg-foreground` for the
-played part, and the playhead uses `bg-primary`. Set `barWidth` and `barGap` in
+played part and the playhead. Set `barWidth` and `barGap` in
 pixels to change the bar rhythm, and pass `className` to restyle the card.
 
 ## Accessibility
@@ -151,13 +152,14 @@ switches between "Play" and "Pause". The waveform is a `role="slider"` with
 `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and an `aria-valuetext` such
 as "0:07 of 0:14". Set its accessible name with `label`.
 
-| Key                  | Action                     |
-| -------------------- | -------------------------- |
-| `Space`              | Play or pause              |
-| `ArrowRight` / `Up`  | Seek forward 5 seconds     |
-| `ArrowLeft` / `Down` | Seek back 5 seconds        |
-| `Shift` + arrow      | Seek 15 seconds            |
-| `Home` / `End`       | Jump to the start or end   |
+| Key                   | Action                   |
+| --------------------- | ------------------------ |
+| `Space`               | Play or pause            |
+| `ArrowRight` / `Up`   | Seek forward 5 seconds   |
+| `ArrowLeft` / `Down`  | Seek back 5 seconds      |
+| `Shift` + arrow       | Seek 15 seconds          |
+| `PageUp` / `PageDown` | Seek 15 seconds          |
+| `Home` / `End`        | Jump to the start or end |
 
 Under `prefers-reduced-motion: reduce`, the playhead jumps instead of gliding,
 and bar, icon, and preview transitions are instant. On supported devices a
@@ -190,8 +192,8 @@ the server and pass them as `peaks` with `duration` for an instant render.
 
 Yes. The play button is a labelled toggle with `aria-pressed`, and the waveform
 is a slider that announces the time as "elapsed of total". Space plays or
-pauses, arrow keys seek 5 seconds (15 with Shift), and Home and End jump to the
-start and end.
+pauses, arrow keys seek 5 seconds (15 with Shift or Page Up and Page Down), and
+Home and End jump to the start and end.
 
 ### Can I control playback from outside the component?
 

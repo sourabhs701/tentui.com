@@ -1269,10 +1269,11 @@ export const scenarios = {
 			// Hover the waveform: bars lift and the preview shows the time.
 			await d.move(wave, 620, { x: 0.25, y: 0.5 });
 			await d.wait(400);
-			// Drag scrub back, past the waveform's edge, then let go: playback resumes.
+			// Drag scrub back near the start, then forward, and let go: playback
+			// resumes. Released early enough that 2x speed doesn't reach the end.
 			await d.down();
 			await d.move(wave, 700, { x: 0.08, y: 0.5 });
-			await d.move(wave, 600, { x: 0.62, y: 0.5 });
+			await d.move(wave, 600, { x: 0.4, y: 0.5 });
 			await d.wait(120);
 			await d.up();
 			await d.wait(900);

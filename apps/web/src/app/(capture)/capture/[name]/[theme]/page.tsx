@@ -17,6 +17,7 @@ import { ScrollAccordionCapture } from "@/components/capture/scroll-accordion-ca
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
 import { TextScrambleCapture } from "@/components/capture/text-scramble-capture";
 import { TypingIndicatorCapture } from "@/components/capture/typing-indicator-capture";
+import { WaveformPlayerCapture } from "@/components/capture/waveform-player-capture";
 import {
 	COMPONENT_CAPTURE_FRAME,
 	COMPONENT_CAPTURE_FRAMING,
@@ -50,6 +51,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"sparkline-stat": SparklineStatCapture,
 	"text-scramble": TextScrambleCapture,
 	"typing-indicator": TypingIndicatorCapture,
+	"waveform-player": WaveformPlayerCapture,
 };
 
 export const dynamic = "force-static";
