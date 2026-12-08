@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "morphing-words",
+		type: "registry:component",
+		title: "Morphing Words",
+		description:
+			"A rotating headline word that morphs letter by letter, keeping shared letters in place while new ones rise in and the slot width springs to fit.",
+		dependencies: ["motion"],
+		files: [
+			{
+				path: "components/morphing-words/morphing-words.tsx",
+				type: "registry:component",
+				target: "@components/morphing-words.tsx",
+			},
+		],
+		categories: ["typography"],
+		meta: {
+			createdAt: "2026-12-06",
+			image: "https://cdn.tentui.com/images/components/morphing-words?v=2",
+			video: "https://cdn.tentui.com/videos/components/morphing-words?v=2",
+		},
+		docs: "https://tentui.com/components/morphing-words",
+	},
+	{
 		name: "letter-index",
 		type: "registry:component",
 		title: "Letter Index",

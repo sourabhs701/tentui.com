@@ -107,6 +107,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"email-dock",
 			"interactive-sprite",
 			"kinetic-heading",
+			"morphing-words",
 			"ripple-reveal",
 			"scratch-card",
 			"scribbled-text",

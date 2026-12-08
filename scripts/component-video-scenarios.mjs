@@ -1422,4 +1422,20 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"morphing-words": {
+		rest: { x: 420, y: 318 },
+		async run(d) {
+			const word = '[data-slot="morphing-words"]';
+			// Hands off: the slot cycles designers -> developers -> founders,
+			// shared letters sliding into place while new ones rise in.
+			await d.wait(5200);
+			// Rest the cursor on the word: hover holds it after the morph lands.
+			await d.move(word, 650, { x: 0.5, y: 0.55 });
+			await d.wait(2600);
+			// Leave, and the rotation resumes on the next beat.
+			await d.move(d.rest, 650);
+			await d.wait(2900);
+		},
+	},
 };
