@@ -1,0 +1,196 @@
+---
+title: Money Field
+description: A React currency input for shadcn/ui whose changed digits roll into place as you type, with locale formatting, a sliding currency symbol, and minor-unit values.
+seoTitle: Money Field - React Currency Input for shadcn/ui
+createdAt: 2026-12-08
+updatedAt: 2026-12-08
+---
+
+<ComponentPreview name="money-field-preview" />
+
+Money Field is a free, source-available React currency input for shadcn/ui. As
+you type, only the digits that changed roll to their new value, the amount
+regroups with the locale's separators, and the currency symbol slides to fit.
+Values are whole minor units, such as cents, so there is no floating-point
+rounding. Install it with `npx shadcn@latest add @tentui/money-field`.
+
+## Example
+
+<ComponentPreview name="money-field-demo" />
+
+## Features
+
+- Rolls each changed digit on its own spring, staggered from the right, while
+  unchanged digits stay still. A typed digit opens into place and the others
+  hold; an amount set from outside, like a top-up, rolls only the places that
+  changed. A fast burst retargets the roll in flight instead of queueing one
+  per key.
+- Formats with `Intl.NumberFormat`: thousands and decimal separators, symbol
+  before or after the amount, and the currency's own decimal places (two for
+  USD, none for JPY).
+- Opens and closes each added or removed character with the same spring, so
+  the currency symbol slides to fit and never overlaps a digit.
+- Shrinks a long amount to fit the field, down to half size, instead of
+  clipping it under the edge. The field keeps its height, so nothing below it
+  moves.
+- Keeps the native caret and selection of a real `<input>`. Paste,
+  backspace, and partial selections behave as in a native input, and deleting
+  next to a separator removes the digit beyond it.
+- Takes `value` in minor units, so `125000` is $1,250.00, controlled or
+  uncontrolled.
+- Checks `min` and `max` on blur and clears the error as soon as the amount is
+  back in range.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/money-field
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="money-field" title="components/money-field.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { MoneyField } from "@/components/money-field";
+```
+
+```tsx
+<MoneyField label="Amount" currency="EUR" locale="de-DE" defaultValue={2500} />
+```
+
+Every amount is an integer in the currency's minor unit: cents for USD and EUR,
+whole yen for JPY. Pass `value` and `onValueChange` to control it.
+
+```tsx
+const [cents, setCents] = useState(0);
+
+<MoneyField
+  label="Amount"
+  currency="USD"
+  value={cents}
+  onValueChange={setCents}
+  min={100}
+  max={1_000_000}
+/>
+```
+
+With `min` or `max` set, the field shows the range under the input, such as
+"Between $1.00 and $10,000.00". An amount outside it is marked invalid when the
+field loses focus. Replace the hint with `description` (or hide it with
+`description={null}`), replace the error with `errorMessage`, and pass
+`invalid` to show errors from your own validation.
+
+`locale` sets the separators and where the symbol goes, and `currencyDisplay`
+sets how the currency reads (`symbol`, `narrowSymbol`, `code`, or `name`).
+`locale` defaults to `en-US` so server and client render the same text; pass
+the user's locale to format for them.
+
+```tsx
+<MoneyField label="Rent" currency="CHF" locale="de-CH" currencyDisplay="code" />
+```
+
+Use `size="display"` with `variant="ghost"` and `align="center"` for a large
+amount-entry screen, as in the preview, or `readOnly` for a total that rolls
+as other fields change. Set `name` to submit the amount, in minor units, with
+a native form; a form reset returns an uncontrolled field to `defaultValue`.
+
+## Accessibility
+
+The field is a real text `<input>` with the formatted amount as its value, so
+screen readers, autofill (`autocomplete="transaction-amount"`), and the
+on-screen keyboard all work with it. It opens the decimal keypad
+(`inputMode="decimal"`), or the numeric one for currencies without decimals
+such as JPY. The rolling digits are drawn
+beneath it and hidden from assistive technology. The `label` is associated with
+the input, and the currency name and the range or error message are linked
+through `aria-describedby`.
+
+Out-of-range amounts set `aria-invalid` and announce the error through a polite
+live region. The focus ring wraps the whole field, symbol included, and
+pressing the symbol or padding focuses the input with the caret at the end.
+Either `.` or `,` types the decimal, unless that key is the locale's thousands
+separator.
+
+With reduced motion enabled, digits change in place and the symbol moves
+without sliding. Haptics only tick on touch devices that support them; turn
+them off with `haptics={false}`.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/money-field/money-field.tsx"
+  name="MoneyFieldProps"
+/>
+
+## FAQ
+
+### How do I install the Money Field with shadcn?
+
+Run `npx shadcn@latest add @tentui/money-field` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)), or
+run `npx shadcn@latest add https://tentui.com/r/money-field.json` without it.
+The CLI copies `money-field.tsx` into your project and installs `motion` and
+`web-haptics`.
+
+### Why does the Money Field use cents instead of decimal numbers?
+
+`value`, `defaultValue`, `min`, `max`, and `onValueChange` all use whole minor
+units, such as cents, so `125000` is $1,250.00. Integers avoid floating-point
+rounding, and you can store and send them to payment APIs like Stripe as they
+are.
+
+### How do I use the Money Field with React Hook Form?
+
+Wrap it in a `Controller` and pass `field.value` to `value` and `field.onChange`
+to `onValueChange`. Pass `field.onBlur` to `onBlur`, and set `invalid` from
+`fieldState.invalid` to show your schema's errors.
+
+### Does the Money Field support other currencies and locales?
+
+Yes. Set `currency` to any ISO 4217 code and `locale` to the user's locale;
+separators, symbol placement, and decimal places come from `Intl.NumberFormat`.
+JPY has no decimals, EUR in `de-DE` reads "1.250,00 €", and `fractionDigits`
+overrides the currency's default.
+
+### Is the Money Field accessible?
+
+Yes. It is a native text input with a linked label, the currency name and range
+hint in `aria-describedby`, and `aria-invalid` with a polite announcement when
+the amount is out of range. The animated digits are hidden from screen readers,
+and reduced motion turns off the roll and slide.
+
+### Is the Money Field free to use?
+
+Yes. The Money Field is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license). The license doesn't allow
+redistributing or reselling the component itself.
