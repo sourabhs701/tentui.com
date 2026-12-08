@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "money-field",
+		type: "registry:component",
+		title: "Money Field",
+		description:
+			"A currency input whose changed digits roll into place as you type, with locale formatting, a currency symbol that slides to fit, and amounts in minor units.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/money-field/money-field.tsx",
+				type: "registry:component",
+				target: "@components/money-field.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-08",
+			image: "https://cdn.tentui.com/images/components/money-field?v=1",
+			video: "https://cdn.tentui.com/videos/components/money-field?v=1",
+		},
+		docs: "https://tentui.com/components/money-field",
+	},
+	{
 		name: "kinetic-heading",
 		type: "registry:component",
 		title: "Kinetic Heading",
