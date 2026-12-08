@@ -1,0 +1,236 @@
+---
+title: Mention Field
+description: A React @mention input for shadcn/ui where typing @ opens a filtered people picker and chosen people become avatar pills that spring in, with keyboard selection, a mention limit, and full combobox semantics.
+seoTitle: "React @Mention Input with Avatar Pills for shadcn/ui"
+seoDescription: Mention Field is a React @mention people picker for shadcn/ui. Type @ to filter teammates, pick with the keyboard or mouse, and get avatar pills with a controlled value.
+createdAt: 2026-12-04
+updatedAt: 2026-12-08
+---
+
+<ComponentPreview name="mention-field-preview" />
+
+Mention Field is a free and source-available React @mention input for
+shadcn/ui. Typing `@` opens a people picker filtered by what you type next,
+and each person you pick becomes an inline avatar pill with a short pop.
+Install it with `npx shadcn@latest add @tentui/mention-field` for comment
+composers, task assignees, reviewer pickers, and share dialogs.
+
+## Example
+
+<ComponentPreview name="mention-field-demo" />
+
+## Features
+
+- `@` opens a suggestion list filtered by name and handle. Prefix matches on
+  the name or handle rank first, then a later name word, then anything that
+  contains the query.
+- Selecting a person with Enter, Tab, or a click inserts an avatar pill and
+  removes the `@query` text. Focus stays in the input.
+- Pills spring in from 80% scale with a small bounce while the avatar pops
+  slightly larger, and leave on a fast fade while the rest reflow.
+- The list scales in from the caret in 160 ms, sits under the line you're
+  typing on, and spans the full field width on narrow screens.
+- People who are already mentioned are left out of the list, and a clear
+  empty state shows when nothing matches.
+- `maxMentions` caps the pills. At the limit, `@` shows a message instead of
+  suggestions.
+- Pills keep their order and wrap onto new lines; the input always takes the
+  rest of the last line.
+- Pasting text with `@handles` stays plain text. Only a pick from the list
+  creates a pill.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/mention-field
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install @rexa-developer/tiks motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="mention-field"
+  title="components/mention-field.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { MentionField, type MentionPerson } from "@/components/mention-field";
+```
+
+```tsx
+const team: MentionPerson[] = [
+  { id: "ada", name: "Ada Lovelace", handle: "ada", avatar: "/ada.png" },
+  { id: "grace", name: "Grace Hopper", handle: "grace" },
+];
+
+<MentionField
+  people={team}
+  defaultValue={[]}
+  maxMentions={5}
+  placeholder="Mention someone with @"
+  onValueChange={(people) => console.log(people)}
+/>;
+```
+
+A person is `{ id, name, handle, avatar? }`. Without an `avatar`, the pill
+shows tinted initials picked from the `id`, so the same person keeps the same
+color.
+
+### Controlled
+
+Pass `value` and `onValueChange` to own the selection, for example in a form
+library. `name` adds a hidden input with the selected ids, comma separated,
+for plain form posts.
+
+```tsx
+const [reviewers, setReviewers] = useState<MentionPerson[]>([]);
+
+<MentionField
+  people={team}
+  value={reviewers}
+  onValueChange={setReviewers}
+  name="reviewers"
+/>;
+```
+
+The imperative handle has `focus()` and `clear()`. The typed text is not part
+of the value; read it with `onTextChange` if you need it.
+
+### Messages
+
+`emptyMessage` and `limitMessage` replace the default copy. Each takes a node
+or a function that gets the query or the limit:
+
+```tsx
+<MentionField
+  people={team}
+  maxMentions={3}
+  emptyMessage={(query) => `Nobody called “${query}”`}
+  limitMessage={(max) => `Up to ${max} reviewers`}
+/>
+```
+
+Style parts with `className` on the wrapper, `controlClassName` on the
+bordered control, or the `data-slot` attributes: `mention-field-control`,
+`mention-field-pill`, `mention-field-remove`, `mention-field-input`,
+`mention-field-popover`, and `mention-field-option`.
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| `@` at the start or after a space | Opens the suggestion list |
+| `↑` / `↓` | Moves the highlight, wrapping |
+| `Enter` / `Tab` / click | Adds the highlighted person as a pill |
+| `Esc` | Closes the list; typing a new `@` opens it again |
+| `Backspace` with the caret at the start | Removes the last pill |
+| Pill close button | Removes that pill and returns focus to the input |
+
+A trigger needs a word boundary before it, so `ada@example.com` never opens
+the list.
+
+## Sound and haptics
+
+Adding a pill fires one `light` haptic tick on supported devices. Turn it off
+with `haptics={false}`. With `sound`, adding a pill also plays a soft pop.
+Sound is off by default.
+
+## Accessibility
+
+The input is a `combobox` with `aria-autocomplete="list"`, named "Mention
+people" unless you pass `aria-label` or `aria-labelledby`. While the list is
+open it has `aria-expanded`, `aria-controls`, and `aria-activedescendant`
+pointing at the highlighted `option`, which carries `aria-selected`, so focus
+never leaves the input.
+
+A polite live region announces the number of suggestions when the list opens,
+the empty and limit states, "Added Ada Lovelace" on selection, and "Removed
+Ada Lovelace" on removal. Each pill's close button is labelled "Remove" plus
+the person's name.
+
+With reduced motion, pills and the list fade in without scale or spring, and
+the remaining pills reflow instantly. Text is 16 px on touch screens so iOS
+doesn't zoom, suggestion rows are at least 40 px tall there, and each pill's
+close button has an enlarged hit area.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/mention-field/mention-field.tsx"
+  name="MentionFieldProps"
+/>
+
+### MentionPerson
+
+<AutoTypeTable
+  path="src/registry/components/mention-field/mention-field.tsx"
+  name="MentionPerson"
+/>
+
+## FAQ
+
+### How do I install the Mention Field with shadcn?
+
+Run `npx shadcn@latest add @tentui/mention-field` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `mention-field.tsx` into your project and installs `motion`,
+`web-haptics`, and `@rexa-developer/tiks`.
+
+### Does the Mention Field work with the keyboard and screen readers?
+
+Yes. The input is a `combobox` whose `aria-activedescendant` follows the
+highlighted option, arrow keys move through suggestions, Enter or Tab adds a
+person, Escape closes the list, and Backspace at the start removes the last
+pill. A polite live region announces each person added or removed.
+
+### How do I use the Mention Field with React Hook Form?
+
+Use it as a controlled input: wrap it in a `Controller` and pass `field.value`
+as `value` and `field.onChange` as `onValueChange`. The value is the array of
+selected people, and the `name` prop also adds a hidden input with their ids
+for plain form posts.
+
+### Can I limit how many people are mentioned?
+
+Yes. Set `maxMentions`; once that many pills are added, typing `@` shows
+`limitMessage` instead of suggestions until a pill is removed. People already
+mentioned never appear in the suggestions.
+
+### Can I load people from an API?
+
+Yes. `people` is a plain array, so fetch your team or search results and pass
+them in; the field filters what it receives by name and handle and updates as
+the array changes.
+
+### Is the Mention Field free to use?
+
+Yes. The Mention Field is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).
