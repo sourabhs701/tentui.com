@@ -617,6 +617,8 @@ function StoryReels({
 							story={story}
 							storyIndex={storyIndex}
 							distance={Math.abs(storyIndex - index)}
+							position={position}
+							dragX={dragX}
 							reduceMotion={reduceMotion}
 							showOverlay={!holding}
 							controls={blocked.has(story.src)}
@@ -650,7 +652,7 @@ function StoryReels({
 					transition={chromeTransition}
 					className="pointer-events-none absolute inset-x-0 top-0 bg-linear-to-b from-black/50 via-black/20 to-transparent pb-12"
 				>
-					<div className="flex gap-1 px-3 pt-3">
+					<div className="flex gap-1 px-3 pt-3 max-sm:in-data-[slot=story-reels-dialog]:pt-[max(0.75rem,env(safe-area-inset-top))]">
 						{items.map((_, storyIndex) =>
 							storyIndex === index ? (
 								<div
@@ -686,7 +688,7 @@ function StoryReels({
 						)}
 					</div>
 
-					<div className="flex min-h-11 items-center gap-1 py-1.5 pr-1.5 pl-3">
+					<div className="flex min-h-11 items-center gap-0.5 py-1.5 pr-1 pl-3">
 						<div className="min-w-0 flex-1">{header}</div>
 						<button
 							type="button"
@@ -717,6 +719,12 @@ function StoryReels({
 					</div>
 				</motion.div>
 
+				{/* A hairline edge keeps the card's shape on a dark page; a full-bleed phone dialog drops it. */}
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-black/5 ring-inset max-sm:in-data-[slot=story-reels-dialog]:hidden dark:ring-white/10"
+				/>
+
 				<span aria-live="polite" className="sr-only">
 					{focused ? `${storyLabel}${item.alt ? `: ${item.alt}` : ""}` : ""}
 				</span>
@@ -729,6 +737,8 @@ function StorySlide({
 	story,
 	storyIndex,
 	distance,
+	position,
+	dragX,
 	reduceMotion,
 	showOverlay,
 	controls,
@@ -739,6 +749,10 @@ function StorySlide({
 	storyIndex: number;
 	/** Stories away from the active one. */
 	distance: number;
+	/** The track's position, in stories. */
+	position: MotionValue<number>;
+	/** The live sideways drag, in px. */
+	dragX: MotionValue<number>;
 	reduceMotion: boolean;
 	showOverlay: boolean;
 	controls: boolean;
@@ -749,6 +763,16 @@ function StorySlide({
 	// Neighbours mount so they are loaded before they are needed; the rest wait.
 	const mounted = distance <= 2;
 	const preload = distance <= 1;
+	// At rest a neighbour sits a whole width away, but a fractional width can
+	// still bleed a 1px sliver of it past the stage's edge, so a slide shows
+	// only while it is at least partly on screen.
+	const visibility = useTransform(
+		[position, dragX],
+		([track, drag]: number[]) => {
+			const offset = Math.abs((track ?? 0) - storyIndex);
+			return offset < 1 || (offset === 1 && drag !== 0) ? "visible" : "hidden";
+		},
+	);
 
 	return (
 		<motion.div
@@ -762,7 +786,7 @@ function StorySlide({
 			style={
 				reduceMotion
 					? undefined
-					: { transform: `translateX(${storyIndex * 100}%)` }
+					: { transform: `translateX(${storyIndex * 100}%)`, visibility }
 			}
 			className="absolute inset-0"
 		>
@@ -805,7 +829,7 @@ function StorySlide({
 					initial={false}
 					animate={{ opacity: showOverlay ? 1 : 0 }}
 					transition={chromeTransition}
-					className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 via-black/25 to-transparent px-4 pt-20 pb-5"
+					className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 via-black/25 to-transparent px-3 pt-20 pb-4 max-sm:in-data-[slot=story-reels-dialog]:pb-[max(1rem,env(safe-area-inset-bottom))]"
 				>
 					{story.overlay}
 				</motion.div>
@@ -907,7 +931,8 @@ function StoryReelsDialogContent({
 						onIndexChange={handleIndexChange}
 						onClose={() => close?.()}
 						className={cn(
-							"h-dvh w-full max-w-none rounded-none sm:h-[min(86dvh,800px)] sm:w-auto sm:rounded-2xl",
+							// Full bleed on phones: the viewport sets the size, not the 9:16 ratio.
+							"aspect-auto h-dvh w-full max-w-none rounded-none sm:aspect-9/16 sm:h-[min(86dvh,800px)] sm:w-auto sm:rounded-2xl",
 							className,
 						)}
 					/>

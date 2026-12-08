@@ -18,8 +18,8 @@ export const components: Registry["items"] = [
 		categories: ["media"],
 		meta: {
 			createdAt: "2026-12-06",
-			image: "https://cdn.tentui.com/images/components/story-reels?v=1",
-			video: "https://cdn.tentui.com/videos/components/story-reels?v=1",
+			image: "https://cdn.tentui.com/images/components/story-reels?v=2",
+			video: "https://cdn.tentui.com/videos/components/story-reels?v=2",
 		},
 		docs: "https://tentui.com/components/story-reels",
 	},
