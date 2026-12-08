@@ -56,6 +56,7 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"hold-to-confirm": { zoom: 1.6 },
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},
+	"like-burst": { zoom: 2.2 },
 	"ink-filter-bar": { zoom: 1.3 },
 	"morphing-words": {},
 	"letter-index": {},

@@ -463,6 +463,35 @@
       "type": "registry:block"
     },
     {
+      "name": "like-burst",
+      "title": "Like Burst",
+      "description": "A like button whose heart overshoots and sheds a burst of coloured dots while the count rolls up, with controlled state, haptics, and reduced motion.",
+      "dependencies": [
+        "@number-flow/react",
+        "@rexa-developer/tiks",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/like-burst/like-burst.tsx",
+          "type": "registry:component",
+          "target": "@components/like-burst.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-04",
+        "image": "https://cdn.tentui.com/images/components/like-burst?v=1",
+        "video": "https://cdn.tentui.com/videos/components/like-burst?v=1"
+      },
+      "docs": "https://tentui.com/components/like-burst",
+      "categories": [
+        "buttons"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "waveform-player",
       "title": "Waveform Player",
       "description": "An audio player with a scrubbable waveform from peaks or decoded audio, a spring playhead, 1x/1.5x/2x speed, controlled state, and slider keyboard support.",
