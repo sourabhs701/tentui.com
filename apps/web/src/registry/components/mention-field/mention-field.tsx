@@ -26,40 +26,45 @@ import { useWebHaptics } from "web-haptics/react";
 
 import { cn } from "@/lib/utils";
 
-// Motion. Pills spring in from 0.6 and leave on a fast ease-in; the list
-// opens on a short height and opacity spring that never overshoots.
-const pillSpring = { type: "spring", stiffness: 420, damping: 30 } as const;
+// Motion. Pills spring in from 0.8 with a little bounce and leave on a fast
+// fade; the list scales in from the caret on a short ease-out, so opening it
+// with "@" never feels slower than typing.
+const pillSpring = {
+	type: "spring",
+	visualDuration: 0.26,
+	bounce: 0.2,
+} as const;
 const pillExit = { duration: 0.12, ease: [0.4, 0, 1, 1] } as const;
 const avatarPop = {
-	duration: 0.3,
-	times: [0, 0.5, 1] as number[],
+	duration: 0.28,
+	times: [0, 0.45, 1] as number[],
 	ease: "easeOut",
-	delay: 0.04,
+	delay: 0.05,
 } as const;
-const listSpring = {
-	type: "spring",
-	stiffness: 520,
-	damping: 42,
-	restDelta: 0.5,
-} as const;
+const easeOut = [0.23, 1, 0.32, 1] as const;
+const listIn = { duration: 0.16, ease: easeOut } as const;
+const listOut = { duration: 0.1, ease: easeOut } as const;
 const highlightSpring = {
 	type: "spring",
-	stiffness: 600,
-	damping: 45,
+	visualDuration: 0.18,
+	bounce: 0,
 } as const;
 const reducedFade = { duration: 0.1, ease: "linear" } as const;
-/** Px between the field and the list, and the list's inset from the field edge. */
+/** Px between the field and the list, and the list's inset from the caret. */
 const LIST_GAP = 6;
+/** The list's width (`w-72`). Narrower fields get a full-width list. */
+const LIST_WIDTH = 288;
 
+// Mid-tone fills that keep white initials legible in both themes.
 const AVATAR_TINTS = [
 	"bg-violet-500",
-	"bg-sky-500",
-	"bg-emerald-500",
-	"bg-amber-500",
+	"bg-sky-600",
+	"bg-emerald-600",
+	"bg-amber-600",
 	"bg-rose-500",
 	"bg-indigo-500",
-	"bg-teal-500",
-	"bg-fuchsia-500",
+	"bg-teal-600",
+	"bg-fuchsia-600",
 ];
 
 export interface MentionPerson {
@@ -226,7 +231,11 @@ export function MentionField({
 	const [dismissedAt, setDismissedAt] = useState<number | null>(null);
 	const [active, setActive] = useState(0);
 	const [announcement, setAnnouncement] = useState("");
-	const [listLeft, setListLeft] = useState(0);
+	const [listPlacement, setListPlacement] = useState({
+		left: 0,
+		origin: 0,
+		stretch: false,
+	});
 	/** Ids added since mount: only their avatars pop. */
 	const freshRef = useRef(new Set<string>());
 	const pendingCaretRef = useRef<number | null>(null);
@@ -324,7 +333,10 @@ export function MentionField({
 		inputRef.current?.setSelectionRange(at, at);
 	});
 
-	// Anchor the list under the line the caret is on, clamped to the field.
+	// Anchor the list under the caret when it fits there. Near the field's
+	// start it sits flush with the field's left edge, and in a narrow field
+	// (a phone) it spans the full width, so it never floats a few pixels off
+	// either edge.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the pills reflow
 	useLayoutEffect(() => {
 		const root = rootRef.current;
@@ -333,15 +345,20 @@ export function MentionField({
 		if (!open || !root || !input) return;
 		const rootRect = root.getBoundingClientRect();
 		const inputRect = input.getBoundingClientRect();
-		const width = list?.offsetWidth ?? 0;
-		const left = Math.max(
-			0,
-			Math.min(
-				inputRect.left - rootRect.left - LIST_GAP,
-				rootRect.width - width,
-			),
+		const stretch = rootRect.width < LIST_WIDTH + 48;
+		const width = stretch ? rootRect.width : (list?.offsetWidth ?? LIST_WIDTH);
+		const caret = inputRect.left - rootRect.left;
+		const room = rootRect.width - width;
+		let left = caret - LIST_GAP;
+		if (stretch || left < 16) left = 0;
+		else if (left > room) left = room;
+		// Scale in from the point under the caret.
+		const origin = Math.max(0, Math.min(width, caret - left));
+		setListPlacement((prev) =>
+			prev.left === left && prev.origin === origin && prev.stretch === stretch
+				? prev
+				: { left, origin, stretch },
 		);
-		setListLeft(left);
 	}, [open, value.length]);
 
 	// Keep the active row in view in a long list, without scrolling the page.
@@ -486,13 +503,13 @@ export function MentionField({
 								data-slot="mention-field-pill"
 								layout={reducedMotion ? false : "position"}
 								initial={
-									reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }
+									reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8 }
 								}
 								animate={{ opacity: 1, scale: 1 }}
 								exit={
 									reducedMotion
 										? { opacity: 0, transition: reducedFade }
-										: { opacity: 0, scale: 0.6, transition: pillExit }
+										: { opacity: 0, scale: 0.8, transition: pillExit }
 								}
 								transition={reducedMotion ? reducedFade : pillSpring}
 								className="inline-flex h-7 max-w-full shrink-0 items-center gap-1.5 rounded-full bg-secondary ps-0.5 pe-1 font-medium text-secondary-foreground"
@@ -502,7 +519,7 @@ export function MentionField({
 									initial={false}
 									animate={
 										!reducedMotion && freshRef.current.has(person.id)
-											? { scale: [1, 1.2, 1] }
+											? { scale: [1, 1.14, 1] }
 											: undefined
 									}
 									transition={avatarPop}
@@ -516,7 +533,7 @@ export function MentionField({
 									aria-label={`Remove ${person.name}`}
 									data-slot="mention-field-remove"
 									onClick={() => remove(person)}
-									className="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition-[background-color,color] duration-150 [-webkit-tap-highlight-color:transparent] hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed"
+									className="relative inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-out [-webkit-tap-highlight-color:transparent] after:absolute after:-inset-1 pointer-coarse:after:-inset-2 hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-90 disabled:pointer-events-none"
 								>
 									<svg
 										viewBox="0 0 16 16"
@@ -574,21 +591,27 @@ export function MentionField({
 							ref={listRef}
 							data-slot="mention-field-popover"
 							initial={
-								reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }
+								reducedMotion
+									? { opacity: 0 }
+									: { opacity: 0, scale: 0.96, y: -4 }
 							}
-							animate={
-								reducedMotion ? { opacity: 1 } : { opacity: 1, height: "auto" }
-							}
+							animate={{ opacity: 1, scale: 1, y: 0 }}
 							exit={
 								reducedMotion
 									? { opacity: 0, transition: reducedFade }
-									: { opacity: 0, height: 0 }
+									: { opacity: 0, scale: 0.98, y: -2, transition: listOut }
 							}
-							transition={reducedMotion ? { duration: 0 } : listSpring}
-							style={{ left: listLeft, top: `calc(100% + ${LIST_GAP}px)` }}
-							className="absolute z-50 w-72 max-w-full overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg"
+							transition={reducedMotion ? reducedFade : listIn}
+							style={{
+								left: listPlacement.left,
+								width: listPlacement.stretch ? "100%" : undefined,
+								top: `calc(100% + ${LIST_GAP}px)`,
+								transformOrigin: `${listPlacement.origin}px 0px`,
+							}}
+							className="absolute z-50 w-72 max-w-full overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-black/5 shadow-lg dark:shadow-black/40"
 						>
-							<div
+							<m.div
+								layoutScroll
 								ref={scrollerRef}
 								id={listId}
 								role="listbox"
@@ -629,17 +652,17 @@ export function MentionField({
 											) : null}
 											<Avatar person={person} className="relative size-7" />
 											<span className="relative flex min-w-0 flex-col">
-												<span className="truncate font-medium text-foreground">
+												<span className="truncate font-medium text-foreground leading-5">
 													{person.name}
 												</span>
-												<span className="truncate text-muted-foreground text-xs">
+												<span className="truncate text-muted-foreground text-xs leading-4">
 													@{person.handle}
 												</span>
 											</span>
 										</div>
 									);
 								})}
-							</div>
+							</m.div>
 							{status === "limit" || status === "empty" ? (
 								<p
 									data-slot="mention-field-message"

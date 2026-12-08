@@ -20,22 +20,27 @@ const TEAM: MentionPerson[] = [
 
 const DEFAULT_VALUE = TEAM.slice(0, 2);
 
-function MentionFieldPreview() {
+function MentionFieldPreview({
+	defaultValue = DEFAULT_VALUE,
+}: {
+	defaultValue?: MentionPerson[];
+}) {
 	const labelId = useId();
 
 	return (
-		<div className="flex w-full max-w-sm flex-col gap-2">
+		<div className="group flex w-full max-w-md flex-col gap-2">
 			<p id={labelId} className="px-0.5 font-medium text-foreground text-sm">
 				Reviewers
 			</p>
 			<MentionField
 				aria-labelledby={labelId}
 				people={TEAM}
-				defaultValue={DEFAULT_VALUE}
+				defaultValue={defaultValue}
 				maxMentions={5}
 				placeholder="Mention someone with @"
 			/>
-			<p className="px-0.5 text-muted-foreground text-xs">
+			{/* Fades while the list is open, since the list covers it. */}
+			<p className="px-0.5 text-muted-foreground text-xs transition-opacity duration-150 group-has-[[data-slot=mention-field-popover]]:opacity-0">
 				Type @ to add up to five people.
 			</p>
 		</div>

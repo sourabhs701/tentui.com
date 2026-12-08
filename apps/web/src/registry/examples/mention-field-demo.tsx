@@ -119,7 +119,6 @@ function MentionFieldDemo() {
 	const [team, setTeam] = useState<Team>("small");
 	const [mode, setMode] = useState<Mode>("controlled");
 	const [max, setMax] = useState<Max>("3");
-	const [dark, setDark] = useState(false);
 	const [value, setValue] = useState<MentionPerson[]>([SMALL_TEAM[0]!]);
 	const fieldRef = useRef<MentionFieldHandle>(null);
 	const labelId = useId();
@@ -127,7 +126,7 @@ function MentionFieldDemo() {
 	const maxMentions = max === "off" ? undefined : Number(max);
 
 	return (
-		<div className={cn("w-full max-w-lg px-2 py-2 sm:px-0", dark && "dark")}>
+		<div className="w-full max-w-lg px-2 py-2 sm:px-0">
 			<section className="flex flex-col gap-5 rounded-2xl border border-border/80 bg-card p-4 text-card-foreground shadow-xs sm:p-5">
 				<div className="flex flex-col gap-2">
 					<Segmented
@@ -159,18 +158,9 @@ function MentionFieldDemo() {
 						]}
 						onChange={setTeam}
 					/>
-					<Segmented
-						label="Theme"
-						value={dark ? "dark" : "light"}
-						options={[
-							{ value: "light", label: "Light" },
-							{ value: "dark", label: "Dark" },
-						]}
-						onChange={(next) => setDark(next === "dark")}
-					/>
 				</div>
 
-				<div className="flex min-h-[19rem] flex-col gap-2">
+				<div className="flex min-h-[20rem] flex-col gap-2">
 					<div className="flex items-center justify-between px-0.5">
 						<p id={labelId} className="font-medium text-foreground text-sm">
 							Comment

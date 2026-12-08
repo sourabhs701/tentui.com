@@ -4,7 +4,7 @@ description: A React @mention input for shadcn/ui where typing @ opens a filtere
 seoTitle: "React @Mention Input with Avatar Pills for shadcn/ui"
 seoDescription: Mention Field is a React @mention people picker for shadcn/ui. Type @ to filter teammates, pick with the keyboard or mouse, and get avatar pills with a controlled value.
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-08
 ---
 
 <ComponentPreview name="mention-field-preview" />
@@ -26,8 +26,10 @@ composers, task assignees, reviewer pickers, and share dialogs.
   contains the query.
 - Selecting a person with Enter, Tab, or a click inserts an avatar pill and
   removes the `@query` text. Focus stays in the input.
-- Pills spring in from 60% scale (stiffness 420, damping 30) while the avatar
-  pops slightly larger, and leave on a fast ease-in while the rest reflow.
+- Pills spring in from 80% scale with a small bounce while the avatar pops
+  slightly larger, and leave on a fast fade while the rest reflow.
+- The list scales in from the caret in 160 ms, sits under the line you're
+  typing on, and spans the full field width on narrow screens.
 - People who are already mentioned are left out of the list, and a clear
   empty state shows when nothing matches.
 - `maxMentions` caps the pills. At the limit, `@` shows a message instead of
@@ -175,7 +177,8 @@ the person's name.
 
 With reduced motion, pills and the list fade in without scale or spring, and
 the remaining pills reflow instantly. Text is 16 px on touch screens so iOS
-doesn't zoom, and suggestion rows are at least 40 px tall there.
+doesn't zoom, suggestion rows are at least 40 px tall there, and each pill's
+close button has an enlarged hit area.
 
 ## API reference
 

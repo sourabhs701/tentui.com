@@ -1263,7 +1263,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: undefined,
-		meta: {"previewClassName":"min-h-96 place-items-center content-start px-4 pt-16"},
+		meta: {"previewClassName":"min-h-96 place-items-center content-start px-4 pt-12"},
 	},
 	"mention-field-demo": {
 		name: "mention-field-demo",

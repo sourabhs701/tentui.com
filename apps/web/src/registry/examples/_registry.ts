@@ -14,7 +14,7 @@ export const examples: Registry["items"] = [
 			},
 		],
 		meta: {
-			previewClassName: "min-h-96 place-items-center content-start px-4 pt-16",
+			previewClassName: "min-h-96 place-items-center content-start px-4 pt-12",
 		},
 	},
 	{
