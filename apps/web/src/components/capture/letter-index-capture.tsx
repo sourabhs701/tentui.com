@@ -11,8 +11,31 @@ const FOCUS = "M";
 const PEAK = 2;
 const SIGMA = 1.35;
 const LEAN = 16;
-const SPREAD = 0.8;
-const SPREAD_SIGMA = SIGMA * 1.6;
+const MAX_COMPRESSION = 0.2;
+
+function erf(value: number) {
+	const sign = Math.sign(value);
+	const x = Math.abs(value);
+	const t = 1 / (1 + 0.3275911 * x);
+	const poly =
+		t *
+		(0.254829592 +
+			t *
+				(-0.284496736 +
+					t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+	return sign * (1 - poly * Math.exp(-x * x));
+}
+
+/** Mirrors the rail's dock push: extra rows grown between the top and `row`. */
+function grownRows(row: number, pointer: number) {
+	const k = SIGMA * Math.SQRT2;
+	return (
+		(PEAK - 1) *
+		SIGMA *
+		Math.sqrt(Math.PI / 2) *
+		(erf((row - pointer) / k) + erf(pointer / k))
+	);
+}
 
 const STILL_SECTIONS = [
 	{
@@ -55,7 +78,7 @@ export function LetterIndexCapture() {
 	return (
 		<div
 			aria-hidden="true"
-			className="relative flex h-72 w-full max-w-sm overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs"
+			className="relative flex h-80 w-full max-w-sm overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs"
 		>
 			<div className="relative flex-1 overflow-hidden pr-2">
 				{STILL_SECTIONS.map(({ letter, names }) => (
@@ -79,28 +102,28 @@ export function LetterIndexCapture() {
 					</section>
 				))}
 			</div>
-			<div className="relative my-auto mr-1 flex w-7 shrink-0 flex-col [--letter-index-row:0.6rem]">
+			<div className="relative my-auto mr-1 flex w-7 shrink-0 flex-col [--letter-index-row:0.72rem]">
 				{LETTER_INDEX_ALPHABET.map((letter, index) => {
 					const distance = index + 0.5 - focusRow;
 					const scale =
 						1 +
 						(PEAK - 1) * Math.exp(-(distance * distance) / (2 * SIGMA * SIGMA));
+					const count = LETTER_INDEX_ALPHABET.length;
+					const total = grownRows(count, focusRow);
+					const absorbed = Math.min(total, MAX_COMPRESSION * count);
 					const spread =
-						SPREAD *
-						(PEAK - 1) *
-						distance *
-						Math.exp(
-							-(distance * distance) / (2 * SPREAD_SIGMA * SPREAD_SIGMA),
-						);
+						grownRows(index + 0.5, focusRow) -
+						(absorbed * (index + 0.5)) / count -
+						(total - absorbed) / 2;
 					return (
 						<span
 							key={letter}
 							className={
 								EMPTY.has(letter)
-									? "flex h-[var(--letter-index-row)] items-center justify-center font-semibold text-[11px] text-muted-foreground/35 leading-none"
+									? "flex h-[var(--letter-index-row)] items-center justify-center font-semibold text-[length:min(11px,calc(var(--letter-index-row)*0.88))] text-muted-foreground/35 leading-none"
 									: letter === FOCUS
-										? "flex h-[var(--letter-index-row)] items-center justify-center font-semibold text-[11px] text-foreground leading-none"
-										: "flex h-[var(--letter-index-row)] items-center justify-center font-semibold text-[11px] text-muted-foreground leading-none"
+										? "flex h-[var(--letter-index-row)] items-center justify-center font-semibold text-[length:min(11px,calc(var(--letter-index-row)*0.88))] text-foreground leading-none"
+										: "flex h-[var(--letter-index-row)] items-center justify-center font-semibold text-[length:min(11px,calc(var(--letter-index-row)*0.88))] text-muted-foreground leading-none"
 							}
 						>
 							<span

@@ -81,7 +81,7 @@ function LetterIndexPreview() {
 	};
 
 	return (
-		<div className="relative flex h-72 w-full max-w-sm overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
+		<div className="relative flex h-80 w-full max-w-sm overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
 			<div
 				ref={listRef}
 				onScroll={syncFromScroll}
@@ -122,7 +122,7 @@ function LetterIndexPreview() {
 					setActive(letter);
 					scrollTo(letter);
 				}}
-				className="my-auto mr-1 [--letter-index-row:0.6rem]"
+				className="my-auto mr-1 [--letter-index-row:0.72rem]"
 			/>
 		</div>
 	);

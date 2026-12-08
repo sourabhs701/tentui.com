@@ -4,7 +4,7 @@ description: A React A-to-Z jump index for shadcn/ui that magnifies the letter u
 seoTitle: "React Alphabet Index Scrubber for shadcn/ui"
 seoDescription: Letter Index is a React A-Z section index for shadcn/ui contact and country lists, with fisheye magnification, a drag-to-scrub bubble, haptics, and full keyboard support.
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-08
 ---
 
 <ComponentPreview name="letter-index-preview" />
@@ -25,6 +25,9 @@ glossaries, and any long alphabetical list on mobile or desktop.
 - Fisheye magnification. The letter under the pointer grows to `2x` and its
   neighbours scale down with a smooth falloff, each on its own spring
   (stiffness 350, damping 30), so nothing snaps as you drag.
+- Dock-style spacing. Grown letters push their neighbours apart by exactly the
+  room they take, borrowed evenly from the rest of the rail, so magnified
+  letters never overlap and the rail's ends stay put.
 - Drag to scrub. A press jumps to the nearest letter that has entries, and
   dragging keeps updating it. Dimmed letters are skipped, never targeted.
 - Scrub bubble. A large letter scales in from `0.8` beside the rail on press,
@@ -127,8 +130,9 @@ const [active, setActive] = useState<string | null>("A");
 
 Each row is `1.5rem` (24px) tall by default, and the rail is `1.75rem` wide, so
 every letter keeps at least a 24px touch target. In a short panel, set the
-`--letter-index-row` variable to compress the rows; scrubbing still reaches
-every letter.
+`--letter-index-row` variable to compress the rows; letters shrink with the
+row below `11px` so they never touch, and scrubbing still reaches every
+letter.
 
 ```tsx
 <LetterIndex className="[--letter-index-row:0.75rem]" />

@@ -33,10 +33,12 @@ const BUBBLE_SPRING = { type: "spring", stiffness: 520, damping: 38 } as const;
 const FALLOFF_SIGMA = 1.35;
 /** How far (px) a fully magnified letter leans out of the rail. */
 const LEAN = 16;
-/** How far (in rows per unit of extra scale) grown letters push neighbours apart. */
-const SPREAD = 0.8;
-/** The push fades out over a wider band than the magnification. */
-const SPREAD_SIGMA = FALLOFF_SIGMA * 1.6;
+/**
+ * Grown letters push their neighbours apart by exactly the room they take, so
+ * nothing overlaps. That room is borrowed evenly from the whole rail, up to
+ * this share of each row, so the ends stay put; past it the rail grows.
+ */
+const MAX_COMPRESSION = 0.2;
 /** A pointer down this soon after someone else scrolled is a scroll, not a jump. */
 const SCROLL_GUARD_MS = 140;
 /** Scrolls this soon after a jump are ours (the list following the rail). */
@@ -68,6 +70,31 @@ export interface LetterIndexProps
 
 function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
+}
+
+/** Abramowitz and Stegun 7.1.26; error below 1.5e-7. */
+function erf(value: number) {
+	const sign = Math.sign(value);
+	const x = Math.abs(value);
+	const t = 1 / (1 + 0.3275911 * x);
+	const poly =
+		t *
+		(0.254829592 +
+			t *
+				(-0.284496736 +
+					t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+	return sign * (1 - poly * Math.exp(-x * x));
+}
+
+/** Extra rows the fisheye adds between the rail's top and `row`. */
+function grownRows(row: number, pointer: number, extra: number) {
+	const k = FALLOFF_SIGMA * Math.SQRT2;
+	return (
+		extra *
+		FALLOFF_SIGMA *
+		Math.sqrt(Math.PI / 2) *
+		(erf((row - pointer) / k) + erf(pointer / k))
+	);
 }
 
 export function LetterIndex({
@@ -347,7 +374,7 @@ export function LetterIndex({
 						className={cn(
 							// Pointer input is handled by the rail so a drag can cross
 							// letters, including dimmed ones.
-							"pointer-events-none relative flex h-[var(--letter-index-row,1.5rem)] min-h-0 w-full items-center justify-center rounded-md font-semibold text-[11px] leading-none outline-none",
+							"pointer-events-none relative flex h-[var(--letter-index-row,1.5rem)] min-h-0 w-full items-center justify-center rounded-md font-semibold text-[length:min(11px,calc(var(--letter-index-row,1.5rem)*0.88))] leading-none outline-none",
 							"focus-visible:ring-2 focus-visible:ring-ring/70",
 							available
 								? "text-muted-foreground data-active:text-foreground"
@@ -356,6 +383,7 @@ export function LetterIndex({
 					>
 						<LetterIndexGlyph
 							index={index}
+							count={letters.length}
 							peak={peak}
 							pointerRow={pointerRow}
 							engaged={engaged}
@@ -405,6 +433,7 @@ export function LetterIndex({
 
 function LetterIndexGlyph({
 	index,
+	count,
 	peak,
 	pointerRow,
 	engaged,
@@ -412,6 +441,7 @@ function LetterIndexGlyph({
 	children,
 }: {
 	index: number;
+	count: number;
 	peak: number;
 	pointerRow: MotionValue<number>;
 	engaged: MotionValue<number>;
@@ -427,18 +457,20 @@ function LetterIndexGlyph({
 		);
 		return 1 + (peak - 1) * falloff * weight;
 	});
-	// Grown letters push their neighbours apart, like a dock, and the push
-	// fades back to zero far away so the rail's ends stay put.
+	// Grown letters push their neighbours apart, like a dock: each letter
+	// moves by the extra height of everything above it, minus an even share
+	// of the total so the rail's ends stay put.
 	const spreadTarget = useTransform(() => {
 		const weight = engaged.get();
 		if (weight === 0 || peak === 1) return 0;
-		const distance = index + 0.5 - pointerRow.get();
+		const pointer = pointerRow.get();
+		const extra = (peak - 1) * weight;
+		const total = grownRows(count, pointer, extra);
+		const absorbed = Math.min(total, MAX_COMPRESSION * count);
 		return (
-			SPREAD *
-			(peak - 1) *
-			weight *
-			distance *
-			Math.exp(-(distance * distance) / (2 * SPREAD_SIGMA * SPREAD_SIGMA))
+			grownRows(index + 0.5, pointer, extra) -
+			(absorbed * (index + 0.5)) / count -
+			(total - absorbed) / 2
 		);
 	});
 	// Springs keep their velocity, so touching again mid-settle resumes from

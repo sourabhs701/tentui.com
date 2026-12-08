@@ -1255,7 +1255,8 @@ export const scenarios = {
 	},
 
 	"letter-index": {
-		rest: { x: 430, y: 330 },
+		// In the right margin beside the rail, clear of the card's corner.
+		rest: { x: 462, y: 296 },
 		async run(d) {
 			const letter = (l) =>
 				`[data-slot="letter-index-item"][data-letter="${l}"]`;
