@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "story-reels",
+		type: "registry:component",
+		title: "Story Reels",
+		description:
+			"A stories-style media viewer with a segmented progress rail, tap halves to step, hold to pause, swipe to switch, and pull down to close, for images and video.",
+		dependencies: ["@base-ui/react", "lucide-react", "motion", "web-haptics"],
+		files: [
+			{
+				path: "components/story-reels/story-reels.tsx",
+				type: "registry:component",
+				target: "@components/story-reels.tsx",
+			},
+		],
+		categories: ["media"],
+		meta: {
+			createdAt: "2026-12-06",
+			image: "https://cdn.tentui.com/images/components/story-reels?v=2",
+			video: "https://cdn.tentui.com/videos/components/story-reels?v=2",
+		},
+		docs: "https://tentui.com/components/story-reels",
+	},
+	{
 		name: "step-progress",
 		type: "registry:component",
 		title: "Step Progress",

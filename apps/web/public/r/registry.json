@@ -463,6 +463,34 @@
       "type": "registry:block"
     },
     {
+      "name": "story-reels",
+      "title": "Story Reels",
+      "description": "A stories-style media viewer with a segmented progress rail, tap halves to step, hold to pause, swipe to switch, and pull down to close, for images and video.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/story-reels/story-reels.tsx",
+          "type": "registry:component",
+          "target": "@components/story-reels.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-06",
+        "image": "https://cdn.tentui.com/images/components/story-reels?v=2",
+        "video": "https://cdn.tentui.com/videos/components/story-reels?v=2"
+      },
+      "docs": "https://tentui.com/components/story-reels",
+      "categories": [
+        "media"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "step-progress",
       "title": "Step Progress",
       "description": "A multi-step progress rail whose spring fill ticks from one completed step to the next, with clickable completed steps, error states, and horizontal or vertical layouts.",
