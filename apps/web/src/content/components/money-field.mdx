@@ -21,13 +21,18 @@ rounding. Install it with `npx shadcn@latest add @tentui/money-field`.
 ## Features
 
 - Rolls each changed digit on its own spring, staggered from the right, while
-  unchanged digits stay still. A fast burst of typing retargets the roll in
-  flight instead of queueing one per key.
+  unchanged digits stay still. A typed digit opens into place and the others
+  hold; an amount set from outside, like a top-up, rolls only the places that
+  changed. A fast burst retargets the roll in flight instead of queueing one
+  per key.
 - Formats with `Intl.NumberFormat`: thousands and decimal separators, symbol
   before or after the amount, and the currency's own decimal places (two for
   USD, none for JPY).
-- Slides the currency symbol and the amount with the same spring as the width
-  changes, so the field never jumps.
+- Opens and closes each added or removed character with the same spring, so
+  the currency symbol slides to fit and never overlaps a digit.
+- Shrinks a long amount to fit the field, down to half size, instead of
+  clipping it under the edge. The field keeps its height, so nothing below it
+  moves.
 - Keeps the native caret and selection of a real `<input>`. Paste,
   backspace, and partial selections behave as in a native input, and deleting
   next to a separator removes the digit beyond it.

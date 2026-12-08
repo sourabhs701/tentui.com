@@ -32,8 +32,12 @@ const ROLL_SPRING = { type: "spring", stiffness: 400, damping: 38 } as const;
 const ROLL_STAGGER = 0.015;
 /** A new digit or separator rises this far, relative to its own height, as it fades in. */
 const ENTER_RISE = "35%";
+/** A removed one sinks this far as it fades and closes. */
+const EXIT_DROP = "20%";
 /** Digits a value can hold, fraction included, so it stays a safe integer. */
 const MAX_DIGITS = 15;
+/** The smallest the amount shrinks, relative to its size, before it clips. */
+const MIN_FIT = 0.5;
 /** Minimum ms between haptic ticks during a fast typing burst. */
 const HAPTIC_THROTTLE_MS = 40;
 
@@ -295,45 +299,82 @@ function normalizePaste(text: string, format: MoneyFormat) {
 interface Token {
 	key: string;
 	char: string;
+	/** Seconds this digit waits before it rolls, when it changed in place. */
+	delay: number;
+}
+
+interface Roll {
+	text: string;
+	tokens: Token[];
+	/** Next id for a digit that enters. */
+	nextId: number;
 }
 
 /**
- * Splits the amount into keyed characters. Digits are keyed by place value
- * (ones, tens… and each fraction slot) and separators by the place they sit
- * above, so typing a new leading digit, or a locale that only groups from
- * five digits, shifts no keys and only the digits that really changed roll.
+ * Keys each digit of the new amount against the one on screen, so a digit
+ * keeps its identity when it only moves. Digits before the edit match from
+ * the left and digits after it from the right; inside the edit, digits pair up
+ * from the right and roll to their new value, and any extra enter or leave.
+ * Typing a digit adds one digit and leaves the rest still, while an amount
+ * that changes by arithmetic (a top-up, a reset) rolls only the places that
+ * changed. Separators are keyed by the digit they precede.
  */
-function tokenize(text: string, decimal: string): Token[] {
-	const point = decimal ? text.indexOf(decimal) : -1;
-	const intEnd = point === -1 ? text.length : point;
-	const tokens: Token[] = [];
-	let place = 0;
-	for (let index = intEnd - 1; index >= 0; index--) {
-		const char = text[index];
-		if (isDigit(char)) tokens.push({ key: `i${place++}`, char });
-		else tokens.push({ key: `g${place}`, char });
+function rekey(previous: Roll, text: string, decimal: string): Roll {
+	const old = previous.tokens.filter((token) => isDigit(token.char));
+	const digits = Array.from(text).filter(isDigit);
+	let nextId = previous.nextId;
+	const max = Math.min(old.length, digits.length);
+	let head = 0;
+	while (head < max && old[head].char === digits[head]) head++;
+	let tail = 0;
+	while (
+		tail < max - head &&
+		old[old.length - 1 - tail].char === digits[digits.length - 1 - tail]
+	) {
+		tail++;
 	}
-	tokens.reverse();
-	if (point !== -1) tokens.push({ key: "point", char: decimal });
-	Array.from(text.slice(intEnd + decimal.length)).forEach((char, index) => {
-		tokens.push({ key: `f${index}`, char });
-	});
-	return tokens;
-}
 
-/** Delays for digits that changed, staggered from the rightmost one. */
-function rollDelays(previous: string, next: string, decimal: string) {
-	const before = new Map(
-		tokenize(previous, decimal).map((token) => [token.key, token.char]),
-	);
-	const delays: Record<string, number> = {};
-	let rank = 0;
-	for (const token of tokenize(next, decimal).reverse()) {
-		if (!isDigit(token.char) || before.get(token.key) === token.char) continue;
-		delays[token.key] = rank * ROLL_STAGGER;
-		rank++;
+	const keys: string[] = [];
+	const changed = new Set<number>();
+	for (let index = 0; index < digits.length; index++) {
+		const fromEnd = digits.length - 1 - index;
+		let match: Token | undefined;
+		if (index < head) match = old[index];
+		else if (fromEnd < tail) match = old[old.length - 1 - fromEnd];
+		else {
+			// Inside the edit, pair from the right so places line up.
+			const offset = digits.length - tail - 1 - index;
+			const oldIndex = old.length - tail - 1 - offset;
+			if (oldIndex >= head) {
+				match = old[oldIndex];
+				if (match.char !== digits[index]) changed.add(index);
+			}
+		}
+		keys.push(match ? match.key : `d${nextId++}`);
 	}
-	return delays;
+
+	const delays: number[] = [];
+	let rank = 0;
+	for (let index = digits.length - 1; index >= 0; index--) {
+		if (changed.has(index)) delays[index] = rank++ * ROLL_STAGGER;
+	}
+
+	const point = decimal ? text.indexOf(decimal) : -1;
+	const tokens: Token[] = [];
+	let digit = 0;
+	for (let index = 0; index < text.length; index++) {
+		const char = text[index];
+		if (isDigit(char)) {
+			tokens.push({ key: keys[digit], char, delay: delays[digit] ?? 0 });
+			digit++;
+		} else if (index === point) {
+			tokens.push({ key: "point", char: decimal, delay: 0 });
+			index += decimal.length - 1;
+		} else {
+			tokens.push({ key: `s${keys[digit] ?? "end"}${char}`, char, delay: 0 });
+		}
+	}
+	return { text, tokens, nextId };
 }
 
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -441,15 +482,11 @@ export function MoneyField({
 	const empty = inputText === "";
 	const shownText = empty ? formatAmount(0, format) : inputText;
 
-	const [roll, setRoll] = useState({
-		text: shownText,
-		delays: {} as Record<string, number>,
-	});
+	const [roll, setRoll] = useState(() =>
+		rekey({ text: "", tokens: [], nextId: 0 }, shownText, format.decimal),
+	);
 	if (roll.text !== shownText) {
-		setRoll({
-			text: shownText,
-			delays: rollDelays(roll.text, shownText, format.decimal),
-		});
+		setRoll(rekey(roll, shownText, format.decimal));
 	}
 
 	const outOfRange = value < min || value > max;
@@ -465,6 +502,9 @@ export function MoneyField({
 	const currencyId = `${generatedId}-currency`;
 	const messageId = `${generatedId}-message`;
 	const inputRef = useRef<HTMLInputElement>(null);
+	const controlRef = useRef<HTMLDivElement>(null);
+	const rowRef = useRef<HTMLDivElement>(null);
+	const digitsRef = useRef<HTMLSpanElement>(null);
 	const lastHapticRef = useRef(Number.NEGATIVE_INFINITY);
 	const imeKeyRef = useRef(false);
 
@@ -624,8 +664,12 @@ export function MoneyField({
 		if (inactive || value !== 0) return;
 		// A zero amount is selected so the first digit replaces it.
 		const input = event.currentTarget;
+		const text = input.value;
 		requestAnimationFrame(() => {
-			if (document.activeElement === input) input.select();
+			// Skipped if a digit was already typed, so it isn't selected and replaced.
+			if (document.activeElement === input && input.value === text) {
+				input.select();
+			}
 		});
 	};
 
@@ -652,6 +696,50 @@ export function MoneyField({
 		return () => form.removeEventListener("reset", reset);
 	}, [controlled]);
 
+	// A long amount shrinks to fit the field instead of clipping under its edge,
+	// the way a calculator display does. The line height scales the other way,
+	// so the field keeps its height and nothing below it moves.
+	const [fit, setFit] = useState(1);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure whenever the text or framing changes.
+	useLayoutEffect(() => {
+		const control = controlRef.current;
+		const row = rowRef.current;
+		if (!control || !row) return;
+		const measure = () => {
+			const style = getComputedStyle(control);
+			const room =
+				control.clientWidth -
+				Number.parseFloat(style.paddingLeft) -
+				Number.parseFloat(style.paddingRight);
+			// Summed from the parts: the input reaches past the amount for the caret.
+			let width = 0;
+			for (const part of row.children) {
+				width += (part as HTMLElement).offsetWidth;
+			}
+			if (room <= 0 || !width) return;
+			const scale =
+				Number.parseFloat(getComputedStyle(row).fontSize) /
+				Number.parseFloat(style.fontSize);
+			const next = Math.max(
+				MIN_FIT,
+				Math.min(1, Math.floor((room / (width / scale)) * 1000) / 1000),
+			);
+			// Shrinks only when the amount really overflows, and grows back only
+			// past a small margin, so a field sized to its content (or a width
+			// right at the edge) never feeds back into itself.
+			setFit((current) => {
+				if (next < current) return width > room + 1 ? next : current;
+				return next > current + 0.01 ? next : current;
+			});
+		};
+		measure();
+		// The digits are watched too: they open and close as the amount changes.
+		const observer = new ResizeObserver(measure);
+		observer.observe(control);
+		if (digitsRef.current) observer.observe(digitsRef.current);
+		return () => observer.disconnect();
+	}, [shownText, format.prefix, format.suffix, size, variant]);
+
 	// Presses on the currency or padding focus the amount, caret at the end.
 	const handleControlPointerDown = (event: PointerEvent<HTMLDivElement>) => {
 		const input = inputRef.current;
@@ -662,8 +750,6 @@ export function MoneyField({
 	};
 
 	const sizeStyle = sizes[size];
-	const layout = animated ? "position" : false;
-	const layoutKey = `${shownText}|${format.prefix}|${format.suffix}`;
 	const describedBy = [currencyId, message ? messageId : null]
 		.filter(Boolean)
 		.join(" ");
@@ -688,6 +774,7 @@ export function MoneyField({
 				</label>
 			) : null}
 			<div
+				ref={controlRef}
 				data-slot="money-field-control"
 				data-invalid={invalid || undefined}
 				onPointerDown={handleControlPointerDown}
@@ -704,10 +791,13 @@ export function MoneyField({
 					variants[variant],
 				)}
 			>
-				<motion.div
-					layout={layout}
-					layoutDependency={layoutKey}
-					transition={{ layout: ROLL_SPRING }}
+				<div
+					ref={rowRef}
+					style={
+						fit < 1
+							? { fontSize: `${fit}em`, lineHeight: 1.4 / fit }
+							: undefined
+					}
 					className="flex min-w-0 items-center whitespace-pre leading-[1.4]"
 				>
 					{format.prefix ? (
@@ -721,6 +811,7 @@ export function MoneyField({
 					) : null}
 					<span data-slot="money-field-amount" className="relative flex">
 						<span
+							ref={digitsRef}
 							aria-hidden
 							className={cn(
 								"flex items-center tabular-nums [font-kerning:none]",
@@ -728,18 +819,28 @@ export function MoneyField({
 							)}
 						>
 							<AnimatePresence initial={false}>
-								{tokenize(shownText, format.decimal).map((token) => (
+								{roll.tokens.map((token) => (
+									// Entering and leaving characters open and close their own
+									// width, so the amount and the currency make room smoothly
+									// instead of jumping or overlapping.
 									<motion.span
-										key={`${token.key}${isDigit(token.char) ? "" : token.char}`}
-										initial={animated ? { opacity: 0, y: ENTER_RISE } : false}
-										animate={{ opacity: 1, y: 0 }}
+										key={token.key}
+										initial={
+											animated ? { opacity: 0, width: 0, y: ENTER_RISE } : false
+										}
+										animate={{ opacity: 1, width: "auto", y: 0 }}
+										exit={
+											animated
+												? { opacity: 0, width: 0, y: EXIT_DROP }
+												: undefined
+										}
 										transition={ROLL_SPRING}
-										className="inline-flex items-center"
+										className="inline-flex items-center justify-center overflow-hidden"
 									>
 										{isDigit(token.char) ? (
 											<RollingDigit
 												digit={Number(token.char)}
-												delay={roll.delays[token.key] ?? 0}
+												delay={token.delay}
 												animated={animated}
 											/>
 										) : (
@@ -773,23 +874,23 @@ export function MoneyField({
 							onFocus={handleFocus}
 							onBlur={handleBlur}
 							// The text is invisible: the rolling digits beneath draw it, and
-							// the native caret and selection line up with them exactly.
-							className="absolute inset-y-0 left-0 w-[calc(100%+1em)] min-w-0 bg-transparent p-0 text-transparent tabular-nums caret-foreground outline-none [font-kerning:none] disabled:cursor-not-allowed"
+							// the native caret and selection line up with them exactly. It is
+							// sized from its own text, not the digits, so it never scrolls
+							// while they open up.
+							style={{ width: `calc(${inputText.length}ch + 1em)` }}
+							className="absolute inset-y-0 left-0 min-w-[calc(100%+1em)] bg-transparent p-0 text-transparent tabular-nums caret-foreground outline-none [font-kerning:none] disabled:cursor-not-allowed"
 						/>
 					</span>
 					{format.suffix ? (
-						<motion.span
+						<span
 							aria-hidden
 							data-slot="money-field-suffix"
-							layout={layout}
-							layoutDependency={layoutKey}
-							transition={{ layout: ROLL_SPRING }}
 							className="text-muted-foreground"
 						>
 							{format.suffix}
-						</motion.span>
+						</span>
 					) : null}
-				</motion.div>
+				</div>
 			</div>
 			{message ? (
 				<p

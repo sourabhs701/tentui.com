@@ -13,6 +13,7 @@ const CURRENCIES = {
 
 type Currency = keyof typeof CURRENCIES;
 type Mode = "controlled" | "uncontrolled";
+type Limits = "on" | "off";
 
 /** Card processing: 2.9% plus a fixed fee, in minor units. */
 const withFees = (amount: number, fee: number) =>
@@ -57,7 +58,7 @@ function Segmented<T extends string>({
 function MoneyFieldDemo() {
 	const [currency, setCurrency] = useState<Currency>("USD");
 	const [mode, setMode] = useState<Mode>("controlled");
-	const [limits, setLimits] = useState(true);
+	const [limits, setLimits] = useState<Limits>("on");
 	const [amount, setAmount] = useState<number>(CURRENCIES.USD.start);
 	const config = CURRENCIES[currency];
 
@@ -84,22 +85,14 @@ function MoneyFieldDemo() {
 						setAmount(config.start);
 					}}
 				/>
-			</div>
-
-			<label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-				<span>
-					<span className="block font-medium">Limits</span>
-					<span className="block text-muted-foreground text-xs">
-						100 to 1,000,000 minor units, checked on blur
-					</span>
-				</span>
-				<input
-					type="checkbox"
-					checked={limits}
-					onChange={(event) => setLimits(event.target.checked)}
-					className="size-4 cursor-pointer accent-primary"
+				{/* min 100 and max 1,000,000 minor units; the field's hint spells out the range. */}
+				<Segmented
+					label="Limits"
+					options={["on", "off"] as const}
+					value={limits}
+					onChange={setLimits}
 				/>
-			</label>
+			</div>
 
 			<MoneyField
 				// Uncontrolled fields restart from `defaultValue` when the currency changes.
@@ -108,8 +101,8 @@ function MoneyFieldDemo() {
 				size="lg"
 				currency={currency}
 				locale={config.locale}
-				min={limits ? 100 : undefined}
-				max={limits ? 1_000_000 : undefined}
+				min={limits === "on" ? 100 : undefined}
+				max={limits === "on" ? 1_000_000 : undefined}
 				{...(mode === "controlled"
 					? { value: amount, onValueChange: setAmount }
 					: { defaultValue: config.start, onValueChange: setAmount })}
