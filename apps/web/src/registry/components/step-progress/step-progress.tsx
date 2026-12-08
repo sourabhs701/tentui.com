@@ -257,18 +257,24 @@ function StepProgressItem({
 	});
 
 	const wasReached = useRef(reached);
+	const wasShown = useRef(shown);
 	useEffect(() => {
 		mounted.current = true;
 		const arrived = reached && !wasReached.current;
+		// The fill never moves past the last dot, so finishing the rail pops it
+		// in place as its check draws.
+		const finished =
+			last && shown === "complete" && wasShown.current !== "complete";
 		wasReached.current = reached;
-		if (!arrived || reducedMotion || !dotRef.current) return;
+		wasShown.current = shown;
+		if (!(arrived || finished) || reducedMotion || !dotRef.current) return;
 		const controls = animate(
 			dotRef.current,
 			{ scale: [0.85, 1] },
 			ARRIVE_SPRING,
 		);
 		return () => controls.stop();
-	}, [reached, reducedMotion]);
+	}, [reached, shown, last, reducedMotion]);
 
 	const fill = useTransform(progress, (value) => clamp(value - index, 0, 1));
 	const look = error ? "error" : shown;
@@ -322,10 +328,12 @@ function StepProgressItem({
 					: undefined)}
 				data-slot={interactive ? "step-progress-trigger" : undefined}
 				className={cn(
-					"group/step flex min-w-0 rounded-lg outline-none",
+					"group/step flex min-w-0 rounded-xl outline-none",
+					// The padding clears the dot's 4px halo, so the focus ring never
+					// cuts through it; the negative margin keeps the dot on the rail.
 					horizontal
-						? "-mt-1 flex-col items-center gap-2 px-1 pt-1 pb-0.5 text-center"
-						: "-m-1 flex-row items-start gap-3 p-1 text-start",
+						? "-mt-1.5 flex-col items-center gap-2 px-1.5 pt-1.5 pb-1 text-center"
+						: "-m-1.5 flex-row items-start gap-3 p-1.5 text-start",
 					interactive &&
 						"[-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50",
 					clickable &&
@@ -338,16 +346,18 @@ function StepProgressItem({
 					data-look={look}
 					className={cn(
 						"relative grid size-6 shrink-0 place-items-center rounded-full border font-semibold text-[11px] tabular-nums transition-[background-color,border-color,color,box-shadow] duration-200 ease-out",
+						// Hollow dots stay see-through so they sit on any surface, a card
+						// included; connectors stop short of them, so nothing shows inside.
 						look === "upcoming" &&
-							"border-border bg-background text-muted-foreground",
+							"border-border bg-transparent text-muted-foreground",
 						look === "current" &&
-							"border-[1.5px] border-primary bg-background text-primary ring-4 ring-primary/12",
+							"border-[1.5px] border-primary bg-transparent text-primary ring-4 ring-primary/12 dark:ring-primary/25",
 						look === "complete" &&
 							"border-primary bg-primary text-primary-foreground",
 						look === "error" &&
-							"border-destructive bg-destructive text-white ring-4 ring-destructive/15",
+							"border-destructive bg-destructive text-white ring-4 ring-destructive/15 dark:ring-destructive/25",
 						clickable &&
-							"[@media(hover:hover)]:group-hover/step:ring-4 [@media(hover:hover)]:group-hover/step:ring-primary/12",
+							"[@media(hover:hover)]:group-hover/step:ring-4 [@media(hover:hover)]:group-hover/step:ring-primary/12 dark:[@media(hover:hover)]:group-hover/step:ring-primary/25",
 					)}
 				>
 					<Glyph
@@ -361,6 +371,14 @@ function StepProgressItem({
 					className={cn(
 						"flex min-w-0 flex-col gap-0.5",
 						!horizontal && "pt-0.5",
+						// Under 64px a column can't fit a word beside its neighbours, e.g.
+						// five steps on a phone, so only the current label shows. The
+						// others fade out but keep their space and accessible names.
+						horizontal && "transition-opacity duration-200 ease-out",
+						horizontal &&
+							(shown === "current"
+								? "@max-[4rem]:whitespace-nowrap"
+								: "@max-[4rem]:opacity-0"),
 					)}
 				>
 					<span
@@ -372,7 +390,7 @@ function StepProgressItem({
 							look === "upcoming" && "text-muted-foreground",
 							look === "current" && "text-foreground",
 							look === "complete" &&
-								"text-foreground/75 group-hover/step:text-foreground",
+								"text-foreground/75 [@media(hover:hover)]:group-hover/step:text-foreground",
 							look === "error" && "text-destructive",
 						)}
 					>
@@ -406,9 +424,17 @@ function Glyph({
 	animateIn: boolean;
 }) {
 	if (look === "error") return <span aria-hidden="true">!</span>;
+	// An SVG circle stays round at fractional zoom levels, where a rounded box
+	// can snap to an oval.
 	if (look === "current")
 		return (
-			<span aria-hidden="true" className="size-2 rounded-full bg-current" />
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 8 8"
+				className="size-2 overflow-visible"
+			>
+				<circle cx="4" cy="4" r="4" fill="currentColor" />
+			</svg>
 		);
 	if (look === "upcoming") return <span aria-hidden="true">{index + 1}</span>;
 	return (

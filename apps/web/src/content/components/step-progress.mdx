@@ -4,7 +4,7 @@ description: A React stepper for shadcn/ui whose spring fill ticks from one comp
 seoTitle: "React Stepper and Step Progress Component for shadcn/ui"
 seoDescription: Step Progress is a React multi-step progress indicator for shadcn/ui with an interruptible spring fill, aria-current steps, keyboard navigation, and error states.
 createdAt: 2026-12-07
-updatedAt: 2026-12-07
+updatedAt: 2026-12-08
 ---
 
 <ComponentPreview name="step-progress-preview" />
@@ -33,7 +33,8 @@ multi-step forms, and setup wizards.
 - Error states. Flag any step with `error: true` to show a distinct indicator
   without moving the progress.
 - Horizontal or vertical. The column layout adds room for an optional
-  description under each label.
+  description under each label. On rails too narrow for every label, such as
+  five steps on a phone, only the current step's label shows.
 
 ## Installation
 

@@ -15,7 +15,7 @@ function StepProgressPreview() {
 	const done = step >= STEPS.length;
 
 	return (
-		<div className="flex w-full max-w-sm flex-col gap-7 px-2">
+		<div className="flex w-full max-w-sm flex-col gap-6 px-2">
 			<StepProgress steps={STEPS} step={step} onStepChange={setStep} haptic />
 
 			<div className="flex items-center justify-between gap-3 border-border/70 border-t pt-4">

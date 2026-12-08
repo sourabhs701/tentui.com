@@ -68,7 +68,7 @@ function Segmented<T extends string>({
 }
 
 const buttonClassName =
-	"inline-flex h-8 cursor-pointer items-center justify-center rounded-lg px-3 font-medium text-xs outline-none transition-[background-color,color,opacity,transform] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
+	"inline-flex h-8 cursor-pointer items-center justify-center rounded-full px-3.5 font-medium text-xs outline-none transition-[background-color,color,opacity,transform] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
 
 function StepProgressDemo() {
 	const [step, setStep] = useState(1);
