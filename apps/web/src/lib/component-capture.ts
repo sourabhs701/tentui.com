@@ -60,6 +60,7 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"morph-lightbox": {},
 	// The menu is portaled out of the zoomed stage, so it is framed at 1:1.
 	"liquid-glass-menu": {},
+	"money-field": { zoom: 1.2 },
 	"number-stepper": { zoom: 1.6 },
 	"otp-field": { zoom: 1.2 },
 	"pagination-rail": { zoom: 1.15 },

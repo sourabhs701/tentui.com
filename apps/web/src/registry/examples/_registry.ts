@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "money-field-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("money-field")],
+		files: [
+			{
+				path: "examples/money-field-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "money-field-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("money-field")],
+		files: [
+			{
+				path: "examples/money-field-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "story-reels-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("story-reels")],

@@ -463,6 +463,32 @@
       "type": "registry:block"
     },
     {
+      "name": "money-field",
+      "title": "Money Field",
+      "description": "A currency input whose changed digits roll into place as you type, with locale formatting, a currency symbol that slides to fit, and amounts in minor units.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/money-field/money-field.tsx",
+          "type": "registry:component",
+          "target": "@components/money-field.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-08",
+        "image": "https://cdn.tentui.com/images/components/money-field?v=1",
+        "video": "https://cdn.tentui.com/videos/components/money-field?v=1"
+      },
+      "docs": "https://tentui.com/components/money-field",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "story-reels",
       "title": "Story Reels",
       "description": "A stories-style media viewer with a segmented progress rail, tap halves to step, hold to pause, swipe to switch, and pull down to close, for images and video.",

@@ -35,11 +35,12 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "inputs-and-pickers",
 		title: "Inputs and pickers",
 		description:
-			"Write a prompt with chips, enter a code, filter a list, or pick a date, number, rating, or time by dragging, scrolling, or typing.",
+			"Write a prompt with chips, enter a code or an amount, filter a list, or pick a date, number, rating, or time by dragging, scrolling, or typing.",
 		components: [
 			"date-scrub-field",
 			"elastic-slider",
 			"ink-filter-bar",
+			"money-field",
 			"number-stepper",
 			"otp-field",
 			"prompt-chip-input",

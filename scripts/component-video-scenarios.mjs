@@ -1324,4 +1324,45 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"money-field": {
+		rest: { x: 430, y: 322 },
+		async run(d) {
+			const topUp = (index) =>
+				`[data-slot="money-field-preview-top-up"] >> nth=${index}`;
+			const suffix = '[data-slot="money-field-suffix"]';
+			await d.wait(700);
+			// Top-ups: only the hundreds digit rolls (1.250 → 1.350), then the
+			// tens and hundreds roll together, staggered from the right.
+			await d.move(topUp(2), 650, { x: 0.5, y: 0.55 });
+			await d.wait(160);
+			await d.click();
+			await d.wait(700);
+			await d.move(topUp(1), 420, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(700);
+			// Pressing the euro sign focuses the amount with the caret at the end.
+			await d.move(suffix, 620, { x: 0.45, y: 0.55 });
+			await d.wait(160);
+			await d.click();
+			await d.wait(300);
+			// Backspace through the cents and the decimal, then into the amount:
+			// the group separator drops out and the suffix slides left to fit.
+			for (let step = 0; step < 5; step++) {
+				await d.key("Backspace");
+				await d.wait(step < 3 ? 170 : 260);
+			}
+			// Type it back up: the separator returns as the amount regroups,
+			// and the suffix slides right with every new digit.
+			await d.type("28", 230);
+			await d.type(",5", 230);
+			await d.wait(500);
+			// Blur pads the cents: the last digit rises in and the suffix follows.
+			await d.blur();
+			await d.wait(900);
+			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
 };
