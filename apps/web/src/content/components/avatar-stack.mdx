@@ -4,7 +4,7 @@ description: A React avatar group for shadcn/ui whose overlapping avatars fan ap
 seoTitle: "React Avatar Stack (Avatar Group) Component for shadcn/ui"
 seoDescription: Avatar Stack is a React avatar group for shadcn/ui with overlapping faces that fan out on hover, a name label, a +N overflow badge, initials fallback, keyboard and touch support.
 createdAt: 2026-12-06
-updatedAt: 2026-12-06
+updatedAt: 2026-12-08
 ---
 
 <ComponentPreview name="avatar-stack-preview" />
@@ -35,7 +35,8 @@ document presence, assignees, and project members.
 - One model for every input: mouse hover, keyboard focus, and touch, where a
   tap opens the stack with a light haptic tick and a tap outside closes it.
 - Three sizes (`sm` 28 px, `md` 36 px, `lg` 44 px) and a cut-out ring that
-  follows your surface through the `--avatar-stack-ring` CSS variable.
+  follows your surface through the `--avatar-stack-ring` CSS variable, plus a
+  faint inner hairline so light photos keep their edge on a light surface.
 - No layout shift. The stack reserves its collapsed width and fans out with
   transforms only.
 

@@ -21,10 +21,10 @@ export function AvatarStackCapture() {
 	if (motion === null) return null;
 	if (motion) return <AvatarStackPreview />;
 
-	// Fanned around the third face, the row reaches further right than left;
-	// the nudge recentres it in the frame.
+	// Fanned around the third face, the row reaches 19px further right than
+	// left at the `md` size; the nudge recentres it in the frame.
 	return (
-		<div className="-translate-x-[11px]">
+		<div className="-translate-x-[9.5px]">
 			<AvatarStackPreview activeIndex={2} />
 		</div>
 	);

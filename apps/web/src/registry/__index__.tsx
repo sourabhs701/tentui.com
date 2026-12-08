@@ -291,7 +291,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["data display"],
-		meta: {"createdAt":"2026-12-06","image":"https://cdn.tentui.com/images/components/avatar-stack?v=1","video":"https://cdn.tentui.com/videos/components/avatar-stack?v=1"},
+		meta: {"createdAt":"2026-12-06","image":"https://cdn.tentui.com/images/components/avatar-stack?v=2","video":"https://cdn.tentui.com/videos/components/avatar-stack?v=2"},
 	},
 	"kinetic-heading": {
 		name: "kinetic-heading",

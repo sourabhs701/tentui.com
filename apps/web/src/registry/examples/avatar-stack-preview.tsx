@@ -13,7 +13,7 @@ const PEOPLE: AvatarStackPerson[] = [
 	{ name: "Theo Lindqvist", src: portrait("1500648767791-00dcc994a43e") },
 	{ name: "Sofia Marchetti", src: portrait("1438761681033-6461ffad8d80") },
 	{ name: "Daniel Reyes", src: portrait("1507003211169-0a1dd7228f2d") },
-	{ name: "Ines Duarte", src: portrait("1517841905240-472988babdf9") },
+	{ name: "Ines Duarte", src: portrait("1488426862026-3ee34a7d66df") },
 	{ name: "Hana Watanabe", src: portrait("1544005313-94ddf0286df2") },
 	{ name: "Jonah Feld", src: portrait("1506794778202-cad84cf45f1d") },
 	{ name: "Amara Nwosu", src: portrait("1531123897727-8f129e1688ce") },
@@ -30,7 +30,7 @@ function AvatarStackPreview({ activeIndex }: AvatarStackPreviewProps) {
 			<AvatarStack
 				people={PEOPLE}
 				max={5}
-				size="lg"
+				size="md"
 				label="Design review"
 				activeIndex={activeIndex}
 			/>

@@ -16,8 +16,8 @@ import { cn } from "@/lib/utils";
 
 /** Fan-out spring: firm enough to feel direct, damped so the row never wobbles. */
 const FAN_SPRING = { type: "spring", stiffness: 380, damping: 32 } as const;
-/** The lift is a small move, so it settles faster than the fan. */
-const LIFT_SPRING = { type: "spring", stiffness: 560, damping: 30 } as const;
+/** The lift is a small move, so it settles faster than the fan, without a wobble. */
+const LIFT_SPRING = { type: "spring", stiffness: 520, damping: 38 } as const;
 const LABEL_TRANSITION = { duration: 0.15, ease: [0.23, 1, 0.32, 1] } as const;
 const INSTANT = { duration: 0 } as const;
 /** Delay per step away from the avatar the fan opens from, in seconds. */
@@ -27,6 +27,9 @@ const LIFT = { scale: 1.08, y: -4 } as const;
 const FAN_GAP = 6;
 /** Share of each avatar left visible while the stack is collapsed. */
 const COLLAPSED_STEP = 0.64;
+/** Hairline that defines a photo's edge against a surface of the same tone. */
+const HAIRLINE_CLASS_NAME =
+	"after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.05)] after:content-[''] dark:after:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07)]";
 
 const SIZES = {
 	sm: { px: 28, text: "text-[10px]" },
@@ -118,12 +121,15 @@ function AvatarFace({
 	size: AvatarStackSize;
 }) {
 	const [failed, setFailed] = useState(false);
+	const [loaded, setLoaded] = useState(false);
 	const imageRef = useRef<HTMLImageElement>(null);
 
-	// An image can fail before hydration attaches `onError`.
+	// An image can load or fail before hydration attaches its handlers.
 	useEffect(() => {
 		const image = imageRef.current;
-		if (image?.complete && image.naturalWidth === 0) setFailed(true);
+		if (!image?.complete) return;
+		if (image.naturalWidth === 0) setFailed(true);
+		else setLoaded(true);
 	}, []);
 
 	return (
@@ -131,7 +137,9 @@ function AvatarFace({
 			className={cn(
 				"relative flex size-full select-none items-center justify-center overflow-hidden rounded-full font-semibold tracking-tight",
 				SIZES[size].text,
-				toneFor(person.name),
+				// Once the photo is in, drop the tint so it can't fringe the edge.
+				loaded ? "text-transparent" : toneFor(person.name),
+				HAIRLINE_CLASS_NAME,
 			)}
 		>
 			{getInitials(person.name)}
@@ -142,6 +150,7 @@ function AvatarFace({
 					alt=""
 					draggable={false}
 					decoding="async"
+					onLoad={() => setLoaded(true)}
 					onError={() => setFailed(true)}
 					className="absolute inset-0 size-full object-cover"
 				/>
@@ -244,6 +253,9 @@ export function AvatarStack({
 	const { px } = SIZES[size];
 	const collapsedStep = Math.round(px * COLLAPSED_STEP);
 	const expandedStep = px + FAN_GAP;
+	// Folded, the badge is mostly under the avatar before it; shift its count
+	// into the visible crescent so the "+" isn't clipped.
+	const badgeTextOffset = Math.round((px - collapsedStep) / 2);
 	const width = slotCount > 0 ? (slotCount - 1) * collapsedStep + px : 0;
 
 	const setActive = (next: number | null) => {
@@ -445,7 +457,7 @@ export function AvatarStack({
 						role={onOverflowClick ? undefined : "img"}
 						aria-label={`${onOverflowClick ? "Show " : ""}${others(hidden.length)}: ${hidden.map((person) => person.name).join(", ")}`}
 						className={cn(
-							"relative flex size-full cursor-default items-center justify-center bg-muted font-semibold text-muted-foreground tabular-nums tracking-tight [-webkit-tap-highlight-color:transparent]",
+							"relative flex size-full cursor-default select-none items-center justify-center bg-muted font-semibold text-muted-foreground tabular-nums tracking-tight transition-colors duration-150 ease-out [-webkit-tap-highlight-color:transparent]",
 							onOverflowClick && "cursor-pointer hover:text-foreground",
 							SIZES[size].text,
 							ringClassName,
@@ -454,8 +466,16 @@ export function AvatarStack({
 						)}
 						initial={false}
 						animate={overflowActive ? LIFT : { scale: 1, y: 0 }}
+						// Presses from the lifted scale, so the badge dips rather than
+						// drops. The prop stays set under reduced motion (empty target):
+						// Motion adds `tabindex` with it, so toggling it would break
+						// hydration.
 						whileTap={
-							onOverflowClick && !reducedMotion ? { scale: 0.96 } : undefined
+							onOverflowClick
+								? reducedMotion
+									? {}
+									: { scale: (overflowActive ? LIFT.scale : 1) * 0.96 }
+								: undefined
 						}
 						transition={reducedMotion ? INSTANT : LIFT_SPRING}
 						onPointerEnter={(event: PointerEvent) => {
@@ -472,7 +492,21 @@ export function AvatarStack({
 							onOverflowClick?.(hidden);
 						}}
 					>
-						+{hidden.length}
+						<span
+							aria-hidden="true"
+							className={cn(
+								"pointer-events-none absolute inset-0 rounded-full",
+								HAIRLINE_CLASS_NAME,
+							)}
+						/>
+						<motion.span
+							className="relative"
+							initial={false}
+							animate={{ x: expanded ? 0 : badgeTextOffset }}
+							transition={reducedMotion ? INSTANT : FAN_SPRING}
+						>
+							+{hidden.length}
+						</motion.span>
 					</Badge>
 					<NameLabel
 						visible={overflowActive}
