@@ -29,6 +29,16 @@ const MIN_DOTS = 6;
 const MAX_DOTS = 10;
 /** Fraction of the spread a dot starts at, so it leaves from the heart's edge. */
 const DOT_START = 0.35;
+/** Degrees a dot's smaller companion trails behind it, and how far it travels. */
+const SPARK_OFFSET_DEG = 13;
+const SPARK_DISTANCE = 0.72;
+/** Smooth, decelerating flight shared by the dots and the ring. */
+const BURST_EASE = [0.16, 1, 0.3, 1] as const;
+/**
+ * An `onUpdate` callback keeps Motion from handing opacity to WAAPI, so the
+ * burst is driven frame by frame and stays in step with the heart spring.
+ */
+const noop = () => {};
 
 const digitTiming = {
 	duration: 250,
@@ -71,6 +81,8 @@ type Dot = {
 	size: number;
 	delay: number;
 	color: string;
+	/** Smaller companion that trails the dot, so the burst reads as pairs. */
+	spark: { x: number; y: number; size: number };
 };
 
 type Burst = { id: number; dots: Dot[] };
@@ -131,7 +143,9 @@ function createDots(
 	return Array.from({ length: amount }, (_, index) => {
 		const slot = offset + (index * 360) / amount;
 		const jitter = (Math.random() * 2 - 1) * DOT_JITTER_DEG;
-		const angle = ((slot + jitter) * Math.PI) / 180;
+		const degrees = slot + jitter;
+		const angle = (degrees * Math.PI) / 180;
+		const sparkAngle = ((degrees + SPARK_OFFSET_DEG) * Math.PI) / 180;
 		const distance = spread[0] + Math.random() * (spread[1] - spread[0]);
 		return {
 			x: Math.cos(angle) * distance,
@@ -139,8 +153,55 @@ function createDots(
 			size: index % 3 === 0 ? size + 1 : size,
 			delay: (Math.random() * DOT_DELAY_MS) / 1000,
 			color: palette[index % palette.length] as string,
+			spark: {
+				x: Math.cos(sparkAngle) * distance * SPARK_DISTANCE,
+				y: Math.sin(sparkAngle) * distance * SPARK_DISTANCE,
+				size: Math.max(2, size - 2),
+			},
 		};
 	});
+}
+
+function BurstDot({
+	x,
+	y,
+	size,
+	color,
+	delay,
+}: {
+	x: number;
+	y: number;
+	size: number;
+	color: string;
+	delay: number;
+}) {
+	return (
+		<motion.span
+			className="absolute top-1/2 left-1/2 rounded-full dark:brightness-125"
+			style={{
+				width: size,
+				height: size,
+				marginTop: -size / 2,
+				marginLeft: -size / 2,
+				backgroundColor: color,
+			}}
+			// Dots start at the heart's edge, not its centre.
+			initial={{ x: x * DOT_START, y: y * DOT_START, scale: 0.4, opacity: 1 }}
+			animate={{ x, y, scale: [0.4, 1.15, 0.6], opacity: [1, 1, 0] }}
+			transition={{
+				duration: BURST_MS / 1000,
+				delay,
+				ease: BURST_EASE,
+				opacity: {
+					duration: BURST_MS / 1000,
+					delay,
+					times: [0, 0.45, 1],
+					ease: "easeOut",
+				},
+			}}
+			onUpdate={noop}
+		/>
+	);
 }
 
 export function LikeBurst({
@@ -225,11 +286,17 @@ export function LikeBurst({
 		heartAnimationRef.current?.stop();
 
 		if (!next) {
-			heartAnimationRef.current = animate(
+			// Dip from wherever the heart is now, then settle without a wobble.
+			const dip = animate(
 				heart,
-				{ scale: [0.86, 1] },
-				unlikeSpring,
+				{ scale: 0.86 },
+				{ duration: 0.08, ease: "easeOut" },
 			);
+			heartAnimationRef.current = dip;
+			void dip.then(() => {
+				if (heartAnimationRef.current !== dip) return;
+				heartAnimationRef.current = animate(heart, { scale: 1 }, unlikeSpring);
+			});
 			return;
 		}
 
@@ -285,7 +352,8 @@ export function LikeBurst({
 				className={cn(
 					"group/like relative inline-flex cursor-pointer select-none items-center rounded-full font-medium tabular-nums outline-none transition-[background-color,color,transform,opacity] duration-150 ease-out [-webkit-tap-highlight-color:transparent]",
 					"text-muted-foreground hover:bg-muted/70 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]",
-					"aria-pressed:text-rose-600 dark:aria-pressed:text-rose-400",
+					// Liking snaps the count to rose under the digit roll; unliking fades it.
+					"aria-pressed:text-rose-600 aria-pressed:transition-[background-color,transform,opacity] dark:aria-pressed:text-rose-400",
 					"disabled:pointer-events-none disabled:opacity-50",
 					sizeStyle.button,
 				)}
@@ -302,10 +370,11 @@ export function LikeBurst({
 						<HeartIcon
 							className={cn(
 								sizeStyle.heart,
-								"transition-[fill,color] duration-150 ease-out",
+								// Liking snaps to rose under the pop, so no muddy half-tint
+								// shows mid-scale; unliking fades back out.
 								liked
 									? "fill-rose-500 text-rose-500 dark:fill-rose-400 dark:text-rose-400"
-									: "fill-transparent",
+									: "fill-transparent transition-[fill,color] duration-150 ease-out",
 							)}
 						/>
 					</span>
@@ -316,49 +385,32 @@ export function LikeBurst({
 							className="pointer-events-none absolute inset-0"
 						>
 							<motion.span
-								className="absolute inset-0 rounded-full border-2"
+								className="absolute inset-0 rounded-full border-[1.5px]"
 								style={{ borderColor: colors[0] ?? LIKE_BURST_COLORS[0] }}
-								initial={{ scale: 0.4, opacity: 0.6 }}
+								initial={{ scale: 0.5, opacity: 0.55 }}
 								animate={{ scale: 1.9, opacity: 0 }}
-								transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+								transition={{ duration: 0.4, ease: BURST_EASE }}
+								onUpdate={noop}
 							/>
-							{burst.dots.map((dot, index) => (
-								<motion.span
-									key={index}
-									className="absolute top-1/2 left-1/2 rounded-full dark:brightness-125"
-									style={{
-										width: dot.size,
-										height: dot.size,
-										marginTop: -dot.size / 2,
-										marginLeft: -dot.size / 2,
-										backgroundColor: dot.color,
-									}}
-									// Dots start at the heart's edge, not its centre.
-									initial={{
-										x: dot.x * DOT_START,
-										y: dot.y * DOT_START,
-										scale: 0.4,
-										opacity: 1,
-									}}
-									animate={{
-										x: dot.x,
-										y: dot.y,
-										scale: [0.4, 1.15, 0.6],
-										opacity: [1, 1, 0],
-									}}
-									transition={{
-										duration: BURST_MS / 1000,
-										delay: dot.delay,
-										ease: [0.16, 1, 0.3, 1],
-										opacity: {
-											duration: BURST_MS / 1000,
-											delay: dot.delay,
-											times: [0, 0.45, 1],
-											ease: "easeOut",
-										},
-									}}
-								/>
-							))}
+							{burst.dots.flatMap((dot, index) => [
+								<BurstDot
+									key={`dot-${index}`}
+									x={dot.x}
+									y={dot.y}
+									size={dot.size}
+									color={dot.color}
+									delay={dot.delay}
+								/>,
+								<BurstDot
+									key={`spark-${index}`}
+									x={dot.spark.x}
+									y={dot.spark.y}
+									size={dot.spark.size}
+									color={dot.color}
+									// The companion leaves a beat later, so each pair fans open.
+									delay={dot.delay + 0.03}
+								/>,
+							])}
 						</span>
 					) : null}
 				</span>

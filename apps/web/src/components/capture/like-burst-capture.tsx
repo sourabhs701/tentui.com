@@ -6,17 +6,33 @@ import { useEffect, useState } from "react";
 import { LIKE_BURST_COLORS } from "@/registry/components/like-burst/like-burst";
 import LikeBurstPreview from "@/registry/examples/like-burst-preview";
 
-/** Dots frozen about two thirds of the way out, at fixed angles and sizes. */
+/**
+ * Dots frozen about two thirds of the way out, each with its smaller trailing
+ * companion as the live burst draws them. The angles leave a gap to the right
+ * so no dot sits on the count.
+ */
 const STILL_DOTS = [
-	{ angle: -78, distance: 30, size: 7, opacity: 0.95 },
-	{ angle: -30, distance: 33, size: 6, opacity: 0.9 },
-	{ angle: 14, distance: 29, size: 6, opacity: 0.85 },
-	{ angle: 62, distance: 32, size: 7, opacity: 0.9 },
-	{ angle: 106, distance: 28, size: 6, opacity: 0.8 },
-	{ angle: 150, distance: 34, size: 6, opacity: 0.9 },
-	{ angle: 196, distance: 30, size: 7, opacity: 0.85 },
-	{ angle: 240, distance: 31, size: 6, opacity: 0.9 },
+	{ angle: -160, distance: 33, size: 6 },
+	{ angle: -116, distance: 35, size: 7 },
+	{ angle: -76, distance: 32, size: 6 },
+	{ angle: -44, distance: 34, size: 7 },
+	{ angle: 36, distance: 33, size: 6 },
+	{ angle: 78, distance: 35, size: 7 },
+	{ angle: 120, distance: 32, size: 6 },
+	{ angle: 164, distance: 34, size: 6 },
 ] as const;
+
+/** Mirrors the live burst: companions trail by 13 degrees at 72% distance. */
+const SPARK_OFFSET_DEG = 13;
+const SPARK_DISTANCE = 0.72;
+
+function polar(angle: number, distance: number) {
+	const radians = (angle * Math.PI) / 180;
+	return {
+		x: Math.cos(radians) * distance,
+		y: Math.sin(radians) * distance,
+	};
+}
 
 /**
  * Capture scene for the 480x360 component card.
@@ -37,36 +53,50 @@ export function LikeBurstCapture() {
 	if (motion) return <LikeBurstPreview />;
 
 	return (
+		// The burst spreads past the heart on the left, so the still is nudged
+		// right to centre the whole scene rather than just the button.
 		<span
 			aria-hidden="true"
-			className="inline-flex h-11 items-center gap-2 rounded-full px-3.5 font-medium text-base text-rose-600 tabular-nums dark:text-rose-400"
+			className="inline-flex h-11 translate-x-3 items-center gap-2 rounded-full px-3.5 font-medium text-base text-rose-600 tabular-nums dark:text-rose-400"
 		>
 			<span className="relative inline-grid place-items-center">
-				<span className="inline-grid scale-[1.12] place-items-center">
+				<span className="inline-grid scale-[1.08] place-items-center">
 					<HeartIcon className="size-6 fill-rose-500 text-rose-500 dark:fill-rose-400 dark:text-rose-400" />
 				</span>
 				<span
-					className="absolute inset-0 scale-[1.6] rounded-full border-2 opacity-20"
+					className="absolute inset-0 scale-[1.6] rounded-full border-[1.5px] opacity-10"
 					style={{ borderColor: LIKE_BURST_COLORS[0] }}
 				/>
-				{STILL_DOTS.map((dot, index) => {
-					const radians = (dot.angle * Math.PI) / 180;
-					return (
+				{STILL_DOTS.flatMap((dot, index) => {
+					const color = LIKE_BURST_COLORS[index % LIKE_BURST_COLORS.length];
+					const main = polar(dot.angle, dot.distance);
+					const spark = polar(
+						dot.angle + SPARK_OFFSET_DEG,
+						dot.distance * SPARK_DISTANCE,
+					);
+					return [
+						{ key: `dot-${dot.angle}`, ...main, size: dot.size, opacity: 1 },
+						{
+							key: `spark-${dot.angle}`,
+							...spark,
+							size: dot.size - 3,
+							opacity: 0.85,
+						},
+					].map((part) => (
 						<span
-							key={dot.angle}
+							key={part.key}
 							className="absolute top-1/2 left-1/2 rounded-full dark:brightness-125"
 							style={{
-								width: dot.size,
-								height: dot.size,
-								marginTop: -dot.size / 2,
-								marginLeft: -dot.size / 2,
-								opacity: dot.opacity,
-								backgroundColor:
-									LIKE_BURST_COLORS[index % LIKE_BURST_COLORS.length],
-								transform: `translate(${Math.cos(radians) * dot.distance}px, ${Math.sin(radians) * dot.distance}px)`,
+								width: part.size,
+								height: part.size,
+								marginTop: -part.size / 2,
+								marginLeft: -part.size / 2,
+								opacity: part.opacity,
+								backgroundColor: color,
+								transform: `translate(${part.x}px, ${part.y}px)`,
 							}}
 						/>
-					);
+					));
 				})}
 			</span>
 			<span className="leading-none">129</span>

@@ -4,7 +4,7 @@ description: A React like button for shadcn/ui whose heart overshoots and sheds 
 seoTitle: "React Animated Like Button Component for shadcn/ui"
 seoDescription: Like Burst is an animated React like button for shadcn/ui with a springy heart, a particle burst, a rolling count, haptics, and full keyboard and screen reader support.
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-08
 ---
 
 <ComponentPreview name="like-burst-preview" />
@@ -26,7 +26,8 @@ that people can react to.
   (stiffness 500, damping 18) lets it dip to about 0.95 before it settles.
 - Particle burst. 6 to 10 dots (8 by default) leave the heart at evenly
   spaced, slightly jittered angles, drift 28 to 36 px, and fade over 600 ms.
-  Each dot gets its own small random delay.
+  Each dot gets its own small random delay and a smaller companion that
+  trails just behind it, so the burst fans out in pairs.
 - One burst at a time. A new like replaces the dots still in flight, and an
   unlike cancels them, so rapid taps never stack particles.
 - Rolling count. The count rolls up on like and down on unlike in a 250 ms

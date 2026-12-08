@@ -163,7 +163,7 @@ function LikeBurstDemo() {
 						onChange={setPalette}
 					/>
 				</div>
-				<div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+				<div className="grid grid-cols-2 justify-items-start gap-x-4 gap-y-1.5">
 					<Switch label="Burst" checked={burst} onChange={setBurst} />
 					<Switch label="Sound" checked={sound} onChange={setSound} />
 					<Switch label="Haptics" checked={haptics} onChange={setHaptics} />
