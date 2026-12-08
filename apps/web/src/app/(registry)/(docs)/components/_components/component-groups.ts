@@ -61,6 +61,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, browse and view images and stories, and show sheets, tooltips, or live activity.",
 		components: [
 			"animated-tabs",
+			"bottom-tab-bar",
 			"brand-context-menu",
 			"coach-tour",
 			"component-sidebar",

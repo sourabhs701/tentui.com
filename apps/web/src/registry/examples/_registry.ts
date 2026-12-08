@@ -4,6 +4,36 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "bottom-tab-bar-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("bottom-tab-bar")],
+		dependencies: ["lucide-react"],
+		files: [
+			{
+				path: "examples/bottom-tab-bar-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center",
+		},
+	},
+	{
+		name: "bottom-tab-bar-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("bottom-tab-bar")],
+		dependencies: ["lucide-react"],
+		files: [
+			{
+				path: "examples/bottom-tab-bar-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[42rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "like-burst-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("like-burst")],

@@ -26,6 +26,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The capture scene sizes the headline itself, so the art stays at 1:1.
 	"ascii-decode-text": { className: "px-6" },
 	"animated-tabs": { zoom: 1.6 },
+	// The 320px phone card scales up to fill the card with room on every side.
+	"bottom-tab-bar": { zoom: 1.15 },
 	// The preview is its own 448x352 app frame with the tour scoped inside it;
 	// scaled down so the frame sits in the 4:3 card with room around it.
 	"coach-tour": {

@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "bottom-tab-bar",
+		type: "registry:component",
+		title: "Bottom Tab Bar",
+		description:
+			"A mobile bottom navigation bar with icon tabs, labels, and badges, and a pill indicator that springs between tabs and stretches mid-flight, with roving keyboard focus, safe-area padding, and reduced motion.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/bottom-tab-bar/bottom-tab-bar.tsx",
+				type: "registry:component",
+				target: "@components/bottom-tab-bar.tsx",
+			},
+		],
+		categories: ["navigation"],
+		meta: {
+			createdAt: "2026-12-08",
+			image: "https://cdn.tentui.com/images/components/bottom-tab-bar?v=1",
+			video: "https://cdn.tentui.com/videos/components/bottom-tab-bar?v=1",
+		},
+		docs: "https://tentui.com/components/bottom-tab-bar",
+	},
+	{
 		name: "like-burst",
 		type: "registry:component",
 		title: "Like Burst",

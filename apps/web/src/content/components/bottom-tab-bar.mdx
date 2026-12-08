@@ -1,0 +1,227 @@
+---
+title: Bottom Tab Bar
+description: A React bottom navigation bar for shadcn/ui with icon tabs, labels, and badges, and a pill indicator that springs between tabs and stretches mid-flight, with roving keyboard focus, safe-area padding, and reduced motion.
+seoTitle: "React Bottom Navigation Bar Component for shadcn/ui"
+seoDescription: Bottom Tab Bar is a React mobile tab bar for shadcn/ui with a springy stretching indicator, count and dot badges, iOS safe-area padding, haptics, and full keyboard and screen reader support.
+createdAt: 2026-12-08
+updatedAt: 2026-12-08
+---
+
+<ComponentPreview name="bottom-tab-bar-preview" />
+
+Bottom Tab Bar is a free and source-available React bottom navigation bar for
+shadcn/ui. Each tab is an icon with a label and an optional badge, and a soft
+pill slides under the active icon on a spring, stretching with its speed and
+settling without a wobble. Install it with
+`npx shadcn@latest add @tentui/bottom-tab-bar` for the primary sections of a
+mobile web app or PWA.
+
+## Example
+
+<ComponentPreview name="bottom-tab-bar-demo" />
+
+## Features
+
+- Stretching indicator. The pill springs between tabs (stiffness 420, damping
+  34) and widens with its speed, so a one-tab hop stretches a little and a
+  longer throw reaches the 1.3x cap, with a slight squash to keep its volume.
+- Interruptible. Each new tap retargets the spring from the pill's live
+  position and speed, so rapid taps never queue or jump.
+- Badges. Pass a number for a count, shown as "99+" above 99 and hidden at 0,
+  or `true` for a dot. Badges are read as part of the tab's name.
+- Icon swap without layout shift. An optional `activeIcon` cross-fades in over
+  the inactive icon in the same cell, and the label turns bold over a hidden
+  bold copy that already reserves its width.
+- Press feedback. The icon scales to 1.08 while pressed and springs back on
+  release.
+- Reselect. Pressing the active tab again calls `onReselect` instead of
+  `onValueChange`, the usual hook for scrolling a feed back to the top.
+- Safe area. The bar pads its bottom edge by `env(safe-area-inset-bottom)` so
+  it clears the iPhone home indicator.
+- Haptics. A light selection tick on supported devices when the tab changes.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/bottom-tab-bar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="bottom-tab-bar" title="components/bottom-tab-bar.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { HouseIcon, InboxIcon, UserRoundIcon } from "lucide-react";
+
+import { BottomTabBar } from "@/components/bottom-tab-bar";
+```
+
+```tsx
+<BottomTabBar className="fixed inset-x-0 bottom-0">
+  <BottomTabBar.Tab value="home" icon={HouseIcon} label="Home" />
+  <BottomTabBar.Tab value="inbox" icon={InboxIcon} label="Inbox" badge={3} />
+  <BottomTabBar.Tab value="profile" icon={UserRoundIcon} label="Profile" />
+</BottomTabBar>
+```
+
+Render 3 to 5 `BottomTabBar.Tab` elements as direct children (Fragments and
+arrays are fine): the bar reads their values and disabled state to place the
+indicator and to move keyboard focus. Uncontrolled, it starts on `defaultValue`, or on the first enabled tab when
+`defaultValue` is missing or disabled. The
+bar is not fixed by default, so position it with `className`.
+
+### Controlled
+
+Pass `value` and update it from `onValueChange`, for example from your router.
+
+```tsx
+const [tab, setTab] = useState("home");
+
+<BottomTabBar
+  value={tab}
+  onValueChange={setTab}
+  onReselect={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+>
+  {/* tabs */}
+</BottomTabBar>
+```
+
+### Badges and active icons
+
+```tsx
+<BottomTabBar.Tab value="inbox" icon={InboxIcon} label="Inbox" badge={128} />
+<BottomTabBar.Tab value="discover" icon={CompassIcon} label="Discover" badge />
+<BottomTabBar.Tab
+  value="saved"
+  icon={BookmarkIcon}
+  activeIcon={BookmarkCheckIcon}
+  label="Saved"
+  badgeLabel="2 new saves"
+/>
+```
+
+A count reads as "Inbox, 128 unread" and a dot as "Discover, new"; set
+`badgeLabel` to change the spoken text.
+
+### Panels
+
+Give each tab an `id` and a `panelId`, and label each panel with its tab, so
+assistive tech can move between them.
+
+```tsx
+<BottomTabBar.Tab id="tab-home" value="home" icon={HouseIcon} label="Home" panelId="panel-home" />
+
+<section id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+  ...
+</section>
+```
+
+### Safe area and labels
+
+`safeArea` is on by default. `env(safe-area-inset-bottom)` is only non-zero
+when your viewport meta tag includes `viewport-fit=cover`. To preview the inset
+on a desktop, set the `--bottom-tab-bar-inset` CSS variable, for example to
+`34px`. Set `showLabels={false}` for an icon-only bar; the labels stay in the
+accessible name.
+
+## Accessibility
+
+The bar is a `role="tablist"` (named "Primary" by default; pass `aria-label`
+to change it) of native buttons with `role="tab"` and `aria-selected`. It uses
+a roving tabindex, so Tab enters on the active tab and leaves the bar in one
+step. Left and Right arrows move focus between enabled tabs and wrap, Home and
+End jump to the first and last, and Enter or Space activates the focused tab.
+Arrow keys never switch tabs on their own, so moving through the bar cannot
+navigate by accident. Disabled tabs are skipped and dimmed.
+
+Every tab keeps its text label in the accessible name, even with
+`showLabels={false}`, and badges add their count, as in "Inbox, 3 unread". The
+focus ring is drawn around the tab's pill, not only the icon. The indicator is
+`aria-hidden`.
+
+Under `prefers-reduced-motion: reduce`, the indicator jumps to the active tab
+without stretching, the icon does not scale on press, and the icon swap becomes
+an opacity fade.
+
+## API reference
+
+### BottomTabBar
+
+<AutoTypeTable
+  path="src/registry/components/bottom-tab-bar/bottom-tab-bar.tsx"
+  name="BottomTabBarProps"
+/>
+
+### BottomTabBar.Tab
+
+<AutoTypeTable
+  path="src/registry/components/bottom-tab-bar/bottom-tab-bar.tsx"
+  name="BottomTabBarTabProps"
+/>
+
+## FAQ
+
+### How do I install the Bottom Tab Bar with shadcn?
+
+Run `npx shadcn@latest add @tentui/bottom-tab-bar` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `bottom-tab-bar.tsx` into your project and installs `motion` and
+`web-haptics`.
+
+### Is the Bottom Tab Bar accessible with a keyboard and screen readers?
+
+Yes. It is a `tablist` of native buttons with a roving tabindex: arrow keys
+move focus between enabled tabs, Home and End jump to the ends, and Enter or
+Space activates. Each tab's label and badge count are in its accessible name,
+even when labels are hidden.
+
+### How do I sync the active tab with my router?
+
+Pass the current route's tab as `value` and navigate in `onValueChange`. Use
+`onReselect` to scroll back to the top when the active tab is pressed again.
+
+### How do I show unread counts or a notification dot?
+
+Pass a number to `badge` for a count, which shows "99+" above 99 and hides at
+0, or `badge` set to `true` for a dot. Set `badgeLabel` to change what screen
+readers hear.
+
+### Does it work with the iPhone home indicator?
+
+Yes. With `safeArea` on, the default, the bar pads its bottom edge by
+`env(safe-area-inset-bottom)`, which needs `viewport-fit=cover` in your
+viewport meta tag.
+
+### Is the Bottom Tab Bar free to use?
+
+Yes. The Bottom Tab Bar is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).

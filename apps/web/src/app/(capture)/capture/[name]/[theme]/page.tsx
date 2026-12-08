@@ -5,6 +5,7 @@ import type { ComponentType } from "react";
 import { AgentThinkingCapture } from "@/components/capture/agent-thinking-capture";
 import { AsciiDecodeTextCapture } from "@/components/capture/ascii-decode-text-capture";
 import { AvatarStackCapture } from "@/components/capture/avatar-stack-capture";
+import { BottomTabBarCapture } from "@/components/capture/bottom-tab-bar-capture";
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { FluidTooltipCapture } from "@/components/capture/fluid-tooltip-capture";
 import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-capture";
@@ -51,6 +52,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"hover-peek-card": HoverPeekCardCapture,
 	"ascii-decode-text": AsciiDecodeTextCapture,
 	"ink-filter-bar": InkFilterBarCapture,
+	"bottom-tab-bar": BottomTabBarCapture,
 	"kinetic-heading": KineticHeadingCapture,
 	"like-burst": LikeBurstCapture,
 	"mention-field": MentionFieldCapture,

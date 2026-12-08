@@ -1579,4 +1579,34 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"bottom-tab-bar": {
+		rest: { x: 420, y: 330 },
+		async run(d) {
+			const nth = (index) => `[data-slot="bottom-tab-bar-tab"] >> nth=${index}`;
+			await d.wait(600);
+			// Home to Discover: the pill springs one tab over, stretching mid-flight.
+			await d.move(nth(1), 650, { x: 0.5, y: 0.35 });
+			await d.wait(160);
+			await d.click();
+			await d.wait(700);
+			// Over to Profile: a longer throw, so the stretch reaches its 1.3x cap.
+			await d.move(nth(3), 600, { x: 0.5, y: 0.35 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(700);
+			// Inbox, the tab with the badge.
+			await d.move(nth(2), 420, { x: 0.5, y: 0.35 });
+			await d.wait(120);
+			await d.click();
+			await d.wait(700);
+			// Back home, the longest slide, so the clip ends where it started.
+			await d.move(nth(0), 650, { x: 0.5, y: 0.35 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(800);
+			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
 };

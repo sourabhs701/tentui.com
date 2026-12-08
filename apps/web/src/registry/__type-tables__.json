@@ -1344,6 +1344,248 @@
 			]
 		}
 	],
+	"src/registry/components/bottom-tab-bar/bottom-tab-bar.tsx#BottomTabBarProps#": [
+		{
+			"id": "bottom-tab-bar.tsx-BottomTabBarProps",
+			"name": "BottomTabBarProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "value",
+					"description": "Controlled active tab value.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultValue",
+					"description": "Initial active tab when uncontrolled. Defaults to the first enabled tab.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onValueChange",
+					"description": "Called when a different tab is selected.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((value: string) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onReselect",
+					"description": "Called when the already active tab is pressed again, e.g. to scroll to top.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((value: string) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "showLabels",
+					"description": "Show the text label under each icon. Hidden labels stay readable to screen readers.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "safeArea",
+					"description": "Pad the bar by the device's bottom safe-area inset (iOS home indicator).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Light haptic tick on selection change, on supported devices.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "children",
+					"description": "`BottomTabBar.Tab` elements, 3 to 5 of them, as direct children.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": true,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/bottom-tab-bar/bottom-tab-bar.tsx#BottomTabBarTabProps#": [
+		{
+			"id": "bottom-tab-bar.tsx-BottomTabBarTabProps",
+			"name": "BottomTabBarTabProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "value",
+					"description": "Unique value that identifies the tab.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "icon",
+					"description": "Icon shown when the tab is inactive, e.g. a lucide-react icon.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "IconComponent",
+					"simplifiedType": "IconComponent",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "activeIcon",
+					"description": "Icon shown when the tab is active. Defaults to `icon`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "IconComponent | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Text label. Always part of the accessible name, even when hidden.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "badge",
+					"description": "A count (rounded down, capped at \"99+\", hidden below 1) or `true` for a dot.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "badgeLabel",
+					"description": "Spoken after the label when a badge shows. Defaults to \"3 unread\" or \"new\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "panelId",
+					"description": "Id of the panel this tab shows, linked with `aria-controls`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/brand-context-menu/brand-context-menu.tsx#BrandContextMenuProps#": [
 		{
 			"id": "brand-context-menu.tsx-BrandContextMenuProps",

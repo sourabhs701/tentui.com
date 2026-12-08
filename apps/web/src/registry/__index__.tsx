@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"bottom-tab-bar": {
+		name: "bottom-tab-bar",
+		title: "Bottom Tab Bar",
+		description: "A mobile bottom navigation bar with icon tabs, labels, and badges, and a pill indicator that springs between tabs and stretches mid-flight, with roving keyboard focus, safe-area padding, and reduced motion.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/bottom-tab-bar/bottom-tab-bar.tsx","type":"registry:component","target":"@components/bottom-tab-bar.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/bottom-tab-bar/bottom-tab-bar")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for bottom-tab-bar");
+			}
+			return { default: module.default };
+		}),
+		categories: ["navigation"],
+		meta: {"createdAt":"2026-12-08","image":"https://cdn.tentui.com/images/components/bottom-tab-bar?v=1","video":"https://cdn.tentui.com/videos/components/bottom-tab-bar?v=1"},
+	},
 	"like-burst": {
 		name: "like-burst",
 		title: "Like Burst",
@@ -1408,6 +1426,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"bottom-tab-bar-preview": {
+		name: "bottom-tab-bar-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/bottom-tab-bar-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/bottom-tab-bar-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for bottom-tab-bar-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center"},
+	},
+	"bottom-tab-bar-demo": {
+		name: "bottom-tab-bar-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/bottom-tab-bar-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/bottom-tab-bar-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for bottom-tab-bar-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[42rem] place-items-center content-center px-4"},
 	},
 	"like-burst-preview": {
 		name: "like-burst-preview",
