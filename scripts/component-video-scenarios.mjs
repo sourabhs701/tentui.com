@@ -1438,4 +1438,40 @@ export const scenarios = {
 			await d.wait(2900);
 		},
 	},
+
+	"mention-field": {
+		// Lower left, clear of the list, which opens toward the right.
+		rest: { x: 84, y: 300 },
+		async run(d) {
+			const remove = (name) =>
+				`[data-slot="mention-field-remove"][aria-label="Remove ${name}"]`;
+			// The motion take starts focused, with Ada as the only pill.
+			await d.wait(500);
+			// "@" opens the list; the query narrows it to Grace.
+			await d.type("@gr", 150);
+			await d.wait(550);
+			// Enter turns Grace into a pill that springs in.
+			await d.key("Enter");
+			await d.wait(700);
+			// A bare "@" lists everyone else; the arrows slide the highlight.
+			await d.type("@", 120);
+			await d.wait(500);
+			await d.key("ArrowDown");
+			await d.wait(300);
+			await d.key("ArrowDown");
+			await d.wait(380);
+			await d.key("Enter");
+			await d.wait(750);
+			// Backspace right after a pill removes it; the input slides back.
+			await d.key("Backspace");
+			await d.wait(650);
+			// Grace's close button removes her, back to the start state.
+			await d.move(remove("Grace Hopper"), 650, { x: 0.5, y: 0.5 });
+			await d.wait(200);
+			await d.click();
+			await d.wait(500);
+			await d.move(d.rest, 600);
+			await d.wait(500);
+		},
+	},
 };

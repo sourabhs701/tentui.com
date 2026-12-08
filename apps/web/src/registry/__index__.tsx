@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"mention-field": {
+		name: "mention-field",
+		title: "Mention Field",
+		description: "An @mention input where typing @ opens a filtered people picker and chosen people become avatar pills that spring in, with keyboard selection, a mention limit, and combobox semantics.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/mention-field/mention-field.tsx","type":"registry:component","target":"@components/mention-field.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/mention-field/mention-field")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for mention-field");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/mention-field?v=1","video":"https://cdn.tentui.com/videos/components/mention-field?v=1"},
+	},
 	"morphing-words": {
 		name: "morphing-words",
 		title: "Morphing Words",
@@ -1336,6 +1354,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"mention-field-preview": {
+		name: "mention-field-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/mention-field-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/mention-field-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for mention-field-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-start px-4 pt-12"},
+	},
+	"mention-field-demo": {
+		name: "mention-field-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/mention-field-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/mention-field-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for mention-field-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[36rem] place-items-center content-center px-4"},
 	},
 	"morphing-words-preview": {
 		name: "morphing-words-preview",

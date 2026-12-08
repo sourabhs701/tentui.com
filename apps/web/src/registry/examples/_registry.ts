@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "mention-field-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("mention-field")],
+		files: [
+			{
+				path: "examples/mention-field-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-start px-4 pt-12",
+		},
+	},
+	{
+		name: "mention-field-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("mention-field")],
+		files: [
+			{
+				path: "examples/mention-field-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[36rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "morphing-words-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("morphing-words")],

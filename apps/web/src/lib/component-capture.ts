@@ -69,6 +69,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"otp-field": { zoom: 1.2 },
 	"pagination-rail": { zoom: 1.15 },
 	"peeping-button": { zoom: 1.35 },
+	// Top-aligned so the open suggestion list fits under the field.
+	"mention-field": { className: "items-start px-6 pt-6" },
 	// Starts near the top so the suggestion list opens below the field.
 	"prompt-chip-input": { className: "items-start px-6 pt-10" },
 	"pull-cord": { zoom: 1.1 },

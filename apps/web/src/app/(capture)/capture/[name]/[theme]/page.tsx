@@ -12,6 +12,7 @@ import { InkFilterBarCapture } from "@/components/capture/ink-filter-bar-capture
 import { KineticHeadingCapture } from "@/components/capture/kinetic-heading-capture";
 import { LetterIndexCapture } from "@/components/capture/letter-index-capture";
 import { LiquidGlassMenuCapture } from "@/components/capture/liquid-glass-menu-capture";
+import { MentionFieldCapture } from "@/components/capture/mention-field-capture";
 import { MoneyFieldCapture } from "@/components/capture/money-field-capture";
 import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
 import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-capture";
@@ -49,6 +50,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"ascii-decode-text": AsciiDecodeTextCapture,
 	"ink-filter-bar": InkFilterBarCapture,
 	"kinetic-heading": KineticHeadingCapture,
+	"mention-field": MentionFieldCapture,
 	"letter-index": LetterIndexCapture,
 	"money-field": MoneyFieldCapture,
 	"morph-dialog": MorphDialogCapture,

@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "mention-field",
+		type: "registry:component",
+		title: "Mention Field",
+		description:
+			"An @mention input where typing @ opens a filtered people picker and chosen people become avatar pills that spring in, with keyboard selection, a mention limit, and combobox semantics.",
+		dependencies: ["motion", "web-haptics", "@rexa-developer/tiks"],
+		files: [
+			{
+				path: "components/mention-field/mention-field.tsx",
+				type: "registry:component",
+				target: "@components/mention-field.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/mention-field?v=1",
+			video: "https://cdn.tentui.com/videos/components/mention-field?v=1",
+		},
+		docs: "https://tentui.com/components/mention-field",
+	},
+	{
 		name: "morphing-words",
 		type: "registry:component",
 		title: "Morphing Words",
