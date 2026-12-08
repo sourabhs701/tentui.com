@@ -1,0 +1,214 @@
+---
+title: Waveform Player
+description: A React audio player for shadcn/ui with a scrubbable waveform drawn from peaks or decoded audio, a spring playhead, 1x/1.5x/2x speed, and full slider keyboard support.
+seoTitle: "React Audio Waveform Player Component for shadcn/ui"
+seoDescription: Waveform Player is a React audio player for shadcn/ui with a drag-to-scrub waveform, time preview, playback speed, controlled state, loading and error states, and keyboard seeking.
+createdAt: 2026-12-04
+updatedAt: 2026-12-08
+---
+
+<ComponentPreview name="waveform-player-preview" />
+
+Waveform Player is a free and source-available React audio player for
+shadcn/ui. It draws a waveform you can click or drag to scrub, colours the
+played portion as the playhead passes, and shows elapsed and total time. Install
+it with `npx shadcn@latest add @tentui/waveform-player` for voice notes,
+podcast clips, and audio messages in chat.
+
+## Example
+
+<ComponentPreview name="waveform-player-demo" />
+
+## Features
+
+- Waveform from peaks or audio. Pass `peaks` (any length, any scale) for an
+  instant render, or leave it out and the player decodes peaks from `src` with
+  an `OfflineAudioContext`.
+- Fits any width. A `ResizeObserver` picks the bar count from the container
+  width, and peaks are resampled by bucket maximum, so bars never stretch.
+- Drag to scrub. Pointer capture keeps seeking when the pointer leaves the
+  waveform, a time preview follows the pointer, and the playhead glides on a
+  spring. Playback holds while you drag and resumes on release if it was
+  playing.
+- Played and unplayed bars. The played bars fill on the same spring as the
+  playhead, so a jump glides instead of snapping. On hover, the bars up to the
+  pointer shade in and the ones under it lift, so you see where a click lands.
+- Speed control. The speed button cycles 1x, 1.5x, and 2x.
+- Controlled or uncontrolled. Control `currentTime`, `playing`, and `speed`, or
+  let the player manage them.
+- Clean ending. At the end the button returns to play, the playhead returns to
+  the start, and `onEnded` fires.
+- Loading and error states. A spinner and pulsing bars show while the audio
+  loads, and a failed `src` shows a message with a Retry button.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/waveform-player
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion web-haptics lucide-react
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="waveform-player"
+  title="components/waveform-player.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { WaveformPlayer } from "@/components/waveform-player";
+```
+
+```tsx
+<WaveformPlayer src="/audio/clip.mp3" />
+```
+
+Without `peaks`, the player fetches `src` and decodes the waveform in the
+browser, so the file must be same-origin or served with CORS headers. For long
+files, compute peaks once on the server and pass them in.
+
+### Precomputed peaks
+
+```tsx
+<WaveformPlayer
+  src="/audio/episode-42.mp3"
+  peaks={episode.peaks}
+  duration={episode.duration}
+/>
+```
+
+`peaks` can hold any number of values on any scale; they are normalised and
+resampled to the bar count. `duration` fills the total time before the audio
+reports its own, so the readout is right on first paint.
+
+### Controlled state
+
+```tsx
+const [time, setTime] = useState(0);
+const [playing, setPlaying] = useState(false);
+
+<WaveformPlayer
+  src={src}
+  currentTime={time}
+  onTimeUpdate={setTime}
+  onSeek={setTime}
+  playing={playing}
+  onPlayingChange={setPlaying}
+/>
+```
+
+`onTimeUpdate` fires as playback advances, and `onSeek` fires when the user
+clicks, drags, or uses the keyboard. Setting `currentTime` to a new position
+seeks the audio. `speed` and `onSpeedChange` control the playback rate the same
+way, and `defaultSpeed` sets the starting rate when uncontrolled.
+
+### Loading and errors
+
+The player shows its loading state until the audio's metadata arrives and its
+error state if the browser can't load `src`. Pass `loading` to show the loading
+state yourself, for example while you fetch a signed URL.
+
+```tsx
+<WaveformPlayer src={signedUrl} loading={!signedUrl} />
+```
+
+### Appearance
+
+Bars use `bg-muted-foreground` for the unplayed part and `bg-foreground` for the
+played part and the playhead. Set `barWidth` and `barGap` in
+pixels to change the bar rhythm, and pass `className` to restyle the card.
+
+## Accessibility
+
+The play button is a native `button` with `aria-pressed` and a label that
+switches between "Play" and "Pause". The waveform is a `role="slider"` with
+`aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and an `aria-valuetext` such
+as "0:07 of 0:14". Set its accessible name with `label`.
+
+| Key                   | Action                   |
+| --------------------- | ------------------------ |
+| `Space`               | Play or pause            |
+| `ArrowRight` / `Up`   | Seek forward 5 seconds   |
+| `ArrowLeft` / `Down`  | Seek back 5 seconds      |
+| `Shift` + arrow       | Seek 15 seconds          |
+| `PageUp` / `PageDown` | Seek 15 seconds          |
+| `Home` / `End`        | Jump to the start or end |
+
+Under `prefers-reduced-motion: reduce`, the playhead jumps instead of gliding,
+and bar, icon, and preview transitions are instant. On supported devices a
+light haptic tick marks the start of a drag seek and the end of the clip; turn
+it off with `haptics={false}`.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/waveform-player/waveform-player.tsx"
+  name="WaveformPlayerProps"
+/>
+
+## FAQ
+
+### How do I install the Waveform Player with shadcn?
+
+Run `npx shadcn@latest add @tentui/waveform-player` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `waveform-player.tsx` into your project and installs `motion`,
+`web-haptics`, and `lucide-react`.
+
+### Do I need to generate waveform peaks myself?
+
+No. Without `peaks`, the player fetches `src` and decodes the waveform in the
+browser. For long files or cross-origin audio without CORS, generate peaks on
+the server and pass them as `peaks` with `duration` for an instant render.
+
+### Is the Waveform Player accessible with a keyboard and screen reader?
+
+Yes. The play button is a labelled toggle with `aria-pressed`, and the waveform
+is a slider that announces the time as "elapsed of total". Space plays or
+pauses, arrow keys seek 5 seconds (15 with Shift or Page Up and Page Down), and
+Home and End jump to the start and end.
+
+### Can I control playback from outside the component?
+
+Yes. Pass `currentTime`, `playing`, and `speed` with `onTimeUpdate`, `onSeek`,
+`onPlayingChange`, and `onSpeedChange` to keep them in your own state. Leave
+them out and the player manages its own state.
+
+### How is the Waveform Player different from Range Span?
+
+[Range Span](/components/range-span) and [Chart Brush](/components/chart-brush)
+select a range over a track. Waveform Player plays audio and moves a single
+playhead that you scrub to a point in time.
+
+### Is the Waveform Player free to use?
+
+Yes. The Waveform Player is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).

@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "waveform-player",
+		type: "registry:component",
+		title: "Waveform Player",
+		description:
+			"An audio player with a scrubbable waveform from peaks or decoded audio, a spring playhead, 1x/1.5x/2x speed, controlled state, and slider keyboard support.",
+		dependencies: ["motion", "web-haptics", "lucide-react"],
+		files: [
+			{
+				path: "components/waveform-player/waveform-player.tsx",
+				type: "registry:component",
+				target: "@components/waveform-player.tsx",
+			},
+		],
+		categories: ["media"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/waveform-player?v=1",
+			video: "https://cdn.tentui.com/videos/components/waveform-player?v=1",
+		},
+		docs: "https://tentui.com/components/waveform-player",
+	},
+	{
 		name: "coach-tour",
 		type: "registry:component",
 		title: "Coach Tour",

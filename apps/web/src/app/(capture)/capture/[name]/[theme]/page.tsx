@@ -24,6 +24,7 @@ import { StepProgressCapture } from "@/components/capture/step-progress-capture"
 import { StoryReelsCapture } from "@/components/capture/story-reels-capture";
 import { TextScrambleCapture } from "@/components/capture/text-scramble-capture";
 import { TypingIndicatorCapture } from "@/components/capture/typing-indicator-capture";
+import { WaveformPlayerCapture } from "@/components/capture/waveform-player-capture";
 import {
 	COMPONENT_CAPTURE_FRAME,
 	COMPONENT_CAPTURE_FRAMING,
@@ -64,6 +65,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"step-progress": StepProgressCapture,
 	"text-scramble": TextScrambleCapture,
 	"typing-indicator": TypingIndicatorCapture,
+	"waveform-player": WaveformPlayerCapture,
 };
 
 export const dynamic = "force-static";
