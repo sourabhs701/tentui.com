@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "step-progress-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("step-progress")],
+		files: [
+			{
+				path: "examples/step-progress-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "step-progress-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("step-progress")],
+		files: [
+			{
+				path: "examples/step-progress-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "kinetic-heading-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("kinetic-heading")],

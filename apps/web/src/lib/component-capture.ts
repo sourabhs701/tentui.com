@@ -82,6 +82,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"sparkline-stat": { zoom: 1.2 },
 	"star-rating": { zoom: 1.5 },
 	"stateful-button": { zoom: 1.5 },
+	// The capture scene is a fixed-width card; a little zoom fills the frame.
+	"step-progress": {
+		zoom: 1.2,
+		className: "place-items-center content-center",
+	},
 	"swipe-actions": { zoom: 1.1 },
 	"text-scramble": { className: "px-6" },
 	"theme-toggle": { zoom: 2.4 },
