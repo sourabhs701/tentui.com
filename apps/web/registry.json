@@ -463,6 +463,32 @@
       "type": "registry:block"
     },
     {
+      "name": "avatar-stack",
+      "title": "Avatar Stack",
+      "description": "Overlapping avatars that fan apart around the one you reach for, lift it and show its name, with an overflow badge, initials fallback, and the same behaviour for hover, keyboard focus and touch.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/avatar-stack/avatar-stack.tsx",
+          "type": "registry:component",
+          "target": "@components/avatar-stack.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-06",
+        "image": "https://cdn.tentui.com/images/components/avatar-stack?v=2",
+        "video": "https://cdn.tentui.com/videos/components/avatar-stack?v=2"
+      },
+      "docs": "https://tentui.com/components/avatar-stack",
+      "categories": [
+        "data display"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "money-field",
       "title": "Money Field",
       "description": "A currency input whose changed digits roll into place as you type, with locale formatting, a currency symbol that slides to fit, and amounts in minor units.",

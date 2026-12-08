@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "avatar-stack",
+		type: "registry:component",
+		title: "Avatar Stack",
+		description:
+			"Overlapping avatars that fan apart around the one you reach for, lift it and show its name, with an overflow badge, initials fallback, and the same behaviour for hover, keyboard focus and touch.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/avatar-stack/avatar-stack.tsx",
+				type: "registry:component",
+				target: "@components/avatar-stack.tsx",
+			},
+		],
+		categories: ["data display"],
+		meta: {
+			createdAt: "2026-12-06",
+			image: "https://cdn.tentui.com/images/components/avatar-stack?v=2",
+			video: "https://cdn.tentui.com/videos/components/avatar-stack?v=2",
+		},
+		docs: "https://tentui.com/components/avatar-stack",
+	},
+	{
 		name: "money-field",
 		type: "registry:component",
 		title: "Money Field",

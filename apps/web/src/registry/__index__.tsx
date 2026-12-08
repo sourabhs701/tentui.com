@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"avatar-stack": {
+		name: "avatar-stack",
+		title: "Avatar Stack",
+		description: "Overlapping avatars that fan apart around the one you reach for, lift it and show its name, with an overflow badge, initials fallback, and the same behaviour for hover, keyboard focus and touch.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/avatar-stack/avatar-stack.tsx","type":"registry:component","target":"@components/avatar-stack.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/avatar-stack/avatar-stack")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for avatar-stack");
+			}
+			return { default: module.default };
+		}),
+		categories: ["data display"],
+		meta: {"createdAt":"2026-12-06","image":"https://cdn.tentui.com/images/components/avatar-stack?v=2","video":"https://cdn.tentui.com/videos/components/avatar-stack?v=2"},
+	},
 	"money-field": {
 		name: "money-field",
 		title: "Money Field",
@@ -1282,6 +1300,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"avatar-stack-preview": {
+		name: "avatar-stack-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/avatar-stack-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/avatar-stack-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for avatar-stack-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"avatar-stack-demo": {
+		name: "avatar-stack-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/avatar-stack-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/avatar-stack-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for avatar-stack-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
 	},
 	"money-field-preview": {
 		name: "money-field-preview",

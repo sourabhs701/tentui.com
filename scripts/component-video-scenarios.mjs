@@ -1365,4 +1365,34 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"avatar-stack": {
+		// Rests below the middle face so the approach enters it first.
+		rest: { x: 222, y: 330 },
+		async run(d) {
+			const avatar = (index) =>
+				`[data-slot="avatar-stack-item"] >> nth=${index}`;
+			const overflow = '[data-slot="avatar-stack-overflow"]';
+			// Open on the collapsed facepile, then reach for the middle face.
+			await d.wait(600);
+			await d.move(avatar(2), 700, { x: 0.5, y: 0.55 });
+			// The row fans apart around it, so it stays under the cursor while
+			// it lifts and shows its name.
+			await d.wait(700);
+			// Sweep right: each face lifts in turn, then the +3 badge lists
+			// the people it hides in a label aligned to its trailing edge.
+			await d.move(avatar(3), 380, { x: 0.5, y: 0.55 });
+			await d.wait(380);
+			await d.move(avatar(4), 380, { x: 0.5, y: 0.55 });
+			await d.wait(380);
+			await d.move(overflow, 380, { x: 0.5, y: 0.55 });
+			await d.wait(700);
+			// Glide back to the first face; the springs retarget mid-move.
+			await d.move(avatar(0), 760, { x: 0.5, y: 0.55 });
+			await d.wait(700);
+			// Leave, and the stack folds back into its overlap.
+			await d.move(d.rest, 640);
+			await d.wait(800);
+		},
+	},
 };
