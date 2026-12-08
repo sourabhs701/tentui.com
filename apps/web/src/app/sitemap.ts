@@ -15,7 +15,7 @@ export const revalidate = false;
  * unavailable on Workers, so bump these when the page content changes.
  */
 const STATIC_PAGE_UPDATED_AT = {
-	changelog: "2026-07-26",
+	changelog: "2026-12-04",
 	sponsor: "2026-12-01",
 	license: "2026-07-18",
 	terms: "2026-05-22",
