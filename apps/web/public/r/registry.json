@@ -463,6 +463,32 @@
       "type": "registry:block"
     },
     {
+      "name": "letter-index",
+      "title": "Letter Index",
+      "description": "An A-to-Z jump rail for long alphabetical lists that magnifies the letter under your finger with a spring fisheye, shows a scrub bubble, dims empty letters, and supports full keyboard control.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/letter-index/letter-index.tsx",
+          "type": "registry:component",
+          "target": "@components/letter-index.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-04",
+        "image": "https://cdn.tentui.com/images/components/letter-index?v=1",
+        "video": "https://cdn.tentui.com/videos/components/letter-index?v=1"
+      },
+      "docs": "https://tentui.com/components/letter-index",
+      "categories": [
+        "navigation"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "avatar-stack",
       "title": "Avatar Stack",
       "description": "Overlapping avatars that fan apart around the one you reach for, lift it and show its name, with an overflow badge, initials fallback, and the same behaviour for hover, keyboard focus and touch.",

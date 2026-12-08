@@ -1395,4 +1395,31 @@ export const scenarios = {
 			await d.wait(800);
 		},
 	},
+
+	"letter-index": {
+		// In the right margin beside the rail, clear of the card's corner.
+		rest: { x: 462, y: 296 },
+		async run(d) {
+			const letter = (l) =>
+				`[data-slot="letter-index-item"][data-letter="${l}"]`;
+			// Glide onto the rail: a mouse previews the fisheye on hover.
+			await d.wait(600);
+			await d.move(letter("D"), 700);
+			await d.wait(250);
+			// Press and scrub down: the bubble follows and the list jumps along.
+			await d.down();
+			await d.wait(300);
+			await d.move(letter("M"), 900);
+			await d.wait(500);
+			await d.move(letter("T"), 650);
+			await d.wait(350);
+			// Back up through the dimmed P without stopping on it.
+			await d.move(letter("H"), 900);
+			await d.wait(450);
+			await d.up();
+			await d.wait(500);
+			await d.move(d.rest, 700);
+			await d.wait(600);
+		},
+	},
 };

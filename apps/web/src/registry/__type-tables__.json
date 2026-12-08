@@ -5281,6 +5281,127 @@
 			]
 		}
 	],
+	"src/registry/components/letter-index/letter-index.tsx#LetterIndexProps#": [
+		{
+			"id": "letter-index.tsx-LetterIndexProps",
+			"name": "LetterIndexProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "letters",
+					"description": "Letters on the rail, top to bottom. Defaults to A to Z.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "readonly string[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "sections",
+					"description": "Letter to the index of its first item. When given, letters without an\nentry are dimmed and can't be targeted. Omit it to make every letter\navailable.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "Partial<Record<string, number>> | undefined",
+					"simplifiedType": "Partial<Record<string, number>>",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "activeLetter",
+					"description": "The active letter (controlled).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | null | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultActiveLetter",
+					"description": "The initially active letter (uncontrolled).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | null | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onLetterChange",
+					"description": "Called when the user jumps to a letter, with that letter's section index.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((letter: string, index: number | undefined) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "bubble",
+					"description": "Show the large letter bubble while scrubbing.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "magnification",
+					"description": "Peak scale of the letter under the pointer. `1` turns magnification off.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Fire a selection haptic tick each time the active letter changes.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/liquid-glass-carousel/liquid-glass-carousel.tsx#LiquidGlassCarouselProps#": [
 		{
 			"id": "liquid-glass-carousel.tsx-LiquidGlassCarouselProps",

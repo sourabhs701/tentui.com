@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"letter-index": {
+		name: "letter-index",
+		title: "Letter Index",
+		description: "An A-to-Z jump rail for long alphabetical lists that magnifies the letter under your finger with a spring fisheye, shows a scrub bubble, dims empty letters, and supports full keyboard control.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/letter-index/letter-index.tsx","type":"registry:component","target":"@components/letter-index.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/letter-index/letter-index")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for letter-index");
+			}
+			return { default: module.default };
+		}),
+		categories: ["navigation"],
+		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/letter-index?v=1","video":"https://cdn.tentui.com/videos/components/letter-index?v=1"},
+	},
 	"avatar-stack": {
 		name: "avatar-stack",
 		title: "Avatar Stack",
@@ -1300,6 +1318,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"letter-index-preview": {
+		name: "letter-index-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/letter-index-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/letter-index-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for letter-index-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"letter-index-demo": {
+		name: "letter-index-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/letter-index-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/letter-index-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for letter-index-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
 	},
 	"avatar-stack-preview": {
 		name: "avatar-stack-preview",

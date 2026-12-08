@@ -51,6 +51,7 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},
 	"ink-filter-bar": { zoom: 1.3 },
+	"letter-index": {},
 	// The preview is a tall column; scaled down so all three capsules fit.
 	"liquid-glass-carousel": {
 		zoom: 0.82,

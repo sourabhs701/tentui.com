@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "letter-index",
+		type: "registry:component",
+		title: "Letter Index",
+		description:
+			"An A-to-Z jump rail for long alphabetical lists that magnifies the letter under your finger with a spring fisheye, shows a scrub bubble, dims empty letters, and supports full keyboard control.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/letter-index/letter-index.tsx",
+				type: "registry:component",
+				target: "@components/letter-index.tsx",
+			},
+		],
+		categories: ["navigation"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/letter-index?v=1",
+			video: "https://cdn.tentui.com/videos/components/letter-index?v=1",
+		},
+		docs: "https://tentui.com/components/letter-index",
+	},
+	{
 		name: "avatar-stack",
 		type: "registry:component",
 		title: "Avatar Stack",
