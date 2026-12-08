@@ -223,7 +223,7 @@ function CoachTourDemo() {
 							<p className="hidden font-semibold text-foreground text-sm sm:block">
 								Projects
 							</p>
-							<div className="ml-auto flex items-center gap-1.5">
+							<div className="ml-auto flex items-center gap-3">
 								<span
 									data-tour="activity"
 									className="grid size-8 place-items-center rounded-lg border border-border/80 text-muted-foreground"

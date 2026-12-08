@@ -32,8 +32,11 @@ import { cn } from "@/lib/utils";
 // Motion.
 /** The spotlight glides between targets on this spring, so the hole never cross-fades. */
 const GLIDE_SPRING = { type: "spring", stiffness: 300, damping: 34 } as const;
-/** The card pops in from the target edge with a short scale and opacity spring. */
-const CARD_SPRING = { type: "spring", stiffness: 420, damping: 32 } as const;
+/**
+ * The card grows out of the spotlight on a short, critically damped spring, so
+ * it settles without overshooting.
+ */
+const CARD_SPRING = { type: "spring", stiffness: 420, damping: 40 } as const;
 /** Step content slides this far, in px, in the direction of travel. */
 const CONTENT_SLIDE = 12;
 const CONTENT_FADE = { duration: 0.18, ease: [0.23, 1, 0.32, 1] } as const;
@@ -57,8 +60,11 @@ export type CoachTourTarget =
 	| RefObject<HTMLElement | null>
 	| null;
 
-/** Which side of the target the card sits on. `auto` flips when there is no room. */
-export type CoachTourPlacement = "auto" | "top" | "bottom";
+/**
+ * Which side of the target the card sits on. `auto` prefers below, flips above
+ * when there is no room, and moves beside targets too tall for either.
+ */
+export type CoachTourPlacement = "auto" | "top" | "bottom" | "left" | "right";
 
 export interface CoachTourStep {
 	/** Selector, element, or ref of the element to spotlight. */
@@ -134,14 +140,31 @@ const DEFAULT_LABELS: CoachTourLabels = {
 	done: "Done",
 };
 
-type Frame = { left: number; top: number; width: number; height: number };
+/**
+ * The tour's coordinate space. `left` and `top` are viewport px; `width` and
+ * `height` are local px, and `scale` converts viewport px to local px when the
+ * container sits inside a transformed or zoomed ancestor.
+ */
+type Frame = {
+	left: number;
+	top: number;
+	width: number;
+	height: number;
+	scale: number;
+};
 type Box = { x: number; y: number; w: number; h: number };
-type Side = "top" | "bottom";
+type Side = Exclude<CoachTourPlacement, "auto">;
 
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, value));
 
-/** The viewport, or the container's padding box, in viewport coordinates. */
+/** Ratio of an element's on-screen width to its layout width. */
+function scaleOf(element: HTMLElement, rect: DOMRect) {
+	const scale = element.offsetWidth > 0 ? rect.width / element.offsetWidth : 1;
+	return Number.isFinite(scale) && scale > 0 ? scale : 1;
+}
+
+/** The viewport, or the container's padding box. */
 function frameOf(container: HTMLElement | null): Frame {
 	if (!container) {
 		return {
@@ -149,14 +172,17 @@ function frameOf(container: HTMLElement | null): Frame {
 			top: 0,
 			width: document.documentElement.clientWidth,
 			height: window.innerHeight,
+			scale: 1,
 		};
 	}
 	const rect = container.getBoundingClientRect();
+	const scale = scaleOf(container, rect);
 	return {
-		left: rect.left + container.clientLeft,
-		top: rect.top + container.clientTop,
+		left: rect.left + container.clientLeft * scale,
+		top: rect.top + container.clientTop * scale,
 		width: container.clientWidth,
 		height: container.clientHeight,
+		scale,
 	};
 }
 
@@ -187,28 +213,44 @@ function resolveTarget(
 	return isRendered(element) ? element : null;
 }
 
-/** Card side and position for a spotlight box inside a frame. */
+/**
+ * Card side and position for a spotlight box inside a frame, plus the
+ * transform origin that points back at the spotlight.
+ */
 function placeCard(
 	hole: Box,
 	card: { w: number; h: number },
 	frame: Frame,
 	placement: CoachTourPlacement,
-): { side: Side; x: number; y: number } {
+): { side: Side; x: number; y: number; origin: string } {
 	const below = frame.height - (hole.y + hole.h) - CARD_GAP - EDGE_MARGIN;
 	const above = hole.y - CARD_GAP - EDGE_MARGIN;
-	const side: Side =
-		placement === "top"
-			? "top"
-			: placement === "bottom"
-				? "bottom"
-				: below >= card.h || below >= above
-					? "bottom"
-					: "top";
+	const right = frame.width - (hole.x + hole.w) - CARD_GAP - EDGE_MARGIN;
+	const left = hole.x - CARD_GAP - EDGE_MARGIN;
+	let side: Side;
+	if (placement !== "auto") side = placement;
+	else if (below >= card.h) side = "bottom";
+	else if (above >= card.h) side = "top";
+	// Too tall to sit above or below, like a sidebar: try beside it.
+	else if (right >= card.w) side = "right";
+	else if (left >= card.w) side = "left";
+	else side = below >= above ? "bottom" : "top";
+
+	const centerX = hole.x + hole.w / 2;
+	const centerY = hole.y + hole.h / 2;
+	const x =
+		side === "right"
+			? hole.x + hole.w + CARD_GAP
+			: side === "left"
+				? hole.x - CARD_GAP - card.w
+				: centerX - card.w / 2;
 	const y =
-		side === "bottom" ? hole.y + hole.h + CARD_GAP : hole.y - CARD_GAP - card.h;
-	const x = hole.x + hole.w / 2 - card.w / 2;
-	return {
-		side,
+		side === "bottom"
+			? hole.y + hole.h + CARD_GAP
+			: side === "top"
+				? hole.y - CARD_GAP - card.h
+				: centerY - card.h / 2;
+	const placed = {
 		x: clamp(
 			x,
 			EDGE_MARGIN,
@@ -220,6 +262,18 @@ function placeCard(
 			Math.max(EDGE_MARGIN, frame.height - EDGE_MARGIN - card.h),
 		),
 	};
+	// Grow out of the spotlight: the edge facing it, at the spotlight's center.
+	const alongX = clamp(centerX - placed.x, 0, card.w);
+	const alongY = clamp(centerY - placed.y, 0, card.h);
+	const origin =
+		side === "bottom"
+			? `${alongX}px 0px`
+			: side === "top"
+				? `${alongX}px 100%`
+				: side === "right"
+					? `0px ${alongY}px`
+					: `100% ${alongY}px`;
+	return { side, origin, ...placed };
 }
 
 /** Makes everything but `keep` inert, so focus and clicks stay in the tour. */
@@ -314,6 +368,7 @@ function CoachTour({
 	const cardRef = useRef<HTMLDivElement | null>(null);
 	const holeRef = useRef<Box>({ x: 0, y: 0, w: 0, h: 0 });
 	const [side, setSide] = useState<Side>("bottom");
+	const [origin, setOrigin] = useState("50% 0%");
 
 	const holeX = useMotionValue(0);
 	const holeY = useMotionValue(0);
@@ -445,10 +500,10 @@ function CoachTour({
 			const frame = frameOf(container?.current ?? null);
 			const rect = element.getBoundingClientRect();
 			const hole: Box = {
-				x: rect.left - frame.left - padding,
-				y: rect.top - frame.top - padding,
-				w: rect.width + padding * 2,
-				h: rect.height + padding * 2,
+				x: (rect.left - frame.left) / frame.scale - padding,
+				y: (rect.top - frame.top) / frame.scale - padding,
+				w: rect.width / frame.scale + padding * 2,
+				h: rect.height / frame.scale + padding * 2,
 			};
 			holeRef.current = hole;
 			const placed = placeCard(
@@ -458,6 +513,7 @@ function CoachTour({
 				steps[index]?.placement ?? "auto",
 			);
 			setSide(placed.side);
+			setOrigin(placed.origin);
 
 			const targets: [MotionValue<number>, number][] = [
 				[holeX, hole.x],
@@ -677,10 +733,12 @@ function CoachTour({
 	const onOverlayClick = (event: MouseEvent<HTMLDivElement>) => {
 		if (!dismissOnOverlayClick) return;
 		// A click on the spotlit element itself keeps the tour open.
-		const overlay = overlayRef.current?.getBoundingClientRect();
-		if (overlay) {
-			const x = event.clientX - overlay.left;
-			const y = event.clientY - overlay.top;
+		const element = overlayRef.current;
+		if (element) {
+			const overlay = element.getBoundingClientRect();
+			const scale = scaleOf(element, overlay);
+			const x = (event.clientX - overlay.left) / scale;
+			const y = (event.clientY - overlay.top) / scale;
 			const hole = holeRef.current;
 			if (
 				x >= hole.x &&
@@ -766,7 +824,7 @@ function CoachTour({
 						style={{
 							x: cardX,
 							y: cardY,
-							transformOrigin: side === "bottom" ? "50% 0%" : "50% 100%",
+							transformOrigin: origin,
 						}}
 						className={cn(
 							"absolute top-0 left-0 flex w-[min(19rem,calc(100%-24px))] flex-col gap-3 rounded-2xl border border-border/80 bg-popover p-4 text-popover-foreground shadow-xl outline-none ring-1 ring-black/5 dark:ring-white/5",
@@ -815,7 +873,7 @@ function CoachTour({
 									{step.body ? (
 										<div
 											id={bodyId}
-											className="text-muted-foreground text-sm leading-relaxed"
+											className="text-muted-foreground text-sm leading-normal"
 										>
 											{step.body}
 										</div>
@@ -834,7 +892,7 @@ function CoachTour({
 									<span
 										key={`${i}-${item.title}`}
 										className={cn(
-											"h-1.5 rounded-full transition-[width,background-color] duration-300 ease-out",
+											"h-1.5 rounded-full transition-[width,background-color] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]",
 											i === index
 												? "w-4 bg-foreground"
 												: "w-1.5 bg-foreground/20",
@@ -848,7 +906,7 @@ function CoachTour({
 									onClick={back}
 									disabled={index === 0}
 									data-slot="coach-tour-back"
-									className="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 font-medium text-muted-foreground text-sm outline-none transition-[background-color,color,opacity] duration-150 [-webkit-tap-highlight-color:transparent] hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-40"
+									className="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 font-medium text-muted-foreground text-sm outline-none transition-[background-color,color,opacity,transform] duration-150 ease-out [-webkit-tap-highlight-color:transparent] hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
 								>
 									{labels.back}
 								</button>

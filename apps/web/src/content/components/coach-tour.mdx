@@ -4,7 +4,7 @@ description: A React product tour component for shadcn/ui that spotlights one el
 seoTitle: "React Product Tour and Onboarding Spotlight for shadcn/ui"
 seoDescription: Coach Tour is a React onboarding tour for shadcn/ui with a spring-animated spotlight cut-out, Next, Back and Skip controls, progress dots, focus trapping and reduced motion.
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-08
 ---
 
 <ComponentPreview name="coach-tour-preview" />
@@ -24,8 +24,10 @@ onboarding flows, feature announcements, and in-context walkthroughs.
 - Moving spotlight. The cut-out springs from one target's box to the next
   (stiffness 300, damping 34), so the hole glides instead of cross-fading.
   `padding` and `radius` set its size and corners.
-- Flipping card. The card sits below the target and flips above it when there
-  is not enough room, staying inside the viewport or container edges.
+- Flipping card. The card sits below the target, flips above it when there is
+  not enough room, and moves beside targets too tall for either, like a
+  sidebar. It grows out of the spotlight and stays inside the viewport or
+  container edges.
 - Next, Back and Skip. The last step's Next becomes Done, and a step counter
   (2 of 5) and progress dots show where you are.
 - Interruptible. Pressing Next quickly retargets the springs, so rapid clicks
@@ -144,7 +146,8 @@ const frame = useRef<HTMLDivElement>(null);
 
 ### Placement, dismissal and labels
 
-Set `placement: "top"` or `"bottom"` on a step to pin its card to one side.
+Set `placement` to `"top"`, `"bottom"`, `"left"`, or `"right"` on a step to
+pin its card to one side.
 Set `dismissOnOverlayClick={false}` or `closeOnEscape={false}` to keep the
 tour open until Skip or Done, and pass `labels` to translate the buttons.
 Clicks inside the spotlight never dismiss the tour.
