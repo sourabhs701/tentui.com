@@ -371,7 +371,9 @@ function RollingDigit({
 	}, [digit, animated, offset]);
 
 	return (
-		<span className="relative inline-flex overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)]">
+		// A tighter line than the row, still centered on it, so the roll stays
+		// inside the band of the digits instead of spilling above and below.
+		<span className="relative inline-flex overflow-hidden leading-[1.1] [mask-image:linear-gradient(to_bottom,transparent,#000_12%,#000_88%,transparent)]">
 			<span className="invisible">{digit}</span>
 			<motion.span
 				style={{ y }}
@@ -721,7 +723,7 @@ export function MoneyField({
 						<span
 							aria-hidden
 							className={cn(
-								"flex tabular-nums [font-kerning:none]",
+								"flex items-center tabular-nums [font-kerning:none]",
 								empty ? "text-muted-foreground/60" : "text-foreground",
 							)}
 						>
@@ -732,7 +734,7 @@ export function MoneyField({
 										initial={animated ? { opacity: 0, y: ENTER_RISE } : false}
 										animate={{ opacity: 1, y: 0 }}
 										transition={ROLL_SPRING}
-										className="inline-flex"
+										className="inline-flex items-center"
 									>
 										{isDigit(token.char) ? (
 											<RollingDigit
