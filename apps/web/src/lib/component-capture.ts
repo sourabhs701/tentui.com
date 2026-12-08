@@ -21,6 +21,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The scene stacks four variants; the card folds up when the run ends.
 	"agent-thinking": { zoom: 1.1 },
 	"animated-arrow": { zoom: 1.6 },
+	// Fanned out, the `md` stack is about 250px wide, so it scales to fill the card.
+	"avatar-stack": { zoom: 1.5 },
 	// The capture scene sizes the headline itself, so the art stays at 1:1.
 	"ascii-decode-text": { className: "px-6" },
 	"animated-tabs": { zoom: 1.6 },
@@ -49,8 +51,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},
 	"ink-filter-bar": { zoom: 1.3 },
-	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"morphing-words": {},
+	"letter-index": {},
 	// The preview is a tall column; scaled down so all three capsules fit.
 	"liquid-glass-carousel": {
 		zoom: 0.82,
@@ -62,6 +64,7 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"morph-lightbox": {},
 	// The menu is portaled out of the zoomed stage, so it is framed at 1:1.
 	"liquid-glass-menu": {},
+	"money-field": { zoom: 1.2 },
 	"number-stepper": { zoom: 1.6 },
 	"otp-field": { zoom: 1.2 },
 	"pagination-rail": { zoom: 1.15 },
@@ -83,7 +86,14 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The tile is a narrow card; a little zoom lets the headline read at card size.
 	"sparkline-stat": { zoom: 1.2 },
 	"star-rating": { zoom: 1.5 },
+	// A 9:16 reel; scaled down so the whole card sits inside the 360px height.
+	"story-reels": { zoom: 0.86, className: "place-items-center content-center" },
 	"stateful-button": { zoom: 1.5 },
+	// The capture scene is a fixed-width card; a little zoom fills the frame.
+	"step-progress": {
+		zoom: 1.2,
+		className: "place-items-center content-center",
+	},
 	"swipe-actions": { zoom: 1.1 },
 	"text-scramble": { className: "px-6" },
 	"theme-toggle": { zoom: 2.4 },

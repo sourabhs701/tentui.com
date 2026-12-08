@@ -1,0 +1,232 @@
+---
+title: Story Reels
+description: A React stories viewer for shadcn/ui with a segmented progress rail, tap halves to step, hold to pause, swipe to switch, and pull down to close, for images and video.
+seoTitle: "React Stories Viewer Component for shadcn/ui"
+createdAt: 2026-12-06
+updatedAt: 2026-12-06
+---
+
+<ComponentPreview name="story-reels-preview" />
+
+Story Reels is a free and source-available React stories viewer for shadcn/ui.
+It plays a set of photos and short clips one after another, with a segmented
+progress rail that fills as each story runs, tap zones to step through, and
+springs that follow your finger when you swipe. Install it with
+`npx shadcn@latest add @tentui/story-reels` for product updates, onboarding
+highlights, travel recaps, and any feed of short visual moments.
+
+## Example
+
+<ComponentPreview name="story-reels-demo" />
+
+## Features
+
+- Segmented progress rail. One segment per story; the active one fills on a
+  `requestAnimationFrame` clock, so a pause stops it on the exact frame and
+  resumes from the same spot. Images last 5 seconds by default, and videos fill
+  from their own playback.
+- Tap, hold, and swipe. Tap the right half to advance and the left half to go
+  back. Hold for 200 ms to pause, and the rail and captions fade away while you
+  look. Swipe sideways to switch stories, with rubber-banding at either end.
+- Velocity-aware slides. Stories slide on a spring (stiffness 300, damping 34)
+  that starts at your swipe's release speed. Tapping during a slide retargets
+  from where the track is, without replaying the previous fill.
+- Pull down to close. With `onClose`, the viewer follows a downward drag,
+  shrinking and fading as it goes, and springs back if released early. A quick
+  flick closes it from anywhere.
+- Full-screen dialog. `StoryReelsDialog` opens the reel as a modal: full bleed
+  on phones and a centered 9:16 card on wider screens, with the backdrop
+  fading as you pull down.
+- Smart pausing and preloading. The timer stops while the tab is hidden, the
+  reel is mostly off screen, a story is still loading, or `paused` is set. The
+  neighbouring stories load ahead, and a spinner appears only if a story is
+  slow to arrive.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/story-reels
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install @base-ui/react lucide-react motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="story-reels" title="components/story-reels.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { StoryReels } from "@/components/story-reels";
+```
+
+```tsx
+<StoryReels
+  items={[
+    { src: "/shots/1.jpg", type: "image", alt: "Sunrise over the bay" },
+    { src: "/clips/2.mp4", type: "video", alt: "Waves on the rocks" },
+    { src: "/shots/3.jpg", type: "image", duration: 8000 },
+  ]}
+  onComplete={() => console.log("done")}
+/>
+```
+
+The reel is a 9:16 card, `20rem` wide at most. Size it with `className`, for
+example `w-64` or `h-full w-auto`. Each item can carry an `overlay`, such as a
+caption, laid over the bottom of the media, and `header` sits under the rail
+beside the pause button.
+
+### Controlled index
+
+Pass `index` and `onIndexChange` to drive the reel from state, or
+`defaultIndex` to start partway through. `onComplete` fires when the last
+story finishes, or when someone taps forward from it.
+
+```tsx
+const [index, setIndex] = useState(0);
+
+<StoryReels
+  items={items}
+  index={index}
+  onIndexChange={setIndex}
+  onComplete={() => setIndex(0)}
+/>;
+```
+
+### Closing
+
+Pass `onClose` to enable pull-down to close, a close button, and Escape.
+
+```tsx
+{open ? <StoryReels items={items} onClose={() => setOpen(false)} /> : null}
+```
+
+### Full screen
+
+Wrap the reel in `StoryReelsDialog` to open it as a modal from a trigger. The
+dialog handles focus, Escape, and scroll locking, and closes on a pull down.
+
+```tsx
+import {
+  StoryReelsDialog,
+  StoryReelsDialogContent,
+  StoryReelsTrigger,
+} from "@/components/story-reels";
+
+<StoryReelsDialog>
+  <StoryReelsTrigger>Watch stories</StoryReelsTrigger>
+  <StoryReelsDialogContent items={items} />
+</StoryReelsDialog>;
+```
+
+### Pausing
+
+`paused` holds the timer, for example while another layer covers the reel.
+The reel also pauses on its own while the tab is hidden or the reel is less
+than half visible.
+
+```tsx
+<StoryReels items={items} paused={menuOpen} />
+```
+
+## Accessibility
+
+The reel is a focusable group named by `label`. ArrowRight and ArrowLeft step
+through stories, Space pauses and resumes, and Escape closes when `onClose` is
+set. The pause and close buttons are real buttons with labels. While the reel
+has focus, a polite live region announces "Story 2 of 5" and the story's `alt`
+text on every change.
+
+Only the active segment is exposed, as a `progressbar` named "Story 2 of 5"
+whose value moves in steps of ten. Stories other than the active one are
+`inert` and hidden from assistive technology. Images use `alt`, videos use it
+as their label, and `captions` adds a WebVTT track shown by default. If the
+browser blocks autoplay, the video shows its native controls instead.
+
+`StoryReelsDialogContent` is a modal dialog with `aria-modal`, labelled with
+the story number. Focus moves into the reel when it opens and returns to the
+trigger when it closes.
+
+Under `prefers-reduced-motion: reduce`, stories cross-fade instead of sliding,
+pull-down to close is turned off in favour of the close button and Escape, and
+the rail still fills so the timing stays readable.
+
+## API reference
+
+### StoryReels
+
+<AutoTypeTable
+  path="src/registry/components/story-reels/story-reels.tsx"
+  name="StoryReelsProps"
+/>
+
+### StoryReelsItem
+
+<AutoTypeTable
+  path="src/registry/components/story-reels/story-reels.tsx"
+  name="StoryReelsItem"
+/>
+
+## FAQ
+
+### How do I install Story Reels with shadcn?
+
+Run `npx shadcn@latest add @tentui/story-reels` after adding the `@tentui`
+registry to `components.json`. The CLI copies `story-reels.tsx` into your
+project and installs `@base-ui/react`, `lucide-react`, `motion`, and
+`web-haptics`.
+
+### Can Story Reels play videos as well as images?
+
+Yes. Set `type: "video"` on an item and its segment fills from the video's
+playback instead of a timer. Videos play muted and inline, accept a `poster`
+and WebVTT `captions`, and fall back to native controls if autoplay is blocked.
+
+### How do I control which story is showing?
+
+Pass `index` and `onIndexChange` to control it from state, or `defaultIndex`
+to start on a given story. `onComplete` fires when the last story ends, so you
+can close the viewer, loop back to `0`, or load the next set.
+
+### Is Story Reels accessible with a keyboard and screen reader?
+
+Yes. The reel is focusable, ArrowRight and ArrowLeft step through stories,
+Space pauses, and Escape closes it. The active segment is a labelled
+`progressbar`, story changes are announced while it has focus, and reduced
+motion swaps slides for cross-fades.
+
+### How do I change how long each story stays up?
+
+Set `duration` in milliseconds on any image item, or `defaultDuration` on the
+reel for every image that sets none. The default is 5000 ms; videos always run
+for their own length.
+
+### Is Story Reels free to use?
+
+Yes. Story Reels is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).

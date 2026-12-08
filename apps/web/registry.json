@@ -488,6 +488,138 @@
       "type": "registry:component"
     },
     {
+      "name": "letter-index",
+      "title": "Letter Index",
+      "description": "An A-to-Z jump rail for long alphabetical lists that magnifies the letter under your finger with a spring fisheye, shows a scrub bubble, dims empty letters, and supports full keyboard control.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/letter-index/letter-index.tsx",
+          "type": "registry:component",
+          "target": "@components/letter-index.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-04",
+        "image": "https://cdn.tentui.com/images/components/letter-index?v=1",
+        "video": "https://cdn.tentui.com/videos/components/letter-index?v=1"
+      },
+      "docs": "https://tentui.com/components/letter-index",
+      "categories": [
+        "navigation"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "avatar-stack",
+      "title": "Avatar Stack",
+      "description": "Overlapping avatars that fan apart around the one you reach for, lift it and show its name, with an overflow badge, initials fallback, and the same behaviour for hover, keyboard focus and touch.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/avatar-stack/avatar-stack.tsx",
+          "type": "registry:component",
+          "target": "@components/avatar-stack.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-06",
+        "image": "https://cdn.tentui.com/images/components/avatar-stack?v=2",
+        "video": "https://cdn.tentui.com/videos/components/avatar-stack?v=2"
+      },
+      "docs": "https://tentui.com/components/avatar-stack",
+      "categories": [
+        "data display"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "money-field",
+      "title": "Money Field",
+      "description": "A currency input whose changed digits roll into place as you type, with locale formatting, a currency symbol that slides to fit, and amounts in minor units.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/money-field/money-field.tsx",
+          "type": "registry:component",
+          "target": "@components/money-field.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-08",
+        "image": "https://cdn.tentui.com/images/components/money-field?v=1",
+        "video": "https://cdn.tentui.com/videos/components/money-field?v=1"
+      },
+      "docs": "https://tentui.com/components/money-field",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "story-reels",
+      "title": "Story Reels",
+      "description": "A stories-style media viewer with a segmented progress rail, tap halves to step, hold to pause, swipe to switch, and pull down to close, for images and video.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/story-reels/story-reels.tsx",
+          "type": "registry:component",
+          "target": "@components/story-reels.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-06",
+        "image": "https://cdn.tentui.com/images/components/story-reels?v=2",
+        "video": "https://cdn.tentui.com/videos/components/story-reels?v=2"
+      },
+      "docs": "https://tentui.com/components/story-reels",
+      "categories": [
+        "media"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "step-progress",
+      "title": "Step Progress",
+      "description": "A multi-step progress rail whose spring fill ticks from one completed step to the next, with clickable completed steps, error states, and horizontal or vertical layouts.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/step-progress/step-progress.tsx",
+          "type": "registry:component",
+          "target": "@components/step-progress.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-07",
+        "image": "https://cdn.tentui.com/images/components/step-progress?v=1",
+        "video": "https://cdn.tentui.com/videos/components/step-progress?v=1"
+      },
+      "docs": "https://tentui.com/components/step-progress",
+      "categories": [
+        "feedback"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "kinetic-heading",
       "title": "Kinetic Heading",
       "description": "A heading that rises word by word or letter by letter from a masked baseline on mount or scroll, with springs, grapheme-safe splitting, and one real heading for screen readers.",
