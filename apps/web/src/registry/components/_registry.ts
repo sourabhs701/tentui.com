@@ -18,8 +18,8 @@ export const components: Registry["items"] = [
 		categories: ["typography"],
 		meta: {
 			createdAt: "2026-12-06",
-			image: "https://cdn.tentui.com/images/components/morphing-words?v=1",
-			video: "https://cdn.tentui.com/videos/components/morphing-words?v=1",
+			image: "https://cdn.tentui.com/images/components/morphing-words?v=2",
+			video: "https://cdn.tentui.com/videos/components/morphing-words?v=2",
 		},
 		docs: "https://tentui.com/components/morphing-words",
 	},

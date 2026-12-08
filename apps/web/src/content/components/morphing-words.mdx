@@ -4,7 +4,7 @@ description: A React rotating text component for shadcn/ui that morphs a headlin
 seoTitle: "React Rotating Text Component for shadcn/ui"
 seoDescription: Morphing Words is a React rotating headline for shadcn/ui that cycles words with a shared-letter morph, a width spring, hover pause, controlled index and reduced motion.
 createdAt: 2026-12-06
-updatedAt: 2026-12-06
+updatedAt: 2026-12-08
 ---
 
 <ComponentPreview name="morphing-words-preview" />
@@ -25,7 +25,8 @@ claims, and taglines.
 
 - Shared-letter morph. Outgoing and incoming words are paired along their
   longest common subsequence, so "designers" to "developers" keeps its d, e,
-  e, r and s, and shared letters never cross each other on the way.
+  e, r and s. Among equally long pairings the one with the least travel wins,
+  so "ers" stays together and shared letters never cross each other.
 - One spring for everything. Shared letters, entering letters and the slot
   width all use the same spring (stiffness 320, damping 30), so the box and
   the letters land together. New letters cascade 25 ms apart.

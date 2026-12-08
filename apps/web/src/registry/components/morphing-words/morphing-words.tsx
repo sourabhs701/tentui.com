@@ -24,13 +24,19 @@ import { cn } from "@/lib/utils";
 /** Shared letters, entering letters and the slot width all ride this spring. */
 const MORPH_SPRING = { type: "spring", stiffness: 320, damping: 30 } as const;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const FADE_IN = { duration: 0.26, ease: EASE_OUT } as const;
+/**
+ * Entering letters clear their blur at the pace they rise, so a letter is
+ * never solid while it still hangs below the baseline or a sliding shared
+ * letter passes over it.
+ */
+const FADE_IN = { duration: 0.3, ease: [0.33, 0, 0.4, 1] } as const;
 /** Exits are quicker than entrances so the old word clears the stage first. */
 const FADE_OUT = { duration: 0.16, ease: EASE_OUT } as const;
 const CROSSFADE = { duration: 0.2, ease: "easeOut" } as const;
 const INSTANT = { duration: 0 } as const;
 /** Seconds between entering letters. */
 const STAGGER = 0.025;
+const noop = () => {};
 
 export interface MorphingWordsProps
 	extends Omit<ComponentProps<"span">, "children" | "ref"> {
@@ -85,32 +91,58 @@ function toGraphemes(text: string) {
 /**
  * Pairs incoming letters with outgoing ones along their longest common
  * subsequence, so shared letters keep their identity and slide to their new
- * spot without crossing each other. Unpaired letters get `null`.
+ * spot without crossing each other. When several pairings share that length
+ * (the two e's of "developers" can both take the e of "designers"), the one
+ * with the least total travel wins, so shared letters move as little as
+ * possible. Unpaired letters get `null`.
  */
-function pairLetters(previous: Glyph[], next: string[]) {
+function pairLetters(previous: Glyph[], next: string[], xs: number[]) {
 	const rows = previous.length;
 	const cols = next.length;
-	const table = Array.from({ length: rows + 1 }, () =>
-		new Array<number>(cols + 1).fill(0),
-	);
+	const grid = () =>
+		Array.from({ length: rows + 1 }, () => new Array<number>(cols + 1).fill(0));
+	// Best pairing of previous[i:] with next[j:]: most letters, then least travel.
+	const pairs = grid();
+	const travel = grid();
+	const distance = (i: number, j: number) =>
+		Math.abs(previous[i].x - (xs[j] ?? 0));
+	const better = (count: number, cost: number, i: number, j: number) =>
+		count > pairs[i][j] ||
+		(count === pairs[i][j] && cost < travel[i][j] - 1e-6);
+
 	for (let i = rows - 1; i >= 0; i--) {
 		for (let j = cols - 1; j >= 0; j--) {
-			table[i][j] =
-				previous[i].char === next[j]
-					? table[i + 1][j + 1] + 1
-					: Math.max(table[i + 1][j], table[i][j + 1]);
+			pairs[i][j] = pairs[i + 1][j];
+			travel[i][j] = travel[i + 1][j];
+			if (better(pairs[i][j + 1], travel[i][j + 1], i, j)) {
+				pairs[i][j] = pairs[i][j + 1];
+				travel[i][j] = travel[i][j + 1];
+			}
+			if (previous[i].char === next[j]) {
+				const count = pairs[i + 1][j + 1] + 1;
+				const cost = travel[i + 1][j + 1] + distance(i, j);
+				if (better(count, cost, i, j)) {
+					pairs[i][j] = count;
+					travel[i][j] = cost;
+				}
+			}
 		}
 	}
 
 	const ids = new Array<number | null>(cols).fill(null);
+	const same = (count: number, cost: number, i: number, j: number) =>
+		count === pairs[i][j] && Math.abs(cost - travel[i][j]) < 1e-6;
 	let i = 0;
 	let j = 0;
 	while (i < rows && j < cols) {
-		if (previous[i].char === next[j]) {
+		if (
+			previous[i].char === next[j] &&
+			same(pairs[i + 1][j + 1] + 1, travel[i + 1][j + 1] + distance(i, j), i, j)
+		) {
 			ids[j] = previous[i].id;
 			i++;
 			j++;
-		} else if (table[i + 1][j] >= table[i][j + 1]) {
+		} else if (same(pairs[i + 1][j], travel[i + 1][j], i, j)) {
 			i++;
 		} else {
 			j++;
@@ -225,7 +257,8 @@ export function MorphingWords({
 			// motion preference flip, a new reserve) keeps its letters.
 			const sameWord =
 				previous.map((glyph) => glyph.char).join("") === chars.join("");
-			const ids = morph || snap || sameWord ? pairLetters(previous, chars) : [];
+			const ids =
+				morph || snap || sameWord ? pairLetters(previous, chars, xs) : [];
 			let entering = 0;
 			const glyphs = chars.map((char, i) => {
 				const id = ids[i];
@@ -423,6 +456,10 @@ export function MorphingWords({
 											}
 								}
 								transition={glyphTransition(glyph)}
+								// Keeps fade and blur on motion's frame loop with the x and y
+								// springs, so every property of a letter shares one clock
+								// (and frame-stepped captures render it).
+								onUpdate={noop}
 							>
 								{glyph.char}
 							</motion.span>
