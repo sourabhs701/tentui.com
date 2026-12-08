@@ -30,6 +30,204 @@ export const components: Registry["items"] = [
 		docs: "https://tentui.com/components/like-burst",
 	},
 	{
+		name: "waveform-player",
+		type: "registry:component",
+		title: "Waveform Player",
+		description:
+			"An audio player with a scrubbable waveform from peaks or decoded audio, a spring playhead, 1x/1.5x/2x speed, controlled state, and slider keyboard support.",
+		dependencies: ["motion", "web-haptics", "lucide-react"],
+		files: [
+			{
+				path: "components/waveform-player/waveform-player.tsx",
+				type: "registry:component",
+				target: "@components/waveform-player.tsx",
+			},
+		],
+		categories: ["media"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/waveform-player?v=1",
+			video: "https://cdn.tentui.com/videos/components/waveform-player?v=1",
+		},
+		docs: "https://tentui.com/components/waveform-player",
+	},
+	{
+		name: "coach-tour",
+		type: "registry:component",
+		title: "Coach Tour",
+		description:
+			"A step-by-step onboarding tour that spotlights one element at a time through a rounded hole in the overlay, gliding between targets on a spring with a flipping card, progress dots, and full keyboard support.",
+		dependencies: ["motion", "web-haptics", "@rexa-developer/tiks"],
+		files: [
+			{
+				path: "components/coach-tour/coach-tour.tsx",
+				type: "registry:component",
+				target: "@components/coach-tour.tsx",
+			},
+		],
+		categories: ["overlays"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/coach-tour?v=1",
+			video: "https://cdn.tentui.com/videos/components/coach-tour?v=1",
+		},
+		docs: "https://tentui.com/components/coach-tour",
+	},
+	{
+		name: "mention-field",
+		type: "registry:component",
+		title: "Mention Field",
+		description:
+			"An @mention input where typing @ opens a filtered people picker and chosen people become avatar pills that spring in, with keyboard selection, a mention limit, and combobox semantics.",
+		dependencies: ["motion", "web-haptics", "@rexa-developer/tiks"],
+		files: [
+			{
+				path: "components/mention-field/mention-field.tsx",
+				type: "registry:component",
+				target: "@components/mention-field.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/mention-field?v=1",
+			video: "https://cdn.tentui.com/videos/components/mention-field?v=1",
+		},
+		docs: "https://tentui.com/components/mention-field",
+	},
+	{
+		name: "morphing-words",
+		type: "registry:component",
+		title: "Morphing Words",
+		description:
+			"A rotating headline word that morphs letter by letter, keeping shared letters in place while new ones rise in and the slot width springs to fit.",
+		dependencies: ["motion"],
+		files: [
+			{
+				path: "components/morphing-words/morphing-words.tsx",
+				type: "registry:component",
+				target: "@components/morphing-words.tsx",
+			},
+		],
+		categories: ["typography"],
+		meta: {
+			createdAt: "2026-12-06",
+			image: "https://cdn.tentui.com/images/components/morphing-words?v=2",
+			video: "https://cdn.tentui.com/videos/components/morphing-words?v=2",
+		},
+		docs: "https://tentui.com/components/morphing-words",
+	},
+	{
+		name: "letter-index",
+		type: "registry:component",
+		title: "Letter Index",
+		description:
+			"An A-to-Z jump rail for long alphabetical lists that magnifies the letter under your finger with a spring fisheye, shows a scrub bubble, dims empty letters, and supports full keyboard control.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/letter-index/letter-index.tsx",
+				type: "registry:component",
+				target: "@components/letter-index.tsx",
+			},
+		],
+		categories: ["navigation"],
+		meta: {
+			createdAt: "2026-12-04",
+			image: "https://cdn.tentui.com/images/components/letter-index?v=1",
+			video: "https://cdn.tentui.com/videos/components/letter-index?v=1",
+		},
+		docs: "https://tentui.com/components/letter-index",
+	},
+	{
+		name: "avatar-stack",
+		type: "registry:component",
+		title: "Avatar Stack",
+		description:
+			"Overlapping avatars that fan apart around the one you reach for, lift it and show its name, with an overflow badge, initials fallback, and the same behaviour for hover, keyboard focus and touch.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/avatar-stack/avatar-stack.tsx",
+				type: "registry:component",
+				target: "@components/avatar-stack.tsx",
+			},
+		],
+		categories: ["data display"],
+		meta: {
+			createdAt: "2026-12-06",
+			image: "https://cdn.tentui.com/images/components/avatar-stack?v=2",
+			video: "https://cdn.tentui.com/videos/components/avatar-stack?v=2",
+		},
+		docs: "https://tentui.com/components/avatar-stack",
+	},
+	{
+		name: "money-field",
+		type: "registry:component",
+		title: "Money Field",
+		description:
+			"A currency input whose changed digits roll into place as you type, with locale formatting, a currency symbol that slides to fit, and amounts in minor units.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/money-field/money-field.tsx",
+				type: "registry:component",
+				target: "@components/money-field.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-08",
+			image: "https://cdn.tentui.com/images/components/money-field?v=1",
+			video: "https://cdn.tentui.com/videos/components/money-field?v=1",
+		},
+		docs: "https://tentui.com/components/money-field",
+	},
+	{
+		name: "story-reels",
+		type: "registry:component",
+		title: "Story Reels",
+		description:
+			"A stories-style media viewer with a segmented progress rail, tap halves to step, hold to pause, swipe to switch, and pull down to close, for images and video.",
+		dependencies: ["@base-ui/react", "lucide-react", "motion", "web-haptics"],
+		files: [
+			{
+				path: "components/story-reels/story-reels.tsx",
+				type: "registry:component",
+				target: "@components/story-reels.tsx",
+			},
+		],
+		categories: ["media"],
+		meta: {
+			createdAt: "2026-12-06",
+			image: "https://cdn.tentui.com/images/components/story-reels?v=2",
+			video: "https://cdn.tentui.com/videos/components/story-reels?v=2",
+		},
+		docs: "https://tentui.com/components/story-reels",
+	},
+	{
+		name: "step-progress",
+		type: "registry:component",
+		title: "Step Progress",
+		description:
+			"A multi-step progress rail whose spring fill ticks from one completed step to the next, with clickable completed steps, error states, and horizontal or vertical layouts.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/step-progress/step-progress.tsx",
+				type: "registry:component",
+				target: "@components/step-progress.tsx",
+			},
+		],
+		categories: ["feedback"],
+		meta: {
+			createdAt: "2026-12-07",
+			image: "https://cdn.tentui.com/images/components/step-progress?v=1",
+			video: "https://cdn.tentui.com/videos/components/step-progress?v=1",
+		},
+		docs: "https://tentui.com/components/step-progress",
+	},
+	{
 		name: "kinetic-heading",
 		type: "registry:component",
 		title: "Kinetic Heading",

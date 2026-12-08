@@ -1,0 +1,201 @@
+---
+title: Letter Index
+description: A React A-to-Z jump index for shadcn/ui that magnifies the letter under your finger with a spring fisheye, scrubs long alphabetical lists with a letter bubble, and dims letters with no entries.
+seoTitle: "React Alphabet Index Scrubber for shadcn/ui"
+seoDescription: Letter Index is a React A-Z section index for shadcn/ui contact and country lists, with fisheye magnification, a drag-to-scrub bubble, haptics, and full keyboard support.
+createdAt: 2026-12-04
+updatedAt: 2026-12-08
+---
+
+<ComponentPreview name="letter-index-preview" />
+
+Letter Index is a free and source-available A-to-Z jump rail for React and
+shadcn/ui. Press or drag along the rail and the letter under your finger swells
+while its neighbours ease up around it, a bubble shows where you are, and your
+list jumps to that section. Install it with
+`npx shadcn@latest add @tentui/letter-index` for contact lists, country pickers,
+glossaries, and any long alphabetical list on mobile or desktop.
+
+## Example
+
+<ComponentPreview name="letter-index-demo" />
+
+## Features
+
+- Fisheye magnification. The letter under the pointer grows to `2x` and its
+  neighbours scale down with a smooth falloff, each on its own spring
+  (stiffness 350, damping 30), so nothing snaps as you drag.
+- Dock-style spacing. Grown letters push their neighbours apart by exactly the
+  room they take, borrowed evenly from the rest of the rail, so magnified
+  letters never overlap and the rail's ends stay put.
+- Drag to scrub. A press jumps to the nearest letter that has entries, and
+  dragging keeps updating it. Dimmed letters are skipped, never targeted.
+- Scrub bubble. A large letter scales in from `0.8` beside the rail on press,
+  springs from letter to letter, and hides on release.
+- Interruptible. Lifting and touching again mid-settle resumes from each
+  letter's current size instead of resetting it.
+- Scroll-safe. A press that lands while another gesture is still scrolling the
+  page or list is ignored, so a flick never turns into a jump.
+- Controlled or uncontrolled. Drive it with `activeLetter` and
+  `onLetterChange`, or let it track the letter itself.
+- Selection haptics. A light tick on supported devices each time the active
+  letter changes.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/letter-index
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="letter-index"
+  title="components/letter-index.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { LetterIndex } from "@/components/letter-index";
+```
+
+```tsx
+<LetterIndex
+  sections={{ A: 0, B: 14, C: 31 }}
+  onLetterChange={(letter, index) => list.current?.scrollToIndex(index)}
+/>
+```
+
+`sections` maps each letter to the index of its first item, and the index is
+passed back as the second argument of `onLetterChange`. Letters missing from
+`sections` are dimmed and disabled. Without `sections`, every letter is
+available.
+
+### Limit the letters
+
+The rail shows A to Z by default. Pass `letters` to show only some letters, or
+a custom set such as `["#", "A", "B"]`.
+
+```tsx
+<LetterIndex letters={["A", "B", "C", "D", "E", "F", "G", "H"]} />
+```
+
+### Controlled active letter
+
+Pass `activeLetter` to highlight the section currently in view, for example
+from your list's scroll position. While someone is scrubbing, the rail keeps
+its own letter so a scroll-synced value can't pull it back mid-drag.
+
+```tsx
+const [active, setActive] = useState<string | null>("A");
+
+<LetterIndex
+  sections={sections}
+  activeLetter={active}
+  onLetterChange={(letter, index) => {
+    setActive(letter);
+    scrollToIndex(index);
+  }}
+/>
+```
+
+### Row height and styling
+
+Each row is `1.5rem` (24px) tall by default, and the rail is `1.75rem` wide, so
+every letter keeps at least a 24px touch target. In a short panel, set the
+`--letter-index-row` variable to compress the rows; letters shrink with the
+row below `11px` so they never touch, and scrubbing still reaches every
+letter.
+
+```tsx
+<LetterIndex className="[--letter-index-row:0.75rem]" />
+```
+
+Set `bubble={false}` to hide the scrub bubble, `magnification={1}` to turn off
+the fisheye, and `haptics={false}` to skip the haptic tick.
+
+## Accessibility
+
+The rail is a `nav` labelled "Jump to letter", and each letter is a native
+`button` labelled "Jump to C". Letters with no entries are `disabled`, and the
+active letter has `aria-current`. The rail is a single tab stop: Tab focuses
+the active letter, ArrowUp and ArrowDown (or Home and End) move between
+available letters, and Enter or Space jumps. Typing a letter while the rail has
+focus jumps straight to it. Each jump is announced through a polite live
+region, and every letter shows a visible focus ring.
+
+Under `prefers-reduced-motion: reduce`, letters stay at their base size and the
+bubble appears with a short fade and no spring.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/letter-index/letter-index.tsx"
+  name="LetterIndexProps"
+/>
+
+## FAQ
+
+### How do I install Letter Index with shadcn?
+
+Run `npx shadcn@latest add @tentui/letter-index` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `letter-index.tsx` into your project and installs `motion` and
+`web-haptics`.
+
+### Is Letter Index accessible with a keyboard and screen reader?
+
+Yes. The rail is a labelled `nav` of native buttons with one tab stop, arrow
+key, Home, End, and Enter support, and type-a-letter jumps. Jumps are announced
+through an `aria-live` region, and reduced motion turns off the magnification.
+
+### How do I scroll my list when a letter is chosen?
+
+Pass a `sections` map of letter to first item index and handle
+`onLetterChange`, which receives the letter and that index. Call your virtual
+list's `scrollToIndex`, or scroll the section header into view.
+
+### Can I control the active letter from the list's scroll position?
+
+Yes. Pass `activeLetter` and update it as the list scrolls. Without it, Letter
+Index tracks the last jumped letter internally, starting from
+`defaultActiveLetter`.
+
+### How is Letter Index different from Pagination Rail?
+
+[Pagination Rail](/components/pagination-rail) jumps between numbered pages.
+Letter Index jumps between alphabetical sections of one list, with fisheye
+magnification and a drag-to-scrub bubble.
+
+### Is Letter Index free to use?
+
+Yes. Letter Index is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).

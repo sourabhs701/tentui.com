@@ -293,6 +293,168 @@ export const Index = {
 		categories: ["buttons"],
 		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/like-burst?v=1","video":"https://cdn.tentui.com/videos/components/like-burst?v=1"},
 	},
+	"waveform-player": {
+		name: "waveform-player",
+		title: "Waveform Player",
+		description: "An audio player with a scrubbable waveform from peaks or decoded audio, a spring playhead, 1x/1.5x/2x speed, controlled state, and slider keyboard support.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/waveform-player/waveform-player.tsx","type":"registry:component","target":"@components/waveform-player.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/waveform-player/waveform-player")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for waveform-player");
+			}
+			return { default: module.default };
+		}),
+		categories: ["media"],
+		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/waveform-player?v=1","video":"https://cdn.tentui.com/videos/components/waveform-player?v=1"},
+	},
+	"coach-tour": {
+		name: "coach-tour",
+		title: "Coach Tour",
+		description: "A step-by-step onboarding tour that spotlights one element at a time through a rounded hole in the overlay, gliding between targets on a spring with a flipping card, progress dots, and full keyboard support.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/coach-tour/coach-tour.tsx","type":"registry:component","target":"@components/coach-tour.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/coach-tour/coach-tour")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for coach-tour");
+			}
+			return { default: module.default };
+		}),
+		categories: ["overlays"],
+		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/coach-tour?v=1","video":"https://cdn.tentui.com/videos/components/coach-tour?v=1"},
+	},
+	"mention-field": {
+		name: "mention-field",
+		title: "Mention Field",
+		description: "An @mention input where typing @ opens a filtered people picker and chosen people become avatar pills that spring in, with keyboard selection, a mention limit, and combobox semantics.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/mention-field/mention-field.tsx","type":"registry:component","target":"@components/mention-field.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/mention-field/mention-field")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for mention-field");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/mention-field?v=1","video":"https://cdn.tentui.com/videos/components/mention-field?v=1"},
+	},
+	"morphing-words": {
+		name: "morphing-words",
+		title: "Morphing Words",
+		description: "A rotating headline word that morphs letter by letter, keeping shared letters in place while new ones rise in and the slot width springs to fit.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/morphing-words/morphing-words.tsx","type":"registry:component","target":"@components/morphing-words.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/morphing-words/morphing-words")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for morphing-words");
+			}
+			return { default: module.default };
+		}),
+		categories: ["typography"],
+		meta: {"createdAt":"2026-12-06","image":"https://cdn.tentui.com/images/components/morphing-words?v=2","video":"https://cdn.tentui.com/videos/components/morphing-words?v=2"},
+	},
+	"letter-index": {
+		name: "letter-index",
+		title: "Letter Index",
+		description: "An A-to-Z jump rail for long alphabetical lists that magnifies the letter under your finger with a spring fisheye, shows a scrub bubble, dims empty letters, and supports full keyboard control.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/letter-index/letter-index.tsx","type":"registry:component","target":"@components/letter-index.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/letter-index/letter-index")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for letter-index");
+			}
+			return { default: module.default };
+		}),
+		categories: ["navigation"],
+		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/letter-index?v=1","video":"https://cdn.tentui.com/videos/components/letter-index?v=1"},
+	},
+	"avatar-stack": {
+		name: "avatar-stack",
+		title: "Avatar Stack",
+		description: "Overlapping avatars that fan apart around the one you reach for, lift it and show its name, with an overflow badge, initials fallback, and the same behaviour for hover, keyboard focus and touch.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/avatar-stack/avatar-stack.tsx","type":"registry:component","target":"@components/avatar-stack.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/avatar-stack/avatar-stack")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for avatar-stack");
+			}
+			return { default: module.default };
+		}),
+		categories: ["data display"],
+		meta: {"createdAt":"2026-12-06","image":"https://cdn.tentui.com/images/components/avatar-stack?v=2","video":"https://cdn.tentui.com/videos/components/avatar-stack?v=2"},
+	},
+	"money-field": {
+		name: "money-field",
+		title: "Money Field",
+		description: "A currency input whose changed digits roll into place as you type, with locale formatting, a currency symbol that slides to fit, and amounts in minor units.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/money-field/money-field.tsx","type":"registry:component","target":"@components/money-field.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/money-field/money-field")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for money-field");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-08","image":"https://cdn.tentui.com/images/components/money-field?v=1","video":"https://cdn.tentui.com/videos/components/money-field?v=1"},
+	},
+	"story-reels": {
+		name: "story-reels",
+		title: "Story Reels",
+		description: "A stories-style media viewer with a segmented progress rail, tap halves to step, hold to pause, swipe to switch, and pull down to close, for images and video.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/story-reels/story-reels.tsx","type":"registry:component","target":"@components/story-reels.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/story-reels/story-reels")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for story-reels");
+			}
+			return { default: module.default };
+		}),
+		categories: ["media"],
+		meta: {"createdAt":"2026-12-06","image":"https://cdn.tentui.com/images/components/story-reels?v=2","video":"https://cdn.tentui.com/videos/components/story-reels?v=2"},
+	},
+	"step-progress": {
+		name: "step-progress",
+		title: "Step Progress",
+		description: "A multi-step progress rail whose spring fill ticks from one completed step to the next, with clickable completed steps, error states, and horizontal or vertical layouts.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/step-progress/step-progress.tsx","type":"registry:component","target":"@components/step-progress.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/step-progress/step-progress")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for step-progress");
+			}
+			return { default: module.default };
+		}),
+		categories: ["feedback"],
+		meta: {"createdAt":"2026-12-07","image":"https://cdn.tentui.com/images/components/step-progress?v=1","video":"https://cdn.tentui.com/videos/components/step-progress?v=1"},
+	},
 	"kinetic-heading": {
 		name: "kinetic-heading",
 		title: "Kinetic Heading",
@@ -1282,6 +1444,330 @@ export const Index = {
 		}),
 		categories: undefined,
 		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
+	},
+	"waveform-player-preview": {
+		name: "waveform-player-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/waveform-player-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/waveform-player-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for waveform-player-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"waveform-player-demo": {
+		name: "waveform-player-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/waveform-player-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/waveform-player-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for waveform-player-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
+	},
+	"coach-tour-preview": {
+		name: "coach-tour-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/coach-tour-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/coach-tour-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for coach-tour-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
+	},
+	"coach-tour-demo": {
+		name: "coach-tour-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/coach-tour-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/coach-tour-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for coach-tour-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[42rem] place-items-center content-center px-4"},
+	},
+	"mention-field-preview": {
+		name: "mention-field-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/mention-field-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/mention-field-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for mention-field-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-start px-4 pt-12"},
+	},
+	"mention-field-demo": {
+		name: "mention-field-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/mention-field-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/mention-field-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for mention-field-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[36rem] place-items-center content-center px-4"},
+	},
+	"morphing-words-preview": {
+		name: "morphing-words-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/morphing-words-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/morphing-words-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for morphing-words-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"morphing-words-demo": {
+		name: "morphing-words-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/morphing-words-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/morphing-words-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for morphing-words-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
+	},
+	"letter-index-preview": {
+		name: "letter-index-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/letter-index-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/letter-index-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for letter-index-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"letter-index-demo": {
+		name: "letter-index-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/letter-index-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/letter-index-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for letter-index-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
+	},
+	"avatar-stack-preview": {
+		name: "avatar-stack-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/avatar-stack-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/avatar-stack-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for avatar-stack-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"avatar-stack-demo": {
+		name: "avatar-stack-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/avatar-stack-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/avatar-stack-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for avatar-stack-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
+	},
+	"money-field-preview": {
+		name: "money-field-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/money-field-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/money-field-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for money-field-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"money-field-demo": {
+		name: "money-field-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/money-field-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/money-field-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for money-field-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
+	},
+	"story-reels-preview": {
+		name: "story-reels-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/story-reels-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/story-reels-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for story-reels-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[28rem] place-items-center content-center px-4"},
+	},
+	"story-reels-demo": {
+		name: "story-reels-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/story-reels-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/story-reels-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for story-reels-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[40rem] place-items-center content-center px-4 py-8"},
+	},
+	"step-progress-preview": {
+		name: "step-progress-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/step-progress-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/step-progress-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for step-progress-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"step-progress-demo": {
+		name: "step-progress-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/step-progress-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/step-progress-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for step-progress-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
 	},
 	"kinetic-heading-preview": {
 		name: "kinetic-heading-preview",
