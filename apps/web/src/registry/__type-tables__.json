@@ -10376,6 +10376,113 @@
 			]
 		}
 	],
+	"src/registry/components/step-progress/step-progress.tsx#StepProgressProps#": [
+		{
+			"id": "step-progress.tsx-StepProgressProps",
+			"name": "StepProgressProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "steps",
+					"description": "Ordered steps, as labels or `{ label, description, error }` objects.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "StepProgressStep[]",
+					"simplifiedType": "array",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "step",
+					"description": "Controlled index of the current step. Pass `steps.length` to mark every\nstep complete.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultStep",
+					"description": "Initial step when uncontrolled.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onStepChange",
+					"description": "Called when a completed step is clicked.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((step: number) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "orientation",
+					"description": "Lay the rail out in a row or a column.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "StepProgressOrientation | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "interactive",
+					"description": "Let completed steps be clicked to go back to them.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptic",
+					"description": "Fire a light haptic tick on supported devices when a step completes.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/story-reels/story-reels.tsx#StoryReelsItem#": [
 		{
 			"id": "story-reels.tsx-StoryReelsItem",

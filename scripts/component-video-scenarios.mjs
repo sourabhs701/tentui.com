@@ -1288,4 +1288,40 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"step-progress": {
+		rest: { x: 430, y: 330 },
+		async run(d) {
+			const next = '[data-slot="step-progress-next"]';
+			// The first clickable step is always "Account" once it is complete.
+			const account = '[data-slot="step-progress-trigger"]';
+			// Opens on "Payment" with two steps complete.
+			await d.wait(700);
+			await d.move(next, 640, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			// Continue: the fill springs to "Review" and its dot pops 0.85 -> 1
+			// as the fill lands, while "Payment" draws its check.
+			await d.click();
+			await d.wait(950);
+			// Finish: every step completes and the last check draws in.
+			await d.click();
+			await d.wait(1100);
+			// Click the completed "Account" step: the fill retracts the whole
+			// rail in one spring and each dot dims as the fill leaves it.
+			await d.move(account, 700, { x: 0.5, y: 0.3 });
+			await d.wait(160);
+			await d.click();
+			await d.wait(1100);
+			// Two quick Continues: the second retargets the moving fill from
+			// where it is, ending back on "Payment" so the clip loops.
+			await d.move(next, 700, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(180);
+			await d.click();
+			await d.wait(1000);
+			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
 };
