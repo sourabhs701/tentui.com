@@ -56,7 +56,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "navigation-menus-and-overlays",
 		title: "Navigation, menus, and overlays",
 		description:
-			"Move between views and sections, search, open menus and dialogs, browse and view images, and show sheets, tooltips, or live activity.",
+			"Move between views and sections, search, open menus and dialogs, browse and view images and stories, and show sheets, tooltips, or live activity.",
 		components: [
 			"animated-tabs",
 			"brand-context-menu",
@@ -72,6 +72,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"scroll-accordion",
 			"search-command",
 			"snap-sheet",
+			"story-reels",
 			"swipe-actions",
 		],
 	},
@@ -86,7 +87,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "feedback-and-status",
 		title: "Feedback and status",
 		description: "Show that something is working, and how much has been done.",
-		components: ["agent-thinking", "typing-indicator"],
+		components: ["agent-thinking", "step-progress", "typing-indicator"],
 	},
 	{
 		id: "text-and-visual-effects",

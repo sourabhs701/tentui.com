@@ -1232,6 +1232,41 @@ export const scenarios = {
 		},
 	},
 
+	"story-reels": {
+		rest: { x: 424, y: 318 },
+		async run(d) {
+			const stage = '[data-slot="story-reels-stage"]';
+			// Opens on story two of four, its segment filling on the clock.
+			await d.wait(900);
+			// A tap on the right half: story three slides in and its segment starts.
+			await d.move(stage, 650, { x: 0.78, y: 0.55 });
+			await d.wait(120);
+			await d.click();
+			await d.wait(1000);
+			// Press and hold: the rail and caption fade away and the fill freezes,
+			// then pick up exactly where they stopped on release.
+			await d.down();
+			await d.wait(1300);
+			await d.up();
+			await d.wait(700);
+			// Swipe left: the track follows the cursor and springs on to story four
+			// at the release speed.
+			const from = await d.point(stage, { x: 0.78, y: 0.55 });
+			await d.down();
+			await d.move({ x: from.x - 130, y: from.y + 6 }, 260);
+			await d.up();
+			await d.wait(900);
+			// Two taps on the left half step back to story two, where the clip began.
+			await d.move(stage, 500, { x: 0.2, y: 0.55 });
+			await d.wait(100);
+			await d.click();
+			await d.wait(420);
+			await d.click();
+			await d.wait(700);
+			await d.move(d.rest, 650);
+			await d.wait(400);
+		},
+	},
 	"kinetic-heading": {
 		rest: { x: 420, y: 318 },
 		async run(d) {
@@ -1249,6 +1284,42 @@ export const scenarios = {
 			await d.wait(260);
 			await d.click();
 			await d.wait(1500);
+			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
+
+	"step-progress": {
+		rest: { x: 430, y: 330 },
+		async run(d) {
+			const next = '[data-slot="step-progress-next"]';
+			// The first clickable step is always "Account" once it is complete.
+			const account = '[data-slot="step-progress-trigger"]';
+			// Opens on "Payment" with two steps complete.
+			await d.wait(700);
+			await d.move(next, 640, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			// Continue: the fill springs to "Review" and its dot pops 0.85 -> 1
+			// as the fill lands, while "Payment" draws its check.
+			await d.click();
+			await d.wait(950);
+			// Finish: every step completes and the last check draws in.
+			await d.click();
+			await d.wait(1100);
+			// Click the completed "Account" step: the fill retracts the whole
+			// rail in one spring and each dot dims as the fill leaves it.
+			await d.move(account, 700, { x: 0.5, y: 0.3 });
+			await d.wait(160);
+			await d.click();
+			await d.wait(1100);
+			// Two quick Continues: the second retargets the moving fill from
+			// where it is, ending back on "Payment" so the clip loops.
+			await d.move(next, 700, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(180);
+			await d.click();
+			await d.wait(1000);
 			await d.move(d.rest, 620);
 			await d.wait(600);
 		},
