@@ -35,11 +35,13 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "inputs-and-pickers",
 		title: "Inputs and pickers",
 		description:
-			"Write a prompt with chips, enter a code, filter a list, or pick a date, number, rating, or time by dragging, scrolling, or typing.",
+			"Write a prompt with chips, mention people, enter a code or an amount, filter a list, or pick a date, number, rating, or time by dragging, scrolling, or typing.",
 		components: [
 			"date-scrub-field",
 			"elastic-slider",
 			"ink-filter-bar",
+			"mention-field",
+			"money-field",
 			"number-stepper",
 			"otp-field",
 			"prompt-chip-input",
@@ -55,14 +57,16 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "navigation-menus-and-overlays",
 		title: "Navigation, menus, and overlays",
 		description:
-			"Move between views and sections, search, open menus and dialogs, browse and view images, and show sheets, tooltips, or live activity.",
+			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, browse and view images and stories, and show sheets, tooltips, or live activity.",
 		components: [
 			"animated-tabs",
 			"brand-context-menu",
+			"coach-tour",
 			"component-sidebar",
 			"dynamic-island",
 			"fluid-tooltip",
 			"hover-peek-card",
+			"letter-index",
 			"liquid-glass-carousel",
 			"liquid-glass-menu",
 			"morph-dialog",
@@ -71,6 +75,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"scroll-accordion",
 			"search-command",
 			"snap-sheet",
+			"story-reels",
 			"swipe-actions",
 		],
 	},
@@ -78,8 +83,13 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "charts-and-data",
 		title: "Charts and data",
 		description:
-			"Read a series over time, inspect activity patterns, and pick out the stretch that matters.",
-		components: ["chart-brush", "contribution-heat", "sparkline-stat"],
+			"Read a series over time, inspect activity patterns, pick out the stretch that matters, and see who is involved.",
+		components: [
+			"avatar-stack",
+			"chart-brush",
+			"contribution-heat",
+			"sparkline-stat",
+		],
 	},
 	{
 		id: "media",
@@ -91,7 +101,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "feedback-and-status",
 		title: "Feedback and status",
 		description: "Show that something is working, and how much has been done.",
-		components: ["agent-thinking", "typing-indicator"],
+		components: ["agent-thinking", "step-progress", "typing-indicator"],
 	},
 	{
 		id: "text-and-visual-effects",
@@ -105,6 +115,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"email-dock",
 			"interactive-sprite",
 			"kinetic-heading",
+			"morphing-words",
 			"ripple-reveal",
 			"scratch-card",
 			"scribbled-text",
