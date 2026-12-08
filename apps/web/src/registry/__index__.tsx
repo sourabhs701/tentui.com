@@ -293,6 +293,60 @@ export const Index = {
 		categories: ["data display"],
 		meta: {"createdAt":"2026-12-06","image":"https://cdn.tentui.com/images/components/avatar-stack?v=2","video":"https://cdn.tentui.com/videos/components/avatar-stack?v=2"},
 	},
+	"money-field": {
+		name: "money-field",
+		title: "Money Field",
+		description: "A currency input whose changed digits roll into place as you type, with locale formatting, a currency symbol that slides to fit, and amounts in minor units.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/money-field/money-field.tsx","type":"registry:component","target":"@components/money-field.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/money-field/money-field")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for money-field");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-08","image":"https://cdn.tentui.com/images/components/money-field?v=1","video":"https://cdn.tentui.com/videos/components/money-field?v=1"},
+	},
+	"story-reels": {
+		name: "story-reels",
+		title: "Story Reels",
+		description: "A stories-style media viewer with a segmented progress rail, tap halves to step, hold to pause, swipe to switch, and pull down to close, for images and video.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/story-reels/story-reels.tsx","type":"registry:component","target":"@components/story-reels.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/story-reels/story-reels")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for story-reels");
+			}
+			return { default: module.default };
+		}),
+		categories: ["media"],
+		meta: {"createdAt":"2026-12-06","image":"https://cdn.tentui.com/images/components/story-reels?v=2","video":"https://cdn.tentui.com/videos/components/story-reels?v=2"},
+	},
+	"step-progress": {
+		name: "step-progress",
+		title: "Step Progress",
+		description: "A multi-step progress rail whose spring fill ticks from one completed step to the next, with clickable completed steps, error states, and horizontal or vertical layouts.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/step-progress/step-progress.tsx","type":"registry:component","target":"@components/step-progress.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/step-progress/step-progress")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for step-progress");
+			}
+			return { default: module.default };
+		}),
+		categories: ["feedback"],
+		meta: {"createdAt":"2026-12-07","image":"https://cdn.tentui.com/images/components/step-progress?v=1","video":"https://cdn.tentui.com/videos/components/step-progress?v=1"},
+	},
 	"kinetic-heading": {
 		name: "kinetic-heading",
 		title: "Kinetic Heading",
@@ -1282,6 +1336,114 @@ export const Index = {
 		}),
 		categories: undefined,
 		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
+	},
+	"money-field-preview": {
+		name: "money-field-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/money-field-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/money-field-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for money-field-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"money-field-demo": {
+		name: "money-field-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/money-field-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/money-field-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for money-field-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
+	},
+	"story-reels-preview": {
+		name: "story-reels-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/story-reels-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/story-reels-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for story-reels-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[28rem] place-items-center content-center px-4"},
+	},
+	"story-reels-demo": {
+		name: "story-reels-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/story-reels-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/story-reels-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for story-reels-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[40rem] place-items-center content-center px-4 py-8"},
+	},
+	"step-progress-preview": {
+		name: "step-progress-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/step-progress-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/step-progress-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for step-progress-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"step-progress-demo": {
+		name: "step-progress-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/step-progress-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/step-progress-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for step-progress-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
 	},
 	"kinetic-heading-preview": {
 		name: "kinetic-heading-preview",

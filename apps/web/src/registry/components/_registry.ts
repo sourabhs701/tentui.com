@@ -24,6 +24,72 @@ export const components: Registry["items"] = [
 		docs: "https://tentui.com/components/avatar-stack",
 	},
 	{
+		name: "money-field",
+		type: "registry:component",
+		title: "Money Field",
+		description:
+			"A currency input whose changed digits roll into place as you type, with locale formatting, a currency symbol that slides to fit, and amounts in minor units.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/money-field/money-field.tsx",
+				type: "registry:component",
+				target: "@components/money-field.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-08",
+			image: "https://cdn.tentui.com/images/components/money-field?v=1",
+			video: "https://cdn.tentui.com/videos/components/money-field?v=1",
+		},
+		docs: "https://tentui.com/components/money-field",
+	},
+	{
+		name: "story-reels",
+		type: "registry:component",
+		title: "Story Reels",
+		description:
+			"A stories-style media viewer with a segmented progress rail, tap halves to step, hold to pause, swipe to switch, and pull down to close, for images and video.",
+		dependencies: ["@base-ui/react", "lucide-react", "motion", "web-haptics"],
+		files: [
+			{
+				path: "components/story-reels/story-reels.tsx",
+				type: "registry:component",
+				target: "@components/story-reels.tsx",
+			},
+		],
+		categories: ["media"],
+		meta: {
+			createdAt: "2026-12-06",
+			image: "https://cdn.tentui.com/images/components/story-reels?v=2",
+			video: "https://cdn.tentui.com/videos/components/story-reels?v=2",
+		},
+		docs: "https://tentui.com/components/story-reels",
+	},
+	{
+		name: "step-progress",
+		type: "registry:component",
+		title: "Step Progress",
+		description:
+			"A multi-step progress rail whose spring fill ticks from one completed step to the next, with clickable completed steps, error states, and horizontal or vertical layouts.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/step-progress/step-progress.tsx",
+				type: "registry:component",
+				target: "@components/step-progress.tsx",
+			},
+		],
+		categories: ["feedback"],
+		meta: {
+			createdAt: "2026-12-07",
+			image: "https://cdn.tentui.com/images/components/step-progress?v=1",
+			video: "https://cdn.tentui.com/videos/components/step-progress?v=1",
+		},
+		docs: "https://tentui.com/components/step-progress",
+	},
+	{
 		name: "kinetic-heading",
 		type: "registry:component",
 		title: "Kinetic Heading",

@@ -6,7 +6,7 @@ authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 featured: true
 createdAt: "2026-11-15"
-updatedAt: "2026-12-04"
+updatedAt: "2026-12-05"
 ---
 
 The best animated shadcn/ui component is the one whose motion explains a state
@@ -131,7 +131,14 @@ centre. Use it for durations, times, and short option lists on touch screens.
 
 **[Number Stepper](/components/number-stepper)** rolls its digits in the
 direction you count, accelerates when held, and nudges at its limits. It fits
-quantities, guests, and other bounded numbers.
+quantities, guests, and other bounded numbers. When the value sits on a long
+scale, [Tick Ruler](/components/tick-ruler) lets users flick a ruler under a
+fixed needle, and [Rotary Knob](/components/rotary-knob) turns it into a dial
+with a tick as it crosses each detent.
+
+**[Date Scrub Field](/components/date-scrub-field)** replaces a date picker
+popover for quick edits: drag month, day, or year horizontally and a loupe
+shows the neighbouring values while the digits roll.
 
 **[Elastic Slider](/components/elastic-slider)** thickens under your finger and
 stretches like rubber past either end, with detents at `marks`. Use it where a
@@ -139,7 +146,9 @@ slider's limits should be felt as well as seen.
 
 **[Range Span](/components/range-span)** is a two-handle range slider with a
 stretchy selected fill, draggable span panning, rubber-band limits, and live min
-and max value labels that merge before they collide.
+and max value labels that merge before they collide. For a time-of-day range
+that can cross midnight, [Time Ring](/components/time-ring) does the same job
+on a 24-hour dial.
 
 **[Star Rating](/components/star-rating)** takes a tap, a sweep across the row,
 or the arrow keys, supports half stars, and submits through native forms with
@@ -172,7 +181,10 @@ chart with two draggable handles for picking a time range. The selected stretch
 inks in while the rest fades back, rolling digits report the delta in the
 header, and every crossed point ticks with sound and haptics. See the
 [React contribution heatmap and chart brush guide](/blog/react-contribution-heatmap-shadcn)
-for pairing both in a dashboard.
+for pairing both in a dashboard. For a single headline metric rather than a
+full chart, [Sparkline Stat](/components/sparkline-stat) is a KPI tile whose
+trend line draws in on view and scrubs to any point on hover, touch, or arrow
+keys, with the headline digits rolling to the new value.
 
 ```bash
 npx shadcn@latest add @tentui/contribution-heat
@@ -189,6 +201,10 @@ segmented control.
 **[Pagination Rail](/components/pagination-rail)** lays out page numbers on a
 constant-width rail with a spring-driven sliding pill, edge-masked peeks into
 hidden pages, interactive peek trays, and horizontal drag scrubbing.
+
+**[Search Command](/components/search-command)** is a command palette for
+pages and actions that opens with `Mod+K` or `/`, groups results, and leaves
+routing to your own selection callbacks.
 
 **[Fluid Tooltip](/components/fluid-tooltip)** shares one tooltip across a
 toolbar, rail, or dock. Move between buttons and the same bubble glides and
@@ -309,7 +325,9 @@ which each finished agent step becomes a dot in a growing cluster, a quiet
 timer appears only once the wait matters, and the row opens into a step log. It
 also has shimmer, orb, timeline, and card variants. The guide to
 [building an AI thinking indicator in React](/blog/how-to-build-ai-thinking-indicator-react)
-walks through wiring it to a stream.
+walks through wiring it to a stream. When the wait is for another person
+rather than an agent, [Typing Indicator](/components/typing-indicator) shows
+who is typing with an ink-stroke, dots, or wave mark.
 
 **[Prompt Chip Input](/components/prompt-chip-input)** turns typed `@mentions`,
 `/commands`, and `~model` choices into chips in place, and submits structured
