@@ -1232,6 +1232,41 @@ export const scenarios = {
 		},
 	},
 
+	"story-reels": {
+		rest: { x: 424, y: 318 },
+		async run(d) {
+			const stage = '[data-slot="story-reels-stage"]';
+			// Opens on story two of four, its segment filling on the clock.
+			await d.wait(900);
+			// A tap on the right half: story three slides in and its segment starts.
+			await d.move(stage, 650, { x: 0.78, y: 0.55 });
+			await d.wait(120);
+			await d.click();
+			await d.wait(1000);
+			// Press and hold: the rail and caption fade away and the fill freezes,
+			// then pick up exactly where they stopped on release.
+			await d.down();
+			await d.wait(1300);
+			await d.up();
+			await d.wait(700);
+			// Swipe left: the track follows the cursor and springs on to story four
+			// at the release speed.
+			const from = await d.point(stage, { x: 0.78, y: 0.55 });
+			await d.down();
+			await d.move({ x: from.x - 130, y: from.y + 6 }, 260);
+			await d.up();
+			await d.wait(900);
+			// Two taps on the left half step back to story two, where the clip began.
+			await d.move(stage, 500, { x: 0.2, y: 0.55 });
+			await d.wait(100);
+			await d.click();
+			await d.wait(420);
+			await d.click();
+			await d.wait(700);
+			await d.move(d.rest, 650);
+			await d.wait(400);
+		},
+	},
 	"kinetic-heading": {
 		rest: { x: 420, y: 318 },
 		async run(d) {
@@ -1251,6 +1286,113 @@ export const scenarios = {
 			await d.wait(1500);
 			await d.move(d.rest, 620);
 			await d.wait(600);
+		},
+	},
+
+	"step-progress": {
+		rest: { x: 430, y: 330 },
+		async run(d) {
+			const next = '[data-slot="step-progress-next"]';
+			// The first clickable step is always "Account" once it is complete.
+			const account = '[data-slot="step-progress-trigger"]';
+			// Opens on "Payment" with two steps complete.
+			await d.wait(700);
+			await d.move(next, 640, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			// Continue: the fill springs to "Review" and its dot pops 0.85 -> 1
+			// as the fill lands, while "Payment" draws its check.
+			await d.click();
+			await d.wait(950);
+			// Finish: every step completes and the last check draws in.
+			await d.click();
+			await d.wait(1100);
+			// Click the completed "Account" step: the fill retracts the whole
+			// rail in one spring and each dot dims as the fill leaves it.
+			await d.move(account, 700, { x: 0.5, y: 0.3 });
+			await d.wait(160);
+			await d.click();
+			await d.wait(1100);
+			// Two quick Continues: the second retargets the moving fill from
+			// where it is, ending back on "Payment" so the clip loops.
+			await d.move(next, 700, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(180);
+			await d.click();
+			await d.wait(1000);
+			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
+
+	"money-field": {
+		rest: { x: 430, y: 322 },
+		async run(d) {
+			const topUp = (index) =>
+				`[data-slot="money-field-preview-top-up"] >> nth=${index}`;
+			const suffix = '[data-slot="money-field-suffix"]';
+			await d.wait(700);
+			// Top-ups: only the hundreds digit rolls (1.250 → 1.350), then the
+			// tens and hundreds roll together, staggered from the right.
+			await d.move(topUp(2), 650, { x: 0.5, y: 0.55 });
+			await d.wait(160);
+			await d.click();
+			await d.wait(700);
+			await d.move(topUp(1), 420, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(700);
+			// Pressing the euro sign focuses the amount with the caret at the end.
+			await d.move(suffix, 620, { x: 0.45, y: 0.55 });
+			await d.wait(160);
+			await d.click();
+			await d.wait(300);
+			// Backspace through the cents and the decimal, then into the amount:
+			// the group separator drops out and the suffix slides left to fit.
+			for (let step = 0; step < 5; step++) {
+				await d.key("Backspace");
+				await d.wait(step < 3 ? 170 : 260);
+			}
+			// Type it back up: the separator returns as the amount regroups,
+			// and the suffix slides right with every new digit.
+			await d.type("28", 230);
+			await d.type(",5", 230);
+			await d.wait(500);
+			// Blur pads the cents: the last digit rises in and the suffix follows.
+			await d.blur();
+			await d.wait(900);
+			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
+
+	"avatar-stack": {
+		// Rests below the middle face so the approach enters it first.
+		rest: { x: 222, y: 330 },
+		async run(d) {
+			const avatar = (index) =>
+				`[data-slot="avatar-stack-item"] >> nth=${index}`;
+			const overflow = '[data-slot="avatar-stack-overflow"]';
+			// Open on the collapsed facepile, then reach for the middle face.
+			await d.wait(600);
+			await d.move(avatar(2), 700, { x: 0.5, y: 0.55 });
+			// The row fans apart around it, so it stays under the cursor while
+			// it lifts and shows its name.
+			await d.wait(700);
+			// Sweep right: each face lifts in turn, then the +3 badge lists
+			// the people it hides in a label aligned to its trailing edge.
+			await d.move(avatar(3), 380, { x: 0.5, y: 0.55 });
+			await d.wait(380);
+			await d.move(avatar(4), 380, { x: 0.5, y: 0.55 });
+			await d.wait(380);
+			await d.move(overflow, 380, { x: 0.5, y: 0.55 });
+			await d.wait(700);
+			// Glide back to the first face; the springs retarget mid-move.
+			await d.move(avatar(0), 760, { x: 0.5, y: 0.55 });
+			await d.wait(700);
+			// Leave, and the stack folds back into its overlap.
+			await d.move(d.rest, 640);
+			await d.wait(800);
 		},
 	},
 
