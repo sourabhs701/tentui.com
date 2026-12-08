@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"coach-tour": {
+		name: "coach-tour",
+		title: "Coach Tour",
+		description: "A step-by-step onboarding tour that spotlights one element at a time through a rounded hole in the overlay, gliding between targets on a spring with a flipping card, progress dots, and full keyboard support.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/coach-tour/coach-tour.tsx","type":"registry:component","target":"@components/coach-tour.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/coach-tour/coach-tour")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for coach-tour");
+			}
+			return { default: module.default };
+		}),
+		categories: ["overlays"],
+		meta: {"createdAt":"2026-12-04","image":"https://cdn.tentui.com/images/components/coach-tour?v=1","video":"https://cdn.tentui.com/videos/components/coach-tour?v=1"},
+	},
 	"mention-field": {
 		name: "mention-field",
 		title: "Mention Field",
@@ -1354,6 +1372,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"coach-tour-preview": {
+		name: "coach-tour-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/coach-tour-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/coach-tour-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for coach-tour-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
+	},
+	"coach-tour-demo": {
+		name: "coach-tour-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/coach-tour-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/coach-tour-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for coach-tour-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[42rem] place-items-center content-center px-4"},
 	},
 	"mention-field-preview": {
 		name: "mention-field-preview",

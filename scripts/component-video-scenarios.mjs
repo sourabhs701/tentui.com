@@ -1474,4 +1474,45 @@ export const scenarios = {
 			await d.wait(500);
 		},
 	},
+
+	"coach-tour": {
+		rest: { x: 440, y: 330 },
+		async run(d) {
+			const next = '[data-slot="coach-tour-next"]';
+			const back = '[data-slot="coach-tour-back"]';
+			// Open on the first spotlight, then step forward: the hole glides
+			// from button to button and the card follows.
+			await d.wait(700);
+			await d.move(next, 620, { x: 0.5, y: 0.55 });
+			await d.wait(180);
+			await d.click();
+			await d.wait(900);
+			// Step back, sliding the content the other way.
+			await d.move(back, 420, { x: 0.5, y: 0.55 });
+			await d.wait(160);
+			await d.click();
+			await d.wait(900);
+			// Two quick Nexts queue a single glide to the last step.
+			await d.move(next, 420, { x: 0.5, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(140);
+			await d.click();
+			await d.wait(1100);
+			// Done fades the overlay out.
+			await d.move(next, 240, { x: 0.5, y: 0.55 });
+			await d.click();
+			await d.wait(700);
+			// Restart so the clip loops on an open tour.
+			await d.move('[data-slot="coach-tour-restart"]', 620, {
+				x: 0.5,
+				y: 0.55,
+			});
+			await d.wait(160);
+			await d.click();
+			await d.wait(900);
+			await d.move(d.rest, 620);
+			await d.wait(500);
+		},
+	},
 };

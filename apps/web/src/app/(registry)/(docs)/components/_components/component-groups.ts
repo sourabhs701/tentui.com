@@ -57,10 +57,11 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "navigation-menus-and-overlays",
 		title: "Navigation, menus, and overlays",
 		description:
-			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, browse and view images and stories, and show sheets, tooltips, or live activity.",
+			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, browse and view images and stories, and show sheets, tooltips, or live activity.",
 		components: [
 			"animated-tabs",
 			"brand-context-menu",
+			"coach-tour",
 			"component-sidebar",
 			"dynamic-island",
 			"fluid-tooltip",

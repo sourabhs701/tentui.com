@@ -1,0 +1,242 @@
+---
+title: Coach Tour
+description: A React product tour component for shadcn/ui that spotlights one element at a time through a rounded hole in the overlay, gliding between targets on a spring with a flipping card and full keyboard support.
+seoTitle: "React Product Tour and Onboarding Spotlight for shadcn/ui"
+seoDescription: Coach Tour is a React onboarding tour for shadcn/ui with a spring-animated spotlight cut-out, Next, Back and Skip controls, progress dots, focus trapping and reduced motion.
+createdAt: 2026-12-04
+updatedAt: 2026-12-08
+---
+
+<ComponentPreview name="coach-tour-preview" />
+
+Coach Tour is a free and source-available React product tour for shadcn/ui. It
+dims the page, cuts a rounded hole around one element at a time, and glides
+that hole from target to target on a spring while a small card explains each
+step. Install it with `npx shadcn@latest add @tentui/coach-tour` for
+onboarding flows, feature announcements, and in-context walkthroughs.
+
+## Example
+
+<ComponentPreview name="coach-tour-demo" />
+
+## Features
+
+- Moving spotlight. The cut-out springs from one target's box to the next
+  (stiffness 300, damping 34), so the hole glides instead of cross-fading.
+  `padding` and `radius` set its size and corners.
+- Flipping card. The card sits below the target, flips above it when there is
+  not enough room, and moves beside targets too tall for either, like a
+  sidebar. It grows out of the spotlight and stays inside the viewport or
+  container edges.
+- Next, Back and Skip. The last step's Next becomes Done, and a step counter
+  (2 of 5) and progress dots show where you are.
+- Interruptible. Pressing Next quickly retargets the springs, so rapid clicks
+  queue a single glide to the latest step. Closing mid-glide fades the overlay
+  out from wherever the hole is.
+- Follows the page. The spotlight tracks its target through window resizes,
+  scrolls, and size changes, and a page tour scrolls off-screen targets into
+  view first.
+- Forgiving targets. A step whose target is missing or hidden is skipped, with
+  a console warning in development only.
+- Page or container. By default the tour covers the viewport. Pass
+  `container` to scope it to one positioned element, like the previews above.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/coach-tour
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion web-haptics @rexa-developer/tiks
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="coach-tour" title="components/coach-tour.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { CoachTour } from "@/components/coach-tour";
+```
+
+```tsx
+<CoachTour
+  steps={[
+    { target: "#new-project", title: "Create a project", body: "Start here." },
+    { target: "#invite", title: "Invite your team", body: "Add collaborators." },
+  ]}
+  defaultOpen
+  onComplete={() => markOnboarded()}
+/>
+```
+
+Each step's `target` is a CSS selector, an element, or a ref. A selector uses
+its first rendered match, so a target that renders twice for mobile and
+desktop still works. `title` labels the dialog and `body` takes any React
+node.
+
+### Controlled tour
+
+Control the open state and step with `open`, `onOpenChange`, `stepIndex`, and
+`onStepChange`. `onComplete` fires when Done is pressed on the last step, and
+`onDismiss` receives the current step when the tour is skipped or dismissed.
+
+```tsx
+const [open, setOpen] = useState(false);
+const [step, setStep] = useState(0);
+
+<button onClick={() => { setStep(0); setOpen(true); }}>Take the tour</button>
+<CoachTour
+  steps={steps}
+  open={open}
+  onOpenChange={setOpen}
+  stepIndex={step}
+  onStepChange={setStep}
+/>
+```
+
+Uncontrolled tours can be started again through a ref:
+
+```tsx
+const tour = useRef<CoachTourHandle>(null);
+
+<CoachTour ref={tour} steps={steps} />
+<button onClick={() => tour.current?.start()}>Restart tour</button>
+```
+
+### Scoping to a container
+
+Pass a ref to a positioned, non-scrolling element (for example
+`relative overflow-hidden`) to look up targets inside it and clip the overlay
+to it. A contained tour only listens for keys while focus is inside it, and it
+does not make the rest of the page inert.
+
+```tsx
+const frame = useRef<HTMLDivElement>(null);
+
+<div ref={frame} className="relative overflow-hidden">
+  <AppMock />
+  <CoachTour steps={steps} container={frame} defaultOpen />
+</div>
+```
+
+### Placement, dismissal and labels
+
+Set `placement` to `"top"`, `"bottom"`, `"left"`, or `"right"` on a step to
+pin its card to one side.
+Set `dismissOnOverlayClick={false}` or `closeOnEscape={false}` to keep the
+tour open until Skip or Done, and pass `labels` to translate the buttons.
+Clicks inside the spotlight never dismiss the tour.
+
+```tsx
+<CoachTour
+  steps={steps}
+  padding={6}
+  radius={16}
+  dismissOnOverlayClick={false}
+  labels={{ next: "Weiter", back: "Zurück", skip: "Überspringen", done: "Fertig" }}
+/>
+```
+
+## Accessibility
+
+The card is a `role="dialog"` with `aria-modal="true"`, labelled by the step
+title and described by its body. Opening the tour moves focus to the card and
+closing it returns focus to the element that had it. A tour that is already
+open on mount leaves focus where it is, so it never steals focus while a page
+loads. Tab and Shift+Tab cycle through Skip, Back, and Next without leaving the
+card, and a page tour makes the rest of the page inert.
+
+| Key | Action |
+| --- | --- |
+| `ArrowRight` | Next step |
+| `ArrowLeft` | Previous step |
+| `Escape` | Dismiss the tour (unless `closeOnEscape` is `false`) |
+| `Tab` / `Shift+Tab` | Cycle the card's buttons |
+
+Every step change is announced through a polite live region ("Step 2 of 5:
+Invite your team"). The progress dots are decorative and hidden from assistive
+technology. Under `prefers-reduced-motion: reduce`, the spotlight jumps to
+each target, the card appears without a spring, and content swaps with a
+short fade.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/coach-tour/coach-tour.tsx"
+  name="CoachTourProps"
+/>
+
+<AutoTypeTable
+  path="src/registry/components/coach-tour/coach-tour.tsx"
+  name="CoachTourStep"
+/>
+
+<AutoTypeTable
+  path="src/registry/components/coach-tour/coach-tour.tsx"
+  name="CoachTourHandle"
+/>
+
+## FAQ
+
+### How do I install Coach Tour with shadcn?
+
+Run `npx shadcn@latest add @tentui/coach-tour` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `coach-tour.tsx` into your project and installs `motion`,
+`web-haptics`, and `@rexa-developer/tiks`.
+
+### Is Coach Tour accessible to keyboard and screen reader users?
+
+Yes. The card is a modal dialog labelled by the step title, focus moves into it
+on open and is trapped there, and focus returns to the previous element on
+close. Arrow keys move between steps, Escape dismisses, and each step change is
+announced through a polite live region.
+
+### Can I control which step the tour is on?
+
+Yes. Pass `stepIndex` with `onStepChange` and `open` with `onOpenChange` to
+drive the tour from your own state, or use `defaultOpen` and a ref's `start()`
+for an uncontrolled tour. `onComplete` and `onDismiss` tell you how it ended.
+
+### What happens if a step's target is missing?
+
+The tour skips that step in the direction the user was moving and logs a
+console warning in development only. If no step has a target, the tour closes.
+
+### How is Coach Tour different from a dialog or tooltip?
+
+[Morph Dialog](/components/morph-dialog) and [Snap Sheet](/components/snap-sheet)
+show a single modal surface, and [Hover Peek Card](/components/hover-peek-card)
+previews a link on hover. Coach Tour is a guided sequence that spotlights real
+page elements one at a time.
+
+### Is Coach Tour free to use?
+
+Yes. Coach Tour is free and source-available: the shadcn CLI copies its source
+into your project, and you can use it in unlimited personal and client projects
+under the [TentUI License](/license).

@@ -26,6 +26,12 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The capture scene sizes the headline itself, so the art stays at 1:1.
 	"ascii-decode-text": { className: "px-6" },
 	"animated-tabs": { zoom: 1.6 },
+	// The preview is its own 448x352 app frame with the tour scoped inside it;
+	// scaled down so the frame sits in the 4:3 card with room around it.
+	"coach-tour": {
+		zoom: 0.88,
+		className: "place-items-center content-center p-0",
+	},
 	"contribution-heat": { zoom: 1.08, className: "px-4" },
 	"copy-button": { zoom: 1.8 },
 	"date-scrub-field": {

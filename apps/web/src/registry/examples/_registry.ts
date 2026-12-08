@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "coach-tour-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("coach-tour")],
+		files: [
+			{
+				path: "examples/coach-tour-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "coach-tour-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("coach-tour")],
+		files: [
+			{
+				path: "examples/coach-tour-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[42rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "mention-field-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("mention-field")],
