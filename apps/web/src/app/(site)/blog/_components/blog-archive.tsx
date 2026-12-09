@@ -233,7 +233,8 @@ function FeaturedPost({ post }: { post: BlogPost }) {
 							fill
 							sizes="(min-width: 1152px) 1104px, 100vw"
 							className="object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/cover:scale-[1.02]"
-							priority
+							fetchPriority="high"
+							loading="eager"
 						/>
 					) : (
 						<FeaturedCoverArt />

@@ -130,8 +130,9 @@ export function Hero02({
 								<Image
 									alt="Acme Tickets dashboard overview showing ticket sources and usage"
 									className="h-auto w-full rounded-md sm:rounded-lg"
+									fetchPriority="high"
 									height={1684}
-									priority
+									loading="eager"
 									sizes="(min-width: 80rem) 72rem, (min-width: 40rem) calc(100vw - 5rem), calc(100vw - 1.5rem)"
 									src={dashboardImageSrc}
 									unoptimized

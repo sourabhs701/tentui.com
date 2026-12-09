@@ -48,7 +48,7 @@ export function SiteHeader({ ctaHref = "#", className }: SiteHeaderProps = {}) {
 							alt=""
 							className="h-9 w-auto sm:h-11"
 							height={166}
-							priority
+							loading="eager"
 							src="https://cdn.tentui.com/tkit-logo.svg"
 							unoptimized
 							width={455}

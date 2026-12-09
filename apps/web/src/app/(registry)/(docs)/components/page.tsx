@@ -14,9 +14,8 @@ import { ComponentsDirectory } from "./_components/components-directory";
 export const dynamic = "force-static";
 export const revalidate = false;
 
-const title = "Interactive React Components for shadcn/ui";
-const description =
-	"Browse free, source-available interactive React components for shadcn/ui: buttons, sliders, pickers, menus, and sheets, each with a live demo and usage docs.";
+const title = "shadcn Components: Free Interactive React UI";
+const description = `Browse ${components.length} free, source-available shadcn components for React: buttons, sliders, pickers, menus, sheets, and text animations, each with a live demo.`;
 const ogImage = `/og/simple?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`;
 
 export const metadata: Metadata = {
