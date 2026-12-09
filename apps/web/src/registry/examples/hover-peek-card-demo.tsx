@@ -30,7 +30,7 @@ const VARIANTS: Array<{ id: HoverPeekCardVariant; label: string }> = [
 ];
 
 const INLINE_CHIP_CLASS =
-	"inline-flex items-center gap-1.5 rounded-[7px] bg-foreground/[0.045] px-2 py-[2.5px] font-medium text-[13px] leading-[18px] text-foreground no-underline ring-1 ring-inset ring-foreground/[0.08] transition-[background-color,box-shadow,color,transform] duration-150 hover:bg-foreground/[0.08] hover:ring-foreground/[0.14] data-[state=open]:bg-foreground/[0.09] data-[state=open]:ring-foreground/[0.18]";
+	"inline-flex items-center gap-1.5 rounded-[7px] bg-foreground/[0.045] px-2 py-[2.5px] font-medium text-[13px] leading-[18px] text-foreground no-underline ring-1 ring-inset ring-foreground/[0.08] transition-[background-color,box-shadow,color,scale,transform] duration-150 data-[state=open]:bg-foreground/[0.09] data-[state=open]:ring-foreground/[0.18] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:ring-foreground/[0.14]";
 
 function SpringResponseArtwork() {
 	return (
@@ -152,7 +152,7 @@ function CopyRefButton({ value }: { value: string }) {
 		<button
 			type="button"
 			onClick={handleCopy}
-			className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 font-medium text-[11px] text-foreground transition-[background-color,transform] duration-150 hover:bg-foreground/[0.06] focus-visible:outline-2 focus-visible:outline-foreground/80 focus-visible:outline-solid active:scale-[0.97] sm:min-h-6 sm:px-1.5"
+			className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 font-medium text-[11px] text-foreground transition-[background-color,scale,transform] duration-150 focus-visible:outline-2 focus-visible:outline-foreground/80 focus-visible:outline-solid active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-6 sm:px-1.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.06]"
 		>
 			{copied ? (
 				<>
@@ -192,10 +192,10 @@ export default function HoverPeekCardDemo() {
 							role="radio"
 							aria-checked={active}
 							onClick={() => setVariant(item.id)}
-							className={`min-h-8 cursor-pointer rounded-full px-3.5 py-1 font-medium text-xs transition-[background-color,color,box-shadow] duration-150 sm:min-h-7 sm:px-3 ${
+							className={`min-h-8 cursor-pointer rounded-full px-3.5 py-1 font-medium text-xs outline-none transition-[background-color,color,box-shadow,scale,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-7 sm:px-3 ${
 								active
-									? "bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-foreground/[0.06]"
-									: "text-muted-foreground hover:text-foreground"
+									? "bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-foreground/[0.06] dark:bg-foreground/[0.12] dark:shadow-none dark:ring-foreground/[0.1]"
+									: "text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
 							}`}
 						>
 							{item.label}

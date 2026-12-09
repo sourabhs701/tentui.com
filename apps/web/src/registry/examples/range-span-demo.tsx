@@ -62,8 +62,8 @@ function ControlledRange() {
 								}}
 								className={
 									active
-										? "inline-flex h-7 cursor-pointer items-center justify-center rounded-md bg-background px-2.5 font-medium text-foreground text-xs shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-[color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] dark:bg-foreground/15 dark:shadow-none"
-										: "inline-flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 font-medium text-muted-foreground text-xs transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97]"
+										? "inline-flex h-7 cursor-pointer items-center justify-center rounded-md bg-background px-2.5 font-medium text-foreground text-xs shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 dark:bg-foreground/15 dark:shadow-none"
+										: "inline-flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 font-medium text-muted-foreground text-xs transition-[color,background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
 								}
 							>
 								{preset.label}

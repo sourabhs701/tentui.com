@@ -499,6 +499,7 @@ export function PaginationRail({
 		[pillX, pillWidth, trackWidthMv, shouldReduceMotion, pillVisible],
 	);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure active pill when slot layout, size, or variant changes
 	useLayoutEffect(() => {
 		const shouldSnap = suppressNextSpringRef.current;
 		suppressNextSpringRef.current = false;
@@ -588,6 +589,7 @@ export function PaginationRail({
 	}, [openPeekId, closePeekTray]);
 
 	// Measure and viewport-clamp the open peek tray horizontally.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-clamp peek tray horizontally when offset or size changes
 	useLayoutEffect(() => {
 		if (!activePeekItem) return;
 		const rootEl = rootRef.current;
@@ -615,7 +617,7 @@ export function PaginationRail({
 		);
 		const clampedLeft = Math.min(maxLeft, Math.max(minLeft, idealLeft));
 		setTrayShiftX((clampedLeft - idealLeft) / scale);
-	}, [activePeekItem, peekPageOffset, peekTrayHoveredPage, size]);
+	}, [activePeekItem, peekPageOffset, size]);
 
 	// Position and viewport-clamp the optional `renderPagePeek` floating card.
 	useLayoutEffect(() => {
@@ -1148,7 +1150,7 @@ export function PaginationRail({
 							<button
 								aria-label="Previous page"
 								className={cn(
-									"group/nav relative inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center text-muted-foreground transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-30 motion-safe:active:scale-[0.95]",
+									"group/nav relative inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center text-muted-foreground transition-[color,background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-30 motion-safe:active:scale-[0.95] motion-reduce:transition-none",
 									"[@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.09]",
 									itemRadiusClass,
 									sizeConfig.nav,
@@ -1192,7 +1194,7 @@ export function PaginationRail({
 									aria-hidden="true"
 									className={cn(
 										sizeConfig.icon,
-										"transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:-translate-x-px",
+										"transition-[translate] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:-translate-x-px",
 									)}
 									strokeWidth={1.75}
 								/>
@@ -1244,7 +1246,7 @@ export function PaginationRail({
 							<motion.span
 								aria-hidden="true"
 								className={cn(
-									"pointer-events-none absolute top-0 bottom-0 left-0 z-0 bg-background shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-border/75 dark:bg-secondary dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_3px_rgba(0,0,0,0.45)] dark:ring-foreground/[0.12]",
+									"pointer-events-none absolute top-0 bottom-0 left-0 z-0 bg-background shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-border/75 dark:bg-foreground/[0.14] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_3px_rgba(0,0,0,0.45)] dark:ring-foreground/[0.16]",
 									itemRadiusClass,
 									classNames?.pill,
 								)}
@@ -1301,7 +1303,7 @@ export function PaginationRail({
 												: `Peek earlier pages ${rangeStart} to ${rangeEnd}`
 										}
 										className={cn(
-											"relative z-10 inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center font-medium text-muted-foreground tabular-nums leading-none transition-[color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none motion-safe:active:scale-[0.96]",
+											"relative z-10 inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center font-medium text-muted-foreground tabular-nums leading-none transition-[color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none motion-safe:active:scale-[0.96] motion-reduce:transition-none",
 											isOpen && "text-foreground",
 											itemRadiusClass,
 											sizeConfig.peek,
@@ -1371,11 +1373,11 @@ export function PaginationRail({
 									aria-current={isCurrent ? "page" : undefined}
 									aria-label={label}
 									className={cn(
-										"relative z-10 inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center font-medium tabular-nums leading-none tracking-[-0.01em] transition-[color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none motion-safe:active:scale-[0.96]",
+										"relative z-10 inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center font-medium tabular-nums leading-none tracking-[-0.01em] transition-[color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none motion-safe:active:scale-[0.96] motion-reduce:transition-none",
 										!pillVisible && isDisplayed && isPillOrGhost
 											? "bg-foreground text-background"
 											: !pillVisible && isDisplayed && !isPillOrGhost
-												? "bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-border/75 dark:bg-secondary dark:ring-foreground/[0.12]"
+												? "bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-border/75 dark:bg-foreground/[0.14] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_3px_rgba(0,0,0,0.45)] dark:ring-foreground/[0.16]"
 												: isDisplayed
 													? "text-foreground"
 													: "text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground",
@@ -1529,7 +1531,7 @@ export function PaginationRail({
 							<button
 								aria-label="Next page"
 								className={cn(
-									"group/nav relative inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center text-muted-foreground transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-30 motion-safe:active:scale-[0.95]",
+									"group/nav relative inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center text-muted-foreground transition-[color,background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-30 motion-safe:active:scale-[0.95] motion-reduce:transition-none",
 									"[@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.09]",
 									itemRadiusClass,
 									sizeConfig.nav,
@@ -1573,7 +1575,7 @@ export function PaginationRail({
 									aria-hidden="true"
 									className={cn(
 										sizeConfig.icon,
-										"transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:translate-x-px",
+										"transition-[translate] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:translate-x-px",
 									)}
 									strokeWidth={1.75}
 								/>
@@ -1644,7 +1646,7 @@ export function PaginationRail({
 										<div className="inline-flex items-center gap-0.5">
 											<button
 												aria-label="Show earlier hidden pages"
-												className="inline-flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-30 motion-safe:active:scale-[0.94]"
+												className="inline-flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-30 motion-safe:active:scale-[0.94] motion-reduce:transition-none"
 												disabled={!peekTrayData.canStepEarlier}
 												onClick={() => stepPeekTray("earlier")}
 												type="button"
@@ -1657,7 +1659,7 @@ export function PaginationRail({
 											</button>
 											<button
 												aria-label="Show later hidden pages"
-												className="inline-flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-30 motion-safe:active:scale-[0.94]"
+												className="inline-flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-30 motion-safe:active:scale-[0.94] motion-reduce:transition-none"
 												disabled={!peekTrayData.canStepLater}
 												onClick={() => stepPeekTray("later")}
 												type="button"
@@ -1679,7 +1681,7 @@ export function PaginationRail({
 												getPageAriaLabel?.(p, false) ?? `Go to page ${p}`
 											}
 											className={cn(
-												"inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-lg font-medium text-foreground/85 tabular-nums leading-none tracking-[-0.01em] transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:bg-foreground focus-visible:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 motion-safe:active:scale-[0.95] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:text-background",
+												"inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-lg font-medium text-foreground/85 tabular-nums leading-none tracking-[-0.01em] transition-[background-color,color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:bg-foreground focus-visible:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 motion-safe:active:scale-[0.95] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:text-background",
 												renderPagePeek && "flex-1",
 												sizeConfig.trayButton,
 											)}

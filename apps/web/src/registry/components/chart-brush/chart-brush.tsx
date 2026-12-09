@@ -1530,10 +1530,10 @@ function Dot({
 		>
 			<span
 				className={cn(
-					"absolute top-0 left-0 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12)] ring-2 ring-background transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+					"absolute top-0 left-0 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12)] ring-2 ring-background transition-[scale,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
 					hovered && !active && "scale-[1.15] motion-reduce:scale-100",
 					active &&
-						"scale-[1.28] shadow-[0_0_0_5px_color-mix(in_oklab,currentColor_14%,transparent)] motion-reduce:scale-100",
+						"scale-[1.28] shadow-[0_0_0_5px_color-mix(in_oklab,var(--foreground)_14%,transparent)] motion-reduce:scale-100",
 				)}
 			/>
 		</span>

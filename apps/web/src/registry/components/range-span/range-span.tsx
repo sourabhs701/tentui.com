@@ -40,8 +40,8 @@ const dragSpring = {
 } as const;
 
 const digitTiming = {
-	duration: 420,
-	easing: "cubic-bezier(.2,.8,.2,1)",
+	duration: 320,
+	easing: "cubic-bezier(0.23, 1, 0.32, 1)",
 } as const;
 
 /** Minimum ms between sound/haptic ticks so fast sweeps never buzz. */
@@ -1398,7 +1398,7 @@ export function RangeSpan({
 		"inline-flex origin-bottom items-center justify-center whitespace-nowrap rounded-full font-medium tabular-nums tracking-[-0.01em]",
 		shouldReduceMotion
 			? "transition-[opacity,background-color,color,box-shadow] duration-150"
-			: "transition-[opacity,background-color,color,box-shadow,transform,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+			: "transition-[opacity,background-color,color,box-shadow,scale,translate,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
 		sizeStyle.pill,
 	);
 
@@ -1413,7 +1413,7 @@ export function RangeSpan({
 			"block rounded-full bg-background shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_0_0_1px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.10),0_3px_7px_-1px_rgba(0,0,0,0.12)] dark:bg-foreground dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0_0_1.5px_rgba(0,0,0,0.58),0_2px_6px_rgba(0,0,0,0.65),0_4px_12px_-2px_rgba(0,0,0,0.6)]",
 			shouldReduceMotion
 				? "transition-shadow duration-150"
-				: "transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:scale-[1.08] [@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_0_0_1px_rgba(0,0,0,0.18),0_2px_4px_rgba(0,0,0,0.12),0_5px_12px_-2px_rgba(0,0,0,0.15)] dark:[@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_0_0_1.5px_rgba(0,0,0,0.65),0_3px_8px_rgba(0,0,0,0.72),0_6px_16px_-2px_rgba(0,0,0,0.7)]",
+				: "transition-[scale,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:scale-[1.08] [@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_0_0_1px_rgba(0,0,0,0.18),0_2px_4px_rgba(0,0,0,0.12),0_5px_12px_-2px_rgba(0,0,0,0.15)] dark:[@media(hover:hover)_and_(pointer:fine)]:group-hover/range-span-thumb:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_0_0_1.5px_rgba(0,0,0,0.65),0_3px_8px_rgba(0,0,0,0.72),0_6px_16px_-2px_rgba(0,0,0,0.7)]",
 			activeDrag === handle &&
 				(shouldReduceMotion
 					? "ring-4 ring-foreground/[0.09] dark:ring-foreground/20"

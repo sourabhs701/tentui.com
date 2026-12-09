@@ -76,6 +76,12 @@ const nextConfig: NextConfig = {
 	},
 	async redirects() {
 		return [
+			// The combined text/visual category was split in two.
+			{
+				source: "/components/category/text-and-visual-effects",
+				destination: "/components/category/text-animations",
+				statusCode: 301,
+			},
 			// OpenNext returns the destination uncompiled when no param matched,
 			// so "/" on www would redirect to a literal "/:path*" (a 404).
 			{

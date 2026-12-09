@@ -1364,7 +1364,7 @@ export function ContributionHeat({
 									data-slot="contribution-heat-filter-clear"
 									onClick={() => setPinnedLevel(null)}
 									className={cn(
-										"inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-muted/50 px-2 text-foreground/90 tabular-nums transition-[background-color,border-color,transform] duration-150 ease-out hover:border-border hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-card active:scale-[0.97]",
+										"inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-muted/50 px-2 text-foreground/90 tabular-nums transition-[background-color,border-color,scale] duration-150 ease-out hover:border-border hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-card active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
 										palette.focusRing,
 									)}
 									aria-label={`Clear level ${pinnedLevel} filter`}
@@ -1608,7 +1608,7 @@ export function ContributionHeat({
 													}
 										}
 										className={cn(
-											"relative h-full w-full overflow-hidden rounded-full bg-background/95 shadow-[0_10px_28px_-6px_rgba(0,0,0,0.20),0_2px_8px_-2px_rgba(0,0,0,0.09)] ring-1 ring-black/[0.12] dark:bg-zinc-950/95 dark:shadow-[0_14px_34px_-6px_rgba(0,0,0,0.78),0_2px_8px_-1px_rgba(0,0,0,0.48)] dark:ring-white/[0.18] [@media(prefers-reduced-transparency:reduce)]:bg-background",
+											"relative h-full w-full overflow-hidden rounded-full bg-background/95 shadow-[0_10px_28px_-6px_rgba(0,0,0,0.20),0_2px_8px_-2px_rgba(0,0,0,0.09)] ring-1 ring-black/[0.12] dark:shadow-[0_14px_34px_-6px_rgba(0,0,0,0.78),0_2px_8px_-1px_rgba(0,0,0,0.48)] dark:ring-white/[0.18] [@media(prefers-reduced-transparency:reduce)]:bg-background",
 											classNames?.loupe,
 										)}
 									>
@@ -1756,7 +1756,7 @@ export function ContributionHeat({
 												)
 											}
 											className={cn(
-												"inline-flex h-7 w-4.5 cursor-pointer items-center justify-center rounded-sm p-0 transition-transform duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-card active:scale-95 sm:size-auto sm:p-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-[1.16]",
+												"inline-flex h-7 w-4.5 cursor-pointer items-center justify-center rounded-sm p-0 transition-[scale] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-card active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-auto sm:p-0.5 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:scale-[1.16]",
 												palette.focusRing,
 											)}
 										>

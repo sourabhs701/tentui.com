@@ -285,8 +285,12 @@ function selectWidthMatchedPool(
 	const referenceWidth = Math.min(targetWidth, slotWidth * 1.04);
 
 	// Tight optical band: prevents both neighbor collisions and gaping thin holes.
+	// Allow >= 2 matches so wide letters (`m`, `w`) stay strictly wide instead of
+	// falling back to narrower glyphs that create word-splitting gaps.
 	const tight: string[] = [];
 	const relaxed: string[] = [];
+	const floored: string[] = [];
+	const maxSafe = Math.max(referenceWidth * 1.12, slotWidth * 1.06);
 	for (const glyph of pool) {
 		const width = getWidth(glyph);
 		if (width >= referenceWidth * 0.78 && width <= referenceWidth * 1.04) {
@@ -295,8 +299,12 @@ function selectWidthMatchedPool(
 		if (width >= referenceWidth * 0.66 && width <= referenceWidth * 1.08) {
 			relaxed.push(glyph);
 		}
+		if (width >= referenceWidth * 0.72 && width <= maxSafe) {
+			floored.push(glyph);
+		}
 	}
-	if (tight.length >= 4) return tight;
+	if (tight.length >= 2) return tight;
+	if (floored.length >= 2) return floored;
 	if (relaxed.length >= 4) return relaxed;
 
 	// Fallback for narrow slots (e.g. `i`, `l`, `j`): stay strictly near or below
@@ -874,7 +882,9 @@ class TextScrambleEngine {
 		for (let attempt = 0; attempt < 3; attempt++) {
 			const candidate = pool[pick];
 			const repeatsSelf = pick === slot.lastGlyphIndex;
-			const matchesFinal = candidate === slot.text && pool.length > 2;
+			const matchesFinal =
+				candidate === slot.text &&
+				(pool.length > 2 || slot.lastGlyphIndex === -1);
 			const matchesNeighbor =
 				prevGlyph !== null && candidate === prevGlyph && pool.length > 3;
 			if (!repeatsSelf && !matchesFinal && !matchesNeighbor) break;

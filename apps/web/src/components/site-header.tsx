@@ -15,7 +15,6 @@ const BrandContextMenu = dynamic(
 );
 
 import { cn } from "@/lib/utils";
-import { GitHubStars } from "./github-stars";
 import { HeaderSponsor } from "./header-sponsor";
 import Marker from "./marker";
 import { NavItemGitHub } from "./nav-item-github";
@@ -100,9 +99,6 @@ export function SiteHeader({ showGutters = true }: SiteHeaderProps) {
 								orientation="vertical"
 								className="mx-2 hidden data-vertical:h-5 data-vertical:self-center sm:block"
 							/>
-							<Suspense fallback={<GitHubStars repo={GITHUB_REPOSITORY} />}>
-								<NavItemGitHub />
-							</Suspense>
 							<SiteThemeToggle />
 							<SiteMobileNav items={MOBILE_NAV} className="ml-1 sm:hidden" />
 						</div>

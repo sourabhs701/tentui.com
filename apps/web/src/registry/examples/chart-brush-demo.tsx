@@ -95,7 +95,7 @@ function ControlledBrush() {
 									setCommitted(preset.range);
 								}}
 								className={cn(
-									"h-6 rounded-md px-2 font-medium text-[11px] tabular-nums transition-[background-color,color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+									"h-6 rounded-md px-2 font-medium text-[11px] tabular-nums transition-[background-color,color,scale,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
 									active
 										? "bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:bg-card dark:shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
 										: "text-muted-foreground hover:text-foreground",

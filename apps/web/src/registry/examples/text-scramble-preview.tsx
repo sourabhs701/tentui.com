@@ -63,11 +63,11 @@ function TextScramblePreview() {
 										setIndex(itemIndex);
 									}
 								}}
-								className="group flex h-6 cursor-pointer items-center justify-center px-1 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring/50"
+								className="group flex h-6 cursor-pointer items-center justify-center rounded-full px-1 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring/50"
 							>
 								<span
 									className={cn(
-										"block h-1 rounded-full transition-[width,background-color] duration-200 ease-out",
+										"block h-1 rounded-full transition-[width,background-color] duration-200 ease-out motion-reduce:transition-none",
 										active
 											? "w-5 bg-foreground/75"
 											: "w-1.5 bg-foreground/20 group-hover:bg-foreground/40",

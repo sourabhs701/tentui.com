@@ -19,7 +19,7 @@ import {
 } from "@/registry/components/hover-peek-card/hover-peek-card";
 
 const TRIGGER_CLASS =
-	"inline-flex items-center gap-1.5 rounded-[7px] bg-foreground/[0.045] px-2 py-[2.5px] font-medium text-[13px] leading-[18px] text-foreground no-underline ring-1 ring-inset ring-foreground/[0.08] transition-[background-color,box-shadow,color,transform] duration-150 hover:bg-foreground/[0.08] hover:ring-foreground/[0.14] data-[state=open]:bg-foreground/[0.09] data-[state=open]:ring-foreground/[0.18]";
+	"inline-flex items-center gap-1.5 rounded-[7px] bg-foreground/[0.045] px-2 py-[2.5px] font-medium text-[13px] leading-[18px] text-foreground no-underline ring-1 ring-inset ring-foreground/[0.08] transition-[background-color,box-shadow,color,scale,transform] duration-150 data-[state=open]:bg-foreground/[0.09] data-[state=open]:ring-foreground/[0.18] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:ring-foreground/[0.14]";
 
 export function CacheGraphArtwork() {
 	return (

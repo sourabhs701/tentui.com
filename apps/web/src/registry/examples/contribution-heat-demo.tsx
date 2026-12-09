@@ -132,13 +132,13 @@ export default function ContributionHeatDemo() {
 								aria-pressed={active}
 								title={item.label}
 								onClick={() => setTone(item.id)}
-								className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 active:scale-95 sm:size-7"
+								className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-[scale] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-7"
 							>
 								<span
 									aria-hidden="true"
-									className={`size-2.5 rounded-full transition-[transform,box-shadow] duration-150 ease-out sm:size-3 ${item.dot} ${
+									className={`size-2.5 rounded-full transition-[scale,box-shadow,opacity] duration-150 ease-out motion-reduce:transition-none sm:size-3 ${item.dot} ${
 										active
-											? "scale-105 ring-2 ring-foreground/25 ring-offset-2 ring-offset-card dark:ring-white/35"
+											? "scale-105 ring-2 ring-foreground/25 ring-offset-2 ring-offset-card motion-reduce:scale-100 dark:ring-white/35"
 											: "opacity-75 hover:opacity-100"
 									}`}
 								/>
@@ -166,7 +166,7 @@ export default function ContributionHeatDemo() {
 								aria-label={`Size ${item.id}`}
 								aria-pressed={active}
 								onClick={() => setSize(item.id)}
-								className={`inline-flex h-6 min-w-5 cursor-pointer items-center justify-center rounded-full px-1.5 font-medium text-[11px] transition-[background-color,color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 active:scale-95 sm:min-w-6 sm:px-2 ${
+								className={`inline-flex h-6 min-w-5 cursor-pointer items-center justify-center rounded-full px-1.5 font-medium text-[11px] transition-[background-color,color,scale] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-w-6 sm:px-2 ${
 									active
 										? "bg-foreground/[0.08] text-foreground dark:bg-white/[0.11]"
 										: "text-muted-foreground/75 hover:text-foreground"
@@ -187,7 +187,7 @@ export default function ContributionHeatDemo() {
 					type="button"
 					aria-pressed={loupe}
 					onClick={() => setLoupe((prev) => !prev)}
-					className={`inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2 font-medium text-[11px] transition-[background-color,color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 active:scale-95 sm:px-2.5 ${
+					className={`inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2 font-medium text-[11px] transition-[background-color,color,scale] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 sm:px-2.5 ${
 						loupe
 							? "bg-foreground/[0.08] text-foreground dark:bg-white/[0.11]"
 							: "text-muted-foreground/75 hover:text-foreground"

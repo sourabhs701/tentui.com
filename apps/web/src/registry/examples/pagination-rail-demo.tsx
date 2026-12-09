@@ -126,80 +126,80 @@ function ReleaseBrowser() {
 	const current = RELEASES[page - 1] ?? RELEASES[0];
 
 	return (
-		<div className="flex w-full max-w-md flex-col items-center gap-5">
-			<div className="w-full rounded-2xl border border-border/75 bg-card/50 px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-card/40 dark:shadow-none">
-				<AnimatePresence initial={false} mode="wait">
-					<motion.div
-						animate={{ opacity: 1, y: 0 }}
-						exit={{
-							opacity: 0,
-							y: shouldReduceMotion ? 0 : -3,
-							transition: {
-								duration: shouldReduceMotion ? 0 : 0.1,
-								ease: CONTENT_EASE,
-							},
-						}}
-						initial={{
-							opacity: 0,
-							y: shouldReduceMotion ? 0 : 3,
-						}}
-						key={current.version}
-						transition={{
-							duration: shouldReduceMotion ? 0 : 0.16,
+		<div className="flex w-full max-w-md flex-col justify-between gap-11 rounded-2xl border border-border/75 bg-card/50 px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-card/40 dark:shadow-none">
+			<AnimatePresence initial={false} mode="wait">
+				<motion.div
+					animate={{ opacity: 1, y: 0 }}
+					exit={{
+						opacity: 0,
+						y: shouldReduceMotion ? 0 : -3,
+						transition: {
+							duration: shouldReduceMotion ? 0 : 0.1,
 							ease: CONTENT_EASE,
-						}}
-					>
-						<div className="flex items-center justify-between gap-3">
-							<div className="flex items-center gap-2 text-xs">
-								<span className="font-medium font-mono text-foreground tabular-nums">
-									{current.version}
-								</span>
-								<span aria-hidden="true" className="text-muted-foreground/40">
-									&middot;
-								</span>
-								<span className="text-muted-foreground">{current.area}</span>
-							</div>
-							<span className="text-muted-foreground/80 text-xs tabular-nums">
-								{current.date}
+						},
+					}}
+					initial={{
+						opacity: 0,
+						y: shouldReduceMotion ? 0 : 3,
+					}}
+					key={current.version}
+					transition={{
+						duration: shouldReduceMotion ? 0 : 0.16,
+						ease: CONTENT_EASE,
+					}}
+				>
+					<div className="flex items-center justify-between gap-3">
+						<div className="flex items-center gap-2 text-xs">
+							<span className="font-medium font-mono text-foreground tabular-nums">
+								{current.version}
 							</span>
-						</div>
-						<p className="mt-2 font-medium text-foreground text-sm tracking-[-0.01em]">
-							{current.title}
-						</p>
-						<p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-							{current.summary}
-						</p>
-					</motion.div>
-				</AnimatePresence>
-			</div>
-
-			<PaginationRail
-				aria-label="Release changelog pagination"
-				onPageChange={setPage}
-				page={page}
-				peekSide="bottom"
-				renderPagePeek={({ page: p }) => {
-					const entry = RELEASES[p - 1];
-					if (!entry) return `Page ${p}`;
-					return (
-						<span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
-							<span className="shrink-0 font-medium font-mono text-[11px] text-foreground tabular-nums">
-								{entry.version}
-							</span>
-							<span
-								aria-hidden="true"
-								className="shrink-0 text-muted-foreground/50"
-							>
+							<span aria-hidden="true" className="text-muted-foreground/40">
 								&middot;
 							</span>
-							<span className="truncate text-muted-foreground">
-								{entry.title}
-							</span>
+							<span className="text-muted-foreground">{current.area}</span>
+						</div>
+						<span className="text-muted-foreground/80 text-xs tabular-nums">
+							{current.date}
 						</span>
-					);
-				}}
-				totalPages={RELEASES.length}
-			/>
+					</div>
+					<p className="mt-2 font-medium text-foreground text-sm tracking-[-0.01em]">
+						{current.title}
+					</p>
+					<p className="mt-1 text-muted-foreground text-xs leading-relaxed">
+						{current.summary}
+					</p>
+				</motion.div>
+			</AnimatePresence>
+
+			<div className="flex justify-center">
+				<PaginationRail
+					aria-label="Release changelog pagination"
+					onPageChange={setPage}
+					page={page}
+					peekSide="top"
+					renderPagePeek={({ page: p }) => {
+						const entry = RELEASES[p - 1];
+						if (!entry) return `Page ${p}`;
+						return (
+							<span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+								<span className="shrink-0 font-medium font-mono text-[11px] text-foreground tabular-nums">
+									{entry.version}
+								</span>
+								<span
+									aria-hidden="true"
+									className="shrink-0 text-muted-foreground/50"
+								>
+									&middot;
+								</span>
+								<span className="truncate text-muted-foreground">
+									{entry.title}
+								</span>
+							</span>
+						);
+					}}
+					totalPages={RELEASES.length}
+				/>
+			</div>
 		</div>
 	);
 }

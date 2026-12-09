@@ -1,5 +1,6 @@
 "use client";
 import type { Route } from "next";
+import { getComponentGroups } from "@/app/(registry)/(docs)/components/_components/component-groups";
 import { Sidebar, SidebarContent } from "@/components/sidebar";
 import { ComponentLeftCol } from "@/components/sidebar/component-page-layout";
 import { ComponentPageRoot } from "@/components/sidebar/component-page-root";
@@ -14,12 +15,24 @@ function sortByTitle<T extends { name: string; title?: string }>(items: T[]) {
 	);
 }
 
-const sidebarComponentItems = sortByTitle(components).map((component) => ({
-	title: component.title ?? component.name,
-	href: `/components/${component.name}` as Route,
-	isNew: isNewRegistryItem(component),
-	isUpdated: isUpdatedRegistryItem(component),
-}));
+function toSidebarItem(component: (typeof components)[number]) {
+	return {
+		title: component.title ?? component.name,
+		href: `/components/${component.name}` as Route,
+		isNew: isNewRegistryItem(component),
+		isUpdated: isUpdatedRegistryItem(component),
+	};
+}
+
+// One sidebar section per component category, like "Text Animations".
+const sidebarCategoryGroups = getComponentGroups(components).map((group) => {
+	const items = sortByTitle(group.components).map(toSidebarItem);
+	return {
+		title: group.navTitle,
+		newCount: items.filter((item) => item.isNew).length,
+		items,
+	};
+});
 
 // Components with a recorded preview get a hover card in the sidebar.
 const sidebarPreviews = Object.fromEntries(
@@ -41,12 +54,7 @@ const sidebarGroups = [
 			{ title: "MCP", href: "/docs/mcp" },
 		],
 	},
-	{
-		title: "Components",
-		newCount: sidebarComponentItems.filter((component) => component.isNew)
-			.length,
-		items: sidebarComponentItems,
-	},
+	...sidebarCategoryGroups,
 ];
 
 export default function ComponentPageLayout({

@@ -1143,7 +1143,7 @@ export function HoverPeekCardTrigger({
 			"aria-controls": ctx.open ? ctx.contentId : undefined,
 			"aria-haspopup": ctx.disabled ? undefined : "dialog",
 			className: cn(
-				"select-none outline-offset-2 transition-[color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-foreground/80 focus-visible:outline-solid active:scale-[0.98] data-[pressing=true]:scale-[0.97] motion-reduce:data-[pressing=true]:scale-100 motion-reduce:active:scale-100",
+				"select-none outline-offset-2 transition-[color,background-color,box-shadow,scale,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-foreground/80 focus-visible:outline-solid active:scale-[0.98] data-[pressing=true]:scale-[0.97] motion-reduce:transition-none motion-reduce:data-[pressing=true]:scale-100 motion-reduce:active:scale-100",
 				className,
 				childProps.className,
 			),
@@ -1203,7 +1203,7 @@ export function HoverPeekCardTrigger({
 			aria-controls={ctx.open ? ctx.contentId : undefined}
 			aria-haspopup={ctx.disabled ? undefined : "dialog"}
 			className={cn(
-				"inline-flex cursor-pointer select-none items-center gap-1.5 rounded-md font-medium text-foreground underline decoration-[1px] decoration-foreground/25 underline-offset-[3px] outline-offset-2 transition-[color,background-color,text-decoration-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] hover:decoration-foreground/65 focus-visible:outline-2 focus-visible:outline-foreground/80 focus-visible:outline-solid active:scale-[0.98] data-[pressing=true]:scale-[0.97] data-[state=open]:decoration-foreground/75 motion-reduce:data-[pressing=true]:scale-100 motion-reduce:active:scale-100",
+				"inline-flex cursor-pointer select-none items-center gap-1.5 rounded-md font-medium text-foreground underline decoration-[1px] decoration-foreground/25 underline-offset-[3px] outline-offset-2 transition-[color,background-color,text-decoration-color,box-shadow,scale,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-foreground/80 focus-visible:outline-solid active:scale-[0.98] data-[pressing=true]:scale-[0.97] data-[state=open]:decoration-foreground/75 motion-reduce:transition-none motion-reduce:data-[pressing=true]:scale-100 motion-reduce:active:scale-100 [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-foreground/65",
 				className,
 			)}
 			onPointerEnter={handlePointerEnter}

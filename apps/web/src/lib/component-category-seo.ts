@@ -11,7 +11,8 @@ export type ComponentCategoryId =
 	| "navigation-menus-and-overlays"
 	| "charts-and-data"
 	| "feedback-and-status"
-	| "text-and-visual-effects";
+	| "text-animations"
+	| "visual-effects";
 
 export type ComponentCategoryDefinition = {
 	id: ComponentCategoryId;
@@ -41,7 +42,7 @@ type CategoryComponent = Pick<
 
 /**
  * SEO metadata, curated guides, and category-specific FAQ definitions for the
- * 6 `/components/category/<id>` hub pages. Slugs mirror
+ * 7 `/components/category/<id>` hub pages. Slugs mirror
  * `COMPONENT_GROUP_DEFINITIONS`.
  */
 export const COMPONENT_CATEGORIES: readonly ComponentCategoryDefinition[] = [
@@ -165,16 +166,16 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryDefinition[] = [
 		updatedAt: "2026-12-01",
 	},
 	{
-		id: "text-and-visual-effects",
-		title: "Text and visual effects",
-		heading: "Shadcn text and visual effect components",
-		noun: "text or visual effect",
-		pluralNoun: "text and visual effect components",
-		seoTitle: "shadcn Text Animation & Visual Effects (React)",
+		id: "text-animations",
+		title: "Text animations",
+		heading: "Shadcn text animation components",
+		noun: "text animation",
+		pluralNoun: "text animation components",
+		seoTitle: "shadcn Text Animation Components for React",
 		seoDescription:
-			"Free, source-available shadcn text animation and visual effect components for React: text scramble, ASCII decode, ripple reveal, and scratch cards.",
+			"Free, source-available shadcn text animation components for React: text scramble, ASCII decode, kinetic headings, scribbled text, and variable font hover.",
 		introDetail:
-			"Add interactive typography, hover highlights, before-and-after image comparisons, and tactile reveals while keeping real text selectable and accessible.",
+			"Animate headings and inline copy with decode, scramble, scribble, and weight effects while keeping real text selectable and accessible.",
 		relatedGuideSlugs: [
 			"how-to-add-animations-to-shadcn-components",
 			"motion-that-earns-its-place",
@@ -186,7 +187,30 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryDefinition[] = [
 			answer:
 				"Yes. Components like Text Scramble, ASCII Decode Text, and Variable Font Hover preserve the underlying text for screen readers and selection, avoid horizontal layout jitter, and disable motion cleanly when prefers-reduced-motion is enabled.",
 		},
-		updatedAt: "2026-12-01",
+		updatedAt: "2026-12-08",
+	},
+	{
+		id: "visual-effects",
+		title: "Visual effects",
+		heading: "Shadcn visual effect components",
+		noun: "visual effect",
+		pluralNoun: "visual effect components",
+		seoTitle: "shadcn Visual Effect Components for React",
+		seoDescription:
+			"Free, source-available shadcn visual effect components for React: before-after compare, ripple reveal, scratch cards, bubble wrap, and tile fields.",
+		introDetail:
+			"Add before-and-after image comparisons, tactile reveals, and pointer-reactive visuals that respect reduced-motion preferences.",
+		relatedGuideSlugs: [
+			"how-to-add-animations-to-shadcn-components",
+			"motion-that-earns-its-place",
+			"best-animated-shadcn-ui-components-2026",
+		],
+		categoryFaq: {
+			question: "Do TentUI visual effects respect reduced motion?",
+			answer:
+				"Yes. Effects like Ripple Reveal, Scratch Card, and Tile Field tone down or skip their animation when prefers-reduced-motion is enabled, and the content underneath stays reachable by keyboard and assistive technology.",
+		},
+		updatedAt: "2026-12-08",
 	},
 ] as const;
 

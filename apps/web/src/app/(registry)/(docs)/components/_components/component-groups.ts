@@ -3,6 +3,8 @@ import type { RegistryItem } from "shadcn/schema";
 type ComponentGroupDefinition = {
 	id: string;
 	title: string;
+	/** Short label for the docs sidebar. */
+	navTitle: string;
 	description: string;
 	components: string[];
 };
@@ -16,8 +18,40 @@ export type ComponentGroup = Omit<ComponentGroupDefinition, "components"> & {
 // falls into "More components" so it still gets a link.
 export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 	{
+		id: "text-animations",
+		title: "Text animations",
+		navTitle: "Text Animations",
+		description:
+			"Decode, scramble, scribble, morph, and stretch headings and inline text.",
+		components: [
+			"ascii-decode-text",
+			"kinetic-heading",
+			"morphing-words",
+			"scribbled-text",
+			"text-scramble",
+			"variable-font-hover",
+		],
+	},
+	{
+		id: "visual-effects",
+		title: "Visual effects",
+		navTitle: "Visual Effects",
+		description:
+			"Compare, scratch, pop, and reveal content with pointer-reactive visuals.",
+		components: [
+			"before-after-compare",
+			"bubble-wrap",
+			"email-dock",
+			"interactive-sprite",
+			"ripple-reveal",
+			"scratch-card",
+			"tile-field",
+		],
+	},
+	{
 		id: "buttons-and-toggles",
 		title: "Buttons and toggles",
+		navTitle: "Buttons & Toggles",
 		description: "Click, press, or pull to run an action or switch a state.",
 		components: [
 			"animated-arrow",
@@ -35,6 +69,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 	{
 		id: "inputs-and-pickers",
 		title: "Inputs and pickers",
+		navTitle: "Inputs & Pickers",
 		description:
 			"Write a prompt with chips, mention people, enter a code or an amount, filter a list, or pick a date, number, rating, or time by dragging, scrolling, or typing.",
 		components: [
@@ -57,6 +92,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 	{
 		id: "navigation-menus-and-overlays",
 		title: "Navigation, menus, and overlays",
+		navTitle: "Navigation & Overlays",
 		description:
 			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, browse and view images and stories, and show sheets, tooltips, or live activity.",
 		components: [
@@ -83,6 +119,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 	{
 		id: "charts-and-data",
 		title: "Charts and data",
+		navTitle: "Charts & Data",
 		description:
 			"Read a series over time, inspect activity patterns, pick out the stretch that matters, and see who is involved.",
 		components: [
@@ -95,35 +132,16 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 	{
 		id: "media",
 		title: "Media",
+		navTitle: "Media",
 		description: "Play, scrub, and control audio.",
 		components: ["waveform-player"],
 	},
 	{
 		id: "feedback-and-status",
 		title: "Feedback and status",
+		navTitle: "Feedback & Status",
 		description: "Show that something is working, and how much has been done.",
 		components: ["agent-thinking", "step-progress", "typing-indicator"],
-	},
-	{
-		id: "text-and-visual-effects",
-		title: "Text and visual effects",
-		description:
-			"Annotate, decode and reveal text and content, and add pointer-reactive visuals.",
-		components: [
-			"ascii-decode-text",
-			"before-after-compare",
-			"bubble-wrap",
-			"email-dock",
-			"interactive-sprite",
-			"kinetic-heading",
-			"morphing-words",
-			"ripple-reveal",
-			"scratch-card",
-			"scribbled-text",
-			"text-scramble",
-			"tile-field",
-			"variable-font-hover",
-		],
 	},
 ];
 
@@ -146,6 +164,7 @@ export function getComponentGroups(items: RegistryItem[]): ComponentGroup[] {
 		groups.push({
 			id: "more-components",
 			title: "More components",
+			navTitle: "More",
 			description: "Other interactive components in the library.",
 			components: ungrouped,
 		});

@@ -11,10 +11,10 @@ const WORDS = ["Precision", "Clarity", "Velocity"] as const;
 
 const SCRAMBLING_SLOTS = [
 	{ id: "i", target: "i", glyph: "i", opacity: 0.94, y: -1 },
-	{ id: "s", target: "s", glyph: "x", opacity: 0.68 },
-	{ id: "i2", target: "i", glyph: "l", opacity: 0.54 },
-	{ id: "o", target: "o", glyph: "e", opacity: 0.42 },
-	{ id: "n", target: "n", glyph: "v", opacity: 0.3 },
+	{ id: "s", target: "s", glyph: "c", opacity: 0.74 },
+	{ id: "i2", target: "i", glyph: "l", opacity: 0.62 },
+	{ id: "o", target: "o", glyph: "e", opacity: 0.5 },
+	{ id: "n", target: "n", glyph: "v", opacity: 0.4 },
 ] as const;
 
 /**

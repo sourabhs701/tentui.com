@@ -59,7 +59,7 @@ function ReplayButton({
 			type="button"
 			onClick={onClick}
 			aria-label={label}
-			className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 font-medium text-muted-foreground text-xs outline-none transition-[background-color,color,transform] duration-150 ease-out [-webkit-tap-highlight-color:transparent] hover:bg-muted/70 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
+			className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 font-medium text-muted-foreground text-xs outline-none transition-[background-color,color,scale] duration-150 ease-out [-webkit-tap-highlight-color:transparent] hover:bg-muted/70 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
 		>
 			<RotateCwIcon aria-hidden="true" className="size-3" />
 			<span>Replay</span>
@@ -113,7 +113,7 @@ function NavigationRow({
 				<span className="text-muted-foreground text-xs">{meta}</span>
 				<ArrowUpRightIcon
 					aria-hidden="true"
-					className="size-3.5 text-muted-foreground/55 transition-[color,transform] duration-150 ease-out group-hover:text-foreground [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5"
+					className="size-3.5 text-muted-foreground/55 transition-[color,translate] duration-150 ease-out group-hover:text-foreground motion-reduce:transition-none [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5"
 				/>
 			</div>
 		</button>
@@ -184,7 +184,7 @@ function TextScrambleDemo() {
 								aria-pressed={active}
 								onClick={() => setStatus(option.value)}
 								className={cn(
-									"min-h-8 cursor-pointer truncate rounded-lg px-1 font-medium text-[11px] outline-none transition-[background-color,color,transform] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] sm:min-h-7 sm:px-2 sm:text-xs",
+									"min-h-8 cursor-pointer truncate rounded-lg px-1 font-medium text-[11px] outline-none transition-[background-color,color,scale] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-7 sm:px-2 sm:text-xs",
 									active
 										? "bg-background text-foreground shadow-xs ring-1 ring-foreground/[0.06] dark:bg-foreground/[0.12] dark:shadow-none dark:ring-foreground/[0.1]"
 										: "text-muted-foreground hover:text-foreground",
@@ -215,7 +215,7 @@ function TextScrambleDemo() {
 										requestAnimationFrame(() => statusRef.current?.replay());
 									}}
 									className={cn(
-										"h-7 cursor-pointer rounded-md px-2 font-medium text-xs outline-none transition-[background-color,color,transform] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]",
+										"h-7 cursor-pointer rounded-md px-2 font-medium text-xs outline-none transition-[background-color,color,scale] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
 										active
 											? "bg-foreground/[0.08] text-foreground dark:bg-foreground/[0.14]"
 											: "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
@@ -270,11 +270,14 @@ function TextScrambleDemo() {
 								type="button"
 								aria-pressed={active}
 								onClick={() => {
-									setCharset(option.value);
-									requestAnimationFrame(() => charsetRef.current?.replay());
+									if (option.value === charset) {
+										charsetRef.current?.replay();
+									} else {
+										setCharset(option.value);
+									}
 								}}
 								className={cn(
-									"h-7 cursor-pointer rounded-lg px-2.5 font-medium text-xs outline-none transition-[background-color,color,transform] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]",
+									"h-7 cursor-pointer rounded-lg px-2.5 font-medium text-xs outline-none transition-[background-color,color,scale] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
 									active
 										? "bg-foreground text-background shadow-xs"
 										: "bg-muted/65 text-muted-foreground hover:bg-muted hover:text-foreground",
