@@ -105,6 +105,7 @@ export default function Faq02({
 				</header>
 
 				<Accordion
+					hiddenUntilFound
 					className="mt-14 border-border border-y sm:mt-16"
 					defaultValue={defaultValue}
 				>

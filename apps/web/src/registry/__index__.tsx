@@ -57,7 +57,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["faq"],
-		meta: {"createdAt":"2026-07-22","iframeHeight":980,"previewClassName":"min-h-screen"},
+		meta: {"createdAt":"2026-07-22","updatedAt":"2026-12-10","iframeHeight":980,"previewClassName":"min-h-screen"},
 	},
 	"pricing-02": {
 		name: "pricing-02",
@@ -219,7 +219,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["faq"],
-		meta: {"createdAt":"2026-07-21","iframeHeight":1140,"previewClassName":"min-h-screen"},
+		meta: {"createdAt":"2026-07-21","updatedAt":"2026-12-10","iframeHeight":1140,"previewClassName":"min-h-screen"},
 	},
 	"faq-01": {
 		name: "faq-01",
@@ -237,7 +237,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["faq"],
-		meta: {"createdAt":"2026-07-21","iframeHeight":760,"previewClassName":"min-h-screen"},
+		meta: {"createdAt":"2026-07-21","updatedAt":"2026-12-10","iframeHeight":760,"previewClassName":"min-h-screen"},
 	},
 	"hero-01": {
 		name: "hero-01",

@@ -166,7 +166,7 @@ export default function Faq01({
 						<GridTick className="-top-2 -left-2 hidden md:flex" />
 						<GridTick className="-bottom-2 -left-2 hidden md:flex" />
 
-						<Accordion>
+						<Accordion hiddenUntilFound>
 							{faqs.map((faq) => (
 								<AccordionItem key={faq.id} value={faq.id}>
 									<AccordionTrigger className="**:data-[slot=accordion-trigger-icon]:hidden! touch-manipulation items-center gap-4 rounded-none border-0 px-6 py-6 text-base transition-[color,background-color,box-shadow] duration-150 after:hidden hover:bg-muted/40 hover:no-underline focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset motion-reduce:transition-none sm:px-8 sm:py-7 sm:text-lg">

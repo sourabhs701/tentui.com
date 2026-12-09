@@ -63,7 +63,7 @@ function getBlogHref(slug: string): Route {
 
 /** Posts about building landing pages point to the landing page service. */
 function isLandingPagePost(post: BlogPost) {
-	return /landing|hero|pricing/.test(post.slug);
+	return /landing|hero|pricing|faq|footer/.test(post.slug);
 }
 
 function initials(name: string) {
