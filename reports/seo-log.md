@@ -37,3 +37,22 @@ Gaps found:
 - Client line (`src/components/hire-cta.tsx`): `/blocks`, each `/blocks/<category>`,
   and the end of every blog post. Landing/hero/pricing posts link
   `/services/landing-page-design`, others `/hire/nextjs-developer`.
+
+Merged as #107 on 2026-12-10.
+
+## PR 2: three guides built on existing blocks and components
+
+| URL | Target queries | Built on |
+| --- | --- | --- |
+| `/blog/shadcn-pricing-table` | shadcn pricing table, shadcn pricing component, react pricing table monthly annual toggle, shadcn pricing page | Pricing 01, 02, 03 |
+| `/blog/shadcn-hero-section` | shadcn hero section, nextjs hero section, animated hero section LCP, tailwind hero section | Hero 01, 02 |
+| `/blog/react-text-animation` | react text animation, react animated text component, text reveal/scramble react, framer motion text animation accessibility | Kinetic Heading, Morphing Words, Text Scramble, ASCII Decode Text, Scribbled Text, Variable Font Hover |
+
+Every claim was checked against the component/block source (props, defaults,
+reduced-motion behavior, dependencies). `/blocks/hero` and `/blocks/pricing` link
+to their guide (`guide` in `src/config/registry.ts`), and `/blog/shadcn-landing-page`
+links both (updatedAt bumped).
+
+Noted while writing: Hero 02 still passes `priority` to `next/image`, which
+Next.js 16 deprecates in favor of `preload` / `loading="eager"` /
+`fetchPriority="high"`. The guide says so; the block itself is unchanged.
