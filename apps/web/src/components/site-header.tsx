@@ -48,7 +48,11 @@ export function SiteHeader({ showGutters = true }: SiteHeaderProps) {
 	}));
 
 	return (
-		<header className="sticky top-0 z-50 mt-2 max-w-screen overflow-x-clip bg-background">
+		// The before: layer paints the page background above the header. iOS Safari
+		// shifts the sticky header a few px while its toolbar collapses/expands and
+		// during rubber-banding; without it, content scrolls through that gap and
+		// the header looks like it is shaking.
+		<header className="sticky top-0 z-50 mt-2 max-w-screen overflow-x-clip bg-background before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-screen before:bg-background">
 			<div
 				className={cn(
 					"relative isolate mx-auto w-full px-2",
@@ -117,7 +121,9 @@ function HeaderSectionGrain() {
 	return (
 		<div
 			aria-hidden="true"
-			className="film-grain pointer-events-none absolute inset-0 -z-10 opacity-[0.12] dark:opacity-[0.06]"
+			// Hidden on phones: re-rasterizing the SVG-noise tile inside a sticky
+			// layer on every scroll frame makes mobile Safari stutter.
+			className="film-grain pointer-events-none absolute inset-0 -z-10 opacity-[0.12] max-sm:hidden dark:opacity-[0.06]"
 		/>
 	);
 }
