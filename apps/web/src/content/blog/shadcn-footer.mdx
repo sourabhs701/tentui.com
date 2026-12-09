@@ -1,0 +1,222 @@
+---
+title: "shadcn Footer: Link Columns, Newsletter Signup, and Accessible Navigation"
+seoTitle: shadcn Footer with Link Columns and Newsletter
+description: Build a shadcn footer in React and Next.js with labelled link columns, a newsletter form that works before JavaScript loads, safe external links, and a theme toggle.
+author: Sourabh Soni
+authorImage: https://cdn.tentui.com/srb.avif
+category: Engineering
+createdAt: "2026-12-10"
+updatedAt: "2026-12-10"
+---
+
+A footer is the part of a site people use when they're looking for something
+specific: pricing, docs, a contact address, the privacy policy. It's also on
+every page, so its links are some of the most repeated internal links you
+have. A good shadcn footer makes those links easy to find for people, screen
+readers, and crawlers, and keeps any form inside it working on a slow
+connection.
+
+This guide covers those details using TentUI's three free
+[shadcn footer blocks](/blocks/footer): labelled navigation, the newsletter
+form, external links, and the theme toggle.
+
+## Quick start
+
+Add the TentUI registry to `components.json` once (see
+[installation](/docs/installation)), then install a footer:
+
+```bash
+npx shadcn@latest add @tentui/footer-01
+```
+
+Footer 01 takes its links as data, grouped into columns:
+
+```tsx
+import Footer01 from "@/components/footer-01";
+
+export function SiteFooter() {
+  return (
+    <Footer01
+      brandName="Acme"
+      brandHref="/"
+      linkGroups={[
+        {
+          title: "Product",
+          links: [
+            { label: "Pricing", href: "/pricing" },
+            { label: "Changelog", href: "/changelog" },
+          ],
+        },
+        {
+          title: "Company",
+          links: [
+            { label: "About", href: "/about" },
+            { label: "Contact", href: "/contact" },
+          ],
+        },
+      ]}
+      legalLinks={[
+        { label: "Privacy", href: "/privacy" },
+        { label: "Terms", href: "/terms" },
+      ]}
+      newsletterAction="/api/newsletter"
+    />
+  );
+}
+```
+
+Render it once in your root layout, after `{children}`, so every page gets the
+same footer.
+
+## Label every navigation group
+
+A footer is a `<footer>` element, which screen readers expose as the page's
+"content info" landmark. Inside it, each column of links should be its own
+labelled `<nav>`, so someone using landmark navigation hears "Product,
+navigation" rather than a list of identical "navigation" regions.
+
+TentUI's footers do this in two ways. Footer 02 labels each column with its
+title:
+
+```tsx
+{linkGroups.map((group) => (
+  <nav aria-label={group.title} key={group.title}>
+    <h2>{group.title}</h2>
+    <FooterLinkList links={group.links} />
+  </nav>
+))}
+```
+
+Footer 01 and Footer 03 point `aria-labelledby` at the column's visible
+heading, which keeps the label and the heading in sync if you rename it.
+Footer 01 also wraps its legal links in `<nav aria-label="Legal">`. Either approach works; the point is that
+no two navigation regions have the same name.
+
+Column titles are headings so they appear in the page outline: `<h2>` in
+Footer 02 and Footer 03, and `<h3>` in Footer 01, where they sit under the
+footer's `<h2>` headline. Keep
+them short and literal ("Product", "Resources", "Legal"). Search engines read
+footer links like any other internal links, so descriptive link text such as
+"Pricing" or "Privacy policy" helps more than "Click here" or a stack of
+keyword-stuffed anchors.
+
+## Make external links say so
+
+Links to GitHub, X, or other sites usually open in a new tab. That should be
+announced, not just implied by an icon. Footer 02 and Footer 03 detect
+external links and add both the safe `rel` values and a visually hidden hint:
+
+```tsx
+<a href={link.href} rel="noopener noreferrer" target="_blank">
+  {link.label}
+  <span className="sr-only"> (opens in a new tab)</span>
+</a>
+```
+
+`noopener` stops the new page from controlling yours through
+`window.opener`. The hidden text tells screen reader users their context is
+about to change. Footer 01 applies the same `rel` and `target` to any `https`
+link; add the hint text there too if your footer links off-site.
+
+## Build a newsletter form that works without JavaScript
+
+Footer 01's newsletter field is a real `<form>` with a labelled email input,
+so it does the right thing before React has loaded:
+
+- The input has `type="email"`, `required`, and `autoComplete="email"`, so the
+  browser validates the address and offers to fill it.
+- The label is visually hidden but present (`<label className="sr-only">`), so
+  the field has an accessible name without cluttering the layout.
+- With `newsletterAction` set, the form posts to that URL with
+  `method="post"`. Without JavaScript, the browser submits it natively.
+
+Once React loads, a submit handler adds friendlier feedback. It calls
+`checkValidity()` and, for an invalid address, sets `aria-invalid` and moves
+focus back to the field. The status message sits in an `aria-live="polite"`
+region connected to the input with `aria-describedby`, so screen readers
+announce "Please enter a valid email address." or the success message without a page reload.
+
+Point `newsletterAction` at a route handler or your email provider's form
+endpoint. Without it, the demo resets the form and shows a success message
+without sending anything, so don't ship it that way.
+
+## Add a theme toggle without a hydration mismatch
+
+Footer 01 includes a light and dark toggle built on `next-themes`. The icon
+swap is pure CSS:
+
+```tsx
+<SunIcon aria-hidden="true" className="dark:hidden" />
+<MoonIcon aria-hidden="true" className="hidden dark:block" />
+```
+
+Because the server doesn't know the visitor's theme, rendering the icon from
+`resolvedTheme` would produce different HTML on the server and the client.
+Letting the `dark` class on `<html>` choose the icon avoids that mismatch, and
+`resolvedTheme` is only read inside the click handler. The button has an
+`aria-label` of "Toggle theme". To use it, wrap your app in `next-themes`'
+`ThemeProvider` with `attribute="class"`; if your site has no dark mode,
+delete the toggle.
+
+## Pick a footer
+
+- **[Footer 01](/blocks/footer#footer-01)**: a structured product footer with
+  a headline, newsletter signup, link columns, legal links, and the theme
+  toggle. Uses `next/link`, `next/image`, and `next-themes`.
+- **[Footer 02](/blocks/footer#footer-02)**: a grain-textured footer on your
+  primary color with dashed grid lines, social links, link columns, and an
+  oversized wordmark you can replace through the `wordmark` prop. Uses
+  `next/link`.
+- **[Footer 03](/blocks/footer#footer-03)**: a rounded dark footer with a
+  large closing line, two calls to action, and compact navigation. Its links
+  are constants at the top of the file, and it has no Next.js imports.
+
+Outside Next.js, swap `next/link` and `next/image` for `a` and `img` (or your
+router's link component) in Footer 01 and Footer 02.
+
+## Checklist before you ship
+
+- Replace every `#` link, and remove columns you don't have pages for.
+- Check that each `<nav>` has a unique label.
+- Wire `newsletterAction` to a real endpoint, or remove the form.
+- Confirm external links announce that they open a new tab.
+- Tab through the footer and check focus is visible on every link and button.
+- Update the copyright line and the legal links. The
+  [legal page block](/blocks/legal) gives you privacy and terms pages to link
+  to.
+
+For the sections above the footer, see the
+[shadcn landing page guide](/blog/shadcn-landing-page).
+
+## FAQ
+
+### How do I add a footer with shadcn?
+
+Install a footer block with `npx shadcn@latest add @tentui/footer-01`, pass
+your link columns and legal links as props, and render it once in your root
+layout after the page content.
+
+### Should a footer use nav elements?
+
+Yes, for groups of site navigation links. Give each `<nav>` a unique label
+with `aria-label` or `aria-labelledby` so screen reader users can tell the
+regions apart.
+
+### How do I make a footer newsletter form accessible?
+
+Use a real form with a labelled `type="email"` input, connect the status
+message with `aria-describedby`, announce results through an
+`aria-live="polite"` region, and let the form post natively when JavaScript
+hasn't loaded.
+
+### Do footer links help SEO?
+
+They're internal links like any other, repeated on every page, so link the
+pages that matter with clear, descriptive text. Long lists of keyword-stuffed
+footer links don't help and make the footer harder to use.
+
+### Are the shadcn footer blocks free?
+
+Yes. TentUI's three footer blocks are free and source-available: the shadcn
+CLI copies the source into your project, and you can use them in unlimited
+personal and client projects under the [TentUI License](/license).

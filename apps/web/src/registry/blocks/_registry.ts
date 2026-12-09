@@ -82,6 +82,7 @@ export const blocks: Registry["items"] = [
 		categories: ["faq"],
 		meta: {
 			createdAt: "2026-07-22",
+			updatedAt: "2026-12-10",
 			iframeHeight: 980,
 			previewClassName: "min-h-screen",
 		},
@@ -296,6 +297,7 @@ export const blocks: Registry["items"] = [
 		categories: ["faq"],
 		meta: {
 			createdAt: "2026-07-21",
+			updatedAt: "2026-12-10",
 			iframeHeight: 1140,
 			previewClassName: "min-h-screen",
 		},
@@ -316,6 +318,7 @@ export const blocks: Registry["items"] = [
 		categories: ["faq"],
 		meta: {
 			createdAt: "2026-07-21",
+			updatedAt: "2026-12-10",
 			iframeHeight: 760,
 			previewClassName: "min-h-screen",
 		},

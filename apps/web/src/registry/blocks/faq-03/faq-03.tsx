@@ -77,6 +77,7 @@ export default function Faq03() {
 				<Separator className="mt-12 bg-linear-to-r bg-transparent from-transparent via-border to-transparent sm:mt-14" />
 
 				<Accordion
+					hiddenUntilFound
 					className="gap-3 py-6 sm:gap-4 sm:py-8"
 					defaultValue={["getting-started"]}
 				>

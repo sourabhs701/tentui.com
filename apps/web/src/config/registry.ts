@@ -71,6 +71,10 @@ export const blockCategories = [
 		updatedAt: "2026-12-10",
 		notes:
 			"A footer is where visitors look for docs, pricing, legal pages, and contact details, so link the pages people actually need and keep the column labels plain. Footer 01 is a structured product footer with a newsletter field and a theme toggle, Footer 02 is a grain-textured editorial footer with an oversized wordmark, and Footer 03 is a rounded dark footer with centered calls to action.",
+		guide: {
+			slug: "shadcn-footer",
+			label: "how to build an accessible shadcn footer",
+		},
 	},
 	{
 		name: "pricing",
@@ -99,6 +103,11 @@ export const blockCategories = [
 		updatedAt: "2026-12-10",
 		notes:
 			"An FAQ section answers the objections that stop people from signing up, and the same questions can become FAQPage structured data. FAQ 01 is a split layout on the shadcn/ui accordion, FAQ 02 is a numbered editorial list of disclosure rows, and FAQ 03 reads like a chat thread with message bubbles and a short contact prompt. Write answers from real support questions, not marketing claims.",
+		guide: {
+			slug: "shadcn-faq-section",
+			label:
+				"how to build a shadcn FAQ section with crawlable answers and FAQ schema",
+		},
 	},
 	{
 		name: "hero",

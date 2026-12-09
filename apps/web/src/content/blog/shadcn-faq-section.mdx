@@ -1,0 +1,208 @@
+---
+title: "shadcn FAQ Section: Accordion, Crawlable Answers, and FAQPage Schema"
+seoTitle: shadcn FAQ Section with Accordion and FAQ Schema
+description: Build a shadcn FAQ section in React with an accessible accordion, answers that stay in the HTML for search engines, and FAQPage JSON-LD from the same data.
+author: Sourabh Soni
+authorImage: https://cdn.tentui.com/srb.avif
+category: Engineering
+createdAt: "2026-12-10"
+updatedAt: "2026-12-10"
+---
+
+A shadcn FAQ section is an accordion with a heading above it. Getting it to do
+its job takes three more decisions: whether the closed answers exist in the
+HTML at all, whether the question headings fit the page outline, and whether
+the structured data says exactly what the page shows.
+
+The first one catches most implementations. shadcn/ui's Base UI accordion
+removes a closed panel from the DOM by default, so an FAQ with every answer
+collapsed ships its questions to search engines and none of its answers. This
+guide shows how to fix that with one prop, then builds the rest of the section
+from TentUI's three free [shadcn FAQ blocks](/blocks/faq).
+
+## Quick start
+
+Add the TentUI registry to `components.json` once (see
+[installation](/docs/installation)), then install a block:
+
+```bash
+npx shadcn@latest add @tentui/faq-01
+```
+
+FAQ 01 is a split layout: a title and description on the left, the accordion
+on the right. It takes its content as props:
+
+```tsx
+import Faq01 from "@/components/faq-01";
+
+const faqs = [
+  {
+    id: "refunds",
+    question: "Can I get a refund?",
+    answer: "Yes. Email us within 30 days of purchase for a full refund.",
+  },
+  {
+    id: "team",
+    question: "Can I add my team?",
+    answer: "Every plan includes unlimited seats at no extra cost.",
+  },
+];
+
+export function PricingFaq() {
+  return <Faq01 title="Questions about pricing" faqs={faqs} />;
+}
+```
+
+`answer` accepts any React node, so it can contain links and emphasis. Keep a
+plain-text version if you also want structured data (covered below).
+
+## Keep closed answers in the HTML
+
+Base UI's accordion panel has a `keepMounted` option that defaults to `false`.
+With that default, a closed panel isn't rendered, so its answer isn't in the
+server HTML. You can check any FAQ section by viewing the page source and
+searching for an answer you haven't opened. Before this guide was written,
+TentUI's FAQ 01 shipped none of its six answers in the HTML, and FAQ 02 and
+FAQ 03 shipped only the one open by default.
+
+All three blocks now set `hiddenUntilFound` on the accordion root:
+
+```tsx
+<Accordion hiddenUntilFound>
+  {faqs.map((faq) => (
+    <AccordionItem key={faq.id} value={faq.id}>
+      <AccordionTrigger>{faq.question}</AccordionTrigger>
+      <AccordionContent>{faq.answer}</AccordionContent>
+    </AccordionItem>
+  ))}
+</Accordion>
+```
+
+`hiddenUntilFound` keeps every panel in the DOM and hides closed ones with
+`hidden="until-found"` instead of removing them. Search engines get the full
+text, and the browser's find-in-page can match text inside a closed answer and
+open its panel. That matters for long FAQs, where readers often press Cmd+F
+before they scroll. `keepMounted` alone would also keep the HTML, but find in
+page would skip the hidden text.
+
+If you built your FAQ on the shadcn accordion yourself, add the same prop to
+the `Accordion` root.
+
+## Get the headings right
+
+Each question is a heading. The shadcn `AccordionTrigger` wraps its button in
+Base UI's `Accordion.Header`, which renders an `<h3>`, and each TentUI block
+gives the section title an `<h2>`. On a typical page that produces a clean
+outline: the page's `<h1>`, the FAQ's `<h2>`, then one `<h3>` per question.
+Screen reader users can jump between questions with heading navigation, and
+the trigger inside each heading reports whether its answer is expanded.
+
+If the FAQ sits directly under the page `<h1>` with no section title, that
+outline still works. If it sits deeper, for example inside an `<h3>` section,
+pass `render={<h4 />}` to `Accordion.Header` inside `AccordionTrigger` in your
+`accordion.tsx`, so heading levels don't skip.
+
+## Generate FAQPage JSON-LD from the same data
+
+FAQPage structured data describes the questions and answers on the page. The
+safest way to keep it accurate is to build it from the same array that renders
+the section, so the markup can't drift from the visible text:
+
+```tsx
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
+};
+
+export default function PricingPage() {
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqJsonLd).replaceAll("<", "\\u003c"),
+        }}
+      />
+      <Faq01 title="Questions about pricing" faqs={faqs} />
+    </>
+  );
+}
+```
+
+Replacing `<` with `<` stops an answer that contains `</script>` from
+closing the tag early, which is the pattern the Next.js docs recommend for
+JSON-LD. This works because `answer` is a plain string here. If your answers
+are JSX, store a text version next to each one for the schema.
+
+Set expectations for what the markup does. Since 2023, Google shows FAQ rich
+results only for well-known government and health websites, so most sites
+won't see expandable questions under their search listing. The markup is still
+valid schema.org data that describes the page, and other search engines and
+AI assistants can read it. TentUI uses the same approach: every component page
+and guide with a `## FAQ` section emits FAQPage JSON-LD generated from that
+section.
+
+## Pick a layout
+
+TentUI's three [shadcn FAQ blocks](/blocks/faq) share the same accordion and
+differ in layout:
+
+- **[FAQ 01](/blocks/faq#faq-01)** puts the title and description beside the
+  questions on wide screens, with a plus icon that turns into a minus. Good
+  next to pricing. Props: `title`, `description`, `faqs`, `className`.
+- **[FAQ 02](/blocks/faq#faq-02)** is a centered, numbered list that opens the
+  first question by default and ends with a contact link. Good as a standalone
+  FAQ page. Props: `title`, `description`, `faqs`, `contactHref`, `className`.
+- **[FAQ 03](/blocks/faq#faq-03)** presents answers as chat messages with an
+  avatar, using shadcn/ui's message and bubble components. Its questions live
+  in a `FAQS` array at the top of the file, so edit that array to change them.
+
+## Write questions people actually ask
+
+Structure only helps if the content answers something. Pull questions from
+support emails, sales calls, and search queries that already reach the page,
+and answer each one in the first sentence, then add detail. Keep marketing
+claims out: an FAQ that reads like a features list gets skimmed past.
+
+A short FAQ next to pricing (refunds, seats, billing cycles, cancellation)
+usually does more than a long FAQ page. For the rest of the page, see the
+[shadcn pricing table guide](/blog/shadcn-pricing-table) and the
+[shadcn landing page guide](/blog/shadcn-landing-page).
+
+## FAQ
+
+### How do I make a FAQ section with shadcn?
+
+Use the shadcn/ui Accordion: one `AccordionItem` per question with an
+`AccordionTrigger` for the question and `AccordionContent` for the answer.
+Or install a ready-made block with `npx shadcn@latest add @tentui/faq-01`.
+
+### Why are my accordion answers missing from the page source?
+
+shadcn/ui's Base UI accordion unmounts closed panels by default. Add
+`hiddenUntilFound` to the `Accordion` root to keep every answer in the HTML
+while it stays visually collapsed.
+
+### Does FAQ schema still work in Google?
+
+The markup is still valid, but since 2023 Google shows FAQ rich results only
+for well-known government and health websites. Other search engines and AI
+assistants can still read it, so it remains worth adding when it matches the
+visible content.
+
+### Can a FAQ answer contain links?
+
+Yes. The `answer` prop accepts React nodes, so you can include links and
+formatting. Keep a plain-text copy of each answer if you generate FAQPage
+JSON-LD from the same data.
+
+### Are the shadcn FAQ blocks free?
+
+Yes. TentUI's three FAQ blocks are free and source-available: the shadcn CLI
+copies the source into your project, and you can use them in unlimited
+personal and client projects under the [TentUI License](/license).
