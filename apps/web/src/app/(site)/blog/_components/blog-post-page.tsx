@@ -21,6 +21,7 @@ import {
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { DocShareMenu } from "@/components/doc-share-menu";
+import { HIRE_LINKS, HireCta } from "@/components/hire-cta";
 import { GitHubIcon } from "@/components/icons";
 import { MDX } from "@/components/mdx";
 import { DocKeyboardShortcuts } from "@/components/mdx/doc-keyboard-shortcuts";
@@ -58,6 +59,11 @@ const SERIF =
 
 function getBlogHref(slug: string): Route {
 	return `/blog/${slug}` as Route;
+}
+
+/** Posts about building landing pages point to the landing page service. */
+function isLandingPagePost(post: BlogPost) {
+	return /landing|hero|pricing/.test(post.slug);
 }
 
 function initials(name: string) {
@@ -264,6 +270,20 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
 							<TOCInline className="lg:hidden" items={toc} />
 							<MDX code={post.content} />
 						</Prose>
+
+						<HireCta
+							className="mt-10 max-w-[68ch] border-border border-t border-dashed pt-6"
+							lead={`Want this built into your product? ${post.metadata.author} makes TentUI and takes fixed-price client work:`}
+							{...(isLandingPagePost(post)
+								? {
+										href: HIRE_LINKS.landingPage,
+										label: "landing page design and development",
+									}
+								: {
+										href: HIRE_LINKS.nextjs,
+										label: "hire a Next.js developer",
+									})}
+						/>
 
 						{featuredComponents.length > 0 ? (
 							<section
