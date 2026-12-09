@@ -463,6 +463,31 @@
       "type": "registry:block"
     },
     {
+      "name": "timeline-rail",
+      "title": "Timeline Rail",
+      "description": "A vertical event timeline whose spine fills as the reader scrolls, lighting each event as it is reached, with alternating sides, controlled state, and keyboard navigation.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/timeline-rail/timeline-rail.tsx",
+          "type": "registry:component",
+          "target": "@components/timeline-rail.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-09",
+        "image": "https://cdn.tentui.com/images/components/timeline-rail?v=1",
+        "video": "https://cdn.tentui.com/videos/components/timeline-rail?v=1"
+      },
+      "docs": "https://tentui.com/components/timeline-rail",
+      "categories": [
+        "data display"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "like-burst",
       "title": "Like Burst",
       "description": "A like button whose heart overshoots and sheds a burst of coloured dots while the count rolls up, with controlled state, haptics, and reduced motion.",

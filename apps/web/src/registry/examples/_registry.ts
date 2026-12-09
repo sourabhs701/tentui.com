@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "timeline-rail-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("timeline-rail")],
+		files: [
+			{
+				path: "examples/timeline-rail-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "timeline-rail-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("timeline-rail")],
+		files: [
+			{
+				path: "examples/timeline-rail-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "place-items-center content-center px-4 py-6",
+		},
+	},
+	{
 		name: "like-burst-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("like-burst")],

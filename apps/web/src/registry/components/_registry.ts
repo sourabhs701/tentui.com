@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "timeline-rail",
+		type: "registry:component",
+		title: "Timeline Rail",
+		description:
+			"A vertical event timeline whose spine fills as the reader scrolls, lighting each event as it is reached, with alternating sides, controlled state, and keyboard navigation.",
+		dependencies: ["motion"],
+		files: [
+			{
+				path: "components/timeline-rail/timeline-rail.tsx",
+				type: "registry:component",
+				target: "@components/timeline-rail.tsx",
+			},
+		],
+		categories: ["data display"],
+		meta: {
+			createdAt: "2026-12-09",
+			image: "https://cdn.tentui.com/images/components/timeline-rail?v=1",
+			video: "https://cdn.tentui.com/videos/components/timeline-rail?v=1",
+		},
+		docs: "https://tentui.com/components/timeline-rail",
+	},
+	{
 		name: "like-burst",
 		type: "registry:component",
 		title: "Like Burst",

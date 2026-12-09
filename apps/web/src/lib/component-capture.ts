@@ -107,6 +107,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"text-scramble": { className: "px-6" },
 	"theme-toggle": { zoom: 2.4 },
 	"tick-ruler": { zoom: 1.15 },
+	// The changelog card is 304px tall; a touch of zoom fills the 360px frame.
+	"timeline-rail": {
+		zoom: 1.08,
+		className: "place-items-center content-center",
+	},
 	"time-ring": { zoom: 0.82 },
 	"typing-indicator": { zoom: 1.15, className: "px-6" },
 	"variable-font-hover": { className: "px-6" },

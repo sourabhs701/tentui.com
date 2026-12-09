@@ -24,6 +24,7 @@ import { SparklineStatCapture } from "@/components/capture/sparkline-stat-captur
 import { StepProgressCapture } from "@/components/capture/step-progress-capture";
 import { StoryReelsCapture } from "@/components/capture/story-reels-capture";
 import { TextScrambleCapture } from "@/components/capture/text-scramble-capture";
+import { TimelineRailCapture } from "@/components/capture/timeline-rail-capture";
 import { TypingIndicatorCapture } from "@/components/capture/typing-indicator-capture";
 import { WaveformPlayerCapture } from "@/components/capture/waveform-player-capture";
 import {
@@ -66,6 +67,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"story-reels": StoryReelsCapture,
 	"step-progress": StepProgressCapture,
 	"text-scramble": TextScrambleCapture,
+	"timeline-rail": TimelineRailCapture,
 	"typing-indicator": TypingIndicatorCapture,
 	"waveform-player": WaveformPlayerCapture,
 };

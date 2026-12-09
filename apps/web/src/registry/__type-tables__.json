@@ -13840,6 +13840,206 @@
 			]
 		}
 	],
+	"src/registry/components/timeline-rail/timeline-rail.tsx#TimelineRailEventProps#": [
+		{
+			"id": "timeline-rail.tsx-TimelineRailEventProps",
+			"name": "TimelineRailEventProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "time",
+					"description": "Visible timestamp, such as \"Mar 2026\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "dateTime",
+					"description": "Machine-readable date for the `<time>` element, such as \"2026-03\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "title",
+					"description": "Event title.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "icon",
+					"description": "Optional icon drawn inside the node, such as a Lucide icon.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ComponentType<{ className?: string; }> | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "children",
+					"description": "Optional body text or content.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/timeline-rail/timeline-rail.tsx#TimelineRailProps#": [
+		{
+			"id": "timeline-rail.tsx-TimelineRailProps",
+			"name": "TimelineRailProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "children",
+					"description": "`TimelineRail.Event` elements, in chronological order.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "activeIndex",
+					"description": "Controlled index of the current event, or `-1` for none. The spine\nstill follows scrolling, but only within this event's stretch of rail.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onActiveChange",
+					"description": "Called with the event the reader has scrolled to (`-1` before the\nfirst), and with an event's index when its node is pressed.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((index: number) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "alternate",
+					"description": "Alternate events left and right of a centred spine once the rail is at least 36rem wide.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "interactive",
+					"description": "Make nodes buttons that scroll their event to the reading line.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "anchor",
+					"description": "Where the reading line sits in the scroll viewport, from 0 (top) to 1\n(bottom). Near the end of the scroll it eases down to the bottom edge,\nso the last event can always be reached.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "scrollContainer",
+					"description": "The element that scrolls the rail. Defaults to the nearest scrolling\nancestor, or the page.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "RefObject<HTMLElement | null> | undefined",
+					"simplifiedType": "object",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "empty",
+					"description": "Shown in place of the rail when there are no events.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/typing-indicator/typing-indicator.tsx#TypingIndicatorProps#": [
 		{
 			"id": "typing-indicator.tsx-TypingIndicatorProps",

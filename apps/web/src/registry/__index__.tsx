@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"timeline-rail": {
+		name: "timeline-rail",
+		title: "Timeline Rail",
+		description: "A vertical event timeline whose spine fills as the reader scrolls, lighting each event as it is reached, with alternating sides, controlled state, and keyboard navigation.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/timeline-rail/timeline-rail.tsx","type":"registry:component","target":"@components/timeline-rail.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/timeline-rail/timeline-rail")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for timeline-rail");
+			}
+			return { default: module.default };
+		}),
+		categories: ["data display"],
+		meta: {"createdAt":"2026-12-09","image":"https://cdn.tentui.com/images/components/timeline-rail?v=1","video":"https://cdn.tentui.com/videos/components/timeline-rail?v=1"},
+	},
 	"like-burst": {
 		name: "like-burst",
 		title: "Like Burst",
@@ -1408,6 +1426,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"timeline-rail-preview": {
+		name: "timeline-rail-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/timeline-rail-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/timeline-rail-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for timeline-rail-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"timeline-rail-demo": {
+		name: "timeline-rail-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/timeline-rail-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/timeline-rail-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for timeline-rail-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"place-items-center content-center px-4 py-6"},
 	},
 	"like-burst-preview": {
 		name: "like-burst-preview",

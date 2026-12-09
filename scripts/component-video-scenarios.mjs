@@ -1579,4 +1579,50 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"timeline-rail": {
+		rest: { x: 440, y: 330 },
+		async run(d) {
+			const scroller = '[data-slot="timeline-rail-preview"]';
+			// A trackpad-like read: eased scroll, stepped with the frame clock,
+			// so the spine's smoothing spring trails each move a little.
+			const read = async (to, ms) => {
+				const from = await d.page.evaluate(
+					(s) => document.querySelector(s).scrollTop,
+					scroller,
+				);
+				const frames = Math.round(ms / (1000 / 60));
+				for (let f = 1; f <= frames; f++) {
+					const t = f / frames;
+					const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+					await d.page.evaluate(
+						([s, top]) => {
+							document.querySelector(s).scrollTop = top;
+						},
+						[scroller, from + (to - from) * eased],
+					);
+					await d.wait(1000 / 60);
+				}
+			};
+			const end = await d.page.evaluate((s) => {
+				const el = document.querySelector(s);
+				return el.scrollHeight - el.clientHeight;
+			}, scroller);
+			await d.wait(700);
+			// Rest on the card and read down: the spine fills and each node
+			// scales up and inks in as the fill reaches it.
+			await d.move({ x: 240, y: 200 }, 700);
+			await d.wait(250);
+			await read(end * 0.5, 900);
+			await d.wait(500);
+			// Reaching the end eases the reading line down so the last event lights up.
+			await read(end, 800);
+			await d.wait(900);
+			// Scroll back up: nodes let go as the fill withdraws past them.
+			await read(0, 1100);
+			await d.wait(500);
+			await d.move(d.rest, 800);
+			await d.wait(600);
+		},
+	},
 };

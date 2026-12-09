@@ -1,0 +1,226 @@
+---
+title: Timeline Rail
+description: A React timeline component for shadcn/ui whose spine fills as the reader scrolls, lighting each event as it is reached, with alternating sides, controlled state, keyboard navigation, and reduced motion.
+seoTitle: "React Scroll Timeline Component for shadcn/ui"
+seoDescription: Timeline Rail is a vertical React timeline for shadcn/ui with a scroll-linked progress spine, icons, alternating layout, inner-scroller support, and full keyboard and screen reader support.
+createdAt: 2026-12-09
+updatedAt: 2026-12-09
+---
+
+<ComponentPreview name="timeline-rail-preview" />
+
+Timeline Rail is a free and source-available React timeline for shadcn/ui.
+Its spine fills as the reader scrolls through the list, and each event's node
+inks in the moment the fill reaches it, so long changelogs, order histories,
+and project logs show the reader where they are. Install it with
+`npx shadcn@latest add @tentui/timeline-rail`.
+
+## Example
+
+<ComponentPreview name="timeline-rail-demo" />
+
+## Features
+
+- Scroll-linked spine. The fill runs from the first node to a reading line in
+  the scroll viewport, so it is empty before the list reaches the line and
+  full once the last event has passed it. A light, overdamped spring
+  (stiffness 200, damping 40) lets it trail fast scrolls slightly.
+- Reachable end. Over the last stretch of scroll the reading line eases down
+  to the bottom edge, so the final events light up even when they can never
+  scroll up to the line.
+- Node activation. A node scales from 0.8 to 1 on a critically damped spring
+  with no overshoot and fills with the accent colour; the current event also
+  gets a soft halo.
+- One-time entry. Each event fades in and rises 8 px the first time it scrolls
+  into view, and never again.
+- Any scroller. The rail follows the nearest scrolling ancestor, or the page,
+  or the element you pass as `scrollContainer`.
+- Alternating layout. `alternate` puts events on both sides of a centred
+  spine, with the date across from each event, once the rail is at least
+  36rem wide, and stacks them on one side below that. It is a container
+  query, so it responds to the rail's own width, not the viewport.
+- Empty state. With no events, the spine is not drawn and `empty` is shown
+  instead.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/timeline-rail
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="timeline-rail" title="components/timeline-rail.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { TimelineRail } from "@/components/timeline-rail";
+import { RocketIcon } from "lucide-react";
+```
+
+```tsx
+<TimelineRail aria-label="Changelog">
+  <TimelineRail.Event
+    time="Mar 2026"
+    dateTime="2026-03"
+    title="Shipped v1"
+    icon={RocketIcon}
+  >
+    Initial release to early access.
+  </TimelineRail.Event>
+  <TimelineRail.Event time="Jun 2026" dateTime="2026-06" title="Team plans" />
+</TimelineRail>
+```
+
+Each event takes a visible `time`, an optional machine-readable `dateTime`, a
+`title`, an optional `icon` component, and optional body content as
+children. `TimelineRail.Event` is also exported as `TimelineRailEvent`, which
+is the one to use when you render the events from a React Server Component.
+
+### Inside a scrolling container
+
+The rail finds the nearest ancestor that scrolls, so a fixed-height panel just
+works. Pass `scrollContainer` to choose the element yourself.
+
+```tsx
+const panelRef = useRef<HTMLDivElement>(null);
+
+<div ref={panelRef} className="h-96 overflow-y-auto">
+  <TimelineRail scrollContainer={panelRef}>{events}</TimelineRail>
+</div>
+```
+
+`anchor` sets where the reading line sits in the scroll viewport, from `0`
+at the top to `1` at the bottom. It defaults to `0.5`.
+
+### Controlled
+
+Uncontrolled, the current event is whichever one the spine has reached.
+Pass `activeIndex` to choose it yourself, or `-1` for none, and update it from
+`onActiveChange`, which fires with the event the reader has scrolled to and
+with an event's index when its node is pressed. The spine still follows
+scrolling, but only within the active event's stretch of rail, so passing the
+reported index back keeps the fill continuous.
+
+```tsx
+const [active, setActive] = useState(-1);
+
+<TimelineRail activeIndex={active} onActiveChange={setActive}>
+  {events}
+</TimelineRail>
+```
+
+### Alternating sides and colour
+
+```tsx
+<TimelineRail
+  alternate
+  className="[--timeline-rail-accent:#059669]"
+>
+  {events}
+</TimelineRail>
+```
+
+`--timeline-rail-accent` colours the fill and the reached nodes; it defaults
+to the foreground colour. Set `interactive={false}` to draw the nodes as plain
+markers instead of buttons.
+
+## Accessibility
+
+The events render as an ordered list, `<ol>`, labelled "Timeline" by default
+(pass `aria-label` to change it), and each event is an `<li>` with a `<time>`
+element for its date. The current event carries `aria-current="step"`. The
+spine is decorative and `aria-hidden`; it sits beside the list in a wrapping
+`div`, since an `<ol>` may only contain list items.
+
+Each node is a button named by its event's title and date, and the nodes form
+one tab stop: Arrow Up and Arrow Down move between them, Home and End jump to
+the first and last, and Enter or Space scrolls that event to the reading line.
+Scrolling never moves focus or announces anything; only an explicit press is
+announced, through a polite live region, as "Event 3 of 5: Team plans".
+
+Under `prefers-reduced-motion: reduce`, the spine follows the scroll without
+smoothing, nodes switch state without scaling, events are visible at once
+with no rise, and a node press jumps instead of smooth scrolling.
+
+## API reference
+
+### TimelineRail
+
+<AutoTypeTable
+  path="src/registry/components/timeline-rail/timeline-rail.tsx"
+  name="TimelineRailProps"
+/>
+
+### TimelineRail.Event
+
+<AutoTypeTable
+  path="src/registry/components/timeline-rail/timeline-rail.tsx"
+  name="TimelineRailEventProps"
+/>
+
+## FAQ
+
+### How do I install Timeline Rail with shadcn?
+
+Run `npx shadcn@latest add @tentui/timeline-rail` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `timeline-rail.tsx` into your project and installs `motion`.
+
+### Is Timeline Rail accessible with a keyboard and screen readers?
+
+Yes. Events are an ordered list with `<time>` elements and the current one
+carries `aria-current="step"`. The nodes are buttons in a single tab stop that
+Arrow Up, Arrow Down, Home, and End move between, and only an explicit press
+is announced, never scrolling.
+
+### Does Timeline Rail work inside a scrollable div?
+
+Yes. It follows the nearest ancestor that scrolls, or the page when there is
+none, and you can pass `scrollContainer` with a ref to pick the element.
+
+### How do I control which event is active?
+
+Pass `activeIndex`, or `-1` for none, and update it from `onActiveChange`,
+which reports the event the reader scrolled to and any node that was pressed.
+Without `activeIndex`, the active event is whichever one the spine has
+reached.
+
+### Can I change the colour or show events on both sides?
+
+Yes. Set the `--timeline-rail-accent` CSS variable through `className` to
+recolour the fill and reached nodes, and pass `alternate` to place events on
+both sides of a centred spine once the rail is at least 36rem wide.
+
+### Is Timeline Rail free to use?
+
+Yes. Timeline Rail is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).
