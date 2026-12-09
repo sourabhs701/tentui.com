@@ -1,4 +1,10 @@
+import { X_PROFILE_URL } from "@/config/site";
+
 export const SPONSOR_EMAIL = "sourabh@srb.codes";
+
+/** X profile for sponsorship DMs. */
+export const SPONSOR_X_URL = X_PROFILE_URL;
+export const SPONSOR_X_HANDLE = "@srbcode";
 
 const SPONSOR_REF = "tentui.com";
 
@@ -311,8 +317,6 @@ export type SponsorPlacement = "header" | "feed";
 
 export type SponsorPlacementInfo = {
 	label: string;
-	/** Monthly price in US dollars. */
-	price: number;
 	/** How many sponsors this placement takes at once. */
 	slots: number;
 	summary: string;
@@ -328,13 +332,11 @@ export const SPONSOR_PLACEMENTS: Record<
 > = {
 	header: {
 		label: "Top bar",
-		price: 19,
 		slots: 3,
 		summary: "Your logo in the bar at the top of every page.",
 	},
 	feed: {
 		label: "Feed card",
-		price: 29,
 		slots: 3,
 		summary: "Your image mixed into the top rows of /components.",
 	},
@@ -384,13 +386,11 @@ export function sponsorMailto(placement?: SponsorPlacement) {
 	}
 
 	const info = SPONSOR_PLACEMENTS[placement];
-	const subject = encodeURIComponent(
-		`Sponsor TentUI — ${info.label} ($${info.price}/month)`,
-	);
+	const subject = encodeURIComponent(`Sponsor TentUI — ${info.label}`);
 	const lines = [
 		"Hi Sourabh,",
 		"",
-		`I'd like to book a ${info.label} sponsor slot ($${info.price}/month) on TentUI.`,
+		`I'd like to book a ${info.label} sponsor slot on TentUI.`,
 		"",
 		"Product name:",
 		"Website URL:",

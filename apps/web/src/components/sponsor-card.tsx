@@ -2,17 +2,15 @@
 
 import { ArrowUpRightIcon } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import type { Route } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
 
 import { CARD_ENTER_CLASS_NAME } from "@/components/component-card";
 import {
 	type FeedSponsor,
 	getShownSponsors,
-	SPONSOR_PLACEMENTS,
 	sponsorHref,
+	sponsorMailto,
 } from "@/config/sponsor";
 import { cn } from "@/lib/utils";
 
@@ -127,21 +125,20 @@ export function SponsorCard({ slot, index }: { slot: number; index: number }) {
 					</CardChrome>
 				</a>
 			) : (
-				<Link
-					href={"/sponsor" as Route}
-					aria-label={`Open sponsor slot — Sponsor TentUI ($${SPONSOR_PLACEMENTS.feed.price}/month)`}
+				<a
+					href={sponsorMailto("feed")}
+					aria-label="Open sponsor slot — email to sponsor TentUI"
 					{...interactionProps}
 				>
 					<CardChrome
 						isHovered={isHovered}
 						title="Open sponsor slot"
-						action={`$${SPONSOR_PLACEMENTS.feed.price}/mo`}
-						actionClassName="tabular-nums"
+						action="Email to book"
 						icon={<ArrowUpRightIcon className="size-3" />}
 					>
 						<OpenSlot />
 					</CardChrome>
-				</Link>
+				</a>
 			)}
 		</div>
 	);
@@ -322,31 +319,16 @@ function OpenSlot() {
 				aria-hidden
 				className="film-grain pointer-events-none absolute inset-0 opacity-[0.07] dark:opacity-[0.04]"
 			/>
-			<div
-				aria-hidden
-				className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,var(--accent),transparent_70%)] opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
-			/>
-			<CornerTicks />
 
 			<div className="relative flex flex-col items-center">
-				<span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/90 px-2.5 py-0.5 font-medium text-[11px] text-muted-foreground shadow-2xs backdrop-blur-xs transition-colors duration-200 group-hover:border-foreground/15 group-hover:text-foreground/80">
-					<span className="size-1.5 rounded-full bg-emerald-500" />
-					Available slot
-				</span>
-
 				<div className="mt-3 max-w-[240px] space-y-1">
 					<p className="font-medium text-[15px] text-foreground tracking-[-0.015em]">
 						Your product here
 					</p>
 					<p className="text-balance text-muted-foreground text-xs leading-relaxed">
-						Reach developers and designers browsing TentUI components.
+						Reach developers and designers.
 					</p>
 				</div>
-
-				<span className="mt-4 inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 font-medium text-foreground text-xs shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,background-color,box-shadow] duration-200 ease-out group-hover:border-foreground/25 group-hover:bg-accent/60 group-hover:shadow-[0_2px_6px_rgba(0,0,0,0.06)] dark:shadow-none dark:group-hover:bg-accent">
-					Sponsor TentUI
-					<ArrowUpRightIcon className="size-3 text-muted-foreground transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transform-none" />
-				</span>
 			</div>
 		</div>
 	);
