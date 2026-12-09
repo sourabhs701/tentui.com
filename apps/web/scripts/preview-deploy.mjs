@@ -61,6 +61,7 @@ if (command === "delete") {
 }
 
 run(opennext, ["build", "--config", config]);
+run(join(root, "scripts/static-llms.mjs"), []);
 const output = run(opennext, ["deploy", "--config", config], {
 	capture: true,
 });
