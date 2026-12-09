@@ -141,3 +141,8 @@ Changes:
 Indexing: URLs added to the top of the work.srb.codes indexing queue
 (`docs/plans/indexing-queue.md`) for the daily task, plus IndexNow after deploy. Re-check CTR
 for both posts on 2026-12-24.
+
+Merged as #110 and deployed on 2026-12-10; production titles and `/r/hero-02.json`
+checked with curl. IndexNow: 4 URLs submitted (200). Queued in work.srb.codes
+(`445b9e7`): /blog/shadcn-missing-components, /blog/accessible-password-input-shadcn,
+/components (round-one URLs were already queued).
