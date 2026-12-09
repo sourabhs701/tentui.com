@@ -8,7 +8,7 @@ export const registryConfig = {
 /**
  * Block category pages (`/blocks/<name>`). `noun` fills the answer-first intro
  * and FAQ ("shadcn <noun> blocks"), `notes` is hand-written guidance that must
- * match the blocks' source, and `updatedAt` is the last edit to the page copy,
+ * match the blocks' source, `guide` optionally links a blog deep dive, and `updatedAt` is the last edit to the page copy,
  * which the sitemap `lastmod` takes alongside the blocks' dates.
  */
 export const blockCategories = [
@@ -83,6 +83,10 @@ export const blockCategories = [
 		updatedAt: "2026-12-10",
 		notes:
 			"Pick the pricing block that matches how you charge. Pricing 01 is for subscriptions: a monthly and annual billing toggle across three plans with a feature comparison table. Pricing 02 is for one-time projects, with tabs per project type, prices that count up once in view, and a highlighted retainer. Pricing 03 is a focused two-plan layout whose popular plan gets a WebGL fluid wave with a CSS gradient fallback.",
+		guide: {
+			slug: "shadcn-pricing-table",
+			label: "how to build a shadcn pricing table with a monthly/annual toggle",
+		},
 	},
 	{
 		name: "faq",
@@ -107,5 +111,9 @@ export const blockCategories = [
 		updatedAt: "2026-12-10",
 		notes:
 			"The hero is usually the largest element on the page, so it decides your Largest Contentful Paint. Both TentUI heroes animate their entrance with CSS (tw-animate-css) straight from the server-rendered HTML, so the headline never waits on JavaScript, and both turn the motion off for people who prefer reduced motion. Hero 01 is a service hero with an availability badge and a technology marquee; Hero 02 is a SaaS hero with a serif headline, a pricing button, and a full-width product screenshot.",
+		guide: {
+			slug: "shadcn-hero-section",
+			label: "how to build a fast shadcn hero section",
+		},
 	},
 ] as const;

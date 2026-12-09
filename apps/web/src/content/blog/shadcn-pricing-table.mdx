@@ -1,0 +1,254 @@
+---
+title: "shadcn Pricing Table with a Monthly/Annual Toggle"
+seoTitle: shadcn Pricing Table with Monthly/Annual Toggle
+description: Build a shadcn pricing table in React with a monthly and annual billing toggle, honest savings badges, an accessible plan comparison table, and reduced motion.
+author: Sourabh Soni
+authorImage: https://cdn.tentui.com/srb.avif
+category: Engineering
+createdAt: "2026-12-10"
+updatedAt: "2026-12-10"
+---
+
+A shadcn pricing table looks like three cards and a switch. The parts that
+decide whether it converts are less visible: prices that come from one source
+of truth, a savings badge that can't drift from the real numbers, a comparison
+that screen readers can read as a table, and a checkout link that remembers
+which billing cycle the visitor picked.
+
+This guide walks through those parts using
+[Pricing 01](/blocks/pricing#pricing-01), a free shadcn/ui pricing block with a
+monthly and annual toggle, three plan cards, and a usage limits table. It
+closes with when to reach for the other two
+[shadcn pricing blocks](/blocks/pricing) instead.
+
+## Quick start
+
+Add the TentUI registry to `components.json` once (see
+[installation](/docs/installation)), then install the block:
+
+```bash
+npx shadcn@latest add @tentui/pricing-01
+```
+
+The CLI copies `pricing-01.tsx` into your components folder, installs `motion`
+and `lucide-react`, adds the shadcn/ui `badge` and `button`, and pulls in the
+[Animated Tabs](/components/animated-tabs) component that drives the billing
+toggle. Render it on your pricing page:
+
+```tsx
+import { Pricing01 } from "@/components/pricing-01";
+
+export default function PricingPage() {
+  return <Pricing01 headingLevel="h1" />;
+}
+```
+
+`headingLevel` matters more than it looks. On a dedicated `/pricing` route the
+block's title should be the page's only `h1`, and the plan names step down to
+`h2`. Dropped into a landing page under an existing hero, leave the default
+`h2` and the plan names become `h3`, so the outline stays valid either way.
+
+## Keep plans as data, not markup
+
+Every number on the page comes from one `PLANS` array. Each plan stores a
+monthly price and an annual price expressed per month, plus the limits used by
+the comparison table:
+
+```tsx
+const PLANS: readonly PricingPlan[] = [
+  {
+    id: "starter",
+    name: "Starter",
+    tagline: "For small businesses and startups.",
+    monthly: 12,
+    annual: 9,
+    limits: { workspaces: 3, ticketsPerMonth: 1_000, agentCredits: 800 },
+    features: ["1,000 tickets every month", "800 AI credits every month"],
+  },
+  // growth, scale...
+];
+```
+
+Edit this array and nothing else. The cards, the toggle badge, the yearly
+total, and the table all read from it, so you can't update a price in one
+place and forget another. "Unlimited" is stored as `Number.POSITIVE_INFINITY`
+rather than a string, which keeps the limits typed as numbers and lets the
+table render a check and the word "Unlimited" for any infinite value.
+
+## Derive the savings badge from the prices
+
+Hard-coding "Save 20%" next to the annual option is how pricing pages end up
+making claims the prices don't support. Pricing 01 computes it:
+
+```tsx
+const MAX_SAVINGS_PERCENT = Math.max(
+  ...PLANS.map((plan) => Math.round((1 - plan.annual / plan.monthly) * 100)),
+);
+```
+
+With the demo prices that is 25%: Starter drops from $12 to $9 a month, while
+Growth and Scale save about 21%. Because the badge shows the best case, label
+it "Save up to 25%" if your plans differ as much as these do. The block keeps
+the shorter "Save 25%" to fit the toggle, so check which reads more honestly
+for your numbers.
+
+The annual price card also prints the real charge under the per-month figure:
+
+```tsx
+{cycle === "annual"
+  ? `${formatPrice(plan.annual * 12)} billed yearly`
+  : "Billed monthly"}
+```
+
+A visitor choosing annual sees "$108 billed yearly" before checkout rather than
+discovering it on a payment form. Prices go through one `Intl.NumberFormat`
+instance, so switching currency or locale is a one-line change.
+
+## Make the billing toggle a real control
+
+The toggle is a tab list with two values. Its change handler narrows the value
+before it reaches state, so the component never holds a billing cycle that
+doesn't exist:
+
+```tsx
+<AnimatedTabs
+  aria-label="Billing cycle"
+  layoutId="pricing-01-billing-indicator"
+  onValueChange={(value) => {
+    if (value === "monthly" || value === "annual") setCycle(value);
+  }}
+  tabs={BILLING_TABS}
+  value={cycle}
+/>
+```
+
+`aria-label` names the group for screen readers, and the unique `layoutId`
+keeps the sliding indicator from jumping to another Motion layout animation
+elsewhere on the page.
+
+When the cycle changes, each price animates out and the new one animates in.
+The trick is keying the element by the price itself:
+
+```tsx
+<AnimatePresence initial={false} mode="popLayout">
+  <motion.span
+    key={price}
+    initial={{ opacity: 0, y: 12, filter: "blur(2px)" }}
+    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+    exit={{ opacity: 0, y: -12, filter: "blur(2px)" }}
+    transition={{ duration: 0.25, ease: EASE_OUT }}
+  >
+    {formatPrice(price)}
+  </motion.span>
+</AnimatePresence>
+```
+
+`initial={false}` skips the animation on first render, so the server-rendered
+price is what people see first. The whole section sits inside
+`<MotionConfig reducedMotion="user">`, which turns transform animations off for
+anyone who has asked their system for reduced motion.
+
+## Build the comparison as a table
+
+Plan comparisons are tabular data, so they belong in a `<table>`, not a grid of
+divs. Pricing 01's limits table uses a hidden caption and scoped headers, which
+is what lets a screen reader announce "Growth, Tickets / month, 10k" for a
+cell:
+
+```tsx
+<table className="w-full min-w-[20rem] table-fixed border-collapse text-sm">
+  <caption className="sr-only">Usage limits by plan</caption>
+  <thead>
+    <tr>
+      <th scope="col">Limits</th>
+      {PLANS.map((plan) => (
+        <th key={plan.id} scope="col">{plan.name}</th>
+      ))}
+    </tr>
+  </thead>
+  {/* each row: <th scope="row"> then one <td> per plan */}
+</table>
+```
+
+The table sits in an `overflow-x-auto` wrapper with a minimum width, so on a
+narrow phone it scrolls sideways instead of crushing the columns. Large limits
+are shortened with compact number formatting ("10k", "50k"). If you don't need
+the table, `showLimits={false}` hides it.
+
+## Carry the choice into checkout
+
+Each plan's button links to a URL that includes both the plan and the billing
+cycle:
+
+```tsx
+function checkoutHref(plan: PricingPlan, cycle: BillingCycle) {
+  return `/signup?plan=${plan.id}&billing=${cycle}`;
+}
+```
+
+Point this at your Stripe Checkout route or sign-up page and read the two
+parameters there. The button also gets an accessible name per plan ("Get
+started with the Growth plan"), because three identical "Get started" links
+are ambiguous when someone tabs through the page or lists its links.
+
+## When another pricing block fits better
+
+Pricing 01 is built for subscriptions. TentUI has two other
+[shadcn pricing blocks](/blocks/pricing) for different ways of charging:
+
+- **[Pricing 02](/blocks/pricing#pricing-02)** is for one-time projects and
+  services. Tabs switch between project types, each price counts up with a
+  Motion spring the first time it scrolls into view, and a retainer plan stays
+  visible beside the tabs. With reduced motion on, the price jumps straight to
+  its final value.
+- **[Pricing 03](/blocks/pricing#pricing-03)** is a focused two-plan layout.
+  The popular plan gets a WebGL fluid wave that renders below native
+  resolution, pauses when it scrolls off screen, and stops for reduced motion.
+  A static CSS glow is always painted underneath, so the card still looks
+  finished if WebGL is unavailable or the context is lost.
+
+## Checklist before you ship
+
+- Replace the demo plans, limits, and features with your own, in `PLANS` only.
+- Make sure the savings badge wording matches your real best and worst case.
+- Point `checkoutHref` at a route that reads `plan` and `billing`.
+- Set `headingLevel="h1"` on a standalone pricing page.
+- Tab through the page with a keyboard and check every button says which plan
+  it starts.
+- Turn on reduced motion in your OS settings and switch the billing cycle.
+
+For the rest of the page, the
+[shadcn landing page guide](/blog/shadcn-landing-page) shows how a pricing
+section fits between the hero, social proof, FAQ, and footer.
+
+## FAQ
+
+### How do I add a monthly and annual toggle to a shadcn pricing table?
+
+Install Pricing 01 with `npx shadcn@latest add @tentui/pricing-01`. It stores a
+monthly and an annual price for each plan and switches between them with an
+Animated Tabs control, so you only edit the plan data.
+
+### Is there a free shadcn pricing table component?
+
+Yes. TentUI's three pricing blocks are free and source-available: the shadcn
+CLI copies the source into your project, and you can use them in unlimited
+personal and client projects under the [TentUI License](/license).
+
+### How should a pricing page show annual savings?
+
+Compute the percentage from the real prices rather than typing it, show the
+yearly amount that will be charged, and say "up to" when plans save different
+amounts. Pricing 01 derives its badge from the plan data and prints the yearly
+total under each annual price.
+
+### Is the pricing table accessible?
+
+The billing toggle is a labelled tab list, the comparison uses a real table
+with a caption and scoped headers, each plan button has a plan-specific name,
+and price animations respect the reduced motion setting.
+
+### Does it work outside Next.js?
+
+Yes. Pricing 01 has no Next.js imports, so it runs in any React app with
+Tailwind CSS and shadcn/ui, including Vite and Remix.
