@@ -105,3 +105,39 @@ targets the footer/FAQ/CTA ones directly. Re-check these on 2026-12-24 and 2027-
    deprecation) so the block matches the hero guide's advice.
 6. **More block-backed guides** once more blocks exist (e.g. "shadcn footer", "shadcn faq
    section" deep dives), and a `tailwindcss-buttons` title rewrite (pos 48.7).
+
+## Round two (2026-12-10): earn the click on pages that already show
+
+Query data pulled from Search Console (90 days, per page; no indexing quota spent).
+
+| Page | 90-day data | Top queries |
+| --- | --- | --- |
+| /blog/shadcn-missing-components | 6 clicks, 896 impr., pos 18.1 | shadcn components (61, pos 32), shadcn list panel / item / help center / command / faq / field / empty components |
+| /blog/accessible-password-input-shadcn | 3 clicks, 415 impr., pos 13.4 | shadcn password input (44, pos 9.5), shadcn input password, password input with eye, password strength |
+
+Changes:
+
+- **/blog/shadcn-missing-components**: retitled for "shadcn components"
+  ("shadcn Components: Full List and What's Missing"), new description, an answer-first
+  intro, the full 66-entry official catalog list (checked against ui.shadcn.com on
+  2026-12-10), a "which component for the job" table mapping the exact searched jobs
+  (list panel, FAQ, help center, command palette, field, empty state, pills) to shadcn
+  primitives and TentUI components/blocks, `add --all` (verified in the CLI help), and two
+  new FAQ entries. Targets: shadcn components, shadcn components list, shadcn item / list /
+  help center / command palette / faq components.
+- **/blog/accessible-password-input-shadcn**: title leads with "shadcn Password Input" and
+  "Show/Hide Eye Toggle", tighter description, new "Show password requirements and
+  strength" section with an accessible checklist, and a matching FAQ. Targets: shadcn
+  password input, shadcn password input with eye, shadcn password strength.
+- **/components**: title "shadcn Components: Free Interactive React UI", description with the
+  live component count. Targets: shadcn components.
+- **Hero 02**: `priority` replaced with `loading="eager"` + `fetchPriority="high"` (dashboard)
+  and `loading="eager"` (logo); same fix on the /blog featured cover. The hero guide's note now
+  describes the change. The registry rebuild also synced six `public/r/*.json` items
+  (chart-brush, contribution-heat, hover-peek-card, pagination-rail, range-span,
+  text-scramble) whose source on main had changed without a rebuild, so the CLI was serving
+  stale code for them.
+
+Indexing: URLs added to the top of the work.srb.codes indexing queue
+(`docs/plans/indexing-queue.md`) for the daily task, plus IndexNow after deploy. Re-check CTR
+for both posts on 2026-12-24.

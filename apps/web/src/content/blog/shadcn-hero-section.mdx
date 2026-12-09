@@ -111,16 +111,19 @@ space and doesn't shift the layout:
   src={dashboardImageSrc}
   width={2940}
   height={1684}
-  priority
+  loading="eager"
+  fetchPriority="high"
   sizes="(min-width: 80rem) 72rem, (min-width: 40rem) calc(100vw - 5rem), calc(100vw - 1.5rem)"
 />
 ```
 
-The block uses `priority`, which Next.js 16 deprecated in favor of `preload`.
-The Next.js docs now recommend `loading="eager"` or `fetchPriority="high"` in
-most cases, so on Next.js 16 replace `priority` with one of those. Whatever you
-choose, keep `sizes` accurate: it tells the browser how wide the image will
-render, so a phone doesn't download a 2,940-pixel screenshot.
+`loading="eager"` stops the browser from deferring the image, and
+`fetchPriority="high"` moves it ahead of other downloads. Older Next.js code
+often uses the `priority` prop for this. Next.js 16 deprecated it in favor of
+`preload`, and its docs recommend `loading="eager"` or `fetchPriority="high"` in
+most cases, which is what Hero 02 now uses. Keep `sizes` accurate too: it tells
+the browser how wide the image will render, so a phone doesn't download a
+2,940-pixel screenshot.
 
 Decorative images get an empty `alt` and `aria-hidden`, like Hero 02's
 background. Hero 01 ships separate light and dark background images and shows

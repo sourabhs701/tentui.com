@@ -1,16 +1,21 @@
 ---
-title: "Shadcn Missing Components: Find and Install Them Safely"
-seoTitle: "Shadcn Missing Components: Find & Install Safely"
-description: "Find components that shadcn does not include, inspect community registry code before installing it, and diagnose broken namespace or JSON responses."
+title: "shadcn Components: What's Included, What's Missing, and How to Add More"
+seoTitle: "shadcn Components: Full List and What's Missing"
+description: "The full shadcn/ui component list for December 2026, which component to use for lists, FAQs and command palettes, and how to safely add what shadcn lacks."
 author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 createdAt: "2026-07-29"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-10"
 ---
 
-When a component is missing from shadcn, the answer is not always to build it
-from scratch. It may live in a community registry, use a different name, or be
+The official shadcn/ui catalog lists 66 components as of December 2026, from
+Accordion to Typography. Many interfaces people search for, such as a list
+panel, a help center, or an FAQ, are not separate components: they are built
+from a few of those 66. The full list and a lookup table are below.
+
+When a component really is missing from shadcn, the answer is not always to
+build it from scratch. It may live in a community registry, use a different name, or be
 small enough to compose from the primitives already in your project.
 
 The important distinction is that shadcn is both a component collection and a
@@ -22,6 +27,49 @@ as the registry endpoint and source behind it.
 This guide shows how to find a missing shadcn component, inspect it before it
 touches your project, and diagnose the common case where an old command now
 returns a web page instead of registry JSON.
+
+## Which components does shadcn/ui include?
+
+These are the components listed on the official
+[shadcn/ui components page](https://ui.shadcn.com/docs/components) in December
+2026. Each one installs with `npx shadcn@latest add <name>`, using the
+lowercase, hyphenated name (for example `input-group`):
+
+Accordion, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge,
+Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart,
+Checkbox, Code Block, Collapsible, Combobox, Command, Context Menu, Data Table,
+Date Picker, Dialog, Direction, Drawer, Dropdown Menu, Empty, Field, Hover
+Card, Input, Input Group, Input OTP, Item, Kbd, Label, Marker, Menubar,
+Message, Message Scroller, Native Select, Navigation Menu, Pagination,
+Popover, Progress, Questionnaire, Radio Group, Resizable, Scroll Area, Select,
+Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Switch, Table, Tabs,
+Textarea, Toast, Toggle, Toggle Group, Tooltip, Trace, and Typography.
+
+Some entries are guides rather than installable files. Data Table and Date
+Picker, for example, are recipes that combine Table or Calendar with other
+pieces, so check each page before adding it. The catalog grows, so treat the
+official page as the source of truth.
+
+To install every component at once, run `npx shadcn@latest add --all`. Most
+projects are better served by adding only what they use, because every
+component becomes source code you maintain.
+
+## Find the right shadcn component for the job
+
+If you searched for a component by what it does, this is where to start:
+
+| You want | Use from shadcn/ui | Ready-made option |
+| --- | --- | --- |
+| A list panel or settings list | Item, with Scroll Area for long lists | [Letter Index](/components/letter-index) for A-to-Z jumps in long lists |
+| An FAQ section | Accordion | [FAQ blocks](/blocks/faq) |
+| A help center | Command for search, Accordion for answers, Item for article lists, Empty for no results | [Search Command](/components/search-command), [FAQ blocks](/blocks/faq) |
+| A command palette | Command inside a Dialog | [Search Command](/components/search-command) with Cmd+K and `/` shortcuts |
+| A form field with label, hint, and error | Field | [Password input guide](/blog/accessible-password-input-shadcn) |
+| An empty state | Empty | |
+| A keyboard shortcut hint | Kbd, with Tooltip | |
+| Pills, tags, or chips | Badge, or Toggle Group for selectable ones | [Ink Filter Bar](/components/ink-filter-bar), [Prompt Chip Input](/components/prompt-chip-input) |
+| A loading state | Spinner, Skeleton | [Stateful Button](/components/stateful-button) |
+| A hero, pricing, or footer section | Blocks, not components | [Hero](/blocks/hero), [pricing](/blocks/pricing), [footer](/blocks/footer) blocks |
 
 ## First, define what is actually missing
 
@@ -271,6 +319,19 @@ React Server Components project. The CLI can place files correctly, but it
 cannot decide these product-specific boundaries for you.
 
 ## FAQ
+
+### How many components does shadcn/ui have?
+
+The official components page lists 66 entries as of December 2026, including
+newer ones such as Field, Item, Empty, Input Group, Button Group, Kbd, and
+Spinner. A few, like Data Table and Date Picker, are recipes built from other
+components rather than single files.
+
+### How do I install all shadcn components at once?
+
+Run `npx shadcn@latest add --all` in a project with a `components.json` file.
+It copies every component into your project, so most teams add components one
+at a time instead.
 
 ### Does shadcn include every component?
 
