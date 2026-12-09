@@ -56,3 +56,52 @@ links both (updatedAt bumped).
 Noted while writing: Hero 02 still passes `priority` to `next/image`, which
 Next.js 16 deprecates in favor of `preload` / `loading="eager"` /
 `fetchPriority="high"`. The guide says so; the block itself is unchanged.
+
+Merged as #108 on 2026-12-10.
+
+## Deploy and indexing (2026-12-10)
+
+- Both merges deployed via GitHub Actions; production checked with curl: `/components`
+  H1, `/blocks/pricing` "Choosing" section, blog hire line, and all three guides return
+  200 and are in `sitemap.xml`.
+- Search Console (`sc-domain:tentui.com`): sitemap was already submitted (last read
+  2026-12-06, 99 pages), so not resubmitted. Requested indexing for
+  `/blog/shadcn-pricing-table`; the next request hit the daily quota. Request
+  `/blog/shadcn-hero-section`, `/blog/react-text-animation`, `/blocks/hero` and
+  `/blocks/pricing` on a later day.
+- IndexNow: 14 URLs submitted (all `lastmod` 2026-12-10 plus `/components`), HTTP 200.
+
+## Baseline (Search Console, 28 days to 2026-12-07)
+
+55 clicks, 2.97K impressions, 1.9% CTR, average position 26.3.
+
+| Page | Clicks | Impr. | Pos. |
+| --- | --- | --- | --- |
+| /blog/shadcn-missing-components | 4 | 507 | 22.0 |
+| /components/animated-tabs | 3 | 187 | 28.1 |
+| /blog/how-to-add-animations-to-shadcn-components | 3 | 161 | 29.4 |
+| /blog/accessible-password-input-shadcn | 1 | 153 | 19.4 |
+| /components/tailwindcss-buttons | 1 | 133 | 48.7 |
+| /components/search-command | 2 | 109 | 26.2 |
+
+Queries with impressions but no clicks: "shadcn components" (41, pos 25),
+"shadcn footer" (12, pos 27), "shadcn faq" (11, pos 27), "shadcn cta components"
+(10, pos 21), "shadcn password input" (11, pos 10). The block category copy in #107
+targets the footer/FAQ/CTA ones directly. Re-check these on 2026-12-24 and 2027-01-07.
+
+## Next highest-value ideas
+
+1. **Refresh `/blog/shadcn-missing-components`** (507 impressions, pos 22): the site's
+   biggest impression page. Pull its query list in GSC, tighten title/intro to the top
+   queries, add a FAQ entry per uncovered query.
+2. **Lift `/blog/accessible-password-input-shadcn` and "shadcn password input"** (pos
+   10-19): one good title/intro rewrite could reach page one.
+3. **`/components/animated-tabs` and `/components/search-command`** (100-190 impressions,
+   pos 26-28): add a short "shadcn tabs vs animated tabs" / "shadcn command palette" section
+   and link them from relevant guides.
+4. **Page weight**: component and block pages ship 150-525 KB of HTML (RSC payload plus
+   inlined highlighted code). Lazy-load the Code tab source to cut HTML and improve LCP/INP.
+5. **Hero 02 `priority` prop**: switch to `preload`/`fetchPriority="high"` (Next.js 16
+   deprecation) so the block matches the hero guide's advice.
+6. **More block-backed guides** once more blocks exist (e.g. "shadcn footer", "shadcn faq
+   section" deep dives), and a `tailwindcss-buttons` title rewrite (pos 48.7).
