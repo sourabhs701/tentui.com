@@ -16,6 +16,7 @@ import {
 	getShownSponsors,
 	type HeaderSponsor as HeaderSponsorBrand,
 	sponsorHref,
+	sponsorRel,
 } from "@/config/sponsor";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +47,7 @@ function SponsoredMark({ sponsor }: { sponsor: HeaderSponsorBrand }) {
 							<a
 								href={sponsorHref(sponsor.href)}
 								target="_blank"
-								rel="sponsored noopener noreferrer"
+								rel={sponsorRel(sponsor)}
 								aria-label={sponsor.name}
 							>
 								<Image

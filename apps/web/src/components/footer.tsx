@@ -52,6 +52,25 @@ const legalLinks: FooterLink[] = [
 	{ label: "Copyright", href: "/copyright" },
 ];
 
+/** Other things by the maker. Plain followed links, so each site lifts the others. */
+const makerLinks: FooterLink[] = [
+	{
+		label: "Hire srb.codes",
+		href: "https://work.srb.codes/?ref=tentui.com",
+		external: true,
+	},
+	{
+		label: "iloveimg.cv image tools",
+		href: "https://iloveimg.cv/?ref=tentui.com",
+		external: true,
+	},
+	{
+		label: "tkit.ai AI support",
+		href: "https://tkit.ai/?ref=tentui.com",
+		external: true,
+	},
+];
+
 const brandLinks: FooterLink[] = [
 	{
 		label: "Docs",
@@ -120,7 +139,7 @@ function LinkList({ links }: { links: FooterLink[] }) {
 					<Link
 						href={l.href as Route}
 						{...(l.external
-							? { target: "_blank", rel: "noreferrer" }
+							? { target: "_blank", rel: "noopener" }
 							: undefined)}
 						className="inline-flex items-center gap-1 transition-colors hover:text-primary-foreground"
 					>
@@ -179,6 +198,14 @@ function Footer() {
 						<Marker position="top-left" />
 						<h3 className="font-mono text-[12px] tracking-tight">Legal</h3>
 						<LinkList links={legalLinks} />
+					</div>
+
+					<div className="relative px-4 py-7 md:flex-1">
+						<Marker position="top-left" />
+						<h3 className="font-mono text-[12px] tracking-tight">
+							More by srb
+						</h3>
+						<LinkList links={makerLinks} />
 					</div>
 				</div>
 				<FooterBigLogo />

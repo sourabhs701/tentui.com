@@ -8,6 +8,7 @@ import {
 	SPONSOR_X_URL,
 	sponsorHref,
 	sponsorMailto,
+	sponsorRel,
 } from "@/config/sponsor";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,7 @@ function SponsorLogoCard({ sponsor }: { sponsor: HeaderSponsor }) {
 		<a
 			href={sponsorHref(sponsor.href)}
 			target="_blank"
-			rel="sponsored noopener noreferrer"
+			rel={sponsorRel(sponsor)}
 			aria-label={`Sponsor: ${sponsor.name}`}
 			className={cn(
 				CARD,

@@ -14,18 +14,37 @@ export type HeaderSponsor = {
 	href: string;
 	logoSrc: string;
 	logoDarkSrc?: string;
+	/** Our own product, not a paid placement: linked without `rel="sponsored"`. */
+	house?: boolean;
 };
 
 /** Booked top-bar sponsors (up to `SPONSOR_PLACEMENTS.header.slots`). */
 export const HEADER_SPONSORS: HeaderSponsor[] = [];
 
-/** House ad shown in the top bar while a slot is still open. */
-export const HEADER_HOUSE_SPONSOR: HeaderSponsor | null = {
-	name: "srb.codes",
-	href: "https://www.srb.codes",
-	logoSrc: "/images/srb-logo.svg",
-	logoDarkSrc: "/images/srb-logo-dark.svg",
-};
+/** House ads (our own products) filling top-bar slots that are still open, in order. */
+export const HEADER_HOUSE_SPONSORS: HeaderSponsor[] = [
+	{
+		name: "srb.codes",
+		href: "https://work.srb.codes",
+		logoSrc: "/images/srb-logo.svg",
+		logoDarkSrc: "/images/srb-logo-dark.svg",
+		house: true,
+	},
+	{
+		name: "iloveimg.cv",
+		href: "https://iloveimg.cv",
+		logoSrc: "/images/sponsors/iloveimg-mark.svg",
+		logoDarkSrc: "/images/sponsors/iloveimg-mark-dark.svg",
+		house: true,
+	},
+	{
+		name: "tkit.ai",
+		href: "https://tkit.ai",
+		logoSrc: "/images/sponsors/tkit-mark.svg",
+		logoDarkSrc: "/images/sponsors/tkit-mark-dark.svg",
+		house: true,
+	},
+];
 
 export type FeedSponsor = {
 	name: string;
@@ -40,6 +59,8 @@ export type FeedSponsor = {
 	imageDarkSrc?: string;
 	/** Optional looping clip, played while the card is hovered. */
 	videoSrc?: string;
+	/** Our own product, not a paid placement: linked without `rel="sponsored"`. */
+	house?: boolean;
 };
 
 /** Booked feed-card sponsors on /components (up to `SPONSOR_PLACEMENTS.feed.slots`). */
@@ -53,6 +74,7 @@ export const FEED_HOUSE_SPONSOR: FeedSponsor | null = {
 	logoDarkSrc: "/images/srb-logo-dark.svg",
 	description: "A design studio that ships in days",
 	imageSrc: "/images/sponsors/srb-work.webp",
+	house: true,
 };
 
 /**
@@ -307,6 +329,11 @@ export function getRandomFeedSponsorPlacements(
 	}));
 }
 
+/** Paid placements are `sponsored`; our own products keep the referrer and pass link equity. */
+export function sponsorRel(sponsor: { house?: boolean }) {
+	return sponsor.house ? "noopener" : "sponsored noopener noreferrer";
+}
+
 export function sponsorHref(href: string) {
 	const url = new URL(href);
 	url.searchParams.set("ref", SPONSOR_REF);
@@ -361,8 +388,9 @@ export function getPlacementAvailability(placement: SponsorPlacement) {
  */
 export function getShownSponsors() {
 	const header: HeaderSponsor[] = [...HEADER_SPONSORS];
-	if (HEADER_HOUSE_SPONSOR && header.length < SPONSOR_PLACEMENTS.header.slots) {
-		header.push(HEADER_HOUSE_SPONSOR);
+	for (const house of HEADER_HOUSE_SPONSORS) {
+		if (header.length >= SPONSOR_PLACEMENTS.header.slots) break;
+		header.push(house);
 	}
 
 	const feed: (FeedSponsor | null)[] = [...FEED_SPONSORS];

@@ -11,6 +11,7 @@ import {
 	getShownSponsors,
 	sponsorHref,
 	sponsorMailto,
+	sponsorRel,
 } from "@/config/sponsor";
 import { cn } from "@/lib/utils";
 
@@ -61,7 +62,7 @@ export function SponsorCard({ slot, index }: { slot: number; index: number }) {
 				<a
 					href={sponsorHref(sponsor.href)}
 					target="_blank"
-					rel="sponsored noopener noreferrer"
+					rel={sponsorRel(sponsor)}
 					aria-label={`Sponsored: ${sponsor.name} — ${sponsor.description}`}
 					{...interactionProps}
 				>

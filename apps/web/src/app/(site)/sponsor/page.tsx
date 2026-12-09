@@ -15,6 +15,7 @@ import {
 	type SponsorPlacement,
 	sponsorHref,
 	sponsorMailto,
+	sponsorRel,
 } from "@/config/sponsor";
 import { components } from "@/lib/components";
 import { breadcrumbJsonLd, JsonLdScript } from "@/lib/json-ld";
@@ -316,7 +317,7 @@ function SponsorTile({ sponsor }: { sponsor: HeaderSponsor }) {
 			<a
 				href={sponsorHref(sponsor.href)}
 				target="_blank"
-				rel="sponsored noopener noreferrer"
+				rel={sponsorRel(sponsor)}
 				className={cn(
 					TILE,
 					"group flex h-28 w-full items-center justify-center gap-3 transition-colors hover:border-foreground/20 hover:bg-muted",
