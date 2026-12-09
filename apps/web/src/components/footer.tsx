@@ -60,6 +60,16 @@ const makerLinks: FooterLink[] = [
 		external: true,
 	},
 	{
+		label: "Landing page design services",
+		href: "https://work.srb.codes/services/landing-page-design?ref=tentui.com",
+		external: true,
+	},
+	{
+		label: "Hire a Next.js developer",
+		href: "https://work.srb.codes/hire/nextjs-developer?ref=tentui.com",
+		external: true,
+	},
+	{
 		label: "iloveimg.cv image tools",
 		href: "https://iloveimg.cv/?ref=tentui.com",
 		external: true,
