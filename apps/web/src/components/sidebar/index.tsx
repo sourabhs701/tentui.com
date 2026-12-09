@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import type { RegistryItem } from "shadcn/schema";
+import { TentUiMark } from "@/components/tentui-mark";
 import { Button } from "@/components/ui/button";
 import {
 	Sheet,
@@ -69,6 +70,16 @@ function MobileSidebar({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname();
 	const [open, setOpen] = React.useState(false);
 	const [lastPathname, setLastPathname] = React.useState(pathname);
+	const triggerRef = React.useRef<HTMLButtonElement>(null);
+	// Where the open trigger sat when the drawer opened, so the close button can
+	// land on the exact same spot and a second tap closes it without moving.
+	const [anchor, setAnchor] = React.useState({ top: 64, left: 8 });
+
+	const onOpenChange = (next: boolean) => {
+		const rect = triggerRef.current?.getBoundingClientRect();
+		if (next && rect) setAnchor({ top: rect.top, left: rect.left });
+		setOpen(next);
+	};
 
 	// Close the drawer whenever the route changes.
 	if (pathname !== lastPathname) {
@@ -89,14 +100,15 @@ function MobileSidebar({ children }: { children: React.ReactNode }) {
 	}, [open]);
 
 	return (
-		<Sheet onOpenChange={setOpen} open={open}>
-			{/* Sits in the gap the pages leave at the top-left on mobile and scrolls
-			    with the page, so it never covers content while closed. */}
+		<Sheet onOpenChange={onOpenChange} open={open}>
+			{/* Starts in the gap the pages leave at the top-left on mobile, then
+			    sticks under the header (via the sticky left column) while scrolling. */}
 			<SheetTrigger
 				render={
 					<Button
 						aria-label="Open sidebar"
-						className="absolute top-0 left-0 z-10 lg:hidden"
+						className="absolute top-0 left-0 z-10 bg-background hover:bg-muted lg:hidden dark:bg-background dark:hover:bg-muted"
+						ref={triggerRef}
 						size="icon-sm"
 						variant="outline"
 					/>
@@ -106,18 +118,34 @@ function MobileSidebar({ children }: { children: React.ReactNode }) {
 			</SheetTrigger>
 
 			<SheetContent
-				className="gap-0 bg-background p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] data-[side=left]:w-[min(20rem,85vw)] lg:hidden"
+				className="gap-0 bg-background p-0 pb-[env(safe-area-inset-bottom)] data-[side=left]:w-[min(20rem,85vw)] lg:hidden"
 				data-slot="mobile-sidebar-drawer"
 				showCloseButton={false}
 				side="left"
 			>
-				<div className="flex h-(--header-height) shrink-0 items-center gap-2 border-b px-3">
+				{/* Mirrors the site header: the logo sits where the header's logo
+				    does, and the close button lands exactly on the open trigger. */}
+				<div
+					className="relative flex shrink-0 items-end after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border"
+					style={{ height: Math.max(anchor.top - 8, 0) }}
+				>
+					<div className="flex h-(--header-height) items-center pl-[calc(--spacing(4)+1px)]">
+						<Link aria-label="TentUI home" href="/">
+							<TentUiMark className="size-6 w-auto shrink-0 text-primary" />
+						</Link>
+					</div>
+				</div>
+				<div
+					className="flex shrink-0 items-center gap-3 py-2"
+					style={{ paddingLeft: anchor.left }}
+				>
 					<SheetClose
 						render={
 							<Button
 								aria-label="Close sidebar"
+								className="bg-background hover:bg-muted dark:bg-background dark:hover:bg-muted"
 								size="icon-sm"
-								variant="ghost"
+								variant="outline"
 							/>
 						}
 					>
@@ -131,7 +159,7 @@ function MobileSidebar({ children }: { children: React.ReactNode }) {
 				{/* Links close the drawer themselves too, so tapping the current page
 				    or an external link also dismisses it. */}
 				<div
-					className="no-scrollbar min-h-0 grow overflow-y-auto overflow-x-clip overscroll-contain"
+					className="no-scrollbar min-h-0 grow overflow-y-auto overflow-x-clip overscroll-contain pl-[env(safe-area-inset-left)]"
 					onClick={(event) => {
 						if ((event.target as Element).closest("a")) setOpen(false);
 					}}

@@ -55,9 +55,14 @@ export default function ComponentPageLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<ComponentPageRoot className="px-2">
-			<div className="relative mt-2 flex w-full gap-2 overflow-x-clip">
-				<ComponentLeftCol className="max-lg:block max-lg:w-0">
+		// Same width rule as the site header (an 8px gutter outside a `container`
+		// box), so the content lines up with the header's dashed edges at every
+		// width instead of sitting 8px inside them.
+		<ComponentPageRoot className="mx-auto w-full max-w-[calc(100vw-1rem)]">
+			<div className="relative mt-2 flex w-full overflow-x-clip lg:gap-2">
+				{/* On mobile this zero-size column sticks under the header so the
+				    sidebar trigger inside it stays reachable while scrolling. */}
+				<ComponentLeftCol className="max-lg:sticky max-lg:top-[calc(var(--header-height)+(--spacing(2)))] max-lg:z-20 max-lg:block max-lg:size-0 max-lg:self-start">
 					<Sidebar>
 						<SidebarContent groups={sidebarGroups} previews={sidebarPreviews} />
 					</Sidebar>
