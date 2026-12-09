@@ -18,6 +18,7 @@ import { MoneyFieldCapture } from "@/components/capture/money-field-capture";
 import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
 import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-capture";
 import { MorphingWordsCapture } from "@/components/capture/morphing-words-capture";
+import { PopConfirmCapture } from "@/components/capture/pop-confirm-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
 import { ScrollAccordionCapture } from "@/components/capture/scroll-accordion-capture";
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
@@ -53,6 +54,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"ink-filter-bar": InkFilterBarCapture,
 	"kinetic-heading": KineticHeadingCapture,
 	"like-burst": LikeBurstCapture,
+	"pop-confirm": PopConfirmCapture,
 	"mention-field": MentionFieldCapture,
 	"letter-index": LetterIndexCapture,
 	"money-field": MoneyFieldCapture,

@@ -1,0 +1,210 @@
+---
+title: Pop Confirm
+description: A React confirm popover for shadcn/ui that anchors a small yes/no prompt to the button it guards, with a spring open, an async pending state, a destructive variant, and alertdialog semantics.
+seoTitle: "React Confirm Popover Component for shadcn/ui"
+seoDescription: Pop Confirm is a React confirm popover for shadcn/ui. It anchors a short yes/no prompt to its trigger, waits for async actions, flips to stay on screen, and traps focus like an alert dialog.
+createdAt: 2026-12-09
+updatedAt: 2026-12-09
+---
+
+<ComponentPreview name="pop-confirm-preview" />
+
+Pop Confirm is a free and source-available React confirm popover for
+shadcn/ui. Wrap any button with it and a click opens a small prompt right on
+that button: a title, an optional description, and Cancel and Confirm. People
+confirm the exact action in context, without a page-blocking modal. Install it
+with `npx shadcn@latest add @tentui/pop-confirm` for delete, archive, revoke,
+and other actions that deserve a second look.
+
+## Example
+
+<ComponentPreview name="pop-confirm-demo" />
+
+## Features
+
+- Anchored to the action. The popover opens on the trigger's `top` side by
+  default, flips to the opposite side when there is no room, and shifts to stay
+  12 px inside the viewport on narrow screens.
+- Origin-aware spring. It scales from 0.96 to 1 with opacity on a firm spring
+  (stiffness 380, damping 30), from the trigger edge nearest the popover, while
+  the arrow nudges out toward the trigger. Closing is a quicker 120 ms fade, so
+  Cancel feels immediate.
+- Async aware. Return a promise from `onConfirm` and the confirm button shows a
+  spinner, without changing width, until it resolves; then the popover closes.
+- Destructive variant. `confirmVariant="destructive"` paints the confirm button
+  with your theme's `destructive` colour.
+- Interruptible. Clicking the trigger while the popover is closing reverses the
+  same popover instead of stacking a new one.
+- Light haptic on confirm on supported devices, and no sound.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/pop-confirm
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install @base-ui/react lucide-react motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="pop-confirm" title="components/pop-confirm.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { PopConfirm } from "@/components/pop-confirm";
+```
+
+```tsx
+<PopConfirm
+  title="Delete project?"
+  description="This cannot be undone."
+  confirmLabel="Delete"
+  confirmVariant="destructive"
+  onConfirm={async () => await deleteProject()}
+>
+  <Button variant="destructive">Delete</Button>
+</PopConfirm>
+```
+
+The child is the trigger. Pass a single element that renders a `button`, such
+as the shadcn/ui `Button`; Pop Confirm adds the click handler, ref, and ARIA
+attributes to it.
+
+### Async confirm
+
+When `onConfirm` returns a promise, the popover stays open in a pending state:
+the confirm button shows a spinner, the popover is marked `aria-busy`, and
+Cancel, Escape, and outside clicks wait. It closes when the promise resolves.
+If the promise rejects, the popover stays open so people can retry or cancel,
+so handle and report the error inside `onConfirm`.
+
+```tsx
+<PopConfirm
+  title="Revoke API key?"
+  confirmLabel="Revoke"
+  confirmVariant="destructive"
+  onConfirm={async () => {
+    try {
+      await revokeKey(id);
+    } catch (error) {
+      toast.error("Could not revoke the key");
+      throw error;
+    }
+  }}
+>
+  <Button variant="outline">Revoke</Button>
+</PopConfirm>
+```
+
+### Controlled
+
+Pass `open` and `onOpenChange` to open or close it from your own state. Use
+`defaultOpen` when it can keep its own state. `onCancel` runs whenever it
+closes without confirming.
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<PopConfirm
+  open={open}
+  onOpenChange={setOpen}
+  title="Archive project?"
+  confirmLabel="Archive"
+  onConfirm={archiveProject}
+  onCancel={() => console.log("kept")}
+>
+  <Button variant="outline">Archive</Button>
+</PopConfirm>
+```
+
+### Placement
+
+`side` picks the preferred side (`top`, `bottom`, `left`, or `right`), `align`
+picks `start`, `center`, or `end` along it, and `sideOffset` sets the gap in
+pixels. Pass `className` to restyle the popover surface.
+
+## Accessibility
+
+The popover is a `role="alertdialog"` labelled by its title and described by
+its description. The trigger gets `aria-haspopup="dialog"` and
+`aria-expanded`. Opening moves focus to Cancel, the safe default, and Tab
+cycles between Cancel and Confirm while the popover is open. Enter or Space
+activates the focused button, and Escape cancels and returns focus to the
+trigger. While a confirm is pending, the popover sets `aria-busy` and a polite
+live region announces "Working" (set `pendingLabel` to change it).
+
+Under `prefers-reduced-motion: reduce`, the popover only fades in and out over
+120 ms: no scale, and the arrow does not move.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/pop-confirm/pop-confirm.tsx"
+  name="PopConfirmProps"
+/>
+
+## FAQ
+
+### How do I install Pop Confirm with shadcn?
+
+Run `npx shadcn@latest add @tentui/pop-confirm` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `pop-confirm.tsx` into your project and installs `@base-ui/react`,
+`lucide-react`, `motion`, and `web-haptics`.
+
+### Is Pop Confirm accessible with a keyboard and screen readers?
+
+Yes. It is a `role="alertdialog"` labelled by its title and described by its
+description, focus moves to Cancel on open and stays inside while it is open,
+and Escape cancels and returns focus to the trigger. Pending confirms set
+`aria-busy` and are announced politely.
+
+### How do I wait for an async action before closing?
+
+Return a promise from `onConfirm`. The confirm button shows a spinner and the
+popover stays open until the promise resolves, then closes; a rejected promise
+keeps it open so people can retry or cancel.
+
+### Can I control when the popover opens?
+
+Yes. Pass `open` and `onOpenChange` to drive it from your own state, or
+`defaultOpen` to let it manage itself. `onCancel` runs whenever it closes
+without confirming, from Cancel, Escape, or an outside click.
+
+### How is Pop Confirm different from a confirm dialog?
+
+A dialog blocks the whole page and centres itself, while Pop Confirm opens on
+the button that triggered it and leaves the page scrollable. Use it for quick
+yes/no checks on a single action, and a dialog when the decision needs more
+room.
+
+### Is Pop Confirm free to use?
+
+Yes. Pop Confirm is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).

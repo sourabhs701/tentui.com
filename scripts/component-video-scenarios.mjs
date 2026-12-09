@@ -1579,4 +1579,40 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"pop-confirm": {
+		rest: { x: 400, y: 330 },
+		async run(d) {
+			const trigger = '[data-slot="pop-confirm-trigger"]';
+			await d.wait(500);
+			await d.move(trigger, 700, { x: 0.45, y: 0.55 });
+			await d.wait(160);
+			// Open: the popover springs up from the trigger and its arrow nudges out.
+			await d.click();
+			await d.wait(900);
+			// Cancel closes it quickly, without running the action.
+			await d.move('[data-slot="pop-confirm-cancel"]', 520, {
+				x: 0.5,
+				y: 0.55,
+			});
+			await d.wait(160);
+			await d.click();
+			await d.wait(650);
+			// Open again and confirm: the spinner holds the button's width while
+			// the async delete runs, then the popover closes on resolve.
+			await d.move(trigger, 480, { x: 0.45, y: 0.55 });
+			await d.wait(140);
+			await d.click();
+			await d.wait(800);
+			await d.move('[data-slot="pop-confirm-confirm"]', 520, {
+				x: 0.5,
+				y: 0.55,
+			});
+			await d.wait(160);
+			await d.click();
+			await d.wait(1500);
+			await d.move(d.rest, 650);
+			await d.wait(600);
+		},
+	},
 };

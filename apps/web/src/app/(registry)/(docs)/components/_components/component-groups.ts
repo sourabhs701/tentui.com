@@ -73,6 +73,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"morph-dialog",
 			"morph-lightbox",
 			"pagination-rail",
+			"pop-confirm",
 			"scroll-accordion",
 			"search-command",
 			"snap-sheet",

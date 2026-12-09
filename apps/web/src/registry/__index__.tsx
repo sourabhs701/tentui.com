@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"pop-confirm": {
+		name: "pop-confirm",
+		title: "Pop Confirm",
+		description: "A small confirm popover anchored to its trigger, with a spring open, a pending state for async actions, a destructive variant, and alertdialog semantics.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/pop-confirm/pop-confirm.tsx","type":"registry:component","target":"@components/pop-confirm.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/pop-confirm/pop-confirm")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for pop-confirm");
+			}
+			return { default: module.default };
+		}),
+		categories: ["overlays"],
+		meta: {"createdAt":"2026-12-09","image":"https://cdn.tentui.com/images/components/pop-confirm?v=1","video":"https://cdn.tentui.com/videos/components/pop-confirm?v=1"},
+	},
 	"like-burst": {
 		name: "like-burst",
 		title: "Like Burst",
@@ -1408,6 +1426,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"pop-confirm-preview": {
+		name: "pop-confirm-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/pop-confirm-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/pop-confirm-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for pop-confirm-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"pop-confirm-demo": {
+		name: "pop-confirm-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/pop-confirm-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/pop-confirm-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for pop-confirm-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
 	},
 	"like-burst-preview": {
 		name: "like-burst-preview",

@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "pop-confirm-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("pop-confirm")],
+		files: [
+			{
+				path: "examples/pop-confirm-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "pop-confirm-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("pop-confirm")],
+		files: [
+			{
+				path: "examples/pop-confirm-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "like-burst-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("like-burst")],

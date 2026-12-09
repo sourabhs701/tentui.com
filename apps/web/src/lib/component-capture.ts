@@ -57,6 +57,9 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},
 	"like-burst": { zoom: 2.2 },
+	// The popover is portaled out of the stage, so the scene stays at 1:1 and
+	// drops low enough for the popover to open above the card.
+	"pop-confirm": { className: "place-items-center content-center pt-[124px]" },
 	"ink-filter-bar": { zoom: 1.3 },
 	"morphing-words": {},
 	"letter-index": {},

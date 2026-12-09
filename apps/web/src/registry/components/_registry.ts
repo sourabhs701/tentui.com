@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "pop-confirm",
+		type: "registry:component",
+		title: "Pop Confirm",
+		description:
+			"A small confirm popover anchored to its trigger, with a spring open, a pending state for async actions, a destructive variant, and alertdialog semantics.",
+		dependencies: ["@base-ui/react", "lucide-react", "motion", "web-haptics"],
+		files: [
+			{
+				path: "components/pop-confirm/pop-confirm.tsx",
+				type: "registry:component",
+				target: "@components/pop-confirm.tsx",
+			},
+		],
+		categories: ["overlays"],
+		meta: {
+			createdAt: "2026-12-09",
+			image: "https://cdn.tentui.com/images/components/pop-confirm?v=1",
+			video: "https://cdn.tentui.com/videos/components/pop-confirm?v=1",
+		},
+		docs: "https://tentui.com/components/pop-confirm",
+	},
+	{
 		name: "like-burst",
 		type: "registry:component",
 		title: "Like Burst",
