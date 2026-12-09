@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 
 import { BlockDisplay } from "@/app/(preview)/components/block-display";
+import { HireCta } from "@/components/hire-cta";
 import { compareBlocksByCreatedAtDesc } from "@/lib/blocks";
 import {
 	absoluteUrl,
@@ -98,6 +99,11 @@ export default function BlocksPage() {
 					</Link>
 					.
 				</p>
+				<HireCta
+					className="mt-3 max-w-2xl"
+					lead="Want it built for you instead?"
+					label="Hire the maker of TentUI to design and build your landing page"
+				/>
 			</header>
 
 			{blockItems.map(({ name }) => (

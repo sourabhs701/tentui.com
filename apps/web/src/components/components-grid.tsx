@@ -214,12 +214,14 @@ export function ComponentsGrid() {
 	return (
 		<MotionConfig reducedMotion="user">
 			<div className="mb-4 flex min-h-8 items-center justify-between gap-4 max-lg:pl-10">
-				<p className="flex items-baseline gap-1.5 text-sm">
+				<h1 className="flex items-baseline gap-1.5 font-normal text-sm">
 					<span className="font-medium text-foreground tabular-nums">
 						{components.length}
+					</span>{" "}
+					<span className="text-muted-foreground">
+						React components for shadcn/ui
 					</span>
-					<span className="text-muted-foreground">components</span>
-				</p>
+				</h1>
 				<DropdownMenu>
 					<DropdownMenuTrigger
 						render={
