@@ -174,6 +174,18 @@ export default async function BlocksCategoryPage({
 				<p className="mt-4 max-w-3xl text-pretty text-muted-foreground leading-relaxed">
 					{categoryItem.notes}
 				</p>
+				{"guide" in categoryItem && (
+					<p className="mt-4 max-w-3xl text-pretty text-muted-foreground leading-relaxed">
+						For a walkthrough of the code, read{" "}
+						<Link
+							href={`/blog/${categoryItem.guide.slug}`}
+							className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+						>
+							{categoryItem.guide.label}
+						</Link>
+						.
+					</p>
+				)}
 				<p className="mt-4 max-w-3xl text-pretty text-muted-foreground leading-relaxed">
 					To assemble a full page from these sections, follow{" "}
 					<Link

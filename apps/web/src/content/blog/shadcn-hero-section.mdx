@@ -1,0 +1,228 @@
+---
+title: "Build a Fast shadcn Hero Section in Next.js"
+seoTitle: Build a Fast shadcn Hero Section in Next.js
+description: Build a shadcn hero section in Next.js that animates in without hurting LCP, with CSS-only entrance motion, eager hero images, accessible marquees, and clear CTAs.
+author: Sourabh Soni
+authorImage: https://cdn.tentui.com/srb.avif
+category: Engineering
+createdAt: "2026-12-10"
+updatedAt: "2026-12-10"
+---
+
+The hero is the first thing a visitor sees and usually the largest thing on the
+page, which makes it the element Google measures for Largest Contentful Paint.
+A hero that fades in with a JavaScript animation library can look great in a
+recording and still report a slow LCP, because the headline sits at
+`opacity: 0` until the bundle has loaded, hydrated, and started the animation.
+
+This guide shows how the two free
+[shadcn hero section blocks](/blocks/hero) in TentUI avoid that, and what to
+change when you make one your own: entrance motion, images, the call to action,
+and the bits of motion that need an off switch.
+
+## Quick start
+
+Add the TentUI registry to `components.json` once (see
+[installation](/docs/installation)), then install a hero:
+
+```bash
+npx shadcn@latest add @tentui/hero-01
+```
+
+[Hero 01](/blocks/hero#hero-01) is a service hero: an "available for new
+projects" badge, a two-line headline, two buttons, and a marquee of the
+technologies you work with. It installs `react-fast-marquee`, `lucide-react`,
+and the shadcn/ui `badge` and `button`.
+
+```bash
+npx shadcn@latest add @tentui/hero-02
+```
+
+[Hero 02](/blocks/hero#hero-02) is a SaaS hero: a site header, a serif
+headline, a primary call to action, a [Peeping Button](/components/peeping-button)
+for pricing, and a full-width product screenshot over a background image. Its
+images and links are props:
+
+```tsx
+import { Hero02 } from "@/components/hero-02";
+
+export default function Home() {
+  return (
+    <Hero02
+      ctaHref="/signup"
+      pricingHref="/pricing"
+      dashboardImageSrc="/images/dashboard.png"
+      backgroundImageSrc="/images/hero-background.png"
+    />
+  );
+}
+```
+
+Both use `next/image` and `next/link`, so outside Next.js swap those for `img`
+and `a` (or your router's link).
+
+## Animate the entrance with CSS, not JavaScript
+
+Both heroes animate their headline, copy, and buttons in. Neither uses a
+JavaScript animation for it. They use `tw-animate-css` utility classes, which
+are plain CSS keyframes:
+
+```tsx
+const ENTER =
+  "animate-in fade-in slide-in-from-bottom-3 zoom-in-98 fill-mode-both duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:animate-none";
+
+<h1 className={cn(ENTER, "text-4xl font-semibold delay-75 sm:text-6xl")}>
+  We build beyond
+  <br />
+  pretty pixels
+</h1>
+```
+
+The browser starts these animations as soon as it parses the server-rendered
+HTML. The headline doesn't wait for React to hydrate, so the time to a visible
+hero is the same as with no animation at all, plus a few hundred milliseconds of
+fade that the browser runs off the main thread.
+
+Three details make it work:
+
+- **`fill-mode-both`** holds the first keyframe during each element's `delay-*`,
+  so staggered items don't flash in their final position before animating.
+- **Staggered delays** (`delay-75`, `delay-150`, `delay-200`, `delay-300`) keep
+  the sequence short. The last item starts 300 ms in, so the whole hero settles
+  in under a second.
+- **`motion-reduce:animate-none`** removes the animation entirely for people who
+  have asked their operating system for reduced motion. They get the finished
+  hero immediately.
+
+If you rewrite the entrance with Motion or another library, keep the same rule:
+the headline must be visible in the server HTML, or start from a state that
+is already readable.
+
+## Load the hero image early, once
+
+The largest image in the hero is usually the LCP element, so it must not be
+lazy-loaded. Hero 02's product screenshot is the biggest thing above the fold,
+and it is marked for early loading with explicit dimensions so it reserves its
+space and doesn't shift the layout:
+
+```tsx
+<Image
+  alt="Acme Tickets dashboard overview showing ticket sources and usage"
+  src={dashboardImageSrc}
+  width={2940}
+  height={1684}
+  priority
+  sizes="(min-width: 80rem) 72rem, (min-width: 40rem) calc(100vw - 5rem), calc(100vw - 1.5rem)"
+/>
+```
+
+The block uses `priority`, which Next.js 16 deprecated in favor of `preload`.
+The Next.js docs now recommend `loading="eager"` or `fetchPriority="high"` in
+most cases, so on Next.js 16 replace `priority` with one of those. Whatever you
+choose, keep `sizes` accurate: it tells the browser how wide the image will
+render, so a phone doesn't download a 2,940-pixel screenshot.
+
+Decorative images get an empty `alt` and `aria-hidden`, like Hero 02's
+background. Hero 01 ships separate light and dark background images and shows
+one with `dark:hidden` and `dark:block`. That is simple, but both images are
+eager, so a visitor downloads both. If your background is large, consider a
+`<picture>` element with a `prefers-color-scheme` media query, or a single
+image that works in both themes.
+
+## Give the call to action one job
+
+A hero has room for one decision. Both blocks pair a primary button with a
+quieter secondary one:
+
+- Hero 01: "Book a Call" (filled) and "View Pricing" (outline).
+- Hero 02: "Start free trial" (filled) and "Pricing" (Peeping Button), with a
+  line under them that answers the first objection: "15-day free trial. No
+  credit card required."
+
+Keep that shape when you rewrite the copy. The primary button should be the
+action the rest of the page argues for, and it should go to the same place as
+your closing [CTA section](/blocks/cta). Make the secondary action something a
+hesitant visitor can do without committing, like reading pricing.
+
+Navigation should be a link, not a button with a click handler. Hero 01 renders
+both buttons as links (`render={<Link href="#pricing" />}`), and Hero 02 does
+the same for its primary action, so they work before JavaScript loads and can
+be opened in a new tab. Hero 02's Peeping Button is a real `<button>` that calls
+`window.location.assign(pricingHref)`; if visitors are likely to open pricing in
+a new tab, swap it for a plain link styled as a button.
+
+## Make the marquee accessible
+
+Hero 01's technology marquee duplicates its items to loop seamlessly. Read
+aloud, that would be the same list of nineteen technologies several times.
+The block exposes one clean list to assistive technology and hides the moving
+copy:
+
+```tsx
+<ul className="sr-only">
+  {TECH_STACK.map((tech) => (
+    <li key={tech.key}>{tech.title}</li>
+  ))}
+</ul>
+<div aria-hidden="true">
+  <Marquee autoFill pauseOnHover play={!reduceMotion} speed={25}>
+    {/* icons and labels */}
+  </Marquee>
+</div>
+```
+
+`play={!reduceMotion}` stops the scroll for reduced-motion users, using a small
+`useSyncExternalStore` hook that subscribes to the
+`(prefers-reduced-motion: reduce)` media query. `pauseOnHover` lets anyone stop
+it to read. The pulsing availability dot uses `motion-reduce:hidden` on its
+ping layer, so it becomes a still green dot.
+
+## Replace the demo before you ship
+
+- Rewrite the headline to say what you do and for whom. "We build beyond
+  pretty pixels" and "Turn website visitors into Customers" are placeholders.
+- Replace `TECH_STACK` with tools you actually use, and the dashboard
+  screenshot with your product. Keep Hero 02's "This dashboard uses demo data"
+  caption only while it's true.
+- Point every `href` (`#contact`, `#pricing`, `ctaHref`, `pricingHref`) at real
+  routes or section IDs.
+- Check that the hero headline is the page's only `h1`.
+- Run Lighthouse or PageSpeed Insights on the deployed page and confirm the LCP
+  element is the headline or the hero image, not something below it.
+
+To build the rest of the page, follow the
+[shadcn landing page guide](/blog/shadcn-landing-page), and see
+[how to price it](/blog/shadcn-pricing-table) with a monthly and annual toggle.
+
+## FAQ
+
+### How do I add a hero section with shadcn?
+
+Add the TentUI registry to `components.json`, then run
+`npx shadcn@latest add @tentui/hero-01` or `@tentui/hero-02`. The CLI copies the
+hero's source into your project and installs its dependencies, so you edit the
+copy, links, and images directly.
+
+### Do animated hero sections hurt Core Web Vitals?
+
+They can if the headline stays invisible until JavaScript runs. TentUI's heroes
+animate with CSS keyframes from the server-rendered HTML, so the headline
+appears without waiting for hydration, and the animation is removed for reduced
+motion.
+
+### Should the hero image be lazy loaded?
+
+No. The largest image in the first viewport is usually the LCP element, so load
+it eagerly with accurate `width`, `height`, and `sizes`. Lazy-load images further
+down the page instead.
+
+### Are these shadcn hero blocks free?
+
+Yes. Both hero blocks are free and source-available: the shadcn CLI copies the
+source into your project, and you can use them in unlimited personal and client
+projects under the [TentUI License](/license).
+
+### Can I use the hero blocks without Next.js?
+
+Yes, with small edits. Both heroes import `next/image` and `next/link`, so
+replace those with `img` and `a` or your framework's equivalents.
