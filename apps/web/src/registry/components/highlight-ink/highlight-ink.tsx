@@ -154,6 +154,10 @@ function InkBand({
 			? `inset(0 0 0 ${hidden} round 0.3em)`
 			: `inset(0 ${hidden} 0 0 round 0.3em)`;
 	});
+	// A fully clipped, skewed band can still leave an antialiased hairline.
+	const visibility = useTransform(reveal, (value) =>
+		value > 0.001 ? "visible" : "hidden",
+	);
 	// The chisel tip leans into the stroke, then lies flat as the line lands.
 	const skewX = useTransform(
 		reveal,
@@ -184,6 +188,7 @@ function InkBand({
 				rotate: segment.tilt,
 				clipPath,
 				skewX,
+				visibility,
 			}}
 		/>
 	);
