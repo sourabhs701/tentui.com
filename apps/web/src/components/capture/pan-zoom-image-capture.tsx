@@ -20,7 +20,7 @@ export function PanZoomImageCapture() {
 
 	if (motion === null) return null;
 	return motion ? (
-		<PanZoomImagePreview defaultZoom={1} />
+		<PanZoomImagePreview defaultZoom={1} defaultCenter={{ x: 0.5, y: 0.5 }} />
 	) : (
 		<PanZoomImagePreview />
 	);

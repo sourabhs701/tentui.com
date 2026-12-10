@@ -752,7 +752,8 @@ export function PanZoomImage({
 	const handleDoubleTap = (clientX: number, clientY: number) => {
 		const s = scale.get();
 		const f = live.current.fitZoom;
-		if (s > f + 0.01 || !atFit) {
+		// Zoomed in: go back to fit. At fit scale (even panned, with `cover`): zoom in.
+		if (s > f + 0.01) {
 			reset();
 			if (live.current.haptics) void haptic("light");
 			return;
