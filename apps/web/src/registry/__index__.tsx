@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"pan-zoom-image": {
+		name: "pan-zoom-image",
+		title: "Pan Zoom Image",
+		description: "An inline image viewport that zooms with pinch, Ctrl/Cmd + scroll, double-tap, buttons and keys, pans with drag, and springs back inside its edges.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/pan-zoom-image/pan-zoom-image.tsx","type":"registry:component","target":"@components/pan-zoom-image.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/pan-zoom-image/pan-zoom-image")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for pan-zoom-image");
+			}
+			return { default: module.default };
+		}),
+		categories: ["media"],
+		meta: {"createdAt":"2026-12-10","image":"https://cdn.tentui.com/images/components/pan-zoom-image?v=1","video":"https://cdn.tentui.com/videos/components/pan-zoom-image?v=1"},
+	},
 	"like-burst": {
 		name: "like-burst",
 		title: "Like Burst",
@@ -1408,6 +1426,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"pan-zoom-image-preview": {
+		name: "pan-zoom-image-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/pan-zoom-image-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/pan-zoom-image-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for pan-zoom-image-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"pan-zoom-image-demo": {
+		name: "pan-zoom-image-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/pan-zoom-image-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/pan-zoom-image-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for pan-zoom-image-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[42rem] place-items-center content-center px-4"},
 	},
 	"like-burst-preview": {
 		name: "like-burst-preview",

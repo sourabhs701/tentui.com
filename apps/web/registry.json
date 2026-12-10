@@ -466,6 +466,33 @@
       "type": "registry:block"
     },
     {
+      "name": "pan-zoom-image",
+      "title": "Pan Zoom Image",
+      "description": "An inline image viewport that zooms with pinch, Ctrl/Cmd + scroll, double-tap, buttons and keys, pans with drag, and springs back inside its edges.",
+      "dependencies": [
+        "motion",
+        "lucide-react",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/pan-zoom-image/pan-zoom-image.tsx",
+          "type": "registry:component",
+          "target": "@components/pan-zoom-image.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-10",
+        "image": "https://cdn.tentui.com/images/components/pan-zoom-image?v=1",
+        "video": "https://cdn.tentui.com/videos/components/pan-zoom-image?v=1"
+      },
+      "docs": "https://tentui.com/components/pan-zoom-image",
+      "categories": [
+        "media"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "like-burst",
       "title": "Like Burst",
       "description": "A like button whose heart overshoots and sheds a burst of coloured dots while the count rolls up, with controlled state, haptics, and reduced motion.",

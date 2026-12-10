@@ -8893,6 +8893,332 @@
 			]
 		}
 	],
+	"src/registry/components/pan-zoom-image/pan-zoom-image.tsx#PanZoomImageClassNames#": [
+		{
+			"id": "pan-zoom-image.tsx-PanZoomImageClassNames",
+			"name": "PanZoomImageClassNames",
+			"description": "",
+			"entries": [
+				{
+					"name": "stage",
+					"description": "The pointer surface that clips the image.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "image",
+					"description": "The `<img>`, inside the transformed frame.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "placeholder",
+					"description": "Shimmer shown until the image has loaded.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "controls",
+					"description": "The floating zoom toolbar.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/pan-zoom-image/pan-zoom-image.tsx#PanZoomImageProps#": [
+		{
+			"id": "pan-zoom-image.tsx-PanZoomImageProps",
+			"name": "PanZoomImageProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "src",
+					"description": "Image URL.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "alt",
+					"description": "Describes the image for screen readers. Required, because the image is the content.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "width",
+					"description": "Intrinsic width; with `height`, frames the image before it loads.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "height",
+					"description": "Intrinsic height; with `width`, frames the image before it loads.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "fit",
+					"description": "How the image sits in the viewport at zoom 1. Defaults to `\"contain\"`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "PanZoomImageFit | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "zoom",
+					"description": "Controlled zoom, where 1 is the fitted image. Changes spring around the viewport center.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultZoom",
+					"description": "Initial zoom when uncontrolled. Defaults to 1 (fit).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultCenter",
+					"description": "Image point (0 to 1 on each axis) centered in the viewport on first load. Defaults to the middle.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "Point | undefined",
+					"simplifiedType": "Point",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onZoomChange",
+					"description": "Called with the zoom a gesture, wheel step, key press or button lands on.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((zoom: number) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "minZoom",
+					"description": "Lowest zoom. Pinching below it stretches and springs back. Defaults to 1.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "maxZoom",
+					"description": "Highest zoom. Defaults to 4.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "doubleTapZoom",
+					"description": "Zoom a double-click or double-tap jumps to. Defaults to 2.5.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "zoomStep",
+					"description": "Zoom change per button or `+` / `-` press. Defaults to 0.5.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "controls",
+					"description": "Shows the zoom toolbar. Defaults to `true`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Light haptic when the image snaps back to fit, on supported devices. Defaults to `false`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Accessible name of the viewport. Defaults to `\"Zoomable image\"`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "imageProps",
+					"description": "Extra attributes for the `<img>`, such as `srcSet`, `sizes` or `crossOrigin`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "Omit<DetailedHTMLProps<ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement>, \"style\" | \"className\" | \"src\" | \"alt\" | \"width\" | \"height\"> | undefined",
+					"simplifiedType": "Omit<DetailedHTMLProps<object, object>, union>",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "classNames",
+					"description": "Class overrides for inner slots.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "PanZoomImageClassNames | undefined",
+					"simplifiedType": "object",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/peeping-button/peeping-button.tsx#PeepingButtonProps#": [
 		{
 			"id": "peeping-button.tsx-PeepingButtonProps",

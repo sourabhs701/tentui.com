@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "pan-zoom-image",
+		type: "registry:component",
+		title: "Pan Zoom Image",
+		description:
+			"An inline image viewport that zooms with pinch, Ctrl/Cmd + scroll, double-tap, buttons and keys, pans with drag, and springs back inside its edges.",
+		dependencies: ["motion", "lucide-react", "web-haptics"],
+		files: [
+			{
+				path: "components/pan-zoom-image/pan-zoom-image.tsx",
+				type: "registry:component",
+				target: "@components/pan-zoom-image.tsx",
+			},
+		],
+		categories: ["media"],
+		meta: {
+			createdAt: "2026-12-10",
+			image: "https://cdn.tentui.com/images/components/pan-zoom-image?v=1",
+			video: "https://cdn.tentui.com/videos/components/pan-zoom-image?v=1",
+		},
+		docs: "https://tentui.com/components/pan-zoom-image",
+	},
+	{
 		name: "like-burst",
 		type: "registry:component",
 		title: "Like Burst",

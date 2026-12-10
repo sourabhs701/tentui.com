@@ -75,6 +75,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"number-stepper": { zoom: 1.6 },
 	"otp-field": { zoom: 1.2 },
 	"pagination-rail": { zoom: 1.15 },
+	// The 4:3 viewport fills the card with a slim margin, at 1:1 so the photo stays sharp.
+	"pan-zoom-image": { className: "place-items-center content-center p-0" },
 	"peeping-button": { zoom: 1.35 },
 	// Top-aligned so the open suggestion list fits under the field.
 	"mention-field": { className: "items-start px-6 pt-6" },
