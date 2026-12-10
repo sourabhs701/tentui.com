@@ -466,6 +466,31 @@
       "type": "registry:block"
     },
     {
+      "name": "highlight-ink",
+      "title": "Highlight Ink",
+      "description": "A marker highlight that sweeps an uneven ink band behind inline text, line by line, on view, on hover, or on demand.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/highlight-ink/highlight-ink.tsx",
+          "type": "registry:component",
+          "target": "@components/highlight-ink.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-10",
+        "image": "https://cdn.tentui.com/images/components/highlight-ink?v=1",
+        "video": "https://cdn.tentui.com/videos/components/highlight-ink?v=1"
+      },
+      "docs": "https://tentui.com/components/highlight-ink",
+      "categories": [
+        "typography"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "like-burst",
       "title": "Like Burst",
       "description": "A like button whose heart overshoots and sheds a burst of coloured dots while the count rolls up, with controlled state, haptics, and reduced motion.",

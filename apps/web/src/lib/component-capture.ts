@@ -53,6 +53,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		zoom: 1.05,
 		className: "place-items-center content-center px-6",
 	},
+	// The capture scene sizes the headline itself, so it stays at 1:1.
+	"highlight-ink": { className: "p-0" },
 	"hold-to-confirm": { zoom: 1.6 },
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},

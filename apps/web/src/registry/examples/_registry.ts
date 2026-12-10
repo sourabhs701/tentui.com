@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "highlight-ink-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("highlight-ink")],
+		files: [
+			{
+				path: "examples/highlight-ink-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[22rem] place-items-center content-center",
+		},
+	},
+	{
+		name: "highlight-ink-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("highlight-ink")],
+		files: [
+			{
+				path: "examples/highlight-ink-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[24rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "like-burst-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("like-burst")],

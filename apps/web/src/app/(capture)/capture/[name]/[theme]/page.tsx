@@ -7,6 +7,7 @@ import { AsciiDecodeTextCapture } from "@/components/capture/ascii-decode-text-c
 import { AvatarStackCapture } from "@/components/capture/avatar-stack-capture";
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { FluidTooltipCapture } from "@/components/capture/fluid-tooltip-capture";
+import { HighlightInkCapture } from "@/components/capture/highlight-ink-capture";
 import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-capture";
 import { InkFilterBarCapture } from "@/components/capture/ink-filter-bar-capture";
 import { KineticHeadingCapture } from "@/components/capture/kinetic-heading-capture";
@@ -48,6 +49,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"agent-thinking": AgentThinkingCapture,
 	"avatar-stack": AvatarStackCapture,
 	"fluid-tooltip": FluidTooltipCapture,
+	"highlight-ink": HighlightInkCapture,
 	"hover-peek-card": HoverPeekCardCapture,
 	"ascii-decode-text": AsciiDecodeTextCapture,
 	"ink-filter-bar": InkFilterBarCapture,

@@ -1579,4 +1579,35 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"highlight-ink": {
+		rest: { x: 420, y: 320 },
+		async run(d) {
+			const first = '[data-capture-target="first"]';
+			const second = '[data-capture-target="second"]';
+
+			await d.wait(500);
+			// Hover "components that move": the ink sweeps left to right
+			// behind both wrapped lines and its chisel skew settles flat.
+			await d.move(first, 650, { x: 0.3, y: 0.5 });
+			await d.wait(1100);
+			// Hand off to "people expect": the first band lifts while the
+			// pink one sweeps in.
+			await d.move(second, 600, { x: 0.45, y: 0.5 });
+			await d.wait(1000);
+			// Leave, come back, and leave again mid-stroke: the ink retreats
+			// from where it is instead of snapping.
+			await d.move({ x: 380, y: 300 }, 420);
+			await d.wait(700);
+			await d.move(second, 380, { x: 0.5, y: 0.5 });
+			await d.wait(260);
+			await d.move({ x: 400, y: 310 }, 300);
+			await d.wait(500);
+			// Ink it once more and rest so both phrases end bare, as on frame 1.
+			await d.move(second, 420, { x: 0.55, y: 0.5 });
+			await d.wait(1000);
+			await d.move(d.rest, 600);
+			await d.wait(800);
+		},
+	},
 };

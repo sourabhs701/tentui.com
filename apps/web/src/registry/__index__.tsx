@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"highlight-ink": {
+		name: "highlight-ink",
+		title: "Highlight Ink",
+		description: "A marker highlight that sweeps an uneven ink band behind inline text, line by line, on view, on hover, or on demand.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/highlight-ink/highlight-ink.tsx","type":"registry:component","target":"@components/highlight-ink.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/highlight-ink/highlight-ink")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for highlight-ink");
+			}
+			return { default: module.default };
+		}),
+		categories: ["typography"],
+		meta: {"createdAt":"2026-12-10","image":"https://cdn.tentui.com/images/components/highlight-ink?v=1","video":"https://cdn.tentui.com/videos/components/highlight-ink?v=1"},
+	},
 	"like-burst": {
 		name: "like-burst",
 		title: "Like Burst",
@@ -1408,6 +1426,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"highlight-ink-preview": {
+		name: "highlight-ink-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/highlight-ink-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/highlight-ink-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for highlight-ink-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[22rem] place-items-center content-center"},
+	},
+	"highlight-ink-demo": {
+		name: "highlight-ink-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/highlight-ink-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/highlight-ink-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for highlight-ink-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[24rem] place-items-center content-center px-4"},
 	},
 	"like-burst-preview": {
 		name: "like-burst-preview",

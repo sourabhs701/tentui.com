@@ -1,0 +1,184 @@
+---
+title: Highlight Ink
+description: A React marker highlight for shadcn/ui that sweeps an uneven ink band behind inline text, one segment per wrapped line, on scroll, on hover, or on demand.
+seoTitle: "React Highlight Text Animation for shadcn/ui"
+createdAt: 2026-12-10
+updatedAt: 2026-12-10
+---
+
+<ComponentPreview name="highlight-ink-preview" />
+
+Highlight Ink is a free and source-available React text highlight for shadcn/ui that brushes a marker band behind a phrase when it scrolls into view. It wraps your words in a semantic `<mark>`, draws one slightly uneven band per wrapped line, and leaves the text itself untouched. Install it with `npx shadcn@latest add @tentui/highlight-ink` for landing pages, release notes, and editorial copy.
+
+## Example
+
+<ComponentPreview name="highlight-ink-demo" />
+
+## Features
+
+- Marker-like ink. Each band has softly uneven top and bottom edges, a slight
+  per-line tilt, and ink that pools where the nib lands and lifts, so it reads
+  as print rather than a flat background color.
+- One band per line. Long phrases wrap naturally, and the sweep travels through
+  each line in reading order, as one continuous stroke.
+- A chisel tip that settles. While the band sweeps, its leading edge leans
+  forward like a marker nib, then lies flat as the line lands.
+- Interruptible in both directions. A zero-bounce spring drives the sweep, so a
+  hover that ends mid-stroke retreats from where the ink is instead of
+  snapping back.
+- Inherits your type. No fixed-height box: bands are measured from the rendered
+  line boxes and re-measured when the container resizes or web fonts load.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/highlight-ink
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="highlight-ink"
+  title="components/highlight-ink.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { HighlightInk } from "@/components/highlight-ink";
+```
+
+```tsx
+<p>
+  Ship faster with <HighlightInk>components that move</HighlightInk>.
+</p>
+```
+
+By default the ink sweeps once, the first time half of the phrase enters the
+viewport. Set `repeat` to sweep again every time it scrolls back into view.
+
+### Triggers
+
+Use `trigger="hover"` to ink a phrase on pointer enter and lift it on leave, or
+`trigger="manual"` to drive it from state with `active`.
+
+```tsx
+<HighlightInk trigger="hover">hover me</HighlightInk>
+
+const [active, setActive] = useState(false);
+
+<HighlightInk trigger="manual" active={active}>
+  on demand
+</HighlightInk>
+```
+
+### Color
+
+Pass any CSS color to `color`, or set the `--highlight-ink-color` variable from
+a class. In dark mode the band drops to 42% opacity so light text stays
+readable over any bright ink; override `--highlight-ink-opacity` to tune it.
+
+```tsx
+<HighlightInk color="var(--color-pink-300)">pink ink</HighlightInk>
+
+<HighlightInk className="[--highlight-ink-color:var(--color-sky-300)] dark:[--highlight-ink-opacity:0.3]">
+  sky ink
+</HighlightInk>
+```
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Scroll into view (`trigger="inView"`) | Sweeps once, left to right, line by line |
+| Scroll back into view with `repeat` | Resets out of sight and sweeps again |
+| Hover with a mouse or pen (`trigger="hover"`) | Sweeps in on enter and retreats on leave |
+| Tap on touch (`trigger="hover"`) | Toggles the ink in and out |
+| Toggle `active` (`trigger="manual"`) | Sweeps in or lifts out from the current position |
+
+## Accessibility
+
+Highlight Ink renders a native `<mark>`, so assistive technology that announces
+highlights keeps that meaning. The ink bands are separate `aria-hidden`,
+`pointer-events-none` layers painted behind the text: the words are never
+hidden, replaced, or split, and stay selectable and copyable before, during, and
+after the sweep. The component adds no focus stop or keyboard behavior of its
+own.
+
+Under `prefers-reduced-motion: reduce`, the band appears fully in place without
+a sweep: immediately for `trigger="inView"`, and instantly on hover or when
+`active` changes for the other triggers. The default yellow keeps dark text
+well above WCAG AA in light mode, and the reduced dark-mode opacity does the same
+for light text. In right-to-left text, the sweep starts from the right.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/highlight-ink/highlight-ink.tsx"
+  name="HighlightInkProps"
+/>
+
+## FAQ
+
+### How do I install Highlight Ink with shadcn?
+
+Run `npx shadcn@latest add @tentui/highlight-ink` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `highlight-ink.tsx` into your project and installs `motion`.
+
+### Is the highlighted text accessible and selectable?
+
+Yes. The text sits in a native `<mark>` element and is never hidden or replaced;
+the ink bands are `aria-hidden` layers behind it, so screen readers, find in
+page, and text selection work normally during and after the sweep.
+
+### Does Highlight Ink work when text wraps onto several lines?
+
+Yes. It measures each rendered line of the phrase and draws a separate band per
+line, sweeping through them in reading order. Bands are re-measured when the
+container resizes or web fonts finish loading.
+
+### How do I change the highlight color in light and dark mode?
+
+Pass any CSS color to the `color` prop or set `--highlight-ink-color` with a
+class. In dark mode the band renders at 42% opacity by default to keep light
+text readable, which you can change with `--highlight-ink-opacity`.
+
+### How is Highlight Ink different from Scribbled Text?
+
+Highlight Ink paints a flat marker band behind the text and handles wrapped
+lines, hover, and controlled state. [Scribbled Text](/components/scribbled-text)
+draws hand-drawn SVG marks such as circles, underlines, and cross-outs around a
+single-line phrase.
+
+### Is Highlight Ink free to use?
+
+Yes. Highlight Ink is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).

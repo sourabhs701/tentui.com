@@ -4514,6 +4514,113 @@
 			]
 		}
 	],
+	"src/registry/components/highlight-ink/highlight-ink.tsx#HighlightInkProps#": [
+		{
+			"id": "highlight-ink.tsx-HighlightInkProps",
+			"name": "HighlightInkProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "trigger",
+					"description": "What starts the sweep: entering the viewport, pointer hover, or the `active` prop. Defaults to `\"inView\"`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "HighlightInkTrigger | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "active",
+					"description": "Controlled state for `trigger=\"manual\"`: `true` sweeps the ink in, `false` lifts it back out.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "repeat",
+					"description": "Replay the sweep each time the text re-enters the viewport. Only applies to `trigger=\"inView\"`. Defaults to `false`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "color",
+					"description": "Any CSS color for the ink band. Sets `--highlight-ink-color`; defaults to a marker yellow.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "duration",
+					"description": "Sweep duration in milliseconds for a single line. Longer text gets a little more time. Defaults to `650`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "delay",
+					"description": "Delay in milliseconds before the sweep starts from rest. Defaults to `0`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "inkClassName",
+					"description": "Classes applied to every ink band segment, such as a custom radius or opacity.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/hold-to-confirm/hold-to-confirm.tsx#HoldToConfirmProps#": [
 		{
 			"id": "hold-to-confirm.tsx-HoldToConfirmProps",

@@ -25,6 +25,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"Decode, scramble, scribble, morph, and stretch headings and inline text.",
 		components: [
 			"ascii-decode-text",
+			"highlight-ink",
 			"kinetic-heading",
 			"morphing-words",
 			"scribbled-text",

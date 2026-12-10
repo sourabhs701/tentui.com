@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "highlight-ink",
+		type: "registry:component",
+		title: "Highlight Ink",
+		description:
+			"A marker highlight that sweeps an uneven ink band behind inline text, line by line, on view, on hover, or on demand.",
+		dependencies: ["motion"],
+		files: [
+			{
+				path: "components/highlight-ink/highlight-ink.tsx",
+				type: "registry:component",
+				target: "@components/highlight-ink.tsx",
+			},
+		],
+		categories: ["typography"],
+		meta: {
+			createdAt: "2026-12-10",
+			image: "https://cdn.tentui.com/images/components/highlight-ink?v=1",
+			video: "https://cdn.tentui.com/videos/components/highlight-ink?v=1",
+		},
+		docs: "https://tentui.com/components/highlight-ink",
+	},
+	{
 		name: "like-burst",
 		type: "registry:component",
 		title: "Like Burst",
