@@ -14,6 +14,7 @@ import { ComponentDownloads } from "@/components/component-downloads";
 import { ComponentViewTracker } from "@/components/component-view-tracker";
 import { ComponentViews } from "@/components/component-views";
 import { DocShareMenu } from "@/components/doc-share-menu";
+import { HireCta, hireLinkForComponent } from "@/components/hire-cta";
 import { MDX } from "@/components/mdx";
 import { DocKeyboardShortcuts } from "@/components/mdx/doc-keyboard-shortcuts";
 import { LLMCopyButtonWithViewOptions } from "@/components/mdx/doc-page-actions";
@@ -39,6 +40,7 @@ import {
 	JsonLdScript,
 	sourceCodeJsonLdProperties,
 } from "@/lib/json-ld";
+import { getRegistryDisplayItem } from "@/lib/registry";
 import {
 	getBlocksUsingComponent,
 	getRelatedComponents,
@@ -127,6 +129,10 @@ export function ComponentPage({ doc }: { doc: Doc }) {
 		getBlogPosts(),
 	);
 	const usedInBlocks = getBlocksUsingComponent(doc.slug);
+	const hireLink = hireLinkForComponent(
+		doc.slug,
+		getRegistryDisplayItem(doc.slug)?.dependencies,
+	);
 
 	const breadcrumbs = [
 		{ name: "Home", href: "/" },
@@ -216,6 +222,12 @@ export function ComponentPage({ doc }: { doc: Doc }) {
 						<TOCInline className="xl:hidden" items={toc} />
 						<MDX code={doc.content} />
 					</Prose>
+
+					<HireCta
+						className="mt-10 border-border border-t border-dashed pt-6"
+						lead="Want this built into your product? Sourabh Soni makes TentUI and takes fixed-price client work:"
+						{...hireLink}
+					/>
 
 					{relatedComponents.length > 0 ? (
 						<section

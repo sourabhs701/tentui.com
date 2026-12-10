@@ -7,7 +7,50 @@ export const HIRE_LINKS = {
 	landingPage:
 		"https://work.srb.codes/services/landing-page-design?ref=tentui.com",
 	nextjs: "https://work.srb.codes/hire/nextjs-developer?ref=tentui.com",
+	shadcn: "https://work.srb.codes/hire/shadcn-ui-developer?ref=tentui.com",
+	framerMotion:
+		"https://work.srb.codes/hire/framer-motion-developer?ref=tentui.com",
 } as const;
+
+export type HireLink = { href: string; label: string };
+
+/** Pick the service page that best matches a blog post, by its slug. */
+export function hireLinkForPost(slug: string): HireLink {
+	if (/landing|hero|pricing|faq|footer/.test(slug)) {
+		return {
+			href: HIRE_LINKS.landingPage,
+			label: "landing page design and development",
+		};
+	}
+	if (/animat|motion/.test(slug)) {
+		return {
+			href: HIRE_LINKS.framerMotion,
+			label: "hire a Framer Motion developer",
+		};
+	}
+	if (/shadcn/.test(slug)) {
+		return { href: HIRE_LINKS.shadcn, label: "hire a shadcn/ui developer" };
+	}
+	return { href: HIRE_LINKS.nextjs, label: "hire a Next.js developer" };
+}
+
+/**
+ * Pick the service page for a component page: Framer Motion for animated
+ * components (they depend on `motion` or are named `animated-*`), shadcn/ui
+ * otherwise.
+ */
+export function hireLinkForComponent(
+	slug: string,
+	dependencies: readonly string[] = [],
+): HireLink {
+	if (slug.startsWith("animated-") || dependencies.includes("motion")) {
+		return {
+			href: HIRE_LINKS.framerMotion,
+			label: "hire a Framer Motion developer",
+		};
+	}
+	return { href: HIRE_LINKS.shadcn, label: "hire a shadcn/ui developer" };
+}
 
 type HireCtaProps = {
 	/** Lead-in sentence, phrased for the page it sits on. */
