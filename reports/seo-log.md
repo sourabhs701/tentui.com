@@ -146,3 +146,74 @@ Merged as #110 and deployed on 2026-12-10; production titles and `/r/hero-02.jso
 checked with curl. IndexNow: 4 URLs submitted (200). Queued in work.srb.codes
 (`445b9e7`): /blog/shadcn-missing-components, /blog/accessible-password-input-shadcn,
 /components (round-one URLs were already queued).
+
+## Round three (2026-12-10): crawlable FAQ answers, two block guides, retuned titles
+
+### HTML weight and Core Web Vitals (measured, no code change)
+
+- HTML size is not the bottleneck on the wire: component and block pages are 150-525 KB
+  raw but 22-42 KB with Brotli.
+- TTFB is: HTML through the Worker takes ~1.4-1.7 s on every request (not cold-start
+  variance), while static assets come back in ~0.56 s and a static file on cdn.tentui.com
+  in ~0.73 s.
+- `wrangler tail tent-web` shows wallTime ~170-200 ms and cpuTime 10-40 ms per page, so
+  roughly 0.8 s or more is spent outside the handler: isolate start-up of the large OpenNext
+  bundle, or routing to a distant colo. `open-next.config.ts` already uses the long-lived
+  regional R2 cache with cache interception.
+- Lab check in the built-in browser on /blocks/pricing: TTFB 1450 ms, FCP/LCP 2952 ms
+  (LCP is the intro paragraph). Search Console has no CrUX data for the site yet, and the
+  PageSpeed Insights API quota was exhausted.
+- Lazy-loading the Code tab would cut raw HTML but saves little over the wire, so it was
+  not done blind. Follow-up: `wrangler check startup` and bundle size, test Smart
+  Placement, check which colo serves the HTML (`cf-ray`), and explain the ~1.5 s gap
+  between HTML and FCP.
+
+### Bug fixed: FAQ block answers were not in the HTML
+
+Base UI Accordion does not mount closed panels by default (`keepMounted` is false), so FAQ
+01-03 served their questions without answers to crawlers and to find-in-page. All three now
+use `hiddenUntilFound`. Checked locally: answers in the server HTML 6/6, 6/6, 5/5 (was 0);
+closed panels stay `hidden="until-found"` with 0 height; clicking opens a panel. Registry
+JSON rebuilt so the CLI ships the fix.
+
+### Retuned pages with impressions and few clicks (90-day GSC data)
+
+| Page | Data | Change | Target queries |
+| --- | --- | --- | --- |
+| /components/animated-tabs | 331 impr., pos 28; "shadcn animated tabs" pos 11.8 | Title "shadcn Animated Tabs: React Tab Animation Component", new description | shadcn animated tabs, react animated tabs, tab animation |
+| /components/search-command | 116 impr.; "shadcn command palette components" pos 26.7 | Title "shadcn Command Palette Component (Cmd+K) for React" | shadcn command palette, cmd k react |
+| /blog/how-to-add-animations-to-shadcn-components | 292 impr., pos 25; "shadcn animations" pos 30 | Title "shadcn Animations: How to Animate shadcn Components", new description, link to the text animation guide | shadcn animations, animate shadcn components |
+
+### New guides built on real blocks
+
+- **/blog/shadcn-faq-section**: covers FAQ 01 with a `faqs` prop, `hiddenUntilFound`, the
+  heading outline, FAQPage JSON-LD built from the same array (with `<` escaped), Google's
+  2023 limit on FAQ rich results, and the three layouts. Linked from /blocks/faq. Targets:
+  shadcn faq, shadcn faq section, shadcn faq component, faq schema react.
+- **/blog/shadcn-footer**: covers Footer 01 props, labelled navs, heading levels, external
+  links, a newsletter form that works without JavaScript, the theme toggle, and a
+  checklist. Linked from /blocks/footer. Targets: shadcn footer, shadcn footer component,
+  react footer.
+- Both posts show the landing-page hire line (`isLandingPagePost` now also matches faq and
+  footer).
+
+Merged as #112 and deployed on 2026-12-10 (CI and Deploy to Cloudflare passed). Production
+checked with curl: all 7 URLs return 200 with the new titles, both guides are in the
+sitemap and linked from their block category pages, `/r/faq-01.json` ships
+`hiddenUntilFound`, and the FAQ 01/02/03 previews serve 6/6/5 answer panels. IndexNow:
+7 URLs submitted (200). Queued at the top of the work.srb.codes indexing queue
+(`2967e50`): /blog/shadcn-faq-section, /blog/shadcn-footer, /blocks/faq, /blocks/footer,
+/components/animated-tabs, /components/search-command,
+/blog/how-to-add-animations-to-shadcn-components.
+
+### Next ideas (after round three)
+
+1. **TTFB start-up investigation** (biggest CWV lever): `wrangler check startup`, bundle
+   size, Smart Placement, and which colo serves the HTML. Aim to bring HTML TTFB near the
+   ~0.6 s static-asset time.
+2. **shadcn CTA guide** ("shadcn cta components", 10 impr., pos 21) once the CTA blocks are
+   checked, following the FAQ and footer guide pattern.
+3. **`tailwindcss-buttons` title rewrite** (pos 48.7).
+4. **Re-check CTR on 2026-12-24 and 2027-01-07** for the round-two and round-three pages:
+   shadcn components, shadcn password input, shadcn animated tabs, shadcn command palette,
+   shadcn animations, shadcn faq, shadcn footer.
