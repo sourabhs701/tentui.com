@@ -217,3 +217,71 @@ sitemap and linked from their block category pages, `/r/faq-01.json` ships
 4. **Re-check CTR on 2026-12-24 and 2027-01-07** for the round-two and round-three pages:
    shadcn components, shadcn password input, shadcn animated tabs, shadcn command palette,
    shadcn animations, shadcn faq, shadcn footer.
+
+## TTFB start-up investigation (2026-12-10, #116)
+
+### What the time is made of
+
+- **Colo**: HTML for a client in India is served from CDG (Paris), `cf-ray ...-CDG`, TCP
+  RTT ~130-180 ms. That is Cloudflare's routing, not something the repo controls.
+- **Handler**: `wrangler tail` shows wallTime median ~250 ms (p90 330 ms) per page, so the
+  Next/OpenNext handler is not where the seconds go.
+- **Startup CPU**: `wrangler check startup` profiles ~45 ms of startup CPU (841 ms profile,
+  the rest idle). JS evaluation at startup is not the cost either.
+- **Bundle**: `wrangler deploy --dry-run` showed a **65 MB Worker script (9.1 MB gzip)**.
+  27 MB was `src/registry/__highlighted__.json`, imported only by the force-static,
+  prerendered `/blocks/code/[name]` and `/block-code/[name]` routes. `__items__.json` and
+  `__sources__.json` add ~11 MB more (each bundled twice, SSR and RSC layers).
+- **Smart Placement**: not used. It moves the Worker toward D1/R2, away from the edge Cache
+  API that serves cache hits, and the time is not in backend round trips.
+
+### Change (#116)
+
+`src/lib/registry-highlighted.ts` reads `__highlighted__.json` from disk at build time
+instead of importing it. Prerendered `/blocks/code/*` bodies still contain the highlighted
+HTML (checked in the build output, on the preview, and on production: `/blocks/code/pricing-01`
+and `/blocks/code/hero-02` return 200 with highlighted files). If a code route is ever
+rendered on demand in the Worker, it falls back to plain escaped code.
+
+Worker script: **65 MB -> 37.7 MB** (gzip 9.1 -> 7.8 MB).
+
+### Before and after
+
+Method: `curl` from the same machine, 7 runs per page, interleaving each HTML request with
+a static asset (`/images/srb-logo.svg`); "wait" is `time_starttransfer - time_appconnect`
+(server time plus one RTT), medians shown. This network was very noisy today (one baseline
+request took 263 s; static control medians ranged 0.3-2.9 s), so two after rounds were run.
+
+| Page | HTML wait before | After (round 1) | After (round 2) |
+| --- | --- | --- | --- |
+| / | 3.66 s | 1.75 s | 1.78 s |
+| /components/animated-tabs | 3.05 s | 1.07 s | 1.18 s |
+| /blocks/pricing | 3.01 s | 2.05 s | 3.38 s |
+| /blog/shadcn-missing-components | 2.37 s | 1.48 s | 1.41 s |
+
+Median gap over the static file in the same run, before -> round 2: / 3.09 -> 0.30 s,
+animated-tabs 2.72 -> 0.00 s, shadcn-missing-components 1.53 -> 0.15 s, blocks/pricing
+1.27 -> 1.68 s.
+
+Result: on three of four pages HTML wait roughly halved and now sits close to the static
+asset in the same run. `/blocks/pricing` did not improve.
+
+### What still dominates
+
+- `/blocks/*` pages: their cached HTML/RSC entries are the largest on the site (the
+  pricing page is ~525 KB raw), so the regional-cache/R2 read and the response body are
+  the likely cost rather than isolate start. Needs a `wrangler tail` on /blocks/* to split
+  handler time from transfer.
+- The Worker is still 37.7 MB, ~11 MB of it duplicated registry JSON.
+- CDG routing for Indian visitors adds ~150 ms per round trip regardless of the Worker.
+
+### Next ideas
+
+1. **Drop the duplicated registry JSON from the Worker**: `__items__.json` (2.8 MB x2),
+   `__sources__.json` (2.6 MB x2) and `__type-tables__.json` are read only while
+   prerendering, so load them at build like `__highlighted__.json`, or slim `__items__` to
+   the metadata the runtime needs. Target: Worker under ~26 MB.
+2. **Profile /blocks/* specifically** (tail wallTime per category page, cache entry size)
+   and trim what the block pages put in their RSC payload.
+3. Re-measure from a second vantage point (for example a CI runner) to separate the
+   Worker from this network's noise.
