@@ -1,7 +1,14 @@
 "use client";
 
 import Link, { type LinkProps } from "next/link";
-import { useState } from "react";
+import { type AnchorHTMLAttributes, type ReactNode, useState } from "react";
+
+// Spell out the anchor props: `LinkProps` only includes them once Next has
+// generated its typed-routes declarations in `.next/types`, which CI lacks.
+type IntentLinkProps<RouteType> = LinkProps<RouteType> &
+	Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps<RouteType>> & {
+		children?: ReactNode;
+	};
 
 /**
  * `next/link` that prefetches on intent (hover, focus, or touch) instead of on
@@ -21,7 +28,7 @@ export function IntentLink<RouteType>({
 	onFocus,
 	onTouchStart,
 	...props
-}: LinkProps<RouteType>) {
+}: IntentLinkProps<RouteType>) {
 	const [hasIntent, setHasIntent] = useState(false);
 
 	return (
