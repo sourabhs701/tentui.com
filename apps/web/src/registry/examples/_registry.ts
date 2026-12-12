@@ -144,34 +144,6 @@ export const examples: Registry["items"] = [
 		},
 	},
 	{
-		name: "morphing-words-preview",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("morphing-words")],
-		files: [
-			{
-				path: "examples/morphing-words-preview.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-72 place-items-center content-center px-4",
-		},
-	},
-	{
-		name: "morphing-words-demo",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("morphing-words")],
-		files: [
-			{
-				path: "examples/morphing-words-demo.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
-		},
-	},
-	{
 		name: "letter-index-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("letter-index")],
@@ -197,34 +169,6 @@ export const examples: Registry["items"] = [
 		],
 		meta: {
 			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
-		},
-	},
-	{
-		name: "avatar-stack-preview",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("avatar-stack")],
-		files: [
-			{
-				path: "examples/avatar-stack-preview.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-72 place-items-center content-center px-4",
-		},
-	},
-	{
-		name: "avatar-stack-demo",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("avatar-stack")],
-		files: [
-			{
-				path: "examples/avatar-stack-demo.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-[30rem] place-items-center content-center px-4",
 		},
 	},
 	{
@@ -282,34 +226,6 @@ export const examples: Registry["items"] = [
 		meta: {
 			previewClassName:
 				"min-h-[40rem] place-items-center content-center px-4 py-8",
-		},
-	},
-	{
-		name: "step-progress-preview",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("step-progress")],
-		files: [
-			{
-				path: "examples/step-progress-preview.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-72 place-items-center content-center px-4",
-		},
-	},
-	{
-		name: "step-progress-demo",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("step-progress")],
-		files: [
-			{
-				path: "examples/step-progress-demo.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
 		},
 	},
 	{

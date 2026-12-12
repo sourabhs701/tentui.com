@@ -4,7 +4,6 @@ import type { ComponentType } from "react";
 
 import { AgentThinkingCapture } from "@/components/capture/agent-thinking-capture";
 import { AsciiDecodeTextCapture } from "@/components/capture/ascii-decode-text-capture";
-import { AvatarStackCapture } from "@/components/capture/avatar-stack-capture";
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { FluidTooltipCapture } from "@/components/capture/fluid-tooltip-capture";
 import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-capture";
@@ -17,12 +16,10 @@ import { MentionFieldCapture } from "@/components/capture/mention-field-capture"
 import { MoneyFieldCapture } from "@/components/capture/money-field-capture";
 import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
 import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-capture";
-import { MorphingWordsCapture } from "@/components/capture/morphing-words-capture";
 import { PanZoomImageCapture } from "@/components/capture/pan-zoom-image-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
 import { ScrollAccordionCapture } from "@/components/capture/scroll-accordion-capture";
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
-import { StepProgressCapture } from "@/components/capture/step-progress-capture";
 import { StoryReelsCapture } from "@/components/capture/story-reels-capture";
 import { TextScrambleCapture } from "@/components/capture/text-scramble-capture";
 import { TypingIndicatorCapture } from "@/components/capture/typing-indicator-capture";
@@ -47,7 +44,6 @@ const captureIndex = Index as Record<string, CaptureIndexItem>;
 // Capture-only framings for demos that don't fit the 4:3 frame.
 const captureScenes: Record<string, ComponentType> = {
 	"agent-thinking": AgentThinkingCapture,
-	"avatar-stack": AvatarStackCapture,
 	"fluid-tooltip": FluidTooltipCapture,
 	"hover-peek-card": HoverPeekCardCapture,
 	"ascii-decode-text": AsciiDecodeTextCapture,
@@ -58,7 +54,6 @@ const captureScenes: Record<string, ComponentType> = {
 	"letter-index": LetterIndexCapture,
 	"money-field": MoneyFieldCapture,
 	"morph-dialog": MorphDialogCapture,
-	"morphing-words": MorphingWordsCapture,
 	"morph-lightbox": MorphLightboxCapture,
 	"pan-zoom-image": PanZoomImageCapture,
 	"prompt-chip-input": PromptChipInputCapture,
@@ -66,7 +61,6 @@ const captureScenes: Record<string, ComponentType> = {
 	"scroll-accordion": ScrollAccordionCapture,
 	"sparkline-stat": SparklineStatCapture,
 	"story-reels": StoryReelsCapture,
-	"step-progress": StepProgressCapture,
 	"text-scramble": TextScrambleCapture,
 	"typing-indicator": TypingIndicatorCapture,
 	"waveform-player": WaveformPlayerCapture,

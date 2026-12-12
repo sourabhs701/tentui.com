@@ -1289,42 +1289,6 @@ export const scenarios = {
 		},
 	},
 
-	"step-progress": {
-		rest: { x: 430, y: 330 },
-		async run(d) {
-			const next = '[data-slot="step-progress-next"]';
-			// The first clickable step is always "Account" once it is complete.
-			const account = '[data-slot="step-progress-trigger"]';
-			// Opens on "Payment" with two steps complete.
-			await d.wait(700);
-			await d.move(next, 640, { x: 0.5, y: 0.55 });
-			await d.wait(140);
-			// Continue: the fill springs to "Review" and its dot pops 0.85 -> 1
-			// as the fill lands, while "Payment" draws its check.
-			await d.click();
-			await d.wait(950);
-			// Finish: every step completes and the last check draws in.
-			await d.click();
-			await d.wait(1100);
-			// Click the completed "Account" step: the fill retracts the whole
-			// rail in one spring and each dot dims as the fill leaves it.
-			await d.move(account, 700, { x: 0.5, y: 0.3 });
-			await d.wait(160);
-			await d.click();
-			await d.wait(1100);
-			// Two quick Continues: the second retargets the moving fill from
-			// where it is, ending back on "Payment" so the clip loops.
-			await d.move(next, 700, { x: 0.5, y: 0.55 });
-			await d.wait(140);
-			await d.click();
-			await d.wait(180);
-			await d.click();
-			await d.wait(1000);
-			await d.move(d.rest, 620);
-			await d.wait(600);
-		},
-	},
-
 	"money-field": {
 		rest: { x: 430, y: 322 },
 		async run(d) {
@@ -1366,36 +1330,6 @@ export const scenarios = {
 		},
 	},
 
-	"avatar-stack": {
-		// Rests below the middle face so the approach enters it first.
-		rest: { x: 222, y: 330 },
-		async run(d) {
-			const avatar = (index) =>
-				`[data-slot="avatar-stack-item"] >> nth=${index}`;
-			const overflow = '[data-slot="avatar-stack-overflow"]';
-			// Open on the collapsed facepile, then reach for the middle face.
-			await d.wait(600);
-			await d.move(avatar(2), 700, { x: 0.5, y: 0.55 });
-			// The row fans apart around it, so it stays under the cursor while
-			// it lifts and shows its name.
-			await d.wait(700);
-			// Sweep right: each face lifts in turn, then the +3 badge lists
-			// the people it hides in a label aligned to its trailing edge.
-			await d.move(avatar(3), 380, { x: 0.5, y: 0.55 });
-			await d.wait(380);
-			await d.move(avatar(4), 380, { x: 0.5, y: 0.55 });
-			await d.wait(380);
-			await d.move(overflow, 380, { x: 0.5, y: 0.55 });
-			await d.wait(700);
-			// Glide back to the first face; the springs retarget mid-move.
-			await d.move(avatar(0), 760, { x: 0.5, y: 0.55 });
-			await d.wait(700);
-			// Leave, and the stack folds back into its overlap.
-			await d.move(d.rest, 640);
-			await d.wait(800);
-		},
-	},
-
 	"letter-index": {
 		// In the right margin beside the rail, clear of the card's corner.
 		rest: { x: 462, y: 296 },
@@ -1420,22 +1354,6 @@ export const scenarios = {
 			await d.wait(500);
 			await d.move(d.rest, 700);
 			await d.wait(600);
-		},
-	},
-
-	"morphing-words": {
-		rest: { x: 420, y: 318 },
-		async run(d) {
-			const word = '[data-slot="morphing-words"]';
-			// Hands off: the slot cycles designers -> developers -> founders,
-			// shared letters sliding into place while new ones rise in.
-			await d.wait(5200);
-			// Rest the cursor on the word: hover holds it after the morph lands.
-			await d.move(word, 650, { x: 0.5, y: 0.55 });
-			await d.wait(2600);
-			// Leave, and the rotation resumes on the next beat.
-			await d.move(d.rest, 650);
-			await d.wait(2900);
 		},
 	},
 

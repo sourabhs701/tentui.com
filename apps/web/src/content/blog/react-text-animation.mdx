@@ -1,12 +1,12 @@
 ---
 title: "React Text Animation Without Breaking Accessibility or SEO"
 seoTitle: React Text Animation for shadcn/ui, Done Right
-description: Animate text in React without splitting it into gibberish for screen readers and search engines, causing layout shift, or ignoring reduced motion, with six shadcn/ui examples.
+description: Animate text in React without splitting it into gibberish for screen readers and search engines, causing layout shift, or ignoring reduced motion, with five shadcn/ui examples.
 author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 createdAt: "2026-12-10"
-updatedAt: "2026-12-10"
+updatedAt: "2026-12-12"
 ---
 
 Most React text animation starts by splitting a string into one `<span>` per
@@ -17,7 +17,7 @@ headline may jump when the animated word is wider than the one before it. And
 the motion keeps running for people who asked their system to reduce it.
 
 This guide covers the four rules that avoid those problems and shows how each
-of TentUI's six free
+of TentUI's five free
 [text animation components for shadcn/ui](/components/category/text-animations)
 applies them, so you can pick the right effect and know what to check if you
 build your own.
@@ -90,16 +90,6 @@ counts every unexpected jump, and readers lose their place.
 - **Variable Font Hover** swells the weight or width of letters near the
   pointer in an overlay layer, so the text underneath, and the layout, stay
   put.
-- **[Morphing Words](/components/morphing-words)** rotates a word inside a
-  sentence. The slot springs to fit each word, and `minWidth="longest"`
-  reserves the widest word so the rest of the sentence never reflows.
-
-```tsx
-<h1>
-  Build{" "}
-  <MorphingWords words={["faster", "together", "with confidence"]} minWidth="longest" />
-</h1>
-```
 
 ## Rule 4: respect reduced motion and attention
 
@@ -107,7 +97,6 @@ Every component reads `prefers-reduced-motion`. What "reduced" means depends on
 the effect:
 
 - Kinetic Heading shows the heading in its final position immediately.
-- Morphing Words swaps words with a crossfade instead of a letter morph.
 - Text Scramble and ASCII Decode Text replace the scramble or decode with a
   short fade to the real text, and Variable Font Hover stops reacting to the
   pointer. All three also accept `animated={false}` to turn the effect off
@@ -115,18 +104,11 @@ the effect:
 - [Scribbled Text](/components/scribbled-text) draws its hand-drawn underline,
   circle, or highlight already finished instead of animating it in.
 
-Motion that repeats on its own needs one more consideration. Morphing Words
-pauses while a mouse pointer is over it (`pauseOnHover` defaults to `true`) and
-takes a `paused` prop for a visible pause control. Its new words are not
-announced by default, because a headline that speaks every 2.4 seconds is
-noise; set `announce` only when the changing word carries information.
-
 ## Choosing a text animation
 
 | Effect | Component | Good for | Triggers |
 | --- | --- | --- | --- |
 | Words or letters rise into place | [Kinetic Heading](/components/kinetic-heading) | Hero and section headings | mount, view |
-| One word in a sentence rotates | [Morphing Words](/components/morphing-words) | "Built for designers / developers / teams" headlines | timer |
 | Letters scramble, then resolve | [Text Scramble](/components/text-scramble) | Labels, nav items, short headings | mount, view, hover, manual |
 | ASCII art decodes into type | [ASCII Decode Text](/components/ascii-decode-text) | A single striking display heading | mount, view, hover, manual |
 | Hand-drawn marks on inline text | [Scribbled Text](/components/scribbled-text) | Emphasis inside body copy | in view |
@@ -181,7 +163,7 @@ components keep the real string in the server-rendered markup.
 ### What is the best React text animation library?
 
 For most effects, Motion (formerly Framer Motion) or plain CSS keyframes are
-enough. Kinetic Heading, Morphing Words, and Scribbled Text use Motion, while
+enough. Kinetic Heading and Scribbled Text use Motion, while
 Text Scramble, ASCII Decode Text, and Variable Font Hover run their own small
 engines without it.
 
@@ -189,10 +171,10 @@ engines without it.
 
 Reserve the final space before animating. Mask words in place instead of
 inserting them, animate an overlay rather than the text itself, and give
-rotating words a minimum width such as Morphing Words' `minWidth="longest"`.
+rotating words a fixed minimum width sized to the longest word.
 
 ### Are these text animation components free?
 
-Yes. All six are free and source-available: the shadcn CLI copies the source
+Yes. All five are free and source-available: the shadcn CLI copies the source
 into your project, and you can use them in unlimited personal and client
 projects under the [TentUI License](/license).
