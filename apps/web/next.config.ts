@@ -159,6 +159,22 @@ const nextConfig: NextConfig = {
 				destination: "/blog",
 				statusCode: 301,
 			},
+			// Removed: too generic to earn a page of their own.
+			{
+				source: "/components/step-progress",
+				destination: "/components/category/feedback-and-status",
+				statusCode: 301,
+			},
+			{
+				source: "/components/morphing-words",
+				destination: "/components/category/text-animations",
+				statusCode: 301,
+			},
+			{
+				source: "/components/avatar-stack",
+				destination: "/components",
+				statusCode: 301,
+			},
 			{
 				source: "/demo/email-dock",
 				destination: "/components/email-dock",

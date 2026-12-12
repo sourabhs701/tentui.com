@@ -118,28 +118,6 @@ export const components: Registry["items"] = [
 		docs: "https://tentui.com/components/mention-field",
 	},
 	{
-		name: "morphing-words",
-		type: "registry:component",
-		title: "Morphing Words",
-		description:
-			"A rotating headline word that morphs letter by letter, keeping shared letters in place while new ones rise in and the slot width springs to fit.",
-		dependencies: ["motion"],
-		files: [
-			{
-				path: "components/morphing-words/morphing-words.tsx",
-				type: "registry:component",
-				target: "@components/morphing-words.tsx",
-			},
-		],
-		categories: ["typography"],
-		meta: {
-			createdAt: "2026-12-06",
-			image: "https://cdn.tentui.com/images/components/morphing-words?v=2",
-			video: "https://cdn.tentui.com/videos/components/morphing-words?v=2",
-		},
-		docs: "https://tentui.com/components/morphing-words",
-	},
-	{
 		name: "letter-index",
 		type: "registry:component",
 		title: "Letter Index",
@@ -160,28 +138,6 @@ export const components: Registry["items"] = [
 			video: "https://cdn.tentui.com/videos/components/letter-index?v=1",
 		},
 		docs: "https://tentui.com/components/letter-index",
-	},
-	{
-		name: "avatar-stack",
-		type: "registry:component",
-		title: "Avatar Stack",
-		description:
-			"Overlapping avatars that fan apart around the one you reach for, lift it and show its name, with an overflow badge, initials fallback, and the same behaviour for hover, keyboard focus and touch.",
-		dependencies: ["motion", "web-haptics"],
-		files: [
-			{
-				path: "components/avatar-stack/avatar-stack.tsx",
-				type: "registry:component",
-				target: "@components/avatar-stack.tsx",
-			},
-		],
-		categories: ["data display"],
-		meta: {
-			createdAt: "2026-12-06",
-			image: "https://cdn.tentui.com/images/components/avatar-stack?v=2",
-			video: "https://cdn.tentui.com/videos/components/avatar-stack?v=2",
-		},
-		docs: "https://tentui.com/components/avatar-stack",
 	},
 	{
 		name: "money-field",
@@ -226,28 +182,6 @@ export const components: Registry["items"] = [
 			video: "https://cdn.tentui.com/videos/components/story-reels?v=2",
 		},
 		docs: "https://tentui.com/components/story-reels",
-	},
-	{
-		name: "step-progress",
-		type: "registry:component",
-		title: "Step Progress",
-		description:
-			"A multi-step progress rail whose spring fill ticks from one completed step to the next, with clickable completed steps, error states, and horizontal or vertical layouts.",
-		dependencies: ["motion", "web-haptics"],
-		files: [
-			{
-				path: "components/step-progress/step-progress.tsx",
-				type: "registry:component",
-				target: "@components/step-progress.tsx",
-			},
-		],
-		categories: ["feedback"],
-		meta: {
-			createdAt: "2026-12-07",
-			image: "https://cdn.tentui.com/images/components/step-progress?v=1",
-			video: "https://cdn.tentui.com/videos/components/step-progress?v=1",
-		},
-		docs: "https://tentui.com/components/step-progress",
 	},
 	{
 		name: "kinetic-heading",

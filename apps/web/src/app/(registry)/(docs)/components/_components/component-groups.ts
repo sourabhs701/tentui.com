@@ -26,7 +26,6 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		components: [
 			"ascii-decode-text",
 			"kinetic-heading",
-			"morphing-words",
 			"scribbled-text",
 			"text-scramble",
 			"variable-font-hover",
@@ -121,13 +120,8 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Charts and data",
 		navTitle: "Charts & Data",
 		description:
-			"Read a series over time, inspect activity patterns, pick out the stretch that matters, and see who is involved.",
-		components: [
-			"avatar-stack",
-			"chart-brush",
-			"contribution-heat",
-			"sparkline-stat",
-		],
+			"Read a series over time, inspect activity patterns, and pick out the stretch that matters.",
+		components: ["chart-brush", "contribution-heat", "sparkline-stat"],
 	},
 	{
 		id: "media",
@@ -141,7 +135,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Feedback and status",
 		navTitle: "Feedback & Status",
 		description: "Show that something is working, and how much has been done.",
-		components: ["agent-thinking", "step-progress", "typing-indicator"],
+		components: ["agent-thinking", "typing-indicator"],
 	},
 ];
 
