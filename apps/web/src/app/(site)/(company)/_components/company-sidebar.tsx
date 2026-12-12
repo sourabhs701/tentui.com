@@ -1,14 +1,13 @@
 "use client";
 
 import type { Route } from "next";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-
 import {
 	ARCHIVE_SIDEBAR_ROW,
 	ArchiveSidebar,
 	ArchiveSidebarActiveRail,
 } from "@/components/archive-sidebar";
+import { IntentLink as Link } from "@/components/intent-link";
 import { cn } from "@/lib/utils";
 
 const LEGAL = [

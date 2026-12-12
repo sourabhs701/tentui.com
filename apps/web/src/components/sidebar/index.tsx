@@ -3,10 +3,10 @@
 import { useAtom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 import type { Route } from "next";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import type { RegistryItem } from "shadcn/schema";
+import { IntentLink as Link } from "@/components/intent-link";
 import { TentUiMark } from "@/components/tentui-mark";
 import { Button } from "@/components/ui/button";
 import {

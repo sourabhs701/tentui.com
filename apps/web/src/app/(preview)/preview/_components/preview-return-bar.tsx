@@ -2,8 +2,8 @@
 
 import { ArrowLeftIcon, XIcon } from "lucide-react";
 import type { Route } from "next";
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { IntentLink as Link } from "@/components/intent-link";
 
 export function PreviewReturnBar({
 	href,

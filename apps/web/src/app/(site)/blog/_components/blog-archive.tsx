@@ -8,7 +8,6 @@ import {
 import { cn } from "@tentui.com/ui/lib/utils";
 import type { Route } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { startTransition } from "react";
 import {
@@ -16,6 +15,7 @@ import {
 	ArchiveSidebar,
 	ArchiveSidebarActiveRail,
 } from "@/components/archive-sidebar";
+import { IntentLink as Link } from "@/components/intent-link";
 import type { BlogPost } from "@/lib/documents";
 
 const ALL_POSTS = "All Posts";

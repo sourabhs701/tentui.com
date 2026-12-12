@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
-
 import { BlockDisplay } from "@/app/(preview)/components/block-display";
 import { HireCta } from "@/components/hire-cta";
+import { IntentLink as Link } from "@/components/intent-link";
 import { blockCategories } from "@/config/registry";
 import { getBlockCategoryCopy } from "@/lib/block-category-seo";
 import { getAllBlocks } from "@/lib/blocks";

@@ -7,9 +7,9 @@ import {
 	MotionConfig,
 	motion,
 } from "motion/react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
+import { IntentLink as Link } from "@/components/intent-link";
 
 import CommandMenu from "./command-menu";
 import {

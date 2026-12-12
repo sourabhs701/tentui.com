@@ -1,5 +1,5 @@
 import type { Metadata, Route } from "next";
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 
 import { SITE_INFO } from "@/config/site";
 

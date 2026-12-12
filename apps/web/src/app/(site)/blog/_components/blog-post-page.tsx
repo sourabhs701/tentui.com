@@ -19,10 +19,10 @@ import {
 	RssIcon,
 } from "lucide-react";
 import type { Metadata, Route } from "next";
-import Link from "next/link";
 import { DocShareMenu } from "@/components/doc-share-menu";
 import { HireCta, hireLinkForPost } from "@/components/hire-cta";
 import { GitHubIcon } from "@/components/icons";
+import { IntentLink as Link } from "@/components/intent-link";
 import { MDX } from "@/components/mdx";
 import { DocKeyboardShortcuts } from "@/components/mdx/doc-keyboard-shortcuts";
 import { LLMCopyButtonWithViewOptions } from "@/components/mdx/doc-page-actions";

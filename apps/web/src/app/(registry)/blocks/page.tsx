@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Fragment } from "react";
-
 import { BlockDisplay } from "@/app/(preview)/components/block-display";
 import { HireCta } from "@/components/hire-cta";
+import { IntentLink as Link } from "@/components/intent-link";
 import { compareBlocksByCreatedAtDesc } from "@/lib/blocks";
 import {
 	absoluteUrl,
