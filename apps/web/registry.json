@@ -466,6 +466,33 @@
       "type": "registry:block"
     },
     {
+      "name": "signature-stroke",
+      "title": "Signature Stroke",
+      "description": "A signature pad with wet-ink strokes that thin with speed and settle on release, undo and clear, a typed-name fallback, and transparent PNG export.",
+      "dependencies": [
+        "motion",
+        "lucide-react",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/signature-stroke/signature-stroke.tsx",
+          "type": "registry:component",
+          "target": "@components/signature-stroke.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-12",
+        "image": "https://cdn.tentui.com/images/components/signature-stroke?v=1",
+        "video": "https://cdn.tentui.com/videos/components/signature-stroke?v=1"
+      },
+      "docs": "https://tentui.com/components/signature-stroke",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "pan-zoom-image",
       "title": "Pan Zoom Image",
       "description": "An inline image viewport that zooms with pinch, Ctrl/Cmd + scroll, double-tap, buttons and keys, pans with drag, and springs back inside its edges.",

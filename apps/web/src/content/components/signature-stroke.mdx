@@ -1,0 +1,223 @@
+---
+title: Signature Stroke
+description: A React signature pad for shadcn/ui with wet-ink strokes that thin as you speed up and settle when you lift the pen, plus undo, clear, a typed-name fallback, and transparent PNG export.
+seoTitle: React Signature Pad Component for shadcn/ui
+seoDescription: Signature Stroke is a React signature pad for shadcn/ui. Sign with a mouse, finger, or stylus, undo or clear, type a name instead, and export a transparent PNG.
+createdAt: 2026-12-12
+updatedAt: 2026-12-12
+---
+
+<ComponentPreview name="signature-stroke-preview" />
+
+Signature Stroke is a React signature pad for contracts, consent forms, and
+delivery sign-offs. The ink trails the pen a little and pools at the nib while
+it's wet, then settles to its final weight when you lift. It installs with the
+shadcn CLI, and TentUI is free and source-available, so the whole pad lives in
+your codebase.
+
+## Example
+
+<ComponentPreview name="signature-stroke-demo" />
+
+## Features
+
+- Draws with a mouse, finger, or stylus through Pointer Events, reading
+  coalesced events so fast strokes keep their shape. The pad blocks page
+  scroll and text selection while you sign, and ignores a second finger.
+- Thins the line as the pen speeds up and thickens it as it slows, between
+  `minWidth` and `maxWidth`. A stylus blends in its pressure.
+- Runs the pen through a short smoothing filter, so the ink lags the pointer
+  slightly and curves come out fluid instead of jagged.
+- Keeps fresh ink wet: the stroke under the pen sits a touch heavier and pools
+  toward the nib, then eases to its final width over 180 ms after you lift.
+- Undo removes the last stroke and Clear fades the ink out over 300 ms before
+  the pad resets. Confirm exports a transparent PNG through `onConfirm`, and is
+  disabled while the pad is empty.
+- Sizes its canvas for the device pixel ratio and CSS zoom, and stores strokes
+  relative to the pad width, so the signature redraws sharp at any size.
+- Offers a typed-name fallback with `fallbackInput`, rendered in a script font
+  and exported the same way.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/signature-stroke
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion lucide-react web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="signature-stroke"
+  title="components/signature-stroke.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { SignatureStroke } from "@/components/signature-stroke";
+```
+
+```tsx
+<SignatureStroke onConfirm={(dataUrl) => saveSignature(dataUrl)} />
+```
+
+The pad is full width up to `max-w-md` with a 5:2 signing area; size it with
+`className`. Ink uses `currentColor`, so it follows your theme's foreground
+unless you set `penColor`.
+
+### Controlled value
+
+`value` is the signature as a PNG data URL, or `null` when empty.
+`onValueChange` fires after every stroke, undo, clear, and typed change, so the
+value is always ready to submit with a form. Setting `value` to a different
+data URL draws that image on the pad; setting it to `null` clears it.
+
+```tsx
+const [signature, setSignature] = useState<string | null>(null);
+
+<SignatureStroke value={signature} onValueChange={setSignature} />
+<button type="submit" disabled={!signature}>Sign and send</button>
+```
+
+### Pen and ink
+
+```tsx
+<SignatureStroke penColor="#2f5bd3" minWidth={0.8} maxWidth={3.2} smoothing={30} />
+```
+
+`smoothing` is the time constant of the trailing filter in milliseconds: higher
+values give a looser, more fluid line, and `0` turns the lag off. The exported
+PNG uses the ink color at the moment of export, so with `currentColor` a
+signature confirmed in dark mode exports with light ink. Pass a fixed
+`penColor` when the image will be shown on a known background.
+
+### Typed-name fallback
+
+```tsx
+<SignatureStroke fallbackInput fallbackFont='"Caveat", cursive' />
+```
+
+`fallbackInput` adds a Draw / Type switch. In Type mode a text field appears
+under the pad and the name is lettered on the signing line, then exported as a
+PNG like a drawn signature. The default font stack uses the script faces built
+into macOS and Windows; pass a loaded web font for identical output everywhere.
+
+### Imperative handle
+
+`ref` exposes `clear()`, `undo()`, `toDataURL()`, and `isEmpty()`, for when the
+controls live elsewhere in your form.
+
+```tsx
+const pad = useRef<SignatureStrokeHandle>(null);
+
+<SignatureStroke ref={pad} />
+<button type="button" onClick={() => pad.current?.clear()}>Start over</button>
+```
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Drag on the pad | Draws a stroke |
+| Undo button / `Ctrl` or `⌘` + `Z` on the pad | Removes the last stroke |
+| Clear button | Fades the ink out and resets the pad |
+| Confirm button | Exports a transparent PNG to `onConfirm` |
+| Draw / Type switch | Swaps between drawing and typing a name (`fallbackInput`) |
+
+## Accessibility
+
+The pad is a focusable `role="img"` named by `label` (defaulting to
+`"Signature pad"`) and described by a short note on how to sign and undo. It
+shows a `focus-visible` ring, and `Ctrl` or `⌘` + `Z` undoes the last stroke
+while it has focus. Undo, Clear, and Confirm are real buttons. Confirm uses
+`aria-disabled` while the pad is empty, so it stays in the tab order and is
+announced as unavailable.
+
+Drawing needs a pointer, so turn on `fallbackInput` wherever keyboard-only
+users must be able to sign: they can switch to Type and enter their name in a
+labelled text field. Signing, clearing, undoing, and confirming are announced
+through a polite live region.
+
+With `prefers-reduced-motion: reduce`, the ink follows the pointer with no
+trailing lag, the wet ink settles at once, and Clear resets the pad without
+fading.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/signature-stroke/signature-stroke.tsx"
+  name="SignatureStrokeProps"
+/>
+
+### SignatureStrokeHandle
+
+<AutoTypeTable
+  path="src/registry/components/signature-stroke/signature-stroke.tsx"
+  name="SignatureStrokeHandle"
+/>
+
+## FAQ
+
+### How do I install the Signature Stroke with shadcn?
+
+Run `npx shadcn@latest add @tentui/signature-stroke` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `signature-stroke.tsx` into your project and installs `motion`,
+`lucide-react`, and `web-haptics`.
+
+### How do I save the signature as an image in React?
+
+Handle `onConfirm`, which receives a PNG data URL with a transparent background
+when the user presses Confirm. You can upload it as is, or turn it into a
+`Blob` with `fetch(dataUrl).then((response) => response.blob())`.
+
+### How do I use the signature pad with React Hook Form?
+
+Wrap it in a `Controller` and pass `value={field.value}` and
+`onValueChange={field.onChange}`. The value is a PNG data URL, or `null` when
+the pad is empty, so a `required` rule rejects an unsigned form.
+
+### Is the Signature Stroke accessible to keyboard users?
+
+Yes, with `fallbackInput` turned on: keyboard users switch to Type and enter
+their name in a labelled field, which is exported like a drawn signature. The
+pad, Undo, Clear, and Confirm are all focusable, and changes are announced
+through a polite live region.
+
+### Can I change the ink color and stroke width?
+
+Yes. `penColor` takes any CSS color and defaults to `currentColor`, which
+follows your theme's foreground. `minWidth` and `maxWidth` set the thinnest
+and thickest line, and `smoothing` sets how far the ink trails the pen.
+
+### Is the Signature Stroke free to use?
+
+Yes. The Signature Stroke is free and source-available: the shadcn CLI copies
+its source into your project, and you can use it in unlimited personal and
+client projects under the [TentUI License](/license).

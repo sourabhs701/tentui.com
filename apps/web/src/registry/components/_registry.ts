@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "signature-stroke",
+		type: "registry:component",
+		title: "Signature Stroke",
+		description:
+			"A signature pad with wet-ink strokes that thin with speed and settle on release, undo and clear, a typed-name fallback, and transparent PNG export.",
+		dependencies: ["motion", "lucide-react", "web-haptics"],
+		files: [
+			{
+				path: "components/signature-stroke/signature-stroke.tsx",
+				type: "registry:component",
+				target: "@components/signature-stroke.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-12",
+			image: "https://cdn.tentui.com/images/components/signature-stroke?v=1",
+			video: "https://cdn.tentui.com/videos/components/signature-stroke?v=1",
+		},
+		docs: "https://tentui.com/components/signature-stroke",
+	},
+	{
 		name: "pan-zoom-image",
 		type: "registry:component",
 		title: "Pan Zoom Image",

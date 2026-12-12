@@ -78,6 +78,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The 4:3 viewport fills the card with a slim margin, at 1:1 so the photo stays sharp.
 	"pan-zoom-image": { className: "place-items-center content-center p-0" },
 	"peeping-button": { zoom: 1.35 },
+	// The canvas backs itself at the zoomed size, so the ink stays crisp.
+	"signature-stroke": {
+		zoom: 1.2,
+		className: "place-items-center content-center px-0",
+	},
 	// Top-aligned so the open suggestion list fits under the field.
 	"mention-field": { className: "items-start px-6 pt-6" },
 	// Starts near the top so the suggestion list opens below the field.
