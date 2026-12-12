@@ -334,30 +334,3 @@ function OpenSlot() {
 		</div>
 	);
 }
-
-function CornerTicks() {
-	const tick =
-		"pointer-events-none absolute size-2.5 border-foreground/15 transition-colors duration-200 ease-out group-hover:border-foreground/35";
-	return (
-		<div aria-hidden>
-			<span
-				className={cn(tick, "top-3 left-3 rounded-tl-[2px] border-t border-l")}
-			/>
-			<span
-				className={cn(tick, "top-3 right-3 rounded-tr-[2px] border-t border-r")}
-			/>
-			<span
-				className={cn(
-					tick,
-					"bottom-3 left-3 rounded-bl-[2px] border-b border-l",
-				)}
-			/>
-			<span
-				className={cn(
-					tick,
-					"right-3 bottom-3 rounded-br-[2px] border-r border-b",
-				)}
-			/>
-		</div>
-	);
-}
