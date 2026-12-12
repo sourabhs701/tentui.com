@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "signature-stroke-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("signature-stroke")],
+		files: [
+			{
+				path: "examples/signature-stroke-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "signature-stroke-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("signature-stroke")],
+		files: [
+			{
+				path: "examples/signature-stroke-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "pan-zoom-image-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("pan-zoom-image")],

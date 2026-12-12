@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"signature-stroke": {
+		name: "signature-stroke",
+		title: "Signature Stroke",
+		description: "A signature pad with wet-ink strokes that thin with speed and settle on release, undo and clear, a typed-name fallback, and transparent PNG export.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/signature-stroke/signature-stroke.tsx","type":"registry:component","target":"@components/signature-stroke.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/signature-stroke/signature-stroke")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for signature-stroke");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-12","image":"https://cdn.tentui.com/images/components/signature-stroke?v=1","video":"https://cdn.tentui.com/videos/components/signature-stroke?v=1"},
+	},
 	"pan-zoom-image": {
 		name: "pan-zoom-image",
 		title: "Pan Zoom Image",
@@ -1426,6 +1444,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"signature-stroke-preview": {
+		name: "signature-stroke-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/signature-stroke-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/signature-stroke-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for signature-stroke-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"signature-stroke-demo": {
+		name: "signature-stroke-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/signature-stroke-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/signature-stroke-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for signature-stroke-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
 	},
 	"pan-zoom-image-preview": {
 		name: "pan-zoom-image-preview",

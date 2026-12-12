@@ -1608,4 +1608,97 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"signature-stroke": {
+		rest: { x: 440, y: 330 },
+		async run(d) {
+			// The same "Mira" and flourish the docs preview replays, in the
+			// pad's 300x120 box (see signature-stroke-preview.tsx).
+			const paths = [
+				"M38 88C44 70 50 44 54 36C58 30 60 40 60 52C60 64 60 76 62 84C64 70 70 44 76 38C82 32 84 44 84 56C84 68 84 78 88 86C92 92 98 84 102 74C104 68 104 78 108 84C112 88 118 82 122 72C124 66 126 60 128 60C130 66 132 68 138 66C141 65 142 72 142 80C146 70 154 66 160 70C166 74 160 88 152 88C144 88 148 72 162 72C164 80 164 88 172 88C180 88 188 80 194 74",
+				"M105 58L107 56",
+				"M44 104C100 101 170 99 236 93C252 91 266 87 262 81",
+			];
+			const strokes = await d.page.evaluate(
+				({ paths, selector }) => {
+					const box = document.querySelector(selector).getBoundingClientRect();
+					const svg = document.createElementNS(
+						"http://www.w3.org/2000/svg",
+						"svg",
+					);
+					document.body.append(svg);
+					const result = paths.map((def) => {
+						const path = document.createElementNS(
+							"http://www.w3.org/2000/svg",
+							"path",
+						);
+						path.setAttribute("d", def);
+						svg.append(path);
+						const length = path.getTotalLength();
+						const points = [];
+						for (let i = 0; i <= 120; i++) {
+							const p = path.getPointAtLength((length * i) / 120);
+							points.push({
+								x: box.left + (p.x / 300) * box.width,
+								y: box.top + (p.y / 120) * box.height,
+							});
+						}
+						return { length, points };
+					});
+					svg.remove();
+					return result;
+				},
+				{ paths, selector: '[data-slot="signature-stroke-pad"]' },
+			);
+			const frame = 1000 / 60;
+			const linear = (t) => t;
+			const sign = async ({ length, points }, speed) => {
+				// Handwriting pace, eased in and out, in box units per ms.
+				const frames = Math.max(2, Math.round(length / speed / frame));
+				for (let f = 1; f <= frames; f++) {
+					const t = f / frames;
+					const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+					const at = eased * (points.length - 1);
+					const i = Math.floor(at);
+					const a = points[i];
+					const b = points[Math.min(i + 1, points.length - 1)];
+					await d.move(
+						{
+							x: a.x + (b.x - a.x) * (at - i),
+							y: a.y + (b.y - a.y) * (at - i),
+						},
+						frame,
+						{},
+						linear,
+					);
+				}
+			};
+			// A blank pad. Sign: the ink trails the pen, thins on fast
+			// strokes, and each stroke settles a beat after the pen lifts.
+			await d.wait(600);
+			await d.move(strokes[0].points[0], 800);
+			// The flourish is quick, so it lands thin.
+			const speeds = [0.32, 0.32, 0.6];
+			for (const [index, stroke] of strokes.entries()) {
+				await d.move(stroke.points[0], index === 0 ? frame : 260);
+				await d.down();
+				await sign(stroke, speeds[index]);
+				await d.up();
+				await d.wait(120);
+			}
+			await d.wait(700);
+			// Confirm swaps to "Signed" with a check.
+			await d.move('[data-slot="signature-stroke-confirm"]', 750);
+			await d.wait(150);
+			await d.click();
+			await d.wait(1300);
+			// Clear fades the ink out and the pad resets.
+			await d.move('[data-slot="signature-stroke-clear"]', 650);
+			await d.wait(150);
+			await d.click();
+			await d.wait(1000);
+			await d.move(d.rest, 700);
+			await d.wait(600);
+		},
+	},
 };
