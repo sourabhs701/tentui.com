@@ -163,7 +163,7 @@ function PanZoomImageDemo() {
 					className="aspect-3/2 rounded-xl"
 				/>
 
-				<div className="flex flex-wrap items-center justify-between gap-2">
+				<div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
 					<p className="font-mono text-muted-foreground text-xs tabular-nums">
 						onZoomChange: {Math.round(lastReported * 100)}%
 					</p>
@@ -194,7 +194,12 @@ function PanZoomImageDemo() {
 						</div>
 					) : (
 						<p className="text-muted-foreground text-xs">
-							Pinch, ⌘/Ctrl + scroll, or double-click
+							<span className="[@media(pointer:coarse)]:hidden">
+								⌘/Ctrl + scroll, drag, or double-click
+							</span>
+							<span className="hidden [@media(pointer:coarse)]:inline">
+								Pinch, drag, or double-tap
+							</span>
 						</p>
 					)}
 				</div>
