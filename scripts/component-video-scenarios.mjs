@@ -1579,4 +1579,29 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"presence-pills": {
+		rest: { x: 430, y: 320 },
+		async run(d) {
+			const maya = '[data-capture-row="0"]';
+			// Rest on the card: Maya's halo breathes, Theo and Sofia stay still.
+			await d.wait(1500);
+			await d.move(maya, 700, { x: 0.5, y: 0.55 });
+			await d.wait(220);
+			// Online to away: the halo fades and a crescent bites into the dot
+			// as the pill cross-fades to amber and the last-seen time slides in.
+			await d.click();
+			await d.wait(1300);
+			// Away to offline: the bite slides to the centre and hollows the dot
+			// into a ring as the pill settles to neutral grey.
+			await d.click();
+			await d.wait(1300);
+			// Offline to online: the ring fills back in and the halo breathes
+			// again, so the clip ends where it started.
+			await d.click();
+			await d.wait(900);
+			await d.move(d.rest, 700);
+			await d.wait(1400);
+		},
+	},
 };

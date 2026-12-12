@@ -80,6 +80,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"mention-field": { className: "items-start px-6 pt-6" },
 	// Starts near the top so the suggestion list opens below the field.
 	"prompt-chip-input": { className: "items-start px-6 pt-10" },
+	// The team card is about 300px wide; a little zoom lets the pills read at card size.
+	"presence-pills": {
+		zoom: 1.25,
+		className: "place-items-center content-center",
+	},
 	"pull-cord": { zoom: 1.1 },
 	"range-span": { zoom: 1.35 },
 	"ripple-reveal": { zoom: 1.2 },

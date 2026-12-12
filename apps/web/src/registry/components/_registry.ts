@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "presence-pills",
+		type: "registry:component",
+		title: "Presence Pills",
+		description:
+			"Online, away and offline status pills whose dot breathes while online and morphs between states as the colour and label cross-fade, with a compact dot-only variant.",
+		dependencies: ["motion"],
+		files: [
+			{
+				path: "components/presence-pills/presence-pills.tsx",
+				type: "registry:component",
+				target: "@components/presence-pills.tsx",
+			},
+		],
+		categories: ["feedback"],
+		meta: {
+			createdAt: "2026-12-12",
+			image: "https://cdn.tentui.com/images/components/presence-pills?v=1",
+			video: "https://cdn.tentui.com/videos/components/presence-pills?v=1",
+		},
+		docs: "https://tentui.com/components/presence-pills",
+	},
+	{
 		name: "like-burst",
 		type: "registry:component",
 		title: "Like Burst",

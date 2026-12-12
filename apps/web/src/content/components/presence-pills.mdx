@@ -1,0 +1,168 @@
+---
+title: Presence Pills
+description: A React presence status pill for shadcn/ui with online, away, and offline states, a breathing online dot that morphs between shapes, colour cross-fades, and a compact dot-only variant.
+seoTitle: "React Online Status Indicator (Presence Pill) for shadcn/ui"
+createdAt: 2026-12-12
+updatedAt: 2026-12-12
+---
+
+<ComponentPreview name="presence-pills-preview" />
+
+Presence Pills is a free and source-available React online status indicator for shadcn/ui. Each pill pairs a dot with a text label for `online`, `away`, or `offline`: the online dot breathes with a slow halo, and on a status change the dot morphs into a crescent or a ring with a spring while the colour and label cross-fade. Install it with `npx shadcn@latest add @tentui/presence-pills` for chat sidebars, team directories, collaborative editors, and service status lists.
+
+## Example
+
+<ComponentPreview name="presence-pills-demo" />
+
+## Features
+
+- Three statuses with distinct shapes as well as colours: a solid dot for `online`, a crescent for `away`, and a hollow ring for `offline`, so the state never relies on colour alone.
+- The cutout in the dot moves and resizes on a spring (stiffness 300, damping 26), so changes morph smoothly and stay interruptible when statuses change quickly.
+- Only the online dot breathes: a soft halo swells and fades on a 2.4 second loop, while away and offline stay still.
+- Every label shares one grid cell, so a pill is always as wide as its longest label and rows in a list do not shift when someone's status changes.
+- Optional `lastSeen` text slides in after the label while away or offline, and `labels` replaces the default copy for other languages or custom wording.
+- A `compact` variant renders the dot alone on a small surface-coloured disc, ready to sit on an avatar corner, with the label in a hover tooltip and for screen readers.
+- Read-only by default. Pass `onStatusChange` or `onClick` and the pill becomes a button that cycles online, away, and offline, with a `scale(0.97)` press.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/presence-pills
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install motion
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="presence-pills"
+  title="components/presence-pills.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { PresencePill } from "@/components/presence-pills";
+```
+
+```tsx
+<PresencePill status="online" />
+<PresencePill status="away" lastSeen="12 min ago" />
+<PresencePill status="offline" lastSeen="2h" />
+```
+
+### Name who the status belongs to
+
+In a list, pass `subject` so screen readers announce "Maya, Away, 12 min ago" instead of a bare "Away".
+
+```tsx
+<PresencePill subject="Maya" status={maya.status} lastSeen={maya.lastSeen} />
+```
+
+### Compact dot on an avatar
+
+`compact` renders only the dot on a disc that uses the `bg-background` colour. Override it with `className` so the disc matches the surface behind the avatar. When a full pill for the same person sits nearby, hide the dot from assistive technology with `aria-hidden` so the status is not announced twice.
+
+```tsx
+<span className="relative">
+  <Avatar />
+  <PresencePill
+    compact
+    status="online"
+    className="absolute -right-0.5 -bottom-0.5 bg-card"
+  />
+</span>
+```
+
+### Let people set their own status
+
+Passing `onStatusChange` makes the pill a button. Each press moves to the next status in `PRESENCE_STATUSES` (online, away, offline) and calls `onStatusChange` with it. It works controlled with `status` or uncontrolled with `defaultStatus`.
+
+```tsx
+const [status, setStatus] = useState<PresenceStatus>("online");
+
+<PresencePill status={status} onStatusChange={setStatus} />;
+```
+
+If you only need a click handler, for example to open a status menu, pass `onClick` and call `event.preventDefault()` to skip the built-in cycle.
+
+### Custom labels
+
+```tsx
+<PresencePill
+  status="away"
+  labels={{ online: "En ligne", away: "Absent", offline: "Hors ligne" }}
+/>
+```
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Change `status` | Morphs the dot, cross-fades the colour over 250 ms, and swaps the label in place |
+| Hover (compact) | Shows the status label, and `lastSeen` if set, in a small tooltip above the dot |
+| Click / tap (with `onStatusChange` or `onClick`) | Presses to `scale(0.97)` and cycles to the next status |
+| `Tab` / `Enter` / `Space` (with `onStatusChange` or `onClick`) | Focuses the pill with a visible ring and cycles the status |
+
+## Accessibility
+
+A read-only pill is a `<span role="status">` with `aria-live="polite"`, so a status change is announced without interrupting. The announced text is the `subject`, the label, and the `lastSeen` time, joined by commas. The dot, halo, and stacked labels are `aria-hidden`, and a visible label is always present, so colour is never the only signal. The `compact` variant keeps the full status in visually hidden text, and its tooltip also appears on keyboard focus when the pill is interactive.
+
+With `onStatusChange` or `onClick`, the pill renders a native `<button>` whose accessible name contains the status, with a polite live region inside it so the new status is read after a press. Under `prefers-reduced-motion: reduce`, the breathing halo is replaced by a still ring around the online dot, and the colour, label, and dot changes are instant.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/presence-pills/presence-pills.tsx"
+  name="PresencePillProps"
+/>
+
+## FAQ
+
+### How do I install Presence Pills with shadcn?
+
+Run `npx shadcn@latest add @tentui/presence-pills` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `presence-pills.tsx` into your project and installs `motion`, its only dependency.
+
+### How do I show an online status dot on an avatar?
+
+Wrap the avatar in a `relative` element and place `<PresencePill compact />` in a corner with absolute positioning. The compact pill renders only the dot on a small disc, so set its background with `className`, for example `bg-card`, to match the surface behind the avatar.
+
+### Can I control the status from my own state?
+
+Yes. Pass `status` with `onStatusChange` for controlled use, or `defaultStatus` for uncontrolled use (it defaults to `"offline"`). Passing `onStatusChange` also makes the pill a button that cycles online, away, and offline on each press.
+
+### Is Presence Pills accessible to screen readers and keyboard users?
+
+Yes. A read-only pill is a polite `role="status"` region that announces the `subject`, label, and `lastSeen` time, and the label is always present so colour is never the only signal. An interactive pill is a native `<button>` that works with `Tab`, `Enter`, and `Space`, and `prefers-reduced-motion` replaces the breathing halo with a still ring.
+
+### Can I change the labels or colours?
+
+Yes. Pass `labels` to replace "Online", "Away", and "Offline" with your own copy or translations, and use `className` to override the pill's border, background, and text classes. The status tones live in the `TONES` and `DOT_TONES` maps at the top of the copied source file.
+
+### Is Presence Pills free to use?
+
+Yes. Presence Pills is free and source-available: the shadcn CLI copies its source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).

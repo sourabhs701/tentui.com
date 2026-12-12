@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "presence-pills-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("presence-pills")],
+		files: [
+			{
+				path: "examples/presence-pills-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "presence-pills-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("presence-pills")],
+		files: [
+			{
+				path: "examples/presence-pills-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[28rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "like-burst-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("like-burst")],

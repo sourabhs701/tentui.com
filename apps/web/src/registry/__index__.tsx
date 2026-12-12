@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"presence-pills": {
+		name: "presence-pills",
+		title: "Presence Pills",
+		description: "Online, away and offline status pills whose dot breathes while online and morphs between states as the colour and label cross-fade, with a compact dot-only variant.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/presence-pills/presence-pills.tsx","type":"registry:component","target":"@components/presence-pills.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/presence-pills/presence-pills")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for presence-pills");
+			}
+			return { default: module.default };
+		}),
+		categories: ["feedback"],
+		meta: {"createdAt":"2026-12-12","image":"https://cdn.tentui.com/images/components/presence-pills?v=1","video":"https://cdn.tentui.com/videos/components/presence-pills?v=1"},
+	},
 	"like-burst": {
 		name: "like-burst",
 		title: "Like Burst",
@@ -1408,6 +1426,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"presence-pills-preview": {
+		name: "presence-pills-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/presence-pills-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/presence-pills-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for presence-pills-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"presence-pills-demo": {
+		name: "presence-pills-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/presence-pills-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/presence-pills-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for presence-pills-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[28rem] place-items-center content-center px-4"},
 	},
 	"like-burst-preview": {
 		name: "like-burst-preview",

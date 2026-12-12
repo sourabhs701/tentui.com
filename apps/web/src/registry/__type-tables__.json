@@ -8958,6 +8958,141 @@
 			]
 		}
 	],
+	"src/registry/components/presence-pills/presence-pills.tsx#PresencePillProps#": [
+		{
+			"id": "presence-pills.tsx-PresencePillProps",
+			"name": "PresencePillProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "status",
+					"description": "Controlled status.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"online\" | \"away\" | \"offline\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultStatus",
+					"description": "Initial status when uncontrolled.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"online\" | \"away\" | \"offline\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onStatusChange",
+					"description": "Called with the next status when the pill is pressed. Passing it makes\nthe pill a button that cycles online, away and offline.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((status: PresenceStatus) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onClick",
+					"description": "Called when the pill is pressed. Passing it makes the pill a button. Call `event.preventDefault()` to skip the status cycle.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "MouseEventHandler<HTMLButtonElement> | undefined",
+					"simplifiedType": "MouseEventHandler<object>",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "compact",
+					"description": "Renders only the dot, with the label in a hover tooltip and for screen readers.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "lastSeen",
+					"description": "Relative time shown after the label while away or offline, for example \"12 min ago\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "subject",
+					"description": "Who or what the status describes, for example \"Maya\". Prefixes the announced status.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "labels",
+					"description": "Replaces the default \"Online\", \"Away\" and \"Offline\" labels.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "Partial<Record<\"online\" | \"away\" | \"offline\", string>> | undefined",
+					"simplifiedType": "Partial<Record<union, string>>",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "size",
+					"description": "Pill height: `sm` 20px, `md` 24px.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "PresencePillSize | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/prompt-chip-input/prompt-chip-input.tsx#PromptChipInputProps#": [
 		{
 			"id": "prompt-chip-input.tsx-PromptChipInputProps",
