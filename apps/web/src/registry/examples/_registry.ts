@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "pan-zoom-image-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("pan-zoom-image")],
+		files: [
+			{
+				path: "examples/pan-zoom-image-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "pan-zoom-image-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("pan-zoom-image")],
+		files: [
+			{
+				path: "examples/pan-zoom-image-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[42rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "like-burst-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("like-burst")],

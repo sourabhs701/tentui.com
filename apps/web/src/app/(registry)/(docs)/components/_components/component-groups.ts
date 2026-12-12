@@ -133,8 +133,8 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "media",
 		title: "Media",
 		navTitle: "Media",
-		description: "Play, scrub, and control audio.",
-		components: ["waveform-player"],
+		description: "Play, scrub, zoom, and inspect audio and images.",
+		components: ["pan-zoom-image", "waveform-player"],
 	},
 	{
 		id: "feedback-and-status",

@@ -1579,4 +1579,33 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"pan-zoom-image": {
+		rest: { x: 440, y: 340 },
+		async run(d) {
+			const stage = '[data-slot="pan-zoom-image"] [data-slot="stage"]';
+			// London at fit. Glide to Tower Bridge and double-click: the photo
+			// springs to 2.5x around the cursor, the bridge staying under it.
+			await d.wait(700);
+			await d.move(stage, 900, { x: 0.36, y: 0.8 });
+			await d.wait(250);
+			await d.click(90);
+			await d.wait(70);
+			await d.click(90);
+			await d.wait(1500);
+			// Drag up the Thames and let go mid-motion: the pan carries a
+			// little, then settles inside the edges.
+			await d.down();
+			await d.move(stage, 900, { x: 0.62, y: 0.46 });
+			await d.up();
+			await d.wait(1400);
+			// Reset in the toolbar springs back to the whole skyline.
+			await d.move('[aria-label="Reset zoom"]', 800);
+			await d.wait(200);
+			await d.click();
+			await d.wait(1500);
+			await d.move(d.rest, 700);
+			await d.wait(600);
+		},
+	},
 };

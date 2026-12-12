@@ -1,0 +1,242 @@
+---
+title: Pan Zoom Image
+description: A React pan and zoom image viewer for shadcn/ui that pinch-zooms toward your fingers, Ctrl or Cmd scroll-zooms toward the cursor, double-taps to zoom, drags to pan, and rubber-bands back inside its edges on a spring.
+seoTitle: React Pan and Zoom Image Viewer for shadcn/ui
+seoDescription: Pan Zoom Image is a React image zoom component for shadcn/ui. Pinch, scroll, double-tap, or use the keyboard to zoom, drag to pan, and spring back to fit.
+createdAt: 2026-12-10
+updatedAt: 2026-12-10
+---
+
+<ComponentPreview name="pan-zoom-image-preview" />
+
+Pan Zoom Image is a React image zoom component for inspecting a photo, product
+shot, or diagram in place. Pinch on a touch screen, pinch on a trackpad, hold
+Ctrl or Cmd and scroll, double-tap, or press `+` and `-`; then drag to pan. It
+installs with the shadcn CLI, and TentUI is free and source-available, so the
+whole viewer lives in your codebase.
+
+## Example
+
+<ComponentPreview name="pan-zoom-image-demo" />
+
+## Features
+
+- Zooms toward the point you're looking at: the cursor for scroll and
+  double-click, the midpoint of your fingers for a pinch. The image point under
+  your fingers stays under them for the whole gesture.
+- Tracks pinch, wheel, and drag directly, with no animation during the gesture,
+  so the image moves 1:1 at the display's frame rate.
+- Lets a pinch stretch past `minZoom` or `maxZoom`, and a drag past the image's
+  edges, with increasing resistance, then springs back inside on release. A
+  quick flick carries the pan a little before it settles.
+- Drives scale and translation from one spring, so a double-tap zoom or a reset
+  keeps its focal point steady instead of drifting. A new gesture picks up
+  from wherever a spring is mid-flight.
+- Keeps page scroll working on touch screens until the image is zoomed, and
+  hands plain scrolling back to the page once a zoomed image reaches its edge.
+- Shows a shimmer until the image loads, frames it from `width` and `height`
+  before then, and ignores gestures until there's something to zoom.
+- Only hints `will-change` while the image moves, so the browser re-rasterizes
+  it sharply at rest instead of leaving a blurry upscaled layer.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/pan-zoom-image
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion lucide-react web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="pan-zoom-image"
+  title="components/pan-zoom-image.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { PanZoomImage } from "@/components/pan-zoom-image";
+```
+
+```tsx
+<PanZoomImage
+  src="/diagram.png"
+  alt="System architecture diagram"
+  width={2400}
+  height={1600}
+/>
+```
+
+The viewport is `aspect-4/3` and full width by default; size it with
+`className`. Zoom `1` is the fitted image: the whole image with `fit="contain"`
+(the default), or the viewport filled with `fit="cover"`.
+
+### Limits and double-tap
+
+```tsx
+<PanZoomImage
+  src="/product.jpg"
+  alt="Watch dial close-up"
+  minZoom={1}
+  maxZoom={6}
+  doubleTapZoom={3}
+  zoomStep={1}
+/>
+```
+
+Set `minZoom` below `1` to let people zoom out past fit. `zoomStep` sets the
+grid the buttons and `+` / `-` keys land on, so the default `0.5` gives tidy
+levels of 100%, 150%, 200%, and so on.
+
+### Opening on a detail
+
+`defaultZoom` and `defaultCenter` set the first view. `defaultCenter` is a
+point on the image, from `0` to `1` on each axis, that the viewport centers on
+when the image loads.
+
+```tsx
+<PanZoomImage
+  src="/london.jpg"
+  alt="London from above"
+  fit="cover"
+  defaultZoom={2}
+  defaultCenter={{ x: 0.36, y: 0.82 }}
+/>
+```
+
+### Controlled zoom
+
+Pass `zoom` and `onZoomChange` to drive zoom from your own state, for example
+preset buttons. A new `zoom` springs around the viewport center.
+`onZoomChange` reports the level a gesture, scroll step, key press, or button
+lands on, not every frame of a pinch.
+
+```tsx
+const [zoom, setZoom] = useState(1);
+
+<PanZoomImage src={src} alt={alt} zoom={zoom} onZoomChange={setZoom} />
+<button type="button" onClick={() => setZoom(1)}>Fit</button>
+```
+
+### Custom toolbar
+
+Set `controls={false}` to hide the built-in toolbar, then drive the viewer
+with controlled `zoom` from your own buttons. `classNames` restyles the
+`stage`, `image`, `placeholder`, and `controls` slots.
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Pinch (touch or trackpad) | Zooms toward the midpoint of the fingers, stretching past the limits |
+| `Ctrl` / `⌘` + scroll | Zooms toward the cursor |
+| Scroll (zoomed) | Pans, then hands off to the page at the image's edge |
+| Drag (zoomed) | Pans, with resistance past the edges and a short carry on release |
+| Double-click / double-tap | Zooms to `doubleTapZoom` at that point, or back to fit when zoomed |
+| `+` / `-` | Zooms in or out by `zoomStep` around the center |
+| Arrow keys (zoomed) | Pans by 15% of the viewport; hold `Shift` for 45% |
+| `0` | Resets to fit |
+
+## Accessibility
+
+The viewport is a focusable `role="group"` named by `label` (defaulting to
+`"Zoomable image"`) and described by the image's `alt` text plus a short note
+on the zoom and pan keys. It shows a `focus-visible` ring when it has focus.
+Zoom in, zoom out, and reset are real buttons in the tab order with
+`aria-label`s, and they disable at the limits and at fit.
+
+Zoom changes from the keyboard or the toolbar are announced through a polite
+live region, such as "Zoom 150%". Pinches and scrolls aren't announced,
+because they produce a stream of levels.
+
+Until the image is zoomed, the stage keeps `touch-action: pan-x pan-y`, so a
+one-finger swipe still scrolls the page; once there is something to pan it
+switches to `touch-action: none`. The trade-off: at fit, a pinch whose first
+finger slides before the second lands can start a page scroll instead. Arrow
+keys only pan a zoomed image, so they scroll the page otherwise.
+
+With `prefers-reduced-motion: reduce`, double-tap, reset, and button zooms jump
+straight to their result, and pinches and drags stop at the limits instead of
+rubber-banding. With `prefers-reduced-transparency: reduce`, the toolbar drops
+its backdrop blur for a solid background.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/pan-zoom-image/pan-zoom-image.tsx"
+  name="PanZoomImageProps"
+/>
+
+### PanZoomImageClassNames
+
+<AutoTypeTable
+  path="src/registry/components/pan-zoom-image/pan-zoom-image.tsx"
+  name="PanZoomImageClassNames"
+/>
+
+## FAQ
+
+### How do I install the Pan Zoom Image with shadcn?
+
+Run `npx shadcn@latest add @tentui/pan-zoom-image` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `pan-zoom-image.tsx` into your project and installs `motion`,
+`lucide-react`, and `web-haptics`.
+
+### How do I add pinch to zoom to an image in React?
+
+Render `<PanZoomImage src={src} alt={alt} />`. It handles touch pinch, trackpad
+pinch (including Safari's gesture events), Ctrl or Cmd plus scroll, and
+double-tap, and keeps the point under your fingers or cursor fixed while it
+zooms.
+
+### Is the Pan Zoom Image keyboard accessible?
+
+Yes. The viewport is focusable: `+` and `-` zoom, arrow keys pan when zoomed,
+and `0` resets to fit. The toolbar buttons are labelled, keyboard and toolbar
+zoom changes are announced politely, and reduced motion swaps the springs for
+instant jumps.
+
+### How do I control the zoom level from React state?
+
+Pass `zoom` and `onZoomChange`. Setting `zoom` springs to that level around the
+viewport center, and `onZoomChange` reports where each gesture, key press, or
+button lands, so preset buttons and a saved zoom level stay in sync.
+
+### Can I start zoomed in on part of the image?
+
+Yes. Set `defaultZoom` and `defaultCenter`, a point on the image from `0` to
+`1` on each axis. The viewer centers on that point when the image loads,
+clamped so the image's edges stay inside the viewport.
+
+### Is the Pan Zoom Image free to use?
+
+Yes. The Pan Zoom Image is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).
