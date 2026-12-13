@@ -8,6 +8,7 @@ import { AvatarStackCapture } from "@/components/capture/avatar-stack-capture";
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { FluidTooltipCapture } from "@/components/capture/fluid-tooltip-capture";
 import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-capture";
+import { InboxPopoverCapture } from "@/components/capture/inbox-popover-capture";
 import { InkFilterBarCapture } from "@/components/capture/ink-filter-bar-capture";
 import { KineticHeadingCapture } from "@/components/capture/kinetic-heading-capture";
 import { LetterIndexCapture } from "@/components/capture/letter-index-capture";
@@ -51,6 +52,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"fluid-tooltip": FluidTooltipCapture,
 	"hover-peek-card": HoverPeekCardCapture,
 	"ascii-decode-text": AsciiDecodeTextCapture,
+	"inbox-popover": InboxPopoverCapture,
 	"ink-filter-bar": InkFilterBarCapture,
 	"kinetic-heading": KineticHeadingCapture,
 	"like-burst": LikeBurstCapture,

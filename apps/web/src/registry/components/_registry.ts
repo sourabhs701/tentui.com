@@ -2,6 +2,35 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "inbox-popover",
+		type: "registry:component",
+		title: "Inbox Popover",
+		description:
+			"A notification inbox popover whose cards sit in a fanned stack, fan out on hover or focus, expand in place, and swipe left to dismiss or right to mark read.",
+		dependencies: [
+			"@base-ui/react",
+			"@number-flow/react",
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/inbox-popover/inbox-popover.tsx",
+				type: "registry:component",
+				target: "@components/inbox-popover.tsx",
+			},
+		],
+		categories: ["overlays"],
+		meta: {
+			createdAt: "2026-12-13",
+			image: "https://cdn.tentui.com/images/components/inbox-popover?v=1",
+			video: "https://cdn.tentui.com/videos/components/inbox-popover?v=1",
+		},
+		docs: "https://tentui.com/components/inbox-popover",
+	},
+	{
 		name: "pan-zoom-image",
 		type: "registry:component",
 		title: "Pan Zoom Image",
