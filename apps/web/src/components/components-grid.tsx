@@ -18,8 +18,7 @@ import {
 	FlameIcon,
 } from "lucide-react";
 import { MotionConfig } from "motion/react";
-import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 
 import {
 	type FeedSponsorPlacement,
@@ -173,34 +172,32 @@ function buildFeedItems(
 // The sort order lives in `?sort=` so it survives reloads, shared links, and
 // back navigation from a component page. The default ("latest") keeps a clean
 // URL. The page is prerendered, so the static HTML uses the default order and
-// the URL value takes over on the client.
+// the URL value takes over on the client. The URL is read in a layout effect
+// instead of `useSearchParams`, which would need a Suspense boundary and make
+// the prerendered HTML ship the whole grid twice (fallback + streamed copy),
+// including a duplicate <h1>.
 export function ComponentsGrid() {
-	return (
-		<Suspense fallback={<ComponentsGridView sort={DEFAULT_SORT} />}>
-			<ComponentsGridWithUrlSort />
-		</Suspense>
-	);
-}
+	const [sort, setSortState] = useState<SortOption>(DEFAULT_SORT);
 
-function ComponentsGridWithUrlSort() {
-	const pathname = usePathname();
-	const searchParams = useSearchParams();
-	const sort = parseSort(searchParams.get("sort"));
+	useIsomorphicLayoutEffect(() => {
+		setSortState(
+			parseSort(new URLSearchParams(window.location.search).get("sort")),
+		);
+	}, []);
 
 	const setSort = (next: SortOption) => {
-		const params = new URLSearchParams(searchParams.toString());
+		setSortState(next);
+		const params = new URLSearchParams(window.location.search);
 		if (next === DEFAULT_SORT) {
 			params.delete("sort");
 		} else {
 			params.set("sort", next);
 		}
 		const query = params.toString();
-		// Native history updates sync with useSearchParams without a server
-		// round trip, so the new order shows instantly.
 		window.history.replaceState(
-			null,
+			window.history.state,
 			"",
-			`${pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+			`${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
 		);
 	};
 

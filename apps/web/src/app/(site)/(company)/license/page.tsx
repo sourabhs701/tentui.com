@@ -14,7 +14,7 @@ export const revalidate = false;
 
 const TITLE = "Licensing";
 const DESCRIPTION =
-	"Understand what you can and cannot do with the digital items available from Tent UI.";
+	"The TentUI License in plain words: build unlimited end products for yourself or clients, but never resell the components or templates on a marketplace.";
 const UPDATED = "18 July 2026";
 const OG_IMAGE = `/og/simple?title=${encodeURIComponent(TITLE)}&description=${encodeURIComponent(DESCRIPTION)}`;
 
