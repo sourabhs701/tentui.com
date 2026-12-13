@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from "lucide-react";
 import type { Route } from "next";
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 
 import { getComponentCategoryById } from "@/lib/component-category-seo";
 import type { ComponentGroup } from "./component-groups";

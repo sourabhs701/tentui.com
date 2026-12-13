@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { IntentLink as Link } from "@/components/intent-link";
 import { cn } from "@/lib/utils";
 
 type SoftButtonVariant = "default" | "outline";

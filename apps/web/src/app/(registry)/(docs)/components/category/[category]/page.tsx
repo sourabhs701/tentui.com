@@ -1,10 +1,9 @@
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-
 import { COMPONENT_GROUP_DEFINITIONS } from "@/app/(registry)/(docs)/components/_components/component-groups";
 import { ComponentPreviewImage } from "@/components/component-preview-media";
+import { IntentLink as Link } from "@/components/intent-link";
 import {
 	COMPONENT_CATEGORIES,
 	getComponentCategoryById,

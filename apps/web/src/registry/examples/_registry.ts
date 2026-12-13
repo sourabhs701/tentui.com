@@ -32,6 +32,64 @@ export const examples: Registry["items"] = [
 		},
 	},
 	{
+		name: "inbox-popover-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("inbox-popover")],
+		files: [
+			{
+				path: "examples/inbox-popover-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName:
+				"min-h-[27rem] content-start justify-items-center px-4 pt-10",
+		},
+	},
+	{
+		name: "inbox-popover-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("inbox-popover")],
+		files: [
+			{
+				path: "examples/inbox-popover-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName:
+				"min-h-[40rem] content-start justify-items-center px-4 pt-8",
+		},
+	},
+	{
+		name: "pan-zoom-image-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("pan-zoom-image")],
+		files: [
+			{
+				path: "examples/pan-zoom-image-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "pan-zoom-image-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("pan-zoom-image")],
+		files: [
+			{
+				path: "examples/pan-zoom-image-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[42rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "like-burst-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("like-burst")],

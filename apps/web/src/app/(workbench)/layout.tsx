@@ -1,6 +1,6 @@
 import type { Metadata, Route } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { IntentLink as Link } from "@/components/intent-link";
 
 import { SiteThemeToggle } from "@/components/site-theme-toggle";
 

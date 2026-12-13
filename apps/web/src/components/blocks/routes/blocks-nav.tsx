@@ -2,8 +2,8 @@
 
 import { Badge } from "@tentui.com/ui/components/badge";
 import type { Route } from "next";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { IntentLink as Link } from "@/components/intent-link";
 
 import { blockCategories } from "@/config/registry";
 import { blocks } from "@/registry/blocks/_registry";

@@ -8,13 +8,12 @@ import {
 	WrenchIcon,
 } from "lucide-react";
 import type { Metadata, Route } from "next";
-import Link from "next/link";
-
 import {
 	ARCHIVE_SIDEBAR_ROW,
 	ArchiveSidebar,
 	ArchiveSidebarActiveRail,
 } from "@/components/archive-sidebar";
+import { IntentLink as Link } from "@/components/intent-link";
 import Section from "@/components/section";
 import { blockCategories } from "@/config/registry";
 import { SOURCE_CODE_GITHUB_URL } from "@/config/site";

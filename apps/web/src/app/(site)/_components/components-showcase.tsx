@@ -2,8 +2,8 @@
 
 import { ArrowUpRight } from "lucide-react";
 import type { Route } from "next";
-import Link from "next/link";
 import { ComponentPreviewMedia } from "@/components/component-preview-media";
+import { IntentLink as Link } from "@/components/intent-link";
 import { TentUiMark } from "@/components/tentui-mark";
 import { components } from "@/lib/components";
 import { cn } from "@/lib/utils";

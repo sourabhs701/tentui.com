@@ -1,5 +1,5 @@
 import type { Route } from "next";
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 import NotFound01 from "@/registry/blocks/404-01/404-01";
 
 const RECOVERY_LINKS = [

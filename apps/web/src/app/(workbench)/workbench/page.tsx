@@ -1,5 +1,5 @@
 import type { Route } from "next";
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 
 import { experiments } from "@/workbench/experiments";
 

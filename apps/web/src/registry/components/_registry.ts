@@ -24,6 +24,57 @@ export const components: Registry["items"] = [
 		docs: "https://tentui.com/components/presence-pills",
 	},
 	{
+		name: "inbox-popover",
+		type: "registry:component",
+		title: "Inbox Popover",
+		description:
+			"A notification inbox popover whose cards sit in a fanned stack, fan out on hover or focus, expand in place, and swipe left to dismiss or right to mark read.",
+		dependencies: [
+			"@base-ui/react",
+			"@number-flow/react",
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/inbox-popover/inbox-popover.tsx",
+				type: "registry:component",
+				target: "@components/inbox-popover.tsx",
+			},
+		],
+		categories: ["overlays"],
+		meta: {
+			createdAt: "2026-12-13",
+			image: "https://cdn.tentui.com/images/components/inbox-popover?v=1",
+			video: "https://cdn.tentui.com/videos/components/inbox-popover?v=1",
+		},
+		docs: "https://tentui.com/components/inbox-popover",
+	},
+	{
+		name: "pan-zoom-image",
+		type: "registry:component",
+		title: "Pan Zoom Image",
+		description:
+			"An inline image viewport that zooms with pinch, Ctrl/Cmd + scroll, double-tap, buttons and keys, pans with drag, and springs back inside its edges.",
+		dependencies: ["motion", "lucide-react", "web-haptics"],
+		files: [
+			{
+				path: "components/pan-zoom-image/pan-zoom-image.tsx",
+				type: "registry:component",
+				target: "@components/pan-zoom-image.tsx",
+			},
+		],
+		categories: ["media"],
+		meta: {
+			createdAt: "2026-12-10",
+			image: "https://cdn.tentui.com/images/components/pan-zoom-image?v=1",
+			video: "https://cdn.tentui.com/videos/components/pan-zoom-image?v=1",
+		},
+		docs: "https://tentui.com/components/pan-zoom-image",
+	},
+	{
 		name: "like-burst",
 		type: "registry:component",
 		title: "Like Burst",

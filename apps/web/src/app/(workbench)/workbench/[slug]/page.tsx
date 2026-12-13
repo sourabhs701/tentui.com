@@ -1,7 +1,7 @@
 import { ArrowLeftIcon } from "lucide-react";
 import type { Route } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { IntentLink as Link } from "@/components/intent-link";
 import { cn } from "@/lib/utils";
 import { experiments, getExperiment } from "@/workbench/experiments";
 

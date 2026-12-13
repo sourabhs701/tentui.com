@@ -18,7 +18,8 @@ import {
 	FlameIcon,
 } from "lucide-react";
 import { MotionConfig } from "motion/react";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react";
 
 import {
 	type FeedSponsorPlacement,
@@ -56,6 +57,14 @@ const SORT_OPTIONS = [
 
 type SortOption = (typeof SORT_OPTIONS)[number]["value"];
 type ViewCounts = Record<string, number>;
+
+const DEFAULT_SORT: SortOption = "latest";
+
+function parseSort(value: string | null): SortOption {
+	return (
+		SORT_OPTIONS.find((option) => option.value === value)?.value ?? DEFAULT_SORT
+	);
+}
 
 function getTitle(component: (typeof components)[number]) {
 	return component.title ?? component.name;
@@ -161,9 +170,52 @@ function buildFeedItems(
 	return result;
 }
 
+// The sort order lives in `?sort=` so it survives reloads, shared links, and
+// back navigation from a component page. The default ("latest") keeps a clean
+// URL. The page is prerendered, so the static HTML uses the default order and
+// the URL value takes over on the client.
+export function ComponentsGrid() {
+	return (
+		<Suspense fallback={<ComponentsGridView sort={DEFAULT_SORT} />}>
+			<ComponentsGridWithUrlSort />
+		</Suspense>
+	);
+}
+
+function ComponentsGridWithUrlSort() {
+	const pathname = usePathname();
+	const searchParams = useSearchParams();
+	const sort = parseSort(searchParams.get("sort"));
+
+	const setSort = (next: SortOption) => {
+		const params = new URLSearchParams(searchParams.toString());
+		if (next === DEFAULT_SORT) {
+			params.delete("sort");
+		} else {
+			params.set("sort", next);
+		}
+		const query = params.toString();
+		// Native history updates sync with useSearchParams without a server
+		// round trip, so the new order shows instantly.
+		window.history.replaceState(
+			null,
+			"",
+			`${pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+		);
+	};
+
+	return <ComponentsGridView sort={sort} onSortChange={setSort} />;
+}
+
 // Sponsor cards are distributed across the early rows and randomized on the
 // client after hydration so SSR HTML matches cleanly while each visit varies.
-export function ComponentsGrid() {
+function ComponentsGridView({
+	sort,
+	onSortChange,
+}: {
+	sort: SortOption;
+	onSortChange?: (sort: SortOption) => void;
+}) {
 	const shownFeed = getShownSponsors().feed;
 	const [placements, setPlacements] = useState<FeedSponsorPlacement[]>(() =>
 		getDefaultFeedSponsorPlacements(components.length, shownFeed.length),
@@ -178,7 +230,6 @@ export function ComponentsGrid() {
 		setPlacements(next);
 	}, []);
 
-	const [sort, setSort] = useState<SortOption>("latest");
 	const [views, setViews] = useState<ViewCounts | null>(null);
 
 	// Fetch view counts only once someone asks for the popular order.
@@ -252,7 +303,9 @@ export function ComponentsGrid() {
 							<DropdownMenuLabel>Sort components</DropdownMenuLabel>
 							<DropdownMenuRadioGroup
 								value={sort}
-								onValueChange={(value) => setSort(value as SortOption)}
+								onValueChange={(value) =>
+									onSortChange?.(parseSort(value as string))
+								}
 							>
 								{SORT_OPTIONS.map((option) => (
 									<DropdownMenuRadioItem

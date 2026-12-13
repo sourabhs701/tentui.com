@@ -200,19 +200,6 @@ export default function SponsorPage() {
 					>
 						Our sponsors
 					</h2>
-					<p className="mx-auto mt-3 max-w-md text-balance text-center text-muted-foreground text-sm sm:text-base">
-						Every sponsor, whichever placement, is also shown on the{" "}
-						<a
-							href="/#landing-sponsors-heading"
-							className={cn(
-								"rounded-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground",
-								FOCUS,
-							)}
-						>
-							TentUI home page
-						</a>
-						.
-					</p>
 
 					<SponsorGroup label={SPONSOR_PLACEMENTS.header.label}>
 						{shown.header.map((sponsor) => (

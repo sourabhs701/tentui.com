@@ -1,6 +1,6 @@
 import { BookOpenIcon, FileTextIcon, HistoryIcon, RssIcon } from "lucide-react";
 import type { Route } from "next";
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 import { TentUiMark } from "@/components/tentui-mark";
 import { blockCategories } from "@/config/registry";
 import { SOURCE_CODE_GITHUB_URL, X_PROFILE_URL } from "@/config/site";

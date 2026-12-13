@@ -8,10 +8,10 @@ import {
 } from "motion/react";
 import type { Route } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ComponentPreviewMedia } from "@/components/component-preview-media";
+import { IntentLink as Link } from "@/components/intent-link";
 import { components } from "@/lib/components";
 import { cn } from "@/lib/utils";
 

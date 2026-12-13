@@ -1,9 +1,9 @@
 import { motion } from "motion/react";
 import type { Route } from "next";
-import Link from "next/link";
 import { useState } from "react";
 import type { RegistryItem } from "shadcn/schema";
 import { ComponentPreviewMedia } from "@/components/component-preview-media";
+import { IntentLink as Link } from "@/components/intent-link";
 
 export { ComponentPreviewImage } from "@/components/component-preview-media";
 
