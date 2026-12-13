@@ -7,6 +7,7 @@ import { AsciiDecodeTextCapture } from "@/components/capture/ascii-decode-text-c
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { FluidTooltipCapture } from "@/components/capture/fluid-tooltip-capture";
 import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-capture";
+import { InboxPopoverCapture } from "@/components/capture/inbox-popover-capture";
 import { InkFilterBarCapture } from "@/components/capture/ink-filter-bar-capture";
 import { KineticHeadingCapture } from "@/components/capture/kinetic-heading-capture";
 import { LetterIndexCapture } from "@/components/capture/letter-index-capture";
@@ -17,6 +18,7 @@ import { MoneyFieldCapture } from "@/components/capture/money-field-capture";
 import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
 import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-capture";
 import { PanZoomImageCapture } from "@/components/capture/pan-zoom-image-capture";
+import { PresencePillsCapture } from "@/components/capture/presence-pills-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
 import { ScrollAccordionCapture } from "@/components/capture/scroll-accordion-capture";
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
@@ -47,6 +49,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"fluid-tooltip": FluidTooltipCapture,
 	"hover-peek-card": HoverPeekCardCapture,
 	"ascii-decode-text": AsciiDecodeTextCapture,
+	"inbox-popover": InboxPopoverCapture,
 	"ink-filter-bar": InkFilterBarCapture,
 	"kinetic-heading": KineticHeadingCapture,
 	"like-burst": LikeBurstCapture,
@@ -56,6 +59,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"morph-dialog": MorphDialogCapture,
 	"morph-lightbox": MorphLightboxCapture,
 	"pan-zoom-image": PanZoomImageCapture,
+	"presence-pills": PresencePillsCapture,
 	"prompt-chip-input": PromptChipInputCapture,
 	"liquid-glass-menu": LiquidGlassMenuCapture,
 	"scroll-accordion": ScrollAccordionCapture,
