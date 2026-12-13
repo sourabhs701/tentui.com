@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { blocks } from "@/registry/blocks/_registry";
 
 const DESCRIPTION =
-	"New components, blocks, engineering guides, and fixes from the TentUI workshop.";
+	"Every TentUI release: new shadcn/ui components, blocks, engineering guides, and fixes, with dates and links to each live demo and install command.";
 
 const SERIF =
 	"'Iowan Old Style', 'Palatino Linotype', Georgia, Cambria, 'Times New Roman', serif";

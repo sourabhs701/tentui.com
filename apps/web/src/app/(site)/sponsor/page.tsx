@@ -31,7 +31,7 @@ export const revalidate = false;
 
 const TITLE = "Sponsor";
 const DESCRIPTION =
-	"Book the bar at the top of every TentUI page, or a card in the components feed. Email or DM on X to book.";
+	"Sponsor TentUI and reach React and shadcn/ui developers: book the bar at the top of every page or a card in the components feed. Email or DM on X to book.";
 const OG_IMAGE = `/og/simple?title=${encodeURIComponent("Sponsor TentUI")}&description=${encodeURIComponent(DESCRIPTION)}`;
 
 export const metadata: Metadata = {
