@@ -20,6 +20,7 @@ import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
 import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-capture";
 import { MorphingWordsCapture } from "@/components/capture/morphing-words-capture";
 import { PanZoomImageCapture } from "@/components/capture/pan-zoom-image-capture";
+import { PresencePillsCapture } from "@/components/capture/presence-pills-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
 import { ScrollAccordionCapture } from "@/components/capture/scroll-accordion-capture";
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
@@ -63,6 +64,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"morphing-words": MorphingWordsCapture,
 	"morph-lightbox": MorphLightboxCapture,
 	"pan-zoom-image": PanZoomImageCapture,
+	"presence-pills": PresencePillsCapture,
 	"prompt-chip-input": PromptChipInputCapture,
 	"liquid-glass-menu": LiquidGlassMenuCapture,
 	"scroll-accordion": ScrollAccordionCapture,

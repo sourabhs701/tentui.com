@@ -466,6 +466,31 @@
       "type": "registry:block"
     },
     {
+      "name": "presence-pills",
+      "title": "Presence Pills",
+      "description": "Online, away and offline status pills whose dot breathes while online and morphs between states as the colour and label cross-fade, with a compact dot-only variant.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/presence-pills/presence-pills.tsx",
+          "type": "registry:component",
+          "target": "@components/presence-pills.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-12",
+        "image": "https://cdn.tentui.com/images/components/presence-pills?v=1",
+        "video": "https://cdn.tentui.com/videos/components/presence-pills?v=1"
+      },
+      "docs": "https://tentui.com/components/presence-pills",
+      "categories": [
+        "feedback"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "inbox-popover",
       "title": "Inbox Popover",
       "description": "A notification inbox popover whose cards sit in a fanned stack, fan out on hover or focus, expand in place, and swipe left to dismiss or right to mark read.",
