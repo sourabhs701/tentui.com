@@ -4,6 +4,36 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "inbox-popover-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("inbox-popover")],
+		files: [
+			{
+				path: "examples/inbox-popover-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName:
+				"min-h-[27rem] content-start justify-items-center px-4 pt-10",
+		},
+	},
+	{
+		name: "inbox-popover-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("inbox-popover")],
+		files: [
+			{
+				path: "examples/inbox-popover-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName:
+				"min-h-[40rem] content-start justify-items-center px-4 pt-8",
+		},
+	},
+	{
 		name: "pan-zoom-image-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("pan-zoom-image")],

@@ -1608,4 +1608,49 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"inbox-popover": {
+		rest: { x: 440, y: 330 },
+		async run(d) {
+			const card = (index) =>
+				`[data-slot="inbox-popover-card"] >> nth=${index} >> [data-slot="inbox-popover-card-trigger"]`;
+			await d.wait(400);
+			// Ring the bell: the inbox scales out of it on a spring and the
+			// cards drop onto the stack 40 ms apart.
+			await d.move('[data-slot="inbox-popover-trigger"]', 700);
+			await d.wait(120);
+			await d.click();
+			await d.wait(900);
+			// Point at the stack and it fans out into a list.
+			await d.move(card(0), 650, { x: 0.45, y: 0.5 });
+			await d.wait(900);
+			// Press the second card: it opens in place on the actions, and the
+			// cards below glide down to make room.
+			await d.move(card(1), 450, { x: 0.45, y: 0.35 });
+			await d.wait(150);
+			await d.click();
+			await d.wait(1300);
+			// Fling the top card away to the left; the rest close the gap.
+			await d.move(card(0), 450, { x: 0.7, y: 0.5 });
+			await d.wait(150);
+			await d.down();
+			await d.move(card(0), 260, { x: -0.25, y: 0.5 }, (t) => t);
+			await d.up();
+			await d.wait(1000);
+			// Close the open card, then leave the list: it folds back into a stack.
+			await d.move(card(0), 500, { x: 0.45, y: 0.25 });
+			await d.wait(120);
+			await d.click();
+			await d.wait(800);
+			await d.move({ x: 24, y: 200 }, 600);
+			await d.wait(1000);
+			// The bell closes it again, scaling back into the trigger.
+			await d.move('[data-slot="inbox-popover-trigger"]', 650);
+			await d.wait(120);
+			await d.click();
+			await d.wait(700);
+			await d.move(d.rest, 700);
+			await d.wait(500);
+		},
+	},
 };

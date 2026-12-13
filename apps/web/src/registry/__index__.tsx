@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"inbox-popover": {
+		name: "inbox-popover",
+		title: "Inbox Popover",
+		description: "A notification inbox popover whose cards sit in a fanned stack, fan out on hover or focus, expand in place, and swipe left to dismiss or right to mark read.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/inbox-popover/inbox-popover.tsx","type":"registry:component","target":"@components/inbox-popover.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/inbox-popover/inbox-popover")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for inbox-popover");
+			}
+			return { default: module.default };
+		}),
+		categories: ["overlays"],
+		meta: {"createdAt":"2026-12-13","image":"https://cdn.tentui.com/images/components/inbox-popover?v=1","video":"https://cdn.tentui.com/videos/components/inbox-popover?v=1"},
+	},
 	"pan-zoom-image": {
 		name: "pan-zoom-image",
 		title: "Pan Zoom Image",
@@ -1426,6 +1444,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"inbox-popover-preview": {
+		name: "inbox-popover-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/inbox-popover-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/inbox-popover-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for inbox-popover-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[27rem] content-start justify-items-center px-4 pt-10"},
+	},
+	"inbox-popover-demo": {
+		name: "inbox-popover-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/inbox-popover-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/inbox-popover-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for inbox-popover-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[40rem] content-start justify-items-center px-4 pt-8"},
 	},
 	"pan-zoom-image-preview": {
 		name: "pan-zoom-image-preview",
