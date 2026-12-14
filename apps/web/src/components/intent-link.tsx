@@ -17,6 +17,22 @@ type IntentLinkProps<RouteType> = LinkProps<RouteType> &
 	};
 
 /**
+ * Prefetching is off until our host serves Next 16 segment prefetches.
+ *
+ * On Cloudflare Workers (OpenNext 1.20) a segment prefetch such as
+ * `next-router-segment-prefetch: /_tree` gets the full ~240KB page RSC payload
+ * back from the cache. The client can't use it and retries ~10 times, so one
+ * prefetched link cost ~10 full-page requests (2.4MB) and the click fetched the
+ * page again anyway. That, multiplied over the header and lists, tripped the
+ * zone's rate limiting (Cloudflare error 1015, TNT-288). Without prefetch a
+ * navigation is a single cached RSC request.
+ *
+ * Flip this back on once `/_tree` responses are small (check with curl and the
+ * headers above); the hover-intent logic below is ready for it.
+ */
+const PREFETCH_ON_INTENT = false as boolean;
+
+/**
  * How long the pointer has to rest on a link before it counts as intent. A
  * cursor sweeping across a list spends ~10-40ms on each row, while someone
  * about to click lingers well past this, so the prefetch still lands first.
@@ -24,15 +40,12 @@ type IntentLinkProps<RouteType> = LinkProps<RouteType> &
 const HOVER_INTENT_DELAY_MS = 120;
 
 /**
- * `next/link` that prefetches on intent instead of on entering the viewport.
+ * `next/link` that never prefetches on entering the viewport. Use it for every
+ * internal link on the site: Next's default prefetches each visible link.
  *
- * Use this for every internal link on the site. Next's default prefetches each
- * visible link, and Next 16's per-segment prefetch fans every route out into
- * several requests, so the header and lists sent ~100 background requests per
- * page view and tripped the zone's rate limiting (Cloudflare error 1015).
- *
- * Intent is a hover that rests for `HOVER_INTENT_DELAY_MS`, keyboard focus,
- * or a touch. Once shown, the link keeps its default prefetch.
+ * With `PREFETCH_ON_INTENT` on, it prefetches on intent instead: a hover that
+ * rests for `HOVER_INTENT_DELAY_MS`, keyboard focus, or a touch. Once shown,
+ * the link keeps its default prefetch.
  *
  * @see https://nextjs.org/docs/app/guides/prefetching#hover-triggered-prefetch
  */
@@ -56,6 +69,7 @@ export function IntentLink<RouteType>({
 
 	const showIntent = () => {
 		cancelHoverIntent();
+		if (!PREFETCH_ON_INTENT) return;
 		setHasIntent(true);
 	};
 
@@ -73,7 +87,7 @@ export function IntentLink<RouteType>({
 			// `null` restores the default prefetch once the visitor shows intent.
 			prefetch={hasIntent ? (prefetch ?? null) : false}
 			onMouseEnter={(event) => {
-				if (!hasIntent && hoverTimer.current === null) {
+				if (PREFETCH_ON_INTENT && !hasIntent && hoverTimer.current === null) {
 					hoverTimer.current = setTimeout(showIntent, HOVER_INTENT_DELAY_MS);
 				}
 				onMouseEnter?.(event);
