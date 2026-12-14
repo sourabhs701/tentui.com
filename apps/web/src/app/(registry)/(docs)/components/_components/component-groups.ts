@@ -95,7 +95,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Navigation, menus, and overlays",
 		navTitle: "Navigation & Overlays",
 		description:
-			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, browse and view images and stories, and show sheets, tooltips, or live activity.",
+			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, triage notifications, browse and view images and stories, and show sheets, tooltips, or live activity.",
 		components: [
 			"animated-tabs",
 			"brand-context-menu",
@@ -104,6 +104,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"dynamic-island",
 			"fluid-tooltip",
 			"hover-peek-card",
+			"inbox-popover",
 			"letter-index",
 			"liquid-glass-carousel",
 			"liquid-glass-menu",
@@ -142,7 +143,12 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Feedback and status",
 		navTitle: "Feedback & Status",
 		description: "Show that something is working, and how much has been done.",
-		components: ["agent-thinking", "step-progress", "typing-indicator"],
+		components: [
+			"agent-thinking",
+			"presence-pills",
+			"step-progress",
+			"typing-indicator",
+		],
 	},
 ];
 

@@ -1,0 +1,261 @@
+---
+title: Inbox Popover
+description: A React notification inbox popover for shadcn/ui whose cards sit in a fanned toast-style stack, fan out on hover or focus, expand in place, and swipe left to dismiss or right to mark read.
+seoTitle: "React Notification Inbox Popover for shadcn/ui"
+seoDescription: Inbox Popover is a React notification center for shadcn/ui with a bell badge, a stacked card inbox, swipe to dismiss, mark as read, and full keyboard support.
+createdAt: 2026-12-13
+updatedAt: 2026-12-13
+---
+
+<ComponentPreview name="inbox-popover-preview" />
+
+Inbox Popover is a free and source-available React notification inbox for
+shadcn/ui. A bell with an unread badge opens a popover where notifications sit
+as a stack of cards, like toasts. Hover or tab into the stack and it fans out
+into a list; press a card to read it in full and act on it; swipe it left to
+dismiss or right to mark it read. Install it with
+`npx shadcn@latest add @tentui/inbox-popover` for app shells, dashboards, and
+any product with an activity feed.
+
+## Example
+
+<ComponentPreview name="inbox-popover-demo" />
+
+## Features
+
+- Stacked cards. The newest card sits in front and up to `maxVisible` cards
+  (3 by default) peek out 10 px below it, each 5% smaller. The rest are
+  counted in a "Show all" row.
+- Fan out on hover or focus. Pointing at the stack, or tabbing into it with
+  the keyboard, spreads the cards into a list on a spring. On touch, the first
+  tap fans the stack.
+- Expand in place. Pressing a card reveals its full text, its actions, and
+  Mark read and Dismiss buttons; the cards below glide down to make room. Only
+  one card is open at a time, and opening an unread card marks it read.
+- Swipe with momentum. Drag a card left to dismiss it or right to toggle read.
+  Past 40% of its width, or on a quick flick, it commits; otherwise it springs
+  back. A dismissed card keeps flying at the speed you let go.
+- Unread state everywhere. Unread cards have a blue dot and a bolder title,
+  the trigger badge rolls to the new count, and the bell rings when new
+  notifications arrive.
+- Origin-aware popup. Built on Base UI's Popover, it scales out of the bell
+  on a spring (stiffness 400, damping 40), flips to the other side and stays
+  inside the viewport when there is no room, and reverses smoothly if you
+  reopen it mid-close. Cards cascade in 40 ms apart.
+- Loading and empty states. `loading` shows skeleton cards; an empty inbox
+  shows "You're all caught up" or your own `emptyState`. The stack height
+  springs between states instead of jumping.
+- Haptics and sound. A light tick on expand, swipe, and dismiss on supported
+  devices; `sound` adds a chime for new notifications, off by default.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/inbox-popover
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install @base-ui/react @number-flow/react @rexa-developer/tiks lucide-react motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource name="inbox-popover" title="components/inbox-popover.tsx" />
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  InboxPopover,
+  InboxPopoverContent,
+  InboxPopoverTrigger,
+} from "@/components/inbox-popover";
+```
+
+```tsx
+<InboxPopover defaultItems={notifications}>
+  <InboxPopoverTrigger />
+  <InboxPopoverContent />
+</InboxPopover>
+```
+
+Each notification is an `InboxItem`: an `id`, a `title`, and optionally a
+`body`, a `time` label, `read`, an `icon`, and `actions`. Pass them newest
+first; the first item is the front card. `InboxPopover.Trigger` and
+`InboxPopover.Content` are aliases of the named parts.
+
+Uncontrolled, Inbox Popover keeps its own list starting from `defaultItems`:
+dismissing removes a card and marking read updates it.
+
+### Controlled
+
+Pass `items` and update them from `onDismiss` and `onReadChange`. Opening an
+unread card calls `onReadChange(id, true)` as well as `onItemOpen(id)`.
+
+```tsx
+const [items, setItems] = useState(initialNotifications);
+
+<InboxPopover
+  items={items}
+  onDismiss={(id) => setItems((list) => list.filter((item) => item.id !== id))}
+  onReadChange={(id, read) =>
+    setItems((list) =>
+      list.map((item) => (item.id === id ? { ...item, read } : item)),
+    )
+  }
+  onItemOpen={(id) => track("notification_opened", { id })}
+>
+  <InboxPopoverTrigger aria-label="Notifications" />
+  <InboxPopoverContent />
+</InboxPopover>
+```
+
+Items with an id the inbox hasn't seen yet ring the bell, are announced to
+screen readers, and drop into place; put new ones first so they land on top. Control the popover with `open` and
+`onOpenChange`; the second argument is Base UI's change details, so you can
+call `details.cancel()` to keep it open, for example when pressing your own
+controls outside it.
+
+### Actions
+
+```tsx
+const notification = {
+  id: "invite",
+  title: "Ada invited you to Design Ops",
+  body: "Join the workspace to see the shared component audits.",
+  time: "2m",
+  actions: [
+    { label: "Accept", onSelect: (item) => acceptInvite(item.id), dismiss: true },
+  ],
+};
+```
+
+Actions appear when the card is expanded, before Mark read and Dismiss. Set
+`dismiss: true` to remove the notification once the action runs.
+
+### Layout, swipe, and placement
+
+```tsx
+<InboxPopoverContent
+  layout="list"
+  maxVisible={2}
+  swipeable={false}
+  dismissible={false}
+  side="top"
+  align="start"
+  title="Activity"
+  emptyState={<p>No activity yet</p>}
+/>
+```
+
+`layout="list"` keeps the cards fanned at all times. `swipeable={false}`
+turns off the drag gestures, and `dismissible={false}` hides Dismiss and
+turns a left pull into a rubber band.
+
+## Accessibility
+
+The trigger is a native `button` with `aria-haspopup="dialog"` and
+`aria-expanded`, named "Notifications, 3 unread" (pass `aria-label` to change
+the base name). The popover is a `dialog` labelled by its heading. Opening it
+with a pointer or the keyboard moves focus to the first card. Escape or the
+trigger closes it and returns focus to the trigger; a press outside also
+closes it.
+
+Each card's header is a `button` with `aria-expanded` that controls a region
+holding its actions. Arrow Up and Down, Home, and End move between cards,
+Enter and Space expand, Delete or Backspace dismisses and moves focus to the
+next card, and R toggles read, so nothing needs a swipe. Unread cards say
+"unread" to screen readers, and new notifications, dismissals, and read
+changes are announced in a polite live region. The swipe cues and skeletons
+are decorative.
+
+Under `prefers-reduced-motion: reduce`, or inside a `MotionConfig` with
+`reducedMotion="always"`, the popup and cards fade in 120 ms instead of
+scaling and sliding, the stack changes shape without travel, and the bell does
+not ring. Swipes still track your finger, and dismissing fades the card out.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/inbox-popover/inbox-popover.tsx"
+  name="InboxPopoverProps"
+/>
+
+### InboxPopoverContent
+
+<AutoTypeTable
+  path="src/registry/components/inbox-popover/inbox-popover.tsx"
+  name="InboxPopoverContentProps"
+/>
+
+### InboxItem
+
+<AutoTypeTable
+  path="src/registry/components/inbox-popover/inbox-popover.tsx"
+  name="InboxItem"
+/>
+
+## FAQ
+
+### How do I install Inbox Popover with shadcn?
+
+Run `npx shadcn@latest add @tentui/inbox-popover` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `inbox-popover.tsx` into your project and installs
+`@base-ui/react`, `@number-flow/react`, `@rexa-developer/tiks`,
+`lucide-react`, `motion`, and `web-haptics`.
+
+### Is Inbox Popover accessible with a keyboard and screen readers?
+
+Yes. The bell is a button that announces the unread count, the popover is a
+labelled dialog that takes focus to the first card, and arrow keys, Enter,
+Delete, and R move between, expand, dismiss, and mark cards read. Changes are
+announced in a polite live region, and reduced motion swaps the springs for
+short fades.
+
+### How do I connect Inbox Popover to my own notification state?
+
+Pass `items` and update them in `onDismiss` and `onReadChange`, which also
+fires when an unread card is opened. Use `onItemOpen` to track opens and
+`open` with `onOpenChange` to control the popover itself.
+
+### Can I turn off swipe to dismiss or the stacked layout?
+
+Yes. Set `swipeable={false}` to remove the gestures, `dismissible={false}` to
+keep every notification, or `layout="list"` to show the cards fanned out all
+the time. `maxVisible` sets how many cards the stack draws.
+
+### Does Inbox Popover fit on mobile screens?
+
+Yes. The popover is at most 22rem wide and never wider than the viewport minus
+1rem, it flips side and shifts to stay inside the screen, and the card list
+scrolls when it is taller than the space available. On touch, the first tap
+fans the stack and swipes work with your finger.
+
+### Is Inbox Popover free to use?
+
+Yes. Inbox Popover is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).

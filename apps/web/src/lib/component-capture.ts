@@ -57,6 +57,9 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},
 	"like-burst": { zoom: 2.2 },
+	// The popover is portaled out of the stage, so it stays at 1:1. The app bar
+	// sits near the top, leaving room below for the stack to fan out.
+	"inbox-popover": { className: "items-start px-12 pt-8" },
 	"ink-filter-bar": { zoom: 1.3 },
 	"morphing-words": {},
 	"letter-index": {},
@@ -87,6 +90,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"mention-field": { className: "items-start px-6 pt-6" },
 	// Starts near the top so the suggestion list opens below the field.
 	"prompt-chip-input": { className: "items-start px-6 pt-10" },
+	// The team card is about 300px wide; a little zoom lets the pills read at card size.
+	"presence-pills": {
+		zoom: 1.25,
+		className: "place-items-center content-center",
+	},
 	"pull-cord": { zoom: 1.1 },
 	"range-span": { zoom: 1.35 },
 	"ripple-reveal": { zoom: 1.2 },

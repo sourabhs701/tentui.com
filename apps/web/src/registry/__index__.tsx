@@ -293,6 +293,42 @@ export const Index = {
 		categories: ["inputs"],
 		meta: {"createdAt":"2026-12-12","image":"https://cdn.tentui.com/images/components/signature-stroke?v=1","video":"https://cdn.tentui.com/videos/components/signature-stroke?v=1"},
 	},
+	"presence-pills": {
+		name: "presence-pills",
+		title: "Presence Pills",
+		description: "Online, away and offline status pills whose dot breathes while online and morphs between states as the colour and label cross-fade, with a compact dot-only variant.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/presence-pills/presence-pills.tsx","type":"registry:component","target":"@components/presence-pills.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/presence-pills/presence-pills")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for presence-pills");
+			}
+			return { default: module.default };
+		}),
+		categories: ["feedback"],
+		meta: {"createdAt":"2026-12-12","image":"https://cdn.tentui.com/images/components/presence-pills?v=1","video":"https://cdn.tentui.com/videos/components/presence-pills?v=1"},
+	},
+	"inbox-popover": {
+		name: "inbox-popover",
+		title: "Inbox Popover",
+		description: "A notification inbox popover whose cards sit in a fanned stack, fan out on hover or focus, expand in place, and swipe left to dismiss or right to mark read.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/inbox-popover/inbox-popover.tsx","type":"registry:component","target":"@components/inbox-popover.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/inbox-popover/inbox-popover")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for inbox-popover");
+			}
+			return { default: module.default };
+		}),
+		categories: ["overlays"],
+		meta: {"createdAt":"2026-12-13","image":"https://cdn.tentui.com/images/components/inbox-popover?v=1","video":"https://cdn.tentui.com/videos/components/inbox-popover?v=1"},
+	},
 	"pan-zoom-image": {
 		name: "pan-zoom-image",
 		title: "Pan Zoom Image",
@@ -1480,6 +1516,78 @@ export const Index = {
 		}),
 		categories: undefined,
 		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
+	},
+	"presence-pills-preview": {
+		name: "presence-pills-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/presence-pills-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/presence-pills-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for presence-pills-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"presence-pills-demo": {
+		name: "presence-pills-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/presence-pills-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/presence-pills-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for presence-pills-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[28rem] place-items-center content-center px-4"},
+	},
+	"inbox-popover-preview": {
+		name: "inbox-popover-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/inbox-popover-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/inbox-popover-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for inbox-popover-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[27rem] content-start justify-items-center px-4 pt-10"},
+	},
+	"inbox-popover-demo": {
+		name: "inbox-popover-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/inbox-popover-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/inbox-popover-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for inbox-popover-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[40rem] content-start justify-items-center px-4 pt-8"},
 	},
 	"pan-zoom-image-preview": {
 		name: "pan-zoom-image-preview",

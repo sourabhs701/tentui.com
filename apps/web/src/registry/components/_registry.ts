@@ -24,6 +24,57 @@ export const components: Registry["items"] = [
 		docs: "https://tentui.com/components/signature-stroke",
 	},
 	{
+		name: "presence-pills",
+		type: "registry:component",
+		title: "Presence Pills",
+		description:
+			"Online, away and offline status pills whose dot breathes while online and morphs between states as the colour and label cross-fade, with a compact dot-only variant.",
+		dependencies: ["motion"],
+		files: [
+			{
+				path: "components/presence-pills/presence-pills.tsx",
+				type: "registry:component",
+				target: "@components/presence-pills.tsx",
+			},
+		],
+		categories: ["feedback"],
+		meta: {
+			createdAt: "2026-12-12",
+			image: "https://cdn.tentui.com/images/components/presence-pills?v=1",
+			video: "https://cdn.tentui.com/videos/components/presence-pills?v=1",
+		},
+		docs: "https://tentui.com/components/presence-pills",
+	},
+	{
+		name: "inbox-popover",
+		type: "registry:component",
+		title: "Inbox Popover",
+		description:
+			"A notification inbox popover whose cards sit in a fanned stack, fan out on hover or focus, expand in place, and swipe left to dismiss or right to mark read.",
+		dependencies: [
+			"@base-ui/react",
+			"@number-flow/react",
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/inbox-popover/inbox-popover.tsx",
+				type: "registry:component",
+				target: "@components/inbox-popover.tsx",
+			},
+		],
+		categories: ["overlays"],
+		meta: {
+			createdAt: "2026-12-13",
+			image: "https://cdn.tentui.com/images/components/inbox-popover?v=1",
+			video: "https://cdn.tentui.com/videos/components/inbox-popover?v=1",
+		},
+		docs: "https://tentui.com/components/inbox-popover",
+	},
+	{
 		name: "pan-zoom-image",
 		type: "registry:component",
 		title: "Pan Zoom Image",
