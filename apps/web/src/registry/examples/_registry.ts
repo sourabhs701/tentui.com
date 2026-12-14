@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "reaction-bar-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("reaction-bar")],
+		files: [
+			{
+				path: "examples/reaction-bar-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "reaction-bar-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("reaction-bar")],
+		files: [
+			{
+				path: "examples/reaction-bar-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[30rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "signature-stroke-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("signature-stroke")],

@@ -466,6 +466,35 @@
       "type": "registry:block"
     },
     {
+      "name": "reaction-bar",
+      "title": "Reaction Bar",
+      "description": "iMessage-style emoji reactions: long-press an item and a bar blooms out of it, the picked emoji pops off and flies onto a counted stack on the item's corner.",
+      "dependencies": [
+        "@number-flow/react",
+        "@rexa-developer/tiks",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/reaction-bar/reaction-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/reaction-bar.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-14",
+        "image": "https://cdn.tentui.com/images/components/reaction-bar?v=1",
+        "video": "https://cdn.tentui.com/videos/components/reaction-bar?v=1"
+      },
+      "docs": "https://tentui.com/components/reaction-bar",
+      "categories": [
+        "buttons"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "signature-stroke",
       "title": "Signature Stroke",
       "description": "A signature pad with wet-ink strokes that thin with speed and settle on release, undo and clear, a typed-name fallback, and transparent PNG export.",

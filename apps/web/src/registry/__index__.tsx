@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"reaction-bar": {
+		name: "reaction-bar",
+		title: "Reaction Bar",
+		description: "iMessage-style emoji reactions: long-press an item and a bar blooms out of it, the picked emoji pops off and flies onto a counted stack on the item's corner.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/reaction-bar/reaction-bar.tsx","type":"registry:component","target":"@components/reaction-bar.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/reaction-bar/reaction-bar")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for reaction-bar");
+			}
+			return { default: module.default };
+		}),
+		categories: ["buttons"],
+		meta: {"createdAt":"2026-12-14","image":"https://cdn.tentui.com/images/components/reaction-bar?v=1","video":"https://cdn.tentui.com/videos/components/reaction-bar?v=1"},
+	},
 	"signature-stroke": {
 		name: "signature-stroke",
 		title: "Signature Stroke",
@@ -1480,6 +1498,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"reaction-bar-preview": {
+		name: "reaction-bar-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/reaction-bar-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/reaction-bar-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for reaction-bar-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"reaction-bar-demo": {
+		name: "reaction-bar-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/reaction-bar-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/reaction-bar-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for reaction-bar-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
 	},
 	"signature-stroke-preview": {
 		name: "signature-stroke-preview",

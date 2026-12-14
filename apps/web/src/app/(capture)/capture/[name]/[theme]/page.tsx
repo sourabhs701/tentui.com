@@ -22,6 +22,7 @@ import { MorphingWordsCapture } from "@/components/capture/morphing-words-captur
 import { PanZoomImageCapture } from "@/components/capture/pan-zoom-image-capture";
 import { PresencePillsCapture } from "@/components/capture/presence-pills-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
+import { ReactionBarCapture } from "@/components/capture/reaction-bar-capture";
 import { ScrollAccordionCapture } from "@/components/capture/scroll-accordion-capture";
 import { SignatureStrokeCapture } from "@/components/capture/signature-stroke-capture";
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
@@ -67,6 +68,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"pan-zoom-image": PanZoomImageCapture,
 	"presence-pills": PresencePillsCapture,
 	"prompt-chip-input": PromptChipInputCapture,
+	"reaction-bar": ReactionBarCapture,
 	"liquid-glass-menu": LiquidGlassMenuCapture,
 	"scroll-accordion": ScrollAccordionCapture,
 	"signature-stroke": SignatureStrokeCapture,
