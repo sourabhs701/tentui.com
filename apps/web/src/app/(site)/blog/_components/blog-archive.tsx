@@ -8,8 +8,7 @@ import {
 import { cn } from "@tentui.com/ui/lib/utils";
 import type { Route } from "next";
 import Image from "next/image";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { startTransition } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
 	ARCHIVE_SIDEBAR_ROW,
 	ArchiveSidebar,
@@ -47,46 +46,50 @@ function initials(name: string) {
 		.join("");
 }
 
-export function BlogArchiveFallback({ posts }: { posts: BlogPost[] }) {
-	const categories = [
-		ALL_POSTS,
-		...new Set(posts.map((post) => post.metadata.category)),
-	];
+const useIsomorphicLayoutEffect =
+	typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-	return (
-		<BlogArchiveView
-			posts={posts}
-			categories={categories}
-			category={ALL_POSTS}
-		/>
-	);
+function readCategory(categories: string[]) {
+	const selected = new URLSearchParams(window.location.search).get("category");
+	return selected && categories.includes(selected) ? selected : ALL_POSTS;
 }
 
+// The selected category lives in `?category=` so filtered views can be shared
+// and survive back/forward navigation. The page is prerendered, so the static
+// HTML shows "All Posts" and the URL value takes over on the client. The URL
+// is read in a layout effect instead of `useSearchParams`, which would need a
+// Suspense boundary and make the prerendered HTML ship the whole archive twice
+// (fallback + hidden streamed copy).
 export function BlogArchive({ posts }: { posts: BlogPost[] }) {
-	const categories = [
-		ALL_POSTS,
-		...new Set(posts.map((post) => post.metadata.category)),
-	];
-	const pathname = usePathname();
-	const router = useRouter();
-	const searchParams = useSearchParams();
-	const selectedCategory = searchParams.get("category");
-	const category =
-		selectedCategory && categories.includes(selectedCategory)
-			? selectedCategory
-			: ALL_POSTS;
+	const categories = useMemo(
+		() => [ALL_POSTS, ...new Set(posts.map((post) => post.metadata.category))],
+		[posts],
+	);
+	const [category, setCategoryState] = useState(ALL_POSTS);
+
+	useIsomorphicLayoutEffect(() => {
+		setCategoryState(readCategory(categories));
+		const onPopState = () => setCategoryState(readCategory(categories));
+		window.addEventListener("popstate", onPopState);
+		return () => window.removeEventListener("popstate", onPopState);
+	}, [categories]);
+
 	const setCategory = (item: string) => {
-		const params = new URLSearchParams(searchParams.toString());
+		setCategoryState(item);
+		const params = new URLSearchParams(window.location.search);
 		if (item === ALL_POSTS) {
 			params.delete("category");
 		} else {
 			params.set("category", item);
 		}
 		const query = params.toString();
-		const href = (query ? `${pathname}?${query}` : pathname) as Route;
-		startTransition(() => {
-			router.push(href, { scroll: false });
-		});
+		// Next.js syncs native history updates with its router, so this keeps
+		// back/forward working without a server round trip.
+		window.history.pushState(
+			null,
+			"",
+			`${window.location.pathname}${query ? `?${query}` : ""}`,
+		);
 	};
 
 	return (
