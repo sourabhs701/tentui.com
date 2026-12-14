@@ -1,6 +1,5 @@
 import { RssIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import Section from "@/components/section";
 import type { BlogPost } from "@/lib/documents";
 import { getBlogPosts } from "@/lib/documents";
@@ -10,7 +9,7 @@ import {
 	JSON_LD_ID,
 	JsonLdScript,
 } from "@/lib/json-ld";
-import { BlogArchive, BlogArchiveFallback } from "./_components/blog-archive";
+import { BlogArchive } from "./_components/blog-archive";
 
 export const dynamic = "force-static";
 export const revalidate = false;
@@ -102,9 +101,7 @@ export default function BlogPage() {
 
 				<div className="pb-24">
 					{posts.length > 0 ? (
-						<Suspense fallback={<BlogArchiveFallback posts={posts} />}>
-							<BlogArchive posts={posts} />
-						</Suspense>
+						<BlogArchive posts={posts} />
 					) : (
 						<p className="py-24 text-center text-[14px] text-muted-foreground">
 							No posts yet. Check back soon.
