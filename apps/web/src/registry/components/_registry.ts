@@ -2,6 +2,34 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "reaction-bar",
+		type: "registry:component",
+		title: "Reaction Bar",
+		description:
+			"iMessage-style emoji reactions: long-press an item and a bar blooms out of it, the picked emoji pops off and flies onto a counted stack on the item's corner.",
+		dependencies: [
+			"@number-flow/react",
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/reaction-bar/reaction-bar.tsx",
+				type: "registry:component",
+				target: "@components/reaction-bar.tsx",
+			},
+		],
+		categories: ["buttons"],
+		meta: {
+			createdAt: "2026-12-14",
+			image: "https://cdn.tentui.com/images/components/reaction-bar?v=1",
+			video: "https://cdn.tentui.com/videos/components/reaction-bar?v=1",
+		},
+		docs: "https://tentui.com/components/reaction-bar",
+	},
+	{
 		name: "signature-stroke",
 		type: "registry:component",
 		title: "Signature Stroke",

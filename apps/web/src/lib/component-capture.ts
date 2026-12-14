@@ -97,6 +97,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	},
 	"pull-cord": { zoom: 1.1 },
 	"range-span": { zoom: 1.35 },
+	// The bar sits above the message, so the scene is lifted a little and zoomed to read at card size.
+	"reaction-bar": {
+		zoom: 1.15,
+		className: "place-items-center content-center",
+	},
 	"ripple-reveal": { zoom: 1.2 },
 	"rotary-knob": { zoom: 1.5 },
 	"scratch-card": { zoom: 1.3 },

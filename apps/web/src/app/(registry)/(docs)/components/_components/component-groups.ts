@@ -61,6 +61,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"like-burst",
 			"peeping-button",
 			"pull-cord",
+			"reaction-bar",
 			"stateful-button",
 			"tailwindcss-buttons",
 			"theme-toggle",

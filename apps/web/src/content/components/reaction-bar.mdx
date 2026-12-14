@@ -1,0 +1,182 @@
+---
+title: Reaction Bar
+description: A React emoji reaction bar for shadcn/ui with iMessage-style tapbacks that bloom from a long-press and fly onto a counted stack, with optimistic counts.
+seoTitle: "React Emoji Reactions (Tapbacks) for shadcn/ui"
+createdAt: 2026-12-14
+updatedAt: 2026-12-14
+---
+
+<ComponentPreview name="reaction-bar-preview" />
+
+Reaction Bar is a free and source-available React emoji reaction component for shadcn/ui, modelled on iMessage tapbacks. Long-press a message, comment, or card (or focus it and press `Enter`) and a bar of emoji blooms out of it. The emoji you pick pops off the bar, flies across the item, and lands on a counted stack on its corner; pick it again and it flies back. Install it with `npx shadcn@latest add @tentui/reaction-bar` for chat threads, comment sections, and activity feeds.
+
+## Example
+
+<ComponentPreview name="reaction-bar-demo" />
+
+## Features
+
+- The bar blooms out of the item's corner on a spring, and its emoji stagger in, so it reads as part of the item rather than a separate popup.
+- A picked emoji scales up to 1.35 and springs onto the corner stack (stiffness 420, damping 22) with a slight overshoot. Removing a reaction flies it back to the bar.
+- Each emoji has its own flight, so tapping quickly across the bar never doubles up, and a second tap mid-flight retargets the emoji from where it is.
+- Counts update immediately. When `onReact` returns a promise that rejects, the toggle is reverted and announced.
+- The corner stack shows your newest pick first, then the most popular, up to `maxVisible` emoji with a `+N` overflow and the total count.
+- A "more" button expands the bar into a grid of 12 extra emoji, or your own `moreOptions`.
+- Selection haptics on pick and a lighter tick on un-react through `web-haptics`, with an optional soft pop sound through `tiks`.
+- `align="start"` mirrors the bar and stack for incoming chat bubbles, and the bar shifts to stay inside the viewport on narrow screens.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/reaction-bar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install motion @number-flow/react lucide-react web-haptics @rexa-developer/tiks
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="reaction-bar"
+  title="components/reaction-bar.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { ReactionBar } from "@/components/reaction-bar";
+```
+
+```tsx
+const [mine, setMine] = useState<string[]>([]);
+
+<ReactionBar
+  label="Message from Maya"
+  reactions={[
+    { emoji: "👍", count: 3 },
+    { emoji: "🔥", count: 1 },
+  ]}
+  value={mine}
+  onChange={setMine}
+>
+  <p className="rounded-2xl bg-muted px-3.5 py-2.5">Shipped it.</p>
+</ReactionBar>
+```
+
+`reactions` holds the counts from other people. Each emoji in `value` (the current user's reactions) adds one on top, so you don't have to adjust counts yourself when the user toggles.
+
+### Save reactions to a server
+
+`onChange` fires immediately, so the count updates before the request finishes. Return a promise from `onReact` and the toggle is reverted if it rejects.
+
+```tsx
+<ReactionBar
+  reactions={post.reactions}
+  defaultValue={post.myReactions}
+  onReact={(emoji, reacted) =>
+    reacted ? addReaction(post.id, emoji) : removeReaction(post.id, emoji)
+  }
+>
+  <PostBody post={post} />
+</ReactionBar>
+```
+
+### Custom emoji
+
+```tsx
+<ReactionBar
+  options={[
+    { emoji: "✅", label: "Approve" },
+    { emoji: "👀", label: "Looking" },
+    { emoji: "🚀", label: "Ship it" },
+  ]}
+  moreOptions={false}
+>
+  <PullRequestCard />
+</ReactionBar>
+```
+
+### Incoming and outgoing bubbles
+
+The bar and stack sit on the `end` corner by default. Use `align="start"` for messages on the left of a chat thread.
+
+```tsx
+<ReactionBar align="start" label="Message from Theo">
+  <IncomingBubble />
+</ReactionBar>
+```
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Long-press the item (420 ms) | The item presses down, then the bar blooms out of its corner |
+| `Enter` / `Space` on the focused item | Opens or closes the bar and focuses its first emoji |
+| Click / tap an emoji | Presses to `scale(0.9)`, toggles your reaction, and flies it onto or off the stack |
+| `ArrowLeft` / `ArrowRight`, `Home` / `End` | Move between emoji in the bar |
+| Arrow keys in the "more" grid | Move between extra emoji in six columns |
+| `Escape` | Closes the "more" grid (focus returns to its button), then the bar (focus returns to the item) |
+| Click the corner stack | Opens or closes the bar |
+| Tap the item or anywhere outside | Closes the bar |
+
+## Accessibility
+
+The item is focusable, with the `label` as its accessible name and a description that reads the current reactions and how to react. The bar is a `role="toolbar"` with one tab stop and arrow-key roving focus. Each emoji is a native `<button>` with `aria-pressed` and a name such as "Thumbs up, 3 reactions", and the "more" button reports `aria-expanded`. Count changes go to a polite live region, throttled to one announcement per burst of quick taps.
+
+When `disabled`, the bar can't open and the stack stays visible as an image with a full text summary. Under `prefers-reduced-motion: reduce`, nothing flies or overshoots: the bar and stack fade in and out over 120 ms. Wrapping the component in Motion's `<MotionConfig reducedMotion="always">` forces the same behaviour.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/reaction-bar/reaction-bar.tsx"
+  name="ReactionBarProps"
+/>
+
+## FAQ
+
+### How do I install the Reaction Bar with shadcn?
+
+Run `npx shadcn@latest add @tentui/reaction-bar` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `reaction-bar.tsx` into your project and installs `motion`, `@number-flow/react`, `lucide-react`, `web-haptics`, and `@rexa-developer/tiks`.
+
+### How do I save reactions to my backend?
+
+Pass `onReact` and return a promise from it. The count updates immediately through `onChange`, and if the promise rejects the reaction is reverted and screen readers hear that it couldn't be saved.
+
+### Can I control which reactions the user has picked?
+
+Yes. Pass `value` with `onChange` for controlled use, or `defaultValue` for uncontrolled use. Both hold the current user's emoji as an array of strings, and `reactions` holds everyone else's counts.
+
+### Is the Reaction Bar accessible to keyboard and screen reader users?
+
+Yes. Focus the item and press `Enter` or `Space` to open a `role="toolbar"` with arrow-key navigation, where each emoji is a button with `aria-pressed` and a name that includes its count. `Escape` closes it and returns focus, count changes are announced politely, and `prefers-reduced-motion` replaces the flight with a short fade.
+
+### Can I change the emoji in the bar?
+
+Yes. Pass `options` with your own `{ emoji, label }` list for the bar and `moreOptions` for the extra grid, or `moreOptions={false}` to hide the "more" button. `maxVisible` sets how many emoji the corner stack shows before it collapses into "+N".
+
+### Is the Reaction Bar free to use?
+
+Yes. The Reaction Bar is free and source-available: the shadcn CLI copies its source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).

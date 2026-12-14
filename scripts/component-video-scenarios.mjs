@@ -1771,4 +1771,33 @@ export const scenarios = {
 			await d.wait(600);
 		},
 	},
+
+	"reaction-bar": {
+		rest: { x: 430, y: 320 },
+		async run(d) {
+			const heart = '[data-slot="reaction-bar-option"][data-emoji="❤️"]';
+			const laugh = '[data-slot="reaction-bar-option"][data-emoji="😂"]';
+			// Rest: the bar sits open above Maya's message, two reactions stacked.
+			await d.wait(1200);
+			await d.move(heart, 700);
+			await d.wait(200);
+			// The heart presses down, pops to 1.35 and springs onto the stack.
+			await d.click(140);
+			await d.wait(1100);
+			await d.move(laugh, 500);
+			await d.wait(150);
+			await d.click(140);
+			await d.wait(1100);
+			// Un-react both: each flies back off the stack into the bar, so the
+			// clip ends where it started.
+			await d.click(140);
+			await d.wait(900);
+			await d.move(heart, 450);
+			await d.wait(120);
+			await d.click(140);
+			await d.wait(1000);
+			await d.move(d.rest, 700);
+			await d.wait(1200);
+		},
+	},
 };
