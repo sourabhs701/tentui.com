@@ -466,6 +466,34 @@
       "type": "registry:block"
     },
     {
+      "name": "voice-wave-input",
+      "title": "Voice Wave Input",
+      "description": "A text field with hold-to-talk dictation: a live waveform grows under the caret while you speak, then the transcript drops in as an editable chip.",
+      "dependencies": [
+        "@rexa-developer/tiks",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/voice-wave-input/voice-wave-input.tsx",
+          "type": "registry:component",
+          "target": "@components/voice-wave-input.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-14",
+        "image": "https://cdn.tentui.com/images/components/voice-wave-input?v=1",
+        "video": "https://cdn.tentui.com/videos/components/voice-wave-input?v=1"
+      },
+      "docs": "https://tentui.com/components/voice-wave-input",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "reaction-bar",
       "title": "Reaction Bar",
       "description": "iMessage-style emoji reactions: long-press an item and a bar blooms out of it, the picked emoji pops off and flies onto a counted stack on the item's corner.",

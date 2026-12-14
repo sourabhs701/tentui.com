@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"voice-wave-input": {
+		name: "voice-wave-input",
+		title: "Voice Wave Input",
+		description: "A text field with hold-to-talk dictation: a live waveform grows under the caret while you speak, then the transcript drops in as an editable chip.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/voice-wave-input/voice-wave-input.tsx","type":"registry:component","target":"@components/voice-wave-input.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/voice-wave-input/voice-wave-input")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for voice-wave-input");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-14","image":"https://cdn.tentui.com/images/components/voice-wave-input?v=1","video":"https://cdn.tentui.com/videos/components/voice-wave-input?v=1"},
+	},
 	"reaction-bar": {
 		name: "reaction-bar",
 		title: "Reaction Bar",
@@ -1498,6 +1516,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"voice-wave-input-preview": {
+		name: "voice-wave-input-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/voice-wave-input-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/voice-wave-input-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for voice-wave-input-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"voice-wave-input-demo": {
+		name: "voice-wave-input-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/voice-wave-input-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/voice-wave-input-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for voice-wave-input-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[26rem] place-items-center content-center px-4"},
 	},
 	"reaction-bar-preview": {
 		name: "reaction-bar-preview",
