@@ -1,7 +1,13 @@
 "use client";
 
 import Link, { type LinkProps } from "next/link";
-import { type AnchorHTMLAttributes, type ReactNode, useState } from "react";
+import {
+	type AnchorHTMLAttributes,
+	type ReactNode,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 
 // Spell out the anchor props: `LinkProps` only includes them once Next has
 // generated its typed-routes declarations in `.next/types`, which CI lacks.
@@ -11,25 +17,55 @@ type IntentLinkProps<RouteType> = LinkProps<RouteType> &
 	};
 
 /**
- * `next/link` that prefetches on intent (hover, focus, or touch) instead of on
- * entering the viewport.
+ * How long the pointer has to rest on a link before it counts as intent. A
+ * cursor sweeping across a list spends ~10-40ms on each row, while someone
+ * about to click lingers well past this, so the prefetch still lands first.
+ */
+const HOVER_INTENT_DELAY_MS = 120;
+
+/**
+ * `next/link` that prefetches on intent instead of on entering the viewport.
  *
- * The default prefetches every visible link, and pages here list 80+ of them
- * (sidebar, component grid, footer), so one page view sent 50-100 background
- * requests and tripped the zone's rate limiting (Cloudflare error 1015). Use
- * this for any link that renders in a list; keep plain `next/link` for the few
- * primary navigation links worth warming up front.
+ * Use this for every internal link on the site. Next's default prefetches each
+ * visible link, and Next 16's per-segment prefetch fans every route out into
+ * several requests, so the header and lists sent ~100 background requests per
+ * page view and tripped the zone's rate limiting (Cloudflare error 1015).
+ *
+ * Intent is a hover that rests for `HOVER_INTENT_DELAY_MS`, keyboard focus,
+ * or a touch. Once shown, the link keeps its default prefetch.
  *
  * @see https://nextjs.org/docs/app/guides/prefetching#hover-triggered-prefetch
  */
 export function IntentLink<RouteType>({
 	prefetch,
 	onMouseEnter,
+	onMouseLeave,
 	onFocus,
 	onTouchStart,
 	...props
 }: IntentLinkProps<RouteType>) {
 	const [hasIntent, setHasIntent] = useState(false);
+	const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	const cancelHoverIntent = () => {
+		if (hoverTimer.current !== null) {
+			clearTimeout(hoverTimer.current);
+			hoverTimer.current = null;
+		}
+	};
+
+	const showIntent = () => {
+		cancelHoverIntent();
+		setHasIntent(true);
+	};
+
+	// Don't fire a pending hover timer after unmount.
+	useEffect(
+		() => () => {
+			if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+		},
+		[],
+	);
 
 	return (
 		<Link
@@ -37,15 +73,21 @@ export function IntentLink<RouteType>({
 			// `null` restores the default prefetch once the visitor shows intent.
 			prefetch={hasIntent ? (prefetch ?? null) : false}
 			onMouseEnter={(event) => {
-				setHasIntent(true);
+				if (!hasIntent && hoverTimer.current === null) {
+					hoverTimer.current = setTimeout(showIntent, HOVER_INTENT_DELAY_MS);
+				}
 				onMouseEnter?.(event);
 			}}
+			onMouseLeave={(event) => {
+				cancelHoverIntent();
+				onMouseLeave?.(event);
+			}}
 			onFocus={(event) => {
-				setHasIntent(true);
+				showIntent();
 				onFocus?.(event);
 			}}
 			onTouchStart={(event) => {
-				setHasIntent(true);
+				showIntent();
 				onTouchStart?.(event);
 			}}
 		/>
