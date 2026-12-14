@@ -1,8 +1,8 @@
 import { Separator } from "@tentui.com/ui/components/separator";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { Suspense } from "react";
+import { IntentLink as Link } from "@/components/intent-link";
 
 import { GITHUB_REPOSITORY, MAIN_NAV, MOBILE_NAV } from "@/config/site";
 import { getBlogPosts, getDocs } from "@/lib/documents";

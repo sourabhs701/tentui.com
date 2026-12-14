@@ -2,8 +2,8 @@
 
 import { cn } from "@tentui.com/ui/lib/utils";
 import type { Route } from "next";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { IntentLink as Link } from "@/components/intent-link";
 
 export type SiteNavItem = {
 	title: string;
