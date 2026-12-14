@@ -1800,4 +1800,49 @@ export const scenarios = {
 			await d.wait(1200);
 		},
 	},
+
+	"voice-wave-input": {
+		// The cursor rests on the mic, which the scene holds down from the first
+		// frame, so the clip opens (and loops back) mid-dictation.
+		rest: { x: 417, y: 164 },
+		async run(d) {
+			const mic = '[data-slot="voice-wave-input-mic"]';
+			const remove = (index) =>
+				`[data-slot="voice-wave-input-chip"] >> nth=${index} >> button[aria-label="Remove transcript"]`;
+			// Speaking: the wave grows from under the caret after "café".
+			await d.wait(1500);
+			// Release: the bars collapse and the transcript chip drops in. The
+			// press only takes over the scene's hold, so the release lands it.
+			await d.down();
+			await d.up();
+			await d.wait(1500);
+			// Hold again for a second phrase, then let go.
+			await d.down();
+			await d.wait(1900);
+			await d.up();
+			await d.wait(1500);
+			// Hold, then slide away: the mic turns red, and letting go there
+			// cancels with the wave sliding off to the left.
+			await d.down();
+			await d.wait(1000);
+			await d.move({ x: 330, y: 250 }, 420);
+			await d.wait(650);
+			await d.up();
+			await d.wait(1000);
+			// Clear both chips so the field reads "Find a quiet café" again.
+			await d.move(remove(1), 650);
+			await d.wait(150);
+			await d.click();
+			await d.wait(550);
+			await d.move(remove(0), 450);
+			await d.wait(150);
+			await d.click();
+			await d.wait(600);
+			// Back on the mic and holding, as in the first frame.
+			await d.move(mic, 700);
+			await d.wait(150);
+			await d.down();
+			await d.wait(1200);
+		},
+	},
 };

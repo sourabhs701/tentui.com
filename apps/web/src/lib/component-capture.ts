@@ -96,6 +96,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center",
 	},
 	"pull-cord": { zoom: 1.1 },
+	// A 352px field; a little zoom lets the wave and chip read at card size.
+	"voice-wave-input": {
+		zoom: 1.2,
+		className: "place-items-center content-center",
+	},
 	"range-span": { zoom: 1.35 },
 	// The bar sits above the message, so the scene is lifted a little and zoomed to read at card size.
 	"reaction-bar": {

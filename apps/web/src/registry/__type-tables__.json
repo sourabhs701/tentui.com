@@ -15851,6 +15851,281 @@
 			]
 		}
 	],
+	"src/registry/components/voice-wave-input/voice-wave-input.tsx#VoiceWaveInputProps#": [
+		{
+			"id": "voice-wave-input.tsx-VoiceWaveInputProps",
+			"name": "VoiceWaveInputProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "onTranscript",
+					"description": "Turns a recording into text. Receives the audio and returns the transcript, or a promise of it. Plug in any\nspeech-to-text service here; the component doesn't ship one. Return an empty string when nothing was said.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(audio: Blob, details: VoiceTranscriptDetails) => Promise<string> | string",
+					"simplifiedType": "function",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "value",
+					"description": "Controlled text: the transcripts and typed text, joined with spaces.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultValue",
+					"description": "Initial text when uncontrolled.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onValueChange",
+					"description": "Called with the full text whenever a transcript lands, is edited or removed, or the user types.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((value: string) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "mode",
+					"description": "`\"hold\"`: press and hold the mic to record, release to add, slide off to cancel.\n`\"toggle\"`: tap to start, tap again to add. Keyboard users always get toggle behaviour.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "\"hold\""
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "VoiceWaveInputMode | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "minHoldMs",
+					"description": "Presses shorter than this don't record and show a hint instead, so a stray tap never sends audio.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "250"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "maxDurationMs",
+					"description": "Recordings stop and transcribe on their own after this long.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "60000"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "A medium impact when recording starts, a light tick on release, and a double tick on cancel, where the device supports it.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "true"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "sound",
+					"description": "Soft start and stop tones.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "false"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "placeholder",
+					"description": "Placeholder for the empty field.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "\"Ask anything\""
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Accessible name of the text field.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "\"Message\""
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "name",
+					"description": "Submits the text with a form under this name.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "Disables typing and recording.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "hint",
+					"description": "Helper text under the field while idle. Defaults to an instruction that matches `mode`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "getStream",
+					"description": "Where the audio comes from. Defaults to the microphone through `getUserMedia`. Pass your own to pick a device,\nor `createSimulatedVoiceStream` to try the component without one. The component stops the stream's tracks when\neach recording ends.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(() => Promise<MediaStream>) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onError",
+					"description": "Called when the microphone can't start or a transcript fails. The message is also shown inline.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((error: VoiceWaveInputError) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "ref",
+					"description": "Imperative `start`, `stop`, `cancel` and `focus`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "Ref<VoiceWaveInputHandle> | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/waveform-player/waveform-player.tsx#WaveformPlayerProps#": [
 		{
 			"id": "waveform-player.tsx-WaveformPlayerProps",

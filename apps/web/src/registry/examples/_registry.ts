@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "voice-wave-input-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("voice-wave-input")],
+		files: [
+			{
+				path: "examples/voice-wave-input-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "voice-wave-input-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("voice-wave-input")],
+		files: [
+			{
+				path: "examples/voice-wave-input-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[26rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "reaction-bar-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("reaction-bar")],

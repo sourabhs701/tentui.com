@@ -1,0 +1,180 @@
+---
+title: Voice Wave Input
+description: A React voice input for shadcn/ui with hold-to-talk dictation, a live waveform under the caret, and transcripts that land as editable chips.
+seoTitle: "React Voice Input with Hold-to-Talk Dictation for shadcn/ui"
+createdAt: 2026-12-14
+updatedAt: 2026-12-14
+---
+
+<ComponentPreview name="voice-wave-input-preview" />
+
+Voice Wave Input is a free and source-available React voice input for shadcn/ui. Hold the mic to dictate: a live waveform grows under the caret from your microphone level, and when you let go the bars collapse and the transcript drops into the field as a chip you can edit or remove before you send. Slide off the button to cancel. Bring your own speech-to-text through `onTranscript`. Install it with `npx shadcn@latest add @tentui/voice-wave-input` for chat composers, AI prompts, and search fields.
+
+## Example
+
+<ComponentPreview name="voice-wave-input-demo" />
+
+## Features
+
+- Hold-to-talk with a minimum hold (`minHoldMs`, 250 ms by default): a stray tap never records and shows a hint instead. Audio is captured from the moment you press, so the first word isn't clipped.
+- The waveform reads the real input level (smoothed RMS from a Web Audio analyser). Bars ride a spring (stiffness 380, damping 28) and each bar reads a slightly older frame, so speech ripples out from the caret.
+- On release the bars collapse toward their centre and the transcript chip drops in on a spring (stiffness 300, damping 30), showing "Transcribing…" until `onTranscript` resolves.
+- Slide away from the mic while holding and it turns red with an X: let go there and the recording is discarded, the wave slides off to the left, and nothing is sent to `onTranscript`.
+- Chips are editable (click or press `Enter` to edit in place) and removable, and typed text stays where you left it, so you can mix typing and dictation.
+- Clear errors with a Retry button for a blocked microphone, a missing device, an unsupported browser, or a failed transcription. The failed recording is kept, so Retry transcribes it again.
+- Haptics on start, release, and cancel through `web-haptics`, and optional start and stop tones through `tiks`.
+- `createSimulatedVoiceStream()` gives you a silent, speech-shaped stream for demos and tests, with no microphone or permission prompt.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/voice-wave-input
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install motion lucide-react web-haptics @rexa-developer/tiks
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="voice-wave-input"
+  title="components/voice-wave-input.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { VoiceWaveInput } from "@/components/voice-wave-input";
+```
+
+```tsx
+const [query, setQuery] = useState("");
+
+<VoiceWaveInput
+  value={query}
+  onValueChange={setQuery}
+  onTranscript={async (audio, { signal }) => {
+    const body = new FormData();
+    body.append("file", audio);
+    const response = await fetch("/api/transcribe", { method: "POST", body, signal });
+    const { text } = await response.json();
+    return text;
+  }}
+/>
+```
+
+`onTranscript` receives the recording as a `Blob` (usually `audio/webm` or `audio/mp4`, see `details.mimeType`) and returns the text. Send it to any speech-to-text API from your server, so your API key never reaches the browser. Return an empty string when nothing was said and the field shows "Didn't catch that".
+
+The value is the transcripts and typed text joined with spaces. Pending transcripts join it once they resolve.
+
+### Inside a form
+
+Give it a `name` and the joined text is submitted with the form. `Enter` in the text field submits as usual.
+
+```tsx
+<form action={search}>
+  <VoiceWaveInput name="q" onTranscript={transcribe} />
+</form>
+```
+
+With React Hook Form, use a `Controller` and pass `field.value` and `field.onChange` as `value` and `onValueChange`.
+
+### Toggle mode
+
+`mode="toggle"` records on the first tap and stops on the second, for places where holding is awkward. Keyboard users always get this behaviour.
+
+```tsx
+<VoiceWaveInput mode="toggle" onTranscript={transcribe} />
+```
+
+### Try it without a microphone
+
+```tsx
+import {
+  createSimulatedVoiceStream,
+  VoiceWaveInput,
+} from "@/components/voice-wave-input";
+
+<VoiceWaveInput
+  getStream={async () => createSimulatedVoiceStream()}
+  onTranscript={() => "Book a table for two"}
+/>
+```
+
+`getStream` also lets you pick a specific microphone with your own `getUserMedia` constraints. The component stops the stream's tracks when each recording ends.
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Press and hold the mic | Records after `minHoldMs`; the wave grows under the caret |
+| Release on the mic | Stops, collapses the wave, and drops in a transcript chip |
+| Slide away while holding | The mic turns red; releasing there cancels |
+| Short tap (hold mode) | Doesn't record; shows "Hold the mic to dictate" |
+| `Enter` / `Space` on the mic | Starts recording; press again to add the transcript |
+| `Escape` while recording | Cancels |
+| `ArrowLeft` / `Backspace` at the start of the text | Moves focus to the last chip |
+| `Enter` on a chip | Edits it in place; `Enter` saves, `Escape` reverts |
+| `Backspace` / `Delete` on a chip | Removes it |
+
+## Accessibility
+
+The mic is a native `<button>` named "Hold to dictate" with `aria-pressed` while recording, and a description that explains the hold gesture and the `Enter` toggle, since holding is pointer-only. A polite live region announces "Recording", "Transcribing", "Transcript added", "Cancelled", and errors. Errors are written out in text with an icon, not shown by colour alone.
+
+The waveform is `aria-hidden`. Each chip is a group named after its transcript, with an edit button and a "Remove transcript" button. Under `prefers-reduced-motion: reduce` the wave becomes a stepped level meter, the mic doesn't scale, and chips fade in. Motion's `<MotionConfig reducedMotion="always">` forces the same behaviour.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/voice-wave-input/voice-wave-input.tsx"
+  name="VoiceWaveInputProps"
+/>
+
+## FAQ
+
+### How do I install the Voice Wave Input with shadcn?
+
+Run `npx shadcn@latest add @tentui/voice-wave-input` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `voice-wave-input.tsx` into your project and installs `motion`, `lucide-react`, `web-haptics`, and `@rexa-developer/tiks`.
+
+### Which speech-to-text service does it use?
+
+None. The component records audio with `MediaRecorder` and passes the `Blob` to your `onTranscript` function, which returns the text. Call any speech-to-text API from there, ideally through your own server route.
+
+### Can I use it with React Hook Form or a plain form?
+
+Yes. Pass `value` and `onValueChange` for controlled use (a React Hook Form `Controller` works), or `defaultValue` for uncontrolled use. Give it a `name` and the joined text is submitted with a native form.
+
+### Is the Voice Wave Input accessible to keyboard and screen reader users?
+
+Yes. The mic is a button with `aria-pressed`; keyboard users press `Enter` to start and again to stop, and `Escape` cancels. Recording, transcripts, cancels, and errors are announced in a polite live region, and `prefers-reduced-motion` swaps the waveform for a static level meter.
+
+### What happens if the user blocks the microphone?
+
+The field shows a text error with a Retry button instead of crashing, and `onError` is called with `kind: "permission-denied"`. A missing microphone, an unsupported browser, and a failed transcription get their own messages.
+
+### Is the Voice Wave Input free to use?
+
+Yes. The Voice Wave Input is free and source-available: the shadcn CLI copies its source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).

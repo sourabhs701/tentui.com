@@ -2,6 +2,33 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "voice-wave-input",
+		type: "registry:component",
+		title: "Voice Wave Input",
+		description:
+			"A text field with hold-to-talk dictation: a live waveform grows under the caret while you speak, then the transcript drops in as an editable chip.",
+		dependencies: [
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/voice-wave-input/voice-wave-input.tsx",
+				type: "registry:component",
+				target: "@components/voice-wave-input.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-14",
+			image: "https://cdn.tentui.com/images/components/voice-wave-input?v=1",
+			video: "https://cdn.tentui.com/videos/components/voice-wave-input?v=1",
+		},
+		docs: "https://tentui.com/components/voice-wave-input",
+	},
+	{
 		name: "reaction-bar",
 		type: "registry:component",
 		title: "Reaction Bar",

@@ -379,11 +379,15 @@ function createDirector(page, stage, framesDir, options) {
 	return director;
 }
 
+// Captures have no user gesture, so audio-driven scenes (voice-wave-input) need
+// Web Audio to start on its own.
+const LAUNCH_ARGS = ["--autoplay-policy=no-user-gesture-required"];
+
 async function launchBrowser() {
 	try {
-		return await chromium.launch();
+		return await chromium.launch({ args: LAUNCH_ARGS });
 	} catch {
-		return chromium.launch({ channel: "chrome" });
+		return chromium.launch({ channel: "chrome", args: LAUNCH_ARGS });
 	}
 }
 
