@@ -266,8 +266,13 @@ function ComponentsGridView({
 					<span className="font-medium text-foreground tabular-nums">
 						{components.length}
 					</span>{" "}
+					{/* Visible label stays short so it fits one line on mobile; the
+					    sr-only parts keep the full "React components for shadcn/ui"
+					    phrase in the h1 for screen readers and search engines. */}
 					<span className="text-muted-foreground">
-						React components for shadcn/ui
+						<span className="sr-only">React </span>
+						components
+						<span className="sr-only"> for shadcn/ui</span>
 					</span>
 				</h1>
 				<DropdownMenu>
