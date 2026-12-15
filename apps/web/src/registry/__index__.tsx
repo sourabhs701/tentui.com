@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"natural-date-field": {
+		name: "natural-date-field",
+		title: "Natural Date Field",
+		description: "A date input that reads phrases like \"next Tuesday 3pm\" or \"in 2 weeks\" and shows the exact date it resolved to in a chip that morphs as you type.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/natural-date-field/natural-date-field.tsx","type":"registry:component","target":"@components/natural-date-field.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/natural-date-field/natural-date-field")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for natural-date-field");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-15","image":"https://cdn.tentui.com/images/components/natural-date-field?v=1","video":"https://cdn.tentui.com/videos/components/natural-date-field?v=1"},
+	},
 	"voice-wave-input": {
 		name: "voice-wave-input",
 		title: "Voice Wave Input",
@@ -1516,6 +1534,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"natural-date-field-preview": {
+		name: "natural-date-field-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/natural-date-field-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/natural-date-field-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for natural-date-field-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"natural-date-field-demo": {
+		name: "natural-date-field-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/natural-date-field-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/natural-date-field-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for natural-date-field-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
 	},
 	"voice-wave-input-preview": {
 		name: "voice-wave-input-preview",

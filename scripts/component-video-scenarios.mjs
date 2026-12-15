@@ -1366,6 +1366,54 @@ export const scenarios = {
 		},
 	},
 
+	"natural-date-field": {
+		rest: { x: 440, y: 332 },
+		async run(d) {
+			const input = '[data-slot="natural-date-field-input"]';
+			const suggestion = (index) =>
+				`[data-slot="natural-date-field-preview-suggestion"] >> nth=${index}`;
+			await d.wait(700);
+			// Into the field, caret at the end of "next Tuesday 3pm".
+			await d.move(input, 700, { x: 0.9, y: 0.5 });
+			await d.wait(150);
+			await d.click();
+			await d.wait(300);
+			// Trim the time: the chip dims mid-edit, then drops the time.
+			for (let step = 0; step < 3; step++) {
+				await d.key("Backspace");
+				await d.wait(160);
+			}
+			await d.wait(450);
+			// A new time rolls into the same chip.
+			await d.type("9:30am", 110);
+			await d.wait(650);
+			await d.key("Enter");
+			await d.wait(700);
+			// A whole new phrase: the chip pops back in and morphs as it reads.
+			await d.key("ControlOrMeta+a");
+			await d.type("in 2 weeks", 95);
+			await d.wait(700);
+			await d.key("Enter");
+			await d.wait(700);
+			// Something it can't read: the field shakes once and says so.
+			await d.key("ControlOrMeta+a");
+			await d.type("someday", 95);
+			await d.wait(300);
+			await d.key("Enter");
+			await d.wait(1100);
+			// Escape reverts to the last committed phrase.
+			await d.key("Escape");
+			await d.wait(700);
+			// A suggestion morphs the chip back to the opening frame.
+			await d.move(suggestion(2), 700, { x: 0.5, y: 0.55 });
+			await d.wait(150);
+			await d.click();
+			await d.wait(900);
+			await d.move(d.rest, 650);
+			await d.wait(600);
+		},
+	},
+
 	"avatar-stack": {
 		// Rests below the middle face so the approach enters it first.
 		rest: { x: 222, y: 330 },

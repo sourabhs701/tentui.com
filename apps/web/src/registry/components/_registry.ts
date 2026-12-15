@@ -2,6 +2,33 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "natural-date-field",
+		type: "registry:component",
+		title: "Natural Date Field",
+		description:
+			'A date input that reads phrases like "next Tuesday 3pm" or "in 2 weeks" and shows the exact date it resolved to in a chip that morphs as you type.',
+		dependencies: [
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/natural-date-field/natural-date-field.tsx",
+				type: "registry:component",
+				target: "@components/natural-date-field.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-15",
+			image: "https://cdn.tentui.com/images/components/natural-date-field?v=1",
+			video: "https://cdn.tentui.com/videos/components/natural-date-field?v=1",
+		},
+		docs: "https://tentui.com/components/natural-date-field",
+	},
+	{
 		name: "voice-wave-input",
 		type: "registry:component",
 		title: "Voice Wave Input",

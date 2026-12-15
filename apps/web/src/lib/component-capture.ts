@@ -75,6 +75,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The menu is portaled out of the zoomed stage, so it is framed at 1:1.
 	"liquid-glass-menu": {},
 	"money-field": { zoom: 1.2 },
+	// A 384px field with its chip and suggestions; zoomed to read at card size.
+	"natural-date-field": {
+		zoom: 1.15,
+		className: "place-items-center content-center",
+	},
 	"number-stepper": { zoom: 1.6 },
 	"otp-field": { zoom: 1.2 },
 	"pagination-rail": { zoom: 1.15 },
