@@ -291,7 +291,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["inputs"],
-		meta: {"createdAt":"2026-12-15","image":"https://cdn.tentui.com/images/components/tag-merge-input?v=1","video":"https://cdn.tentui.com/videos/components/tag-merge-input?v=1"},
+		meta: {"createdAt":"2026-12-15","image":"https://cdn.tentui.com/images/components/tag-merge-input?v=2","video":"https://cdn.tentui.com/videos/components/tag-merge-input?v=2"},
 	},
 	"natural-date-field": {
 		name: "natural-date-field",
