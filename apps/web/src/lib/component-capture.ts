@@ -134,6 +134,12 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center",
 	},
 	"swipe-actions": { zoom: 1.1 },
+	// A 22rem field with five tags; zoomed only so far that it keeps clear side
+	// margins after the index card's object-fit: cover crop.
+	"tag-merge-input": {
+		zoom: 1.15,
+		className: "place-items-center content-center",
+	},
 	"text-scramble": { className: "px-6" },
 	"theme-toggle": { zoom: 2.4 },
 	"tick-ruler": { zoom: 1.15 },

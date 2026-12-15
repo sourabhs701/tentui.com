@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"tag-merge-input": {
+		name: "tag-merge-input",
+		title: "Tag Merge Input",
+		description: "A tag input where dragging one tag onto another merges them: the source collapses into the target, counts combine through your merge function, and keyboard users merge with M.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/tag-merge-input/tag-merge-input.tsx","type":"registry:component","target":"@components/tag-merge-input.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/tag-merge-input/tag-merge-input")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for tag-merge-input");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-15","image":"https://cdn.tentui.com/images/components/tag-merge-input?v=2","video":"https://cdn.tentui.com/videos/components/tag-merge-input?v=2"},
+	},
 	"natural-date-field": {
 		name: "natural-date-field",
 		title: "Natural Date Field",
@@ -1534,6 +1552,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"tag-merge-input-preview": {
+		name: "tag-merge-input-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/tag-merge-input-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/tag-merge-input-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for tag-merge-input-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"tag-merge-input-demo": {
+		name: "tag-merge-input-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/tag-merge-input-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/tag-merge-input-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for tag-merge-input-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
 	},
 	"natural-date-field-preview": {
 		name: "natural-date-field-preview",

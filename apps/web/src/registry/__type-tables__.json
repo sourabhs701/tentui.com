@@ -14763,6 +14763,231 @@
 			]
 		}
 	],
+	"src/registry/components/tag-merge-input/tag-merge-input.tsx#TagMergeInputProps#": [
+		{
+			"id": "tag-merge-input.tsx-TagMergeInputProps",
+			"name": "TagMergeInputProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "tags",
+					"description": "Controlled tags.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "TagMergeTag[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultTags",
+					"description": "Initial tags when uncontrolled.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "TagMergeTag[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onTagsChange",
+					"description": "Called with the next list after every add, remove or merge.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((tags: TagMergeTag[]) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onMerge",
+					"description": "Called once per merge, after the source has collapsed into the target. `merged` is what replaced the target.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((source: TagMergeTag, target: TagMergeTag, merged: TagMergeTag) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "mergeTags",
+					"description": "Combines two tags into one. Receives the target first. The result keeps the target's id.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "keepTarget"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((target: TagMergeTag, source: TagMergeTag) => TagMergeTag) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "createTag",
+					"description": "Builds a tag from typed text. Defaults to `{ id, label }` with an id made from the label.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((label: string) => TagMergeTag) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "maxTags",
+					"description": "Stops adding at this many tags. Merging and removing still work.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "placeholder",
+					"description": "Placeholder for the text field.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "\"Add a tag\""
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Accessible name of the tag group.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "\"Tags\""
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "name",
+					"description": "Renders a hidden input with the labels joined by commas, for native form posts.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "Disables adding, removing and merging.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Light tick on a valid drop target, medium impact on merge, error buzz on a duplicate.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "true"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "sound",
+					"description": "Soft pop sound on merge.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "false"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "inputClassName",
+					"description": "Class names for the text field.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/text-scramble/text-scramble.tsx#TextScrambleHandle#": [
 		{
 			"id": "text-scramble.tsx-TextScrambleHandle",

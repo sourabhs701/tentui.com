@@ -1,0 +1,164 @@
+---
+title: Tag Merge Input
+description: A React tag input for shadcn/ui where you drag one tag onto another to merge duplicates, with combined counts, keyboard merging, and screen reader support.
+seoTitle: "React Tag Input with Drag-to-Merge for shadcn/ui"
+createdAt: 2026-12-15
+updatedAt: 2026-12-15
+---
+
+<ComponentPreview name="tag-merge-input-preview" />
+
+Tag Merge Input is a free and source-available React tag input for shadcn/ui that lets people clean up a tag list by merging. Drag "front-end" onto "Frontend" and the source collapses into the target, which keeps its label and absorbs the source's count. You decide how two tags combine with a `mergeTags` function. Typing adds tags on `Enter` or a comma, and case-insensitive duplicates are rejected with a shake. Install it with `npx shadcn@latest add @tentui/tag-merge-input` for tagging, labelling, and taxonomy cleanup screens.
+
+## Example
+
+<ComponentPreview name="tag-merge-input-demo" />
+
+## Features
+
+- The picked-up tag lifts to `scale(1.04)` with a shadow and follows the pointer. Over a valid target it shrinks slightly, and the target lights up and pulses once.
+- Dropping on a target collapses the source into it on a spring (stiffness 380, damping 34). The target settles from 1.03 back to 1, and its count rolls to the new total.
+- Dropping anywhere else springs the tag back to its slot, and `Escape` cancels a drag.
+- Starting a new drag while a merge is still collapsing finishes that merge first, so there are never ghost tags.
+- Keyboard users focus a tag, press `M`, pick a target with the arrow keys, and press `Enter`.
+- Enter or a comma adds a tag, pasting a comma-separated list adds each one, and duplicates shake the existing tag instead.
+- `maxTags` stops new tags but still allows merging and removing, so people can make room.
+- A light tick when a drag reaches a target, a medium impact on merge through `web-haptics`, and an optional soft pop through `tiks`.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/tag-merge-input
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install motion @number-flow/react lucide-react web-haptics @rexa-developer/tiks
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="tag-merge-input"
+  title="components/tag-merge-input.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { TagMergeInput } from "@/components/tag-merge-input";
+```
+
+```tsx
+<TagMergeInput
+  label="Article tags"
+  defaultTags={[
+    { id: "ui", label: "UI" },
+    { id: "design", label: "Design" },
+  ]}
+  placeholder="Add a tag"
+/>
+```
+
+Each tag is `{ id, label, count?, meta? }`. Typed tags get an id made from their label, or pass `createTag` to build your own.
+
+### Combine counts on merge
+
+`mergeTags` receives the target first and the source second, and returns what replaces the target. The default, `keepTarget`, keeps the target unchanged. `sumTagCounts` adds the counts together. The result always keeps the target's id.
+
+```tsx
+import { sumTagCounts, TagMergeInput } from "@/components/tag-merge-input";
+
+<TagMergeInput
+  defaultTags={tags}
+  mergeTags={sumTagCounts}
+  onMerge={(source, target) => mergeOnServer(source.id, target.id)}
+/>
+```
+
+`onMerge(source, target, merged)` fires once per merge, after the source has collapsed into the target.
+
+### Controlled tags
+
+```tsx
+const [tags, setTags] = useState<TagMergeTag[]>(initialTags);
+
+<TagMergeInput tags={tags} onTagsChange={setTags} maxTags={12} />
+```
+
+`onTagsChange` fires after every add, remove, and merge. Pass `name` to also post the labels as a comma-separated hidden input in a native form.
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Drag a tag onto another | Highlights the target, then merges the dragged tag into it on release |
+| Drag a tag onto empty space | The tag springs back to its slot |
+| `Escape` while dragging | Cancels the drag |
+| `Enter` or `,` in the field | Adds the typed tag |
+| `Backspace` or `ArrowLeft` at the start of the field | Focuses the last tag |
+| `ArrowLeft` / `ArrowRight`, `Home` / `End` on a tag | Moves between tags |
+| `Backspace` / `Delete` on a tag | Removes it |
+| `M` (or `Enter`) on a tag | Starts merge mode with that tag as the source |
+| Arrow keys, then `Enter`, in merge mode | Picks the target and merges |
+| `Escape` in merge mode | Cancels and returns focus to the source |
+
+## Accessibility
+
+The tags sit in a `role="group"` named by `label`. Each tag is a `role="button"` with its label and count as its name, and a description that explains how to merge and remove it. The tags share one tab stop with arrow-key focus, and the text field is the second. Merge mode, each merge ("Merged front-end into Frontend."), additions, removals, and rejected duplicates go to a polite live region. After a merge, focus moves to the target tag. The remove buttons are named "Remove &lt;label&gt;" and skipped by `Tab`, since `Backspace` does the same.
+
+Under `prefers-reduced-motion: reduce`, nothing lifts, springs, or reflows: the merged tag fades out over 120 ms and the target updates in place. Wrapping the component in Motion's `<MotionConfig reducedMotion="always">` forces the same behaviour.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/tag-merge-input/tag-merge-input.tsx"
+  name="TagMergeInputProps"
+/>
+
+## FAQ
+
+### How do I install the Tag Merge Input with shadcn?
+
+Run `npx shadcn@latest add @tentui/tag-merge-input` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `tag-merge-input.tsx` into your project and installs `motion`, `@number-flow/react`, `lucide-react`, `web-haptics`, and `@rexa-developer/tiks`.
+
+### How do I combine tag counts when two tags merge?
+
+Pass `mergeTags={sumTagCounts}` to add the source's count to the target's, or write your own `(target, source) => tag` function to combine `meta` too. The default, `keepTarget`, keeps the target unchanged, and the result always keeps the target's id.
+
+### Can I use the Tag Merge Input with React Hook Form?
+
+Yes. Use it controlled with `tags` and `onTagsChange` inside a `Controller`, or pass `name` to post the labels as a comma-separated hidden input in a native form. `onMerge` fires once per merge if you also need to merge records on your server.
+
+### Is the Tag Merge Input accessible to keyboard and screen reader users?
+
+Yes. Focus a tag, press `M`, choose a target with the arrow keys, and press `Enter` to merge, or `Escape` to cancel. Every tag is a named `role="button"`, merges and rejected duplicates are announced politely, focus moves to the target after a merge, and `prefers-reduced-motion` swaps the collapse for a short fade.
+
+### Can I limit how many tags people add?
+
+Yes. Set `maxTags` and the field stops accepting new tags once the limit is reached and says so, while merging and removing still work so people can make room.
+
+### Is the Tag Merge Input free to use?
+
+Yes. The Tag Merge Input is free and source-available: the shadcn CLI copies its source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).
