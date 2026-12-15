@@ -17,15 +17,17 @@ const MAX_SEO_TITLE_LENGTH = 51;
 const MAX_FULL_TITLE_LENGTH = 60;
 const MAX_DESCRIPTION_LENGTH = 160;
 
-// 1. Exact 1:1 coverage with COMPONENT_GROUP_DEFINITIONS.
+// 1. Exact 1:1 coverage with COMPONENT_GROUP_DEFINITIONS: every group gets a
+//    hub page, no orphan categories, no duplicates. Order is not asserted (the
+//    directory renders groups in their own order).
 const groupIds = COMPONENT_GROUP_DEFINITIONS.map((group) => group.id);
 const categoryIds = COMPONENT_CATEGORIES.map((category) => category.id);
 assert.deepEqual(
-	categoryIds,
-	groupIds,
+	[...categoryIds].sort(),
+	[...groupIds].sort(),
 	"COMPONENT_CATEGORIES must match COMPONENT_GROUP_DEFINITIONS slugs",
 );
-assert.equal(COMPONENT_CATEGORIES.length, 6);
+assert.equal(new Set(categoryIds).size, categoryIds.length);
 
 const blogDirectory = path.join(import.meta.dirname, "../content/blog");
 const availableBlogSlugs = new Set(
