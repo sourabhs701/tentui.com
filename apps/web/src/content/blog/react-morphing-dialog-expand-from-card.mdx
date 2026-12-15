@@ -1,0 +1,333 @@
+---
+title: React Morphing Dialog That Expands From a Card
+description: Build a React morphing dialog that expands from the card you clicked, with focus return, an inert page, Esc, and reduced motion. No layoutId distortion.
+author: Sourabh Soni
+authorImage: https://cdn.tentui.com/srb.avif
+category: Engineering
+createdAt: "2026-12-15"
+updatedAt: "2026-12-15"
+---
+
+A React dialog that expands from the card you clicked looks simple in a demo:
+give the card and the modal the same Motion `layoutId` and let the library
+animate between them. In a real product it breaks in three places. Text and
+images stretch mid-morph, keyboard focus gets lost when the dialog closes, and
+people who asked for reduced motion still get a full-screen swoop.
+
+The fix is to stop scaling the dialog. Resize and clip its surface instead,
+move only the parts that both views share, and treat the dialog like any other
+modal: focus inside, page inert, `Esc` to close, focus back on the card.
+
+This guide walks through that approach with the
+[Morph Dialog component](/components/morph-dialog), a free and
+source-available React dialog for shadcn/ui. Every detail below comes from its
+source.
+
+<ComponentPreview name="morph-dialog-demo" />
+
+Click a card, then close it with `Esc`, the close button, or a click on the
+backdrop. You can also pull the image or title to rewind the morph.
+
+## Quick start
+
+Install the component from the TentUI registry:
+
+```bash
+npx shadcn@latest add @tentui/morph-dialog
+```
+
+The CLI copies `morph-dialog.tsx` into your project and installs `motion`,
+`lucide-react`, `web-haptics`, and `@rexa-developer/tiks`. A card that expands
+into a dialog looks like this:
+
+```tsx
+import {
+  MorphDialog,
+  MorphDialogClose,
+  MorphDialogContent,
+  MorphDialogDescription,
+  MorphDialogMedia,
+  MorphDialogSubtitle,
+  MorphDialogTitle,
+  MorphDialogTrigger,
+} from "@/components/morph-dialog";
+
+export function TripCard({ photo }: { photo: string }) {
+  return (
+    <MorphDialog>
+      <MorphDialogTrigger className="w-56 rounded-2xl bg-card p-2 ring-1 ring-foreground/10">
+        <MorphDialogMedia
+          src={photo}
+          alt="Snowy peaks"
+          className="aspect-[4/3] w-full rounded-lg"
+        />
+        <span className="block px-1.5 pt-2.5">
+          <MorphDialogTitle>Above the cloud line</MorphDialogTitle>
+          <MorphDialogSubtitle>A slow week in the Dolomites</MorphDialogSubtitle>
+        </span>
+      </MorphDialogTrigger>
+      <MorphDialogContent className="w-[min(calc(100vw-2rem),24rem)]">
+        <div className="p-2">
+          <MorphDialogMedia
+            src={photo}
+            alt="Snowy peaks"
+            className="aspect-[2/1] w-full rounded-2xl"
+          />
+        </div>
+        <div className="px-5 pt-2 pb-5">
+          <MorphDialogTitle>Above the cloud line</MorphDialogTitle>
+          <MorphDialogSubtitle>A slow week in the Dolomites</MorphDialogSubtitle>
+          <MorphDialogDescription className="mt-4">…</MorphDialogDescription>
+        </div>
+        <MorphDialogClose />
+      </MorphDialogContent>
+    </MorphDialog>
+  );
+}
+```
+
+The trigger is a real `<button>`, so the card is focusable and opens with
+`Enter` or `Space` without extra code. `MorphDialogContent` is portaled to the
+body and sets the dialog's width, radius, and background.
+
+## Why a layoutId modal stretches text
+
+Motion's layout animations measure the old and new box, then animate the
+difference with `transform: translate()` and `scale()`. That is fast, but a
+card that is 224 px wide and a dialog that is 384 px wide have different aspect
+ratios. Scaling one into the other stretches everything inside it for the
+length of the animation: text, borders, and images. Motion's own docs say
+children need their own `layout` prop to be scale-corrected, and that border
+radius and box shadow are only corrected when set through `style` or `animate`.
+In a real card with a dozen children, that correction is easy to miss.
+
+Morph Dialog never scales the surface. Each frame, it interpolates one
+progress value from 0 (the card) to 1 (the dialog) and writes the surface's
+`width`, `height`, `border-radius`, and position directly:
+
+```tsx
+// From paint() in morph-dialog.tsx
+plate.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+plate.style.width = `${w}px`;
+plate.style.height = `${h}px`;
+plate.style.borderRadius = `${Math.max(0, mix(geometry.r0, geometry.r1, p))}px`;
+```
+
+The content inside is laid out at the dialog's final size the whole time, and
+the surface clips it. Nothing ever renders at the wrong aspect ratio. The fill
+and shadow blend from the card's to the dialog's with a paused Web Animation
+that the same progress value scrubs, so the dialog lands back in the card
+without a pop.
+
+The open is a spring (stiffness 320, damping 34) and the close is a 340 ms
+spring with no bounce. Because the whole morph is a single number, closing
+halfway through an open reverses from the current frame instead of restarting.
+
+## Shared parts: title, subtitle, and image
+
+Only three parts travel between the card and the dialog:
+`MorphDialogMedia`, `MorphDialogTitle`, and `MorphDialogSubtitle`. Use each
+once in the trigger and once in the content. A part that only exists in the
+content fades in with the body.
+
+The two kinds of parts move differently:
+
+- **Images uncrop instead of stretching.** The image's frame resizes from the
+  card's thumbnail box to the dialog's hero box, and its corner radius blends
+  between the two. The image keeps its own aspect ratio, so the crop opens up
+  as the frame grows.
+- **Text scales uniformly.** A title moves with a single `scale()` from the
+  card's font size to the dialog's, which never changes its proportions. Its
+  first baseline starts on the card copy's baseline, and the two copies
+  cross-fade early in the morph, so there is no doubled edge.
+
+Pass the same `src` to both images. The dialog's copy is then already in the
+browser cache when the morph starts, and the hero does not flash in late.
+
+## Focus return and the focus trap
+
+The accessibility of a morphing modal is the same as any modal dialog, and
+it is where most hand-rolled versions fall short. The content renders with
+`role="dialog"` and `aria-modal="true"`. On open it gets `aria-labelledby`
+pointing at the dialog's `MorphDialogTitle` and `aria-describedby` pointing at
+its `MorphDialogSubtitle`. Without a title, pass `aria-label` to
+`MorphDialogContent`. The trigger carries `aria-haspopup="dialog"` and
+`aria-expanded`.
+
+Focus moves to the dialog surface as soon as it opens. While it is open, a
+`keydown` handler keeps `Tab` and `Shift+Tab` cycling between the first and
+last focusable elements inside, and `Esc` closes it.
+
+The detail people miss is the return trip. When the close finishes, the
+component unmounts the overlay synchronously with `flushSync` and then focuses
+the trigger:
+
+```tsx
+// From finishClose() in morph-dialog.tsx
+flushSync(() => setPresent(false));
+const trigger = triggerRef.current;
+if (trigger?.isConnected) {
+  // After a pointer close the trigger takes focus back without a ring.
+  if (cue?.pointer) trigger.setAttribute("data-pointer-return", "");
+  trigger.focus({ preventScroll: true });
+}
+```
+
+`preventScroll` stops the page from jumping if the card is partly off-screen.
+The `data-pointer-return` attribute hides the focus ring when someone closed
+the dialog with a mouse or a tap, because a ring there looks like a bug. After
+`Esc`, the ring stays, since a keyboard user needs to see where focus landed.
+The attribute is removed on the trigger's next click, key press, or blur.
+
+## Make the page inert and lock scroll without a shift
+
+A focus trap stops `Tab`, but screen reader users can still browse the page
+behind a dialog with their virtual cursor. Morph Dialog sets the `inert`
+attribute on every other child of `document.body` while it is open, skipping
+elements that were already inert, and removes it from exactly those elements on
+close:
+
+```tsx
+function inertOthers(keep: Element) {
+  const changed: Element[] = [];
+  for (const element of Array.from(document.body.children)) {
+    if (element === keep || element.hasAttribute("inert")) continue;
+    if (element.tagName === "SCRIPT" || element.tagName === "STYLE") continue;
+    element.setAttribute("inert", "");
+    changed.push(element);
+  }
+  return () => {
+    for (const element of changed) element.removeAttribute("inert");
+  };
+}
+```
+
+Scroll locking has its own trap. Setting `overflow: hidden` on the root
+removes the scrollbar, and the whole page shifts sideways by its width. The
+component checks whether a scrollbar is taking space and, if so, sets
+`scrollbar-gutter: stable` before hiding overflow, so the layout stays put.
+Both the original `overflow` and `scrollbar-gutter` values are restored on
+close.
+
+## Reduced motion: swap the morph for a cross-fade
+
+A card flying to the middle of the screen is exactly the kind of large motion
+that `prefers-reduced-motion` exists for. The component reads it with Motion's
+`useReducedMotion()` hook. When it is set, there is no morph: the dialog
+cross-fades in and out over 150 ms where it lands.
+
+The same fallback covers a trigger that is no longer laid out, for example a
+card that was removed from a filtered list while its dialog was open. The
+morph only runs while the trigger is connected and has a non-zero size;
+otherwise the dialog fades.
+
+Pull to close still follows the pointer under reduced motion, but the dialog
+does not shrink, and a release past the line fades it out. Sound and haptics
+are separate settings, covered below.
+
+## Controlled state and forms
+
+The dialog takes the usual `open` and `onOpenChange` props, so a form inside
+it can close it on submit:
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<MorphDialog open={open} onOpenChange={setOpen} placement="anchor">
+  <MorphDialogTrigger className="h-10 rounded-full bg-card px-4 ring-1 ring-foreground/10">
+    <MorphDialogTitle className="text-sm">Feedback</MorphDialogTitle>
+  </MorphDialogTrigger>
+  <MorphDialogContent className="w-80 rounded-[1.25rem]">
+    <div className="px-4 pt-3.5">
+      <MorphDialogTitle className="text-base">Feedback</MorphDialogTitle>
+    </div>
+    <MorphDialogDescription className="p-3">
+      <form
+        onSubmit={async (event) => {
+          event.preventDefault();
+          await sendFeedback(new FormData(event.currentTarget));
+          setOpen(false);
+        }}
+      >
+        {/* fields */}
+      </form>
+    </MorphDialogDescription>
+    <MorphDialogClose />
+  </MorphDialogContent>
+</MorphDialog>
+```
+
+`placement="anchor"` grows the dialog in place from the trigger's corner
+nearest the middle of the screen, staying 16 px inside the viewport. That
+suits a button that becomes a form. The default, `"center"`, flies to the
+middle of the viewport, App Store style. Opening or closing through `open`
+still morphs but stays silent, and `defaultOpen` starts open without a morph.
+
+## Pull to rewind, sound, and haptics
+
+Dragging the image, title, subtitle, or a `MorphDialogDrag` handle rewinds up
+to 55% of the morph under your pointer. A release past 90 px, or faster than
+650 px/s away from where you grabbed, closes the dialog; anything less springs
+back open. The body still scrolls natively.
+
+A soft sound plays on open and when the dialog lands back, and a haptic tick
+fires when a pull crosses the close line. They play only for user input, never
+on mount or for controlled changes. Turn them off with `drag={false}`,
+`sound={false}`, and `haptics={false}`.
+
+## Common pitfalls
+
+- **Unmounting the trigger.** If the card disappears while the dialog is open,
+  there is nothing to morph back into. Keep the trigger mounted; the
+  component falls back to a fade if it is gone.
+- **Padding on the surface.** Put padding on the children of
+  `MorphDialogContent`, not on the surface itself. Its `className` is for
+  width, corner radius, and background.
+- **Different images in the card and dialog.** Use the same `src`. A larger
+  file in the dialog loads after the morph starts and pops in.
+- **Missing alt text.** Every `MorphDialogMedia` needs an `alt`, in the card
+  and in the dialog.
+- **Tall content.** The surface is at most the viewport height minus 32 px,
+  and long content scrolls inside it. Anything that isn't a shared part
+  belongs in `MorphDialogDescription`, which fades in late.
+
+For more on when motion like this is worth adding at all, see
+[Motion That Earns Its Place](/blog/motion-that-earns-its-place) and
+[How to Add Animations to shadcn Components](/blog/how-to-add-animations-to-shadcn-components).
+For a gallery that opens an image full screen the same way, use the
+[Morph Lightbox](/components/morph-lightbox).
+
+## FAQ
+
+### How do I build a React dialog that expands from a card?
+
+Install the Morph Dialog with `npx shadcn@latest add @tentui/morph-dialog`,
+wrap the card in `MorphDialogTrigger`, and put the expanded view in
+`MorphDialogContent`. Use `MorphDialogMedia`, `MorphDialogTitle`, and
+`MorphDialogSubtitle` once in each, and they travel between the two.
+
+### Why does my layoutId modal stretch text during the animation?
+
+Layout animations move between sizes with `transform: scale()`, so children
+are stretched when the card and the dialog have different aspect ratios.
+Resizing and clipping the surface instead, as the Morph Dialog does, keeps the
+content at its real size for every frame.
+
+### How do I return focus to the card after closing the dialog?
+
+Focus the trigger right after the dialog unmounts, with
+`focus({ preventScroll: true })` so the page does not jump. The Morph Dialog
+does this for every close, and hides the focus ring after a pointer close but
+keeps it after `Esc`.
+
+### How do I respect prefers-reduced-motion in a morphing modal?
+
+Check the setting with Motion's `useReducedMotion()` and replace the morph
+with a short cross-fade where the dialog lands. The Morph Dialog uses a 150 ms
+fade and keeps the dialog modal and focus-managed either way.
+
+### Is the Morph Dialog free to use?
+
+Yes. The Morph Dialog is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).
