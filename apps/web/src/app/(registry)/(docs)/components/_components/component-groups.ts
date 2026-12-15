@@ -72,13 +72,14 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Inputs and pickers",
 		navTitle: "Inputs & Pickers",
 		description:
-			"Write a prompt with chips, dictate by voice, mention people, enter a code or an amount, sign your name, filter a list, or pick a date, number, rating, or time by dragging, scrolling, or typing.",
+			"Write a prompt with chips, dictate by voice, mention people, enter a code or an amount, sign your name, filter a list, type a date in plain words, or pick a date, number, rating, or time by dragging, scrolling, or typing.",
 		components: [
 			"date-scrub-field",
 			"elastic-slider",
 			"ink-filter-bar",
 			"mention-field",
 			"money-field",
+			"natural-date-field",
 			"number-stepper",
 			"otp-field",
 			"prompt-chip-input",

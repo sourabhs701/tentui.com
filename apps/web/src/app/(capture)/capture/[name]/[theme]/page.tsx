@@ -19,6 +19,7 @@ import { MoneyFieldCapture } from "@/components/capture/money-field-capture";
 import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
 import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-capture";
 import { MorphingWordsCapture } from "@/components/capture/morphing-words-capture";
+import { NaturalDateFieldCapture } from "@/components/capture/natural-date-field-capture";
 import { PanZoomImageCapture } from "@/components/capture/pan-zoom-image-capture";
 import { PresencePillsCapture } from "@/components/capture/presence-pills-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
@@ -63,6 +64,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"mention-field": MentionFieldCapture,
 	"letter-index": LetterIndexCapture,
 	"money-field": MoneyFieldCapture,
+	"natural-date-field": NaturalDateFieldCapture,
 	"morph-dialog": MorphDialogCapture,
 	"morphing-words": MorphingWordsCapture,
 	"morph-lightbox": MorphLightboxCapture,

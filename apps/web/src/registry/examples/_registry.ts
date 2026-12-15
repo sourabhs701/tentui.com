@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "natural-date-field-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("natural-date-field")],
+		files: [
+			{
+				path: "examples/natural-date-field-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "natural-date-field-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("natural-date-field")],
+		files: [
+			{
+				path: "examples/natural-date-field-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[30rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "voice-wave-input-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("voice-wave-input")],

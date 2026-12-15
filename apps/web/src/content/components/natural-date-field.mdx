@@ -1,0 +1,208 @@
+---
+title: Natural Date Field
+description: A React natural language date input for shadcn/ui. Type "next Tuesday 3pm" or "in 2 weeks" and a chip shows the exact date it resolved to.
+seoTitle: Natural Language Date Input for React & shadcn
+createdAt: 2026-12-15
+updatedAt: 2026-12-15
+---
+
+<ComponentPreview name="natural-date-field-preview" />
+
+Natural Date Field is a free, source-available React date input for shadcn/ui
+that reads dates the way people say them. Type "next Tuesday 3pm", "in 2
+weeks" or "Dec 24" and a chip under the field shows the exact weekday, date
+and time it resolved to, so users can check the result before they commit it.
+There is no calendar popover and no date library. Install it with
+`npx shadcn@latest add @tentui/natural-date-field`.
+
+## Example
+
+<ComponentPreview name="natural-date-field-demo" />
+
+## Features
+
+- Reads relative days ("today", "tomorrow", "the day after tomorrow"),
+  weekdays ("Friday", "this Friday", "next Tuesday", "last Monday"), offsets
+  ("in 2 weeks", "in 90 minutes", "3 days ago"), calendar dates ("Dec 24",
+  "the 1st", "25/12", "2026-12-31"), ranges of the calendar ("this weekend",
+  "end of month") and times ("3pm", "15:30", "noon", "tomorrow morning").
+- Strict on purpose: if any word isn't understood, nothing is guessed. "next
+  Tuesday blah" shows no chip, so a typo never turns into a surprising date.
+- The chip springs in when a phrase first reads as a date. After that it
+  morphs: only the weekday, date or time that changed rolls into place, and
+  the chip springs to its new width instead of remounting.
+- While you edit a phrase it already read ("tomorrow" → "tomorrow 9am"), the
+  last result stays on screen, dimmed, instead of blinking out on every
+  half-typed word.
+- Enter or blur commits, Escape reverts to the last committed phrase. A phrase
+  that can't be read or is out of range shakes the field once per commit,
+  never per keystroke.
+- Reads phrases in any IANA `timeZone`, including across daylight-saving
+  changes, and shows the zone in the chip when it differs from the user's.
+- `minDate` and `maxDate` mark out-of-range results in the chip and refuse to
+  commit them. Date-only phrases compare by calendar day, so `minDate={new
+  Date()}` still allows "today".
+- A soft click and a light haptic tick confirm a commit; a failed one only
+  buzzes.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/natural-date-field
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion lucide-react web-haptics @rexa-developer/tiks
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="natural-date-field"
+  title="components/natural-date-field.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { NaturalDateField } from "@/components/natural-date-field";
+```
+
+```tsx
+<NaturalDateField label="Remind me" onValueChange={(date) => console.log(date)} />
+```
+
+The value is a `Date`, or `null` when the field is empty. Pass `value` and
+`onValueChange` to control it. `onValueChange` only fires on commit (Enter or
+blur) and when the field is cleared, never with an invalid date. Its second
+argument tells you the phrase and whether it named a time.
+
+```tsx
+const [due, setDue] = useState<Date | null>(null);
+
+<NaturalDateField
+  label="Due date"
+  value={due}
+  onValueChange={(date, { hasTime }) => setDue(date)}
+  timeZone="Europe/London"
+  minDate={new Date()}
+/>
+```
+
+Date-only phrases like "tomorrow" or "Dec 24" resolve to midnight in the time
+zone, and `hasTime` is `false`. A time on its own, like "9am", is the next
+time the clock shows it: today if it is still ahead, otherwise tomorrow. A
+bare weekday is the next one after today, so "Friday" said on a Friday means a
+week from now, and "this Friday" means today. The chip always shows the
+weekday, so users can see which one they got.
+
+Set `locale` to format the chip (`en-GB` reads "Tuesday 22 Dec") and to decide
+whether `3/4` is March 4 or 3 April. Phrases themselves are English. Use
+`referenceDate` to pin "now" in tests and stories.
+
+The `ref` exposes `setPhrase(phrase, { commit })` and `focus()`, which is how
+the suggestion buttons above fill the field. You can also call
+`parseNaturalDate(text, { timeZone, referenceDate, locale })` on its own, for
+example to read a phrase on the server.
+
+```tsx
+import { parseNaturalDate } from "@/components/natural-date-field";
+
+parseNaturalDate("next Tuesday 3pm", { timeZone: "America/New_York" });
+// { date: Date, hasTime: true }, or null if the phrase can't be read
+```
+
+Set `name` to submit the value as an ISO 8601 string with a native form; a
+form reset returns an uncontrolled field to `defaultValue`.
+
+## Accessibility
+
+The field is a plain `<input>` with no combobox role and no focus trap: Tab
+moves in and out as usual, Enter commits and Escape reverts. Escape is only
+handled when there is something to revert, so a dialog around the field still
+closes on the next press. Enter on an unchanged field submits its form as
+normal.
+
+The resolved date is linked to the input with `aria-describedby` as a full
+sentence ("Tuesday, 22 December at 3:00 PM"), and a polite live region
+announces "Parsed as …" once typing pauses for 400 ms. An unreadable or
+out-of-range commit sets `aria-invalid`, and its message is linked and
+announced too. The chip itself is hidden from assistive technology, since the
+sentence says the same thing.
+
+With reduced motion enabled, from the OS or a `MotionConfig`, the chip fades
+in over 120 ms, its parts cross-fade instead of rolling, and the shake is
+turned off. Turn off feedback with `haptics={false}` and `sound={false}`.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/natural-date-field/natural-date-field.tsx"
+  name="NaturalDateFieldProps"
+/>
+
+## FAQ
+
+### How do I install the Natural Date Field with shadcn?
+
+Run `npx shadcn@latest add @tentui/natural-date-field` after adding the
+`@tentui` registry to `components.json` ([installation guide](/docs/installation)).
+The CLI copies `natural-date-field.tsx` into your project and installs
+`motion`, `lucide-react`, `web-haptics`, and `@rexa-developer/tiks`.
+
+### Which phrases does the Natural Date Field understand?
+
+English phrases for relative days ("tomorrow"), weekdays ("next Tuesday"),
+offsets ("in 2 weeks", "3 days ago"), calendar dates ("Dec 24", "25/12",
+"2026-12-31"), "this weekend", "end of month", and times like "3pm", "15:30",
+"noon", or "tomorrow morning". If any word isn't understood, it shows no chip
+instead of guessing.
+
+### How do I use the Natural Date Field with React Hook Form?
+
+Wrap it in a `Controller` and pass `field.value` to `value` and
+`field.onChange` to `onValueChange`. Pass `field.onBlur` to `onBlur`, and set
+`invalid` from `fieldState.invalid` to show your schema's errors.
+
+### How does the Natural Date Field handle time zones?
+
+Phrases are read in the `timeZone` prop, which defaults to the user's own
+zone, and the conversion handles daylight-saving changes. When `timeZone`
+differs from the user's zone, the chip shows the zone's abbreviation next to
+the time.
+
+### Is the Natural Date Field accessible?
+
+Yes. It is a plain text input with a linked label; the resolved date is linked
+through `aria-describedby` and announced in a polite live region after a 400 ms
+pause. Invalid commits set `aria-invalid`, and reduced motion swaps the
+springs and shake for a short fade.
+
+### Is the Natural Date Field free to use?
+
+Yes. The Natural Date Field is free and source-available: the shadcn CLI copies
+its source into your project, and you can use it in unlimited personal and
+client projects under the [TentUI License](/license). The license doesn't
+allow redistributing or reselling the component itself.
