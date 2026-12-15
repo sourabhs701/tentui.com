@@ -2,7 +2,6 @@ import { ArrowUpRight, Mail } from "lucide-react";
 import Image from "next/image";
 import { XIcon } from "@/components/icons";
 import {
-	getPlacementAvailability,
 	getShownSponsors,
 	type HeaderSponsor,
 	SPONSOR_X_URL,
@@ -131,13 +130,10 @@ const CTA_LAYOUT_LG = [
 
 /**
  * Every sponsor, top bar and feed alike, once each, on the home page above
- * the showcase, followed by a single "Become a sponsor" card while any slot
- * is still free.
+ * the showcase. The section always ends with exactly one "Become a sponsor"
+ * card, whatever the sponsor count (TNT-292).
  */
-function getLandingSponsors(): {
-	sponsors: HeaderSponsor[];
-	hasOpenSlot: boolean;
-} {
+function getLandingSponsors(): HeaderSponsor[] {
 	const shown = getShownSponsors();
 	const sponsors = new Map<string, HeaderSponsor>();
 	for (const sponsor of [...shown.header, ...shown.feed]) {
@@ -145,19 +141,12 @@ function getLandingSponsors(): {
 			sponsors.set(sponsor.name, sponsor);
 		}
 	}
-
-	const hasOpenSlot =
-		getPlacementAvailability("header").available ||
-		getPlacementAvailability("feed").available;
-	return { sponsors: [...sponsors.values()], hasOpenSlot };
+	return [...sponsors.values()];
 }
 
 export function LandingSponsors() {
-	const { sponsors, hasOpenSlot } = getLandingSponsors();
-	if (sponsors.length === 0 && !hasOpenSlot) return null;
+	const sponsors = getLandingSponsors();
 	const count = sponsors.length;
-	// Without the open-slot card, a lone last sponsor fills its two-column row.
-	const lastRowSingle = !hasOpenSlot && count % 2 === 1;
 
 	return (
 		<section
@@ -172,32 +161,22 @@ export function LandingSponsors() {
 			</h2>
 
 			<ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-				{sponsors.map((sponsor, index) => (
-					<li
-						key={sponsor.name}
-						className={cn(
-							"flex flex-col",
-							lastRowSingle &&
-								index === count - 1 &&
-								"sm:col-span-2 lg:col-span-1",
-						)}
-					>
+				{sponsors.map((sponsor) => (
+					<li key={sponsor.name} className="flex flex-col">
 						<SponsorLogoCard sponsor={sponsor} />
 					</li>
 				))}
-				{hasOpenSlot ? (
-					<li
-						className={cn(
-							"flex flex-col",
-							CTA_SPAN_SM[count % 2],
-							CTA_SPAN_LG[count % 3],
-						)}
-					>
-						<OpenSlotCard
-							className={cn(CTA_LAYOUT_SM[count % 2], CTA_LAYOUT_LG[count % 3])}
-						/>
-					</li>
-				) : null}
+				<li
+					className={cn(
+						"flex flex-col",
+						CTA_SPAN_SM[count % 2],
+						CTA_SPAN_LG[count % 3],
+					)}
+				>
+					<OpenSlotCard
+						className={cn(CTA_LAYOUT_SM[count % 2], CTA_LAYOUT_LG[count % 3])}
+					/>
+				</li>
 			</ul>
 		</section>
 	);
