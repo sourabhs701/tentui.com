@@ -1893,4 +1893,35 @@ export const scenarios = {
 			await d.wait(1200);
 		},
 	},
+
+	"tag-merge-input": {
+		rest: { x: 400, y: 300 },
+		async run(d) {
+			const tag = (id) =>
+				`[data-slot="tag-merge-input-tag"][data-tag-id="${id}"]`;
+			// Rest: five article tags, two pairs of near-duplicates.
+			await d.wait(900);
+			// Pick up "front-end" and drag it onto "Frontend": it lifts, the
+			// target lights up and pulses, then the source collapses into it and
+			// the count rolls from 15 to 18.
+			await d.move(tag("front-end"), 700, { x: 0.35 });
+			await d.down();
+			await d.wait(150);
+			await d.move(tag("frontend"), 900, { x: 0.7, y: 1 });
+			await d.wait(350);
+			await d.up();
+			await d.wait(1200);
+			// Same again: "Design" into "UI" (8 + 12 = 20).
+			await d.move(tag("design"), 650, { x: 0.35 });
+			await d.down();
+			await d.wait(150);
+			await d.move(tag("ui"), 800, { x: 0.6, y: 1 });
+			await d.wait(300);
+			await d.up();
+			await d.wait(900);
+			await d.move(d.rest, 700);
+			// The scene restores the original tags, so the clip loops.
+			await d.wait(2200);
+		},
+	},
 };

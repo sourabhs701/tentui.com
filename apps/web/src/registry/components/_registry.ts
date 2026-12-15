@@ -2,6 +2,34 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "tag-merge-input",
+		type: "registry:component",
+		title: "Tag Merge Input",
+		description:
+			"A tag input where dragging one tag onto another merges them: the source collapses into the target, counts combine through your merge function, and keyboard users merge with M.",
+		dependencies: [
+			"@number-flow/react",
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/tag-merge-input/tag-merge-input.tsx",
+				type: "registry:component",
+				target: "@components/tag-merge-input.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-15",
+			image: "https://cdn.tentui.com/images/components/tag-merge-input?v=1",
+			video: "https://cdn.tentui.com/videos/components/tag-merge-input?v=1",
+		},
+		docs: "https://tentui.com/components/tag-merge-input",
+	},
+	{
 		name: "natural-date-field",
 		type: "registry:component",
 		title: "Natural Date Field",

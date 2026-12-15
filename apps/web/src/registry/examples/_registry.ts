@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "tag-merge-input-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("tag-merge-input")],
+		files: [
+			{
+				path: "examples/tag-merge-input-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "tag-merge-input-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("tag-merge-input")],
+		files: [
+			{
+				path: "examples/tag-merge-input-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[30rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "natural-date-field-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("natural-date-field")],

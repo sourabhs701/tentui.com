@@ -134,6 +134,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center",
 	},
 	"swipe-actions": { zoom: 1.1 },
+	// A 20rem field with five tags; zoomed so the tags and counts read at card size.
+	"tag-merge-input": {
+		zoom: 1.3,
+		className: "place-items-center content-center",
+	},
 	"text-scramble": { className: "px-6" },
 	"theme-toggle": { zoom: 2.4 },
 	"tick-ruler": { zoom: 1.15 },
