@@ -24,7 +24,7 @@ There is no calendar popover and no date library. Install it with
 - Reads relative days ("today", "tomorrow", "the day after tomorrow"),
   weekdays ("Friday", "this Friday", "next Tuesday", "last Monday"), offsets
   ("in 2 weeks", "in 90 minutes", "3 days ago"), calendar dates ("Dec 24",
-  "the 1st", "25/12", "2026-12-31"), ranges of the calendar ("this weekend",
+  "the 1st", "12/25", "2026-12-31"), ranges of the calendar ("this weekend",
   "end of month") and times ("3pm", "15:30", "noon", "tomorrow morning").
 - Strict on purpose: if any word isn't understood, nothing is guessed. "next
   Tuesday blah" shows no chip, so a typo never turns into a surprising date.
@@ -175,10 +175,11 @@ The CLI copies `natural-date-field.tsx` into your project and installs
 ### Which phrases does the Natural Date Field understand?
 
 English phrases for relative days ("tomorrow"), weekdays ("next Tuesday"),
-offsets ("in 2 weeks", "3 days ago"), calendar dates ("Dec 24", "25/12",
+offsets ("in 2 weeks", "3 days ago"), calendar dates ("Dec 24", "12/25",
 "2026-12-31"), "this weekend", "end of month", and times like "3pm", "15:30",
-"noon", or "tomorrow morning". If any word isn't understood, it shows no chip
-instead of guessing.
+"noon", or "tomorrow morning". Numeric dates follow `locale`: the default
+`en-US` reads month first, so write "25/12" with `locale="en-GB"`. If any word
+isn't understood, it shows no chip instead of guessing.
 
 ### How do I use the Natural Date Field with React Hook Form?
 
