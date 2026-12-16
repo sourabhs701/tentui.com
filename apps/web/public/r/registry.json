@@ -466,6 +466,33 @@
       "type": "registry:block"
     },
     {
+      "name": "swatch-loupe",
+      "title": "Swatch Loupe",
+      "description": "A colour swatch picker where dragging across the row lifts a spring-loaded loupe that magnifies the swatch under your finger, shows its name and hex, and commits on release.",
+      "dependencies": [
+        "@rexa-developer/tiks",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/swatch-loupe/swatch-loupe.tsx",
+          "type": "registry:component",
+          "target": "@components/swatch-loupe.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-16",
+        "image": "https://cdn.tentui.com/images/components/swatch-loupe?v=1",
+        "video": "https://cdn.tentui.com/videos/components/swatch-loupe?v=1"
+      },
+      "docs": "https://tentui.com/components/swatch-loupe",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "tag-merge-input",
       "title": "Tag Merge Input",
       "description": "A tag input where dragging one tag onto another merges them: the source collapses into the target, counts combine through your merge function, and keyboard users merge with M.",

@@ -1924,4 +1924,39 @@ export const scenarios = {
 			await d.wait(2200);
 		},
 	},
+
+	"swatch-loupe": {
+		rest: { x: 400, y: 310 },
+		async run(d) {
+			const swatch = (label) =>
+				`[data-slot="swatch-loupe-swatch"][aria-label="${label}"]`;
+			// Rest: eight swatches, Cobalt selected.
+			await d.wait(900);
+			// Press on Cobalt and scrub left: the loupe lifts and trails the
+			// pointer, magnifying each swatch it passes, then settles on
+			// Sunflower. Release commits it and the ring slides over.
+			await d.move(swatch("Cobalt"), 700);
+			await d.down();
+			await d.wait(120);
+			await d.move(swatch("Fern"), 650);
+			await d.wait(200);
+			await d.move(swatch("Sunflower"), 450);
+			await d.wait(500);
+			await d.up();
+			await d.wait(900);
+			// Scrub right past the end: near the edge the label flips to the
+			// loupe's other side. Back to Cobalt so the clip loops.
+			await d.move(swatch("Sunflower"), 300);
+			await d.down();
+			await d.wait(120);
+			await d.move(swatch("Chalk"), 1100);
+			await d.wait(450);
+			await d.move(swatch("Cobalt"), 650);
+			await d.wait(450);
+			await d.up();
+			await d.wait(700);
+			await d.move(d.rest, 700);
+			await d.wait(900);
+		},
+	},
 };
