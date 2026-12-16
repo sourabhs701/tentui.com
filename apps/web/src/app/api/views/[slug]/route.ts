@@ -1,10 +1,6 @@
+import { isBrowserStatEvent, recordStat } from "@/lib/component-stats";
 import { isRegistrySlug } from "@/lib/registry-slugs";
-import {
-	getViews,
-	incrementViews,
-	isBotRequest,
-	isRepeatView,
-} from "@/lib/views";
+import { getViews, isBotRequest, isSameOriginRequest } from "@/lib/views";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -21,16 +17,32 @@ export async function GET(_request: Request, { params }: RouteContext) {
 	);
 }
 
+/**
+ * Records a demand signal for a registry item: `{ "event": "view" }` (the
+ * default), `"copy_command"` or `"copy_code"`. Sent by
+ * `sendComponentSignal` in src/lib/component-signals.ts.
+ */
 export async function POST(request: Request, { params }: RouteContext) {
 	const { slug } = await params;
-	if (!isRegistrySlug(slug))
-		return Response.json({ count: 0 }, { status: 404 });
+	if (!isRegistrySlug(slug)) return new Response(null, { status: 404 });
 
-	const count =
-		isBotRequest(request.headers.get("user-agent")) ||
-		isRepeatView(slug, request.headers)
-			? await getViews(slug)
-			: await incrementViews(slug);
+	const body = (await request.json().catch(() => null)) as {
+		event?: unknown;
+	} | null;
+	const event = body?.event ?? "view";
+	if (!isBrowserStatEvent(event)) return new Response(null, { status: 400 });
 
-	return Response.json({ count }, { headers: { "Cache-Control": "no-store" } });
+	if (
+		isSameOriginRequest(request) &&
+		!isBotRequest(request.headers.get("user-agent"))
+	) {
+		await recordStat({ slug, event, headers: request.headers }).catch(
+			console.error,
+		);
+	}
+
+	return new Response(null, {
+		status: 204,
+		headers: { "Cache-Control": "no-store" },
+	});
 }

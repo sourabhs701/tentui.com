@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/d1";
 import { isRegistrySlug } from "@/lib/registry-slugs";
+import { isBotRequest } from "@/lib/views";
 
 const registryItemPath = /^\/r\/([a-z0-9-]+)\.json$/;
 
@@ -10,49 +11,61 @@ export function getRegistryItemSlug(pathname: string) {
 	return slug;
 }
 
-/**
- * Browsers (people opening the JSON, crawlers, link previews) send a
- * `Mozilla/…` user agent; the shadcn CLI and MCP clients do not.
- */
-export function isInstallRequest(userAgent: string | null) {
-	return !userAgent?.startsWith("Mozilla/");
-}
+// Non-browser clients that read registry JSON without installing anything.
+// Kept as a fixed list so the `source` column cannot grow without bound.
+const knownClients = new Set([
+	"aiohttp",
+	"axios",
+	"bun",
+	"curl",
+	"deno",
+	"go-http-client",
+	"got",
+	"java",
+	"node",
+	"node-fetch",
+	"okhttp",
+	"php",
+	"python-httpx",
+	"python-requests",
+	"python-urllib",
+	"ruby",
+	"undici",
+	"wget",
+]);
 
-// `shadcn add` fetches the same item twice per install, back to back with
-// identical headers. Collapse repeat fetches from one client within a short
-// window so an install counts once. Best effort: kept per Worker isolate.
-const dedupeWindowMs = 10_000;
-const recentFetches = new Map<string, number>();
-
-export function isRepeatFetch(slug: string, headers: Headers) {
-	const client =
-		headers.get("cf-connecting-ip") ??
-		headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-		"local";
-	const key = `${client}|${headers.get("user-agent")}|${slug}`;
-	const now = Date.now();
-
-	for (const [entry, at] of recentFetches) {
-		if (now - at > dedupeWindowMs) recentFetches.delete(entry);
+function getClientFamily(userAgent: string) {
+	if (!userAgent) return "unknown";
+	if (userAgent.startsWith("Mozilla/")) {
+		return isBotRequest(userAgent) ? "crawler" : "browser";
 	}
 
-	const isRepeat = recentFetches.has(key);
-	recentFetches.set(key, now);
-	return isRepeat;
+	const family = userAgent.split(/[/\s]/, 1)[0]?.toLowerCase() ?? "";
+	if (knownClients.has(family)) return family;
+	return isBotRequest(userAgent) ? "crawler" : "other";
 }
 
-export async function incrementDownloads(slug: string) {
-	const db = getDb();
-	if (!db) return;
+type RegistryClient = {
+	event: "install" | "fetch";
+	source: string;
+};
 
-	await db
-		.prepare(
-			`INSERT INTO component_downloads (slug, count, updated_at)
-			VALUES (?1, 1, ?2)
-			ON CONFLICT(slug) DO UPDATE SET count = count + 1, updated_at = ?2`,
-		)
-		.bind(slug, Date.now())
-		.run();
+/**
+ * Only the shadcn CLI (and its MCP server, which shares the fetch code)
+ * counts as an install. It identifies itself with `User-Agent: shadcn` and
+ * asks for `application/vnd.shadcn.v1+json`. Registry indexers, link
+ * previews, scripts and browsers read the same file, so they are recorded as
+ * plain fetches under the client's name instead of as demand.
+ */
+export function classifyRegistryClient(headers: Headers): RegistryClient {
+	const userAgent = headers.get("user-agent")?.trim() ?? "";
+	const accept = headers.get("accept") ?? "";
+
+	if (userAgent === "shadcn" || accept.includes("application/vnd.shadcn")) {
+		return { event: "install", source: "shadcn-cli" };
+	}
+
+	return { event: "fetch", source: getClientFamily(userAgent) };
 }
 
 export async function getDownloads(slug: string) {
