@@ -1,11 +1,13 @@
 ---
 title: Fix a Stuck OTP Input Cursor on Mobile in React
+seoTitle: Fix OTP Input Cursor Stuck on Mobile (React/shadcn)
+seoDescription: OTP input cursor stuck in the first box on iPhone or Android? Fix it in React and shadcn Input OTP with one native input, a fake caret, and SMS code autofill.
 description: Fix an OTP input cursor stuck in one box on mobile with one native input, mirrored slots, a fake caret, one-time-code autofill, and paste-safe React state.
 author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 createdAt: "2026-07-29"
-updatedAt: "2026-11-19"
+updatedAt: "2026-12-16"
 ---
 
 To fix an OTP input whose cursor stays in one box on mobile, keep one native
@@ -224,19 +226,28 @@ The upstream project tracks an iOS issue where a native selection or caret
 artifact can remain visible even though the shadcn fake caret is correct. This
 is not fixed by changing slot indexes or adding another `focus()` call.
 
-As of July 29, 2026, npm's stable `input-otp` release is `1.4.2`. The upstream
-[changelog](https://github.com/guilhermerodz/input-otp/blob/master/CHANGELOG.md)
-documents the iOS caret work in `1.5.0-beta.1`. Treat that as prerelease
-software: review its changes and test your supported iOS versions before
-adopting it, or wait for the corresponding stable release.
+As of December 16, 2026, npm's stable `input-otp` release is `1.5.0`
+(published August 18, 2026). According to the upstream
+[changelog](https://github.com/guilhermerodz/input-otp/blob/master/CHANGELOG.md),
+it does not remove that line. An experimental iOS native-selection workaround
+shipped in `1.5.0-beta.1`, was withdrawn in `1.5.0-beta.2` after compatibility
+review, and was left out of `1.5.0`. Upstream now documents the thin line as a
+known cosmetic iOS limitation. Do not pin `1.5.0-beta.1` to get rid of it: that
+release is deprecated, and its `onComplete` type change can break existing
+handlers.
+
+Upgrading to `1.5.0` is still worthwhile on mobile. It is backwards-compatible
+and includes fixes that affect phones, among them a 16px fallback height that
+prevents iOS focus zoom before the field has measured itself. Check the
+release notes against your copied wrapper before upgrading.
 
 Avoid hiding the real input with `opacity: 0` as a quick CSS patch. The upstream
 implementation keeps an opacity-one native input because iOS long-press paste
-depends on real selection geometry. The prerelease fix hides the artifact with
-more targeted text positioning while preserving touch interaction.
+depends on real selection geometry. Trading a cosmetic line for broken
+long-press paste is a bad exchange.
 
-If you already use a later stable version, inspect its release notes and local
-source rather than pinning back to the version named here.
+If you already use a later release, read its notes and local source rather
+than pinning back to the version named here.
 
 ## Enable the right mobile keyboard and code autofill
 
@@ -375,8 +386,10 @@ keep working.
 ### Why is a thin line left on my OTP input on iPhone?
 
 That is usually the hidden native input's selection being painted by iOS, not a
-broken fake caret. Check your installed `input-otp` version and its upstream iOS
-notes instead of adding more `focus()` calls.
+broken fake caret. Upstream `input-otp` treats it as a known cosmetic
+limitation, and even stable `1.5.0` does not remove it. Don't hide the input
+with `opacity: 0` or add more `focus()` calls, because both break real
+interaction.
 
 ### Is there a ready-made React OTP input that uses this model?
 
