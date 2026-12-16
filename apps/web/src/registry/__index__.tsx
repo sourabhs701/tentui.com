@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"jiggle-mode": {
+		name: "jiggle-mode",
+		title: "Jiggle Mode",
+		description: "An iOS-style edit mode for grids: items wiggle out of phase, show delete badges, drag to reorder with layout animation, and deletes stay undoable for a few seconds.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/jiggle-mode/jiggle-mode.tsx","type":"registry:component","target":"@components/jiggle-mode.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/jiggle-mode/jiggle-mode")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for jiggle-mode");
+			}
+			return { default: module.default };
+		}),
+		categories: ["lists"],
+		meta: {"createdAt":"2026-12-16","image":"https://cdn.tentui.com/images/components/jiggle-mode?v=1","video":"https://cdn.tentui.com/videos/components/jiggle-mode?v=1"},
+	},
 	"swatch-loupe": {
 		name: "swatch-loupe",
 		title: "Swatch Loupe",
@@ -1570,6 +1588,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"jiggle-mode-preview": {
+		name: "jiggle-mode-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/jiggle-mode-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/jiggle-mode-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for jiggle-mode-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
+	},
+	"jiggle-mode-demo": {
+		name: "jiggle-mode-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/jiggle-mode-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/jiggle-mode-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for jiggle-mode-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[36rem] place-items-center content-center px-4"},
 	},
 	"swatch-loupe-preview": {
 		name: "swatch-loupe-preview",

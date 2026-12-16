@@ -54,6 +54,12 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center px-6",
 	},
 	"hold-to-confirm": { zoom: 1.6 },
+	// A 296px home-screen card; zoomed only so far that it stays inside the
+	// frame height and keeps side margins after the index card crop.
+	"jiggle-mode": {
+		zoom: 1.1,
+		className: "place-items-center content-center",
+	},
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},
 	"like-burst": { zoom: 2.2 },

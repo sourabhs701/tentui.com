@@ -1959,4 +1959,44 @@ export const scenarios = {
 			await d.wait(900);
 		},
 	},
+
+	"jiggle-mode": {
+		rest: { x: 410, y: 320 },
+		async run(d) {
+			const tile = (label) =>
+				`[data-slot="jiggle-mode-item"][aria-label="${label}"]`;
+			const icon = { x: 0.5, y: 0.35 };
+			// Rest: six apps already wiggling, out of step, with badges.
+			await d.wait(1100);
+			// Pick up Music and carry it to Calendar's slot: it lifts, stops
+			// wiggling, and Maps and Calendar slide back to make room.
+			await d.move(tile("Music"), 700, icon);
+			await d.down();
+			await d.wait(160);
+			await d.move(tile("Calendar"), 950, icon);
+			await d.wait(450);
+			await d.up();
+			await d.wait(750);
+			// Delete Camera: it shrinks away, the grid reflows, the undo bar rises.
+			await d.move('[aria-label="Delete Camera"]', 650);
+			await d.wait(150);
+			await d.click();
+			await d.wait(1000);
+			// Undo puts it back in its slot.
+			await d.move('[data-slot="jiggle-mode-undo-button"]', 650);
+			await d.wait(150);
+			await d.click();
+			await d.wait(900);
+			// Carry Music back to where it started, so the clip loops.
+			await d.move(tile("Music"), 650, icon);
+			await d.down();
+			await d.wait(160);
+			await d.move(tile("Maps"), 900, icon);
+			await d.wait(400);
+			await d.up();
+			await d.wait(600);
+			await d.move(d.rest, 700);
+			await d.wait(900);
+		},
+	},
 };

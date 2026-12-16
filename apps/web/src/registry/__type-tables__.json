@@ -5961,6 +5961,373 @@
 			]
 		}
 	],
+	"src/registry/components/jiggle-mode/jiggle-mode.tsx#JiggleModeGridProps#": [
+		{
+			"id": "jiggle-mode.tsx-JiggleModeGridProps",
+			"name": "JiggleModeGridProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "columns",
+					"description": "Number of columns.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/jiggle-mode/jiggle-mode.tsx#JiggleModeItem#": [
+		{
+			"id": "jiggle-mode.tsx-JiggleModeItem",
+			"name": "JiggleModeItem",
+			"description": "",
+			"entries": [
+				{
+					"name": "id",
+					"description": "Stable, unique id.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Name used by the delete badge (\"Delete Maps\"), announcements and the undo bar.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "deletable",
+					"description": "Set to `false` to hide the delete badge. The item still wiggles and reorders.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/jiggle-mode/jiggle-mode.tsx#JiggleModeProps#": [
+		{
+			"id": "jiggle-mode.tsx-JiggleModeProps",
+			"name": "JiggleModeProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "items",
+					"description": "Controlled items, in display order.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultItems",
+					"description": "Initial items when uncontrolled.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onItemsChange",
+					"description": "Called with the next items after a reorder, delete or undo.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((items: T[]) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "renderItem",
+					"description": "Renders the inside of one tile. The component adds the wiggle, badge and drag.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(item: T, state: JiggleModeRenderState) => ReactNode",
+					"simplifiedType": "function",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "onDelete",
+					"description": "Called after a deleted item has animated out.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((id: string, item: T) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onRestore",
+					"description": "Called when Undo puts a deleted item back.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((id: string, item: T) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "editing",
+					"description": "Controlled jiggle state.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultEditing",
+					"description": "Initial jiggle state when uncontrolled.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onEditingChange",
+					"description": "",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((editing: boolean) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "undoMs",
+					"description": "Ms a delete stays undoable. `0` turns undo off.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "longPressMs",
+					"description": "Ms an item must be held to enter jiggle mode. `0` turns long-press off.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Light haptic on enter and on each delete, selection ticks while reordering.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Accessible name for the list.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "className",
+					"description": "",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "children",
+					"description": "The parts: `JiggleMode.Toggle`, `JiggleMode.Grid`, `JiggleMode.Undo`, plus anything else.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/jiggle-mode/jiggle-mode.tsx#JiggleModeToggleProps#": [
+		{
+			"id": "jiggle-mode.tsx-JiggleModeToggleProps",
+			"name": "JiggleModeToggleProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "children",
+					"description": "Label while not editing, or a render function of the editing state. Defaults to \"Edit\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode | ((editing: boolean) => ReactNode)",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "doneLabel",
+					"description": "Label while editing. Defaults to \"Done\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/jiggle-mode/jiggle-mode.tsx#JiggleModeUndoProps#": [
+		{
+			"id": "jiggle-mode.tsx-JiggleModeUndoProps",
+			"name": "JiggleModeUndoProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "deletedLabel",
+					"description": "Text before the item name. Defaults to \"Deleted\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "undoLabel",
+					"description": "Label of the undo button. Defaults to \"Undo\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/kinetic-heading/kinetic-heading.tsx#KineticHeadingHandle#": [
 		{
 			"id": "kinetic-heading.tsx-KineticHeadingHandle",
