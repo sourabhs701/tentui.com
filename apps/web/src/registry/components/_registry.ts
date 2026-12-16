@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "jiggle-mode",
+		type: "registry:component",
+		title: "Jiggle Mode",
+		description:
+			"An iOS-style edit mode for grids: items wiggle out of phase, show delete badges, drag to reorder with layout animation, and deletes stay undoable for a few seconds.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/jiggle-mode/jiggle-mode.tsx",
+				type: "registry:component",
+				target: "@components/jiggle-mode.tsx",
+			},
+		],
+		categories: ["lists"],
+		meta: {
+			createdAt: "2026-12-16",
+			image: "https://cdn.tentui.com/images/components/jiggle-mode?v=1",
+			video: "https://cdn.tentui.com/videos/components/jiggle-mode?v=1",
+		},
+		docs: "https://tentui.com/components/jiggle-mode",
+	},
+	{
 		name: "swatch-loupe",
 		type: "registry:component",
 		title: "Swatch Loupe",

@@ -1,0 +1,207 @@
+---
+title: Jiggle Mode
+description: A React jiggle mode for shadcn/ui grids. Items wiggle, show delete badges, drag to reorder with layout animation, and deletes can be undone.
+seoTitle: "React Jiggle Mode: Edit Grid with Drag and Delete"
+createdAt: 2026-12-16
+updatedAt: 2026-12-16
+---
+
+<ComponentPreview name="jiggle-mode-preview" />
+
+Jiggle Mode is a free and source-available React edit mode for shadcn/ui grids, modelled on the iOS home screen. Long-press an item or press Edit and every tile starts to wiggle, a little out of step with its neighbours, and shows a delete badge. Drag a tile to reorder the grid while the others slide out of the way, tap a badge to remove one, and undo the delete for a few seconds after. Install it with `npx shadcn@latest add @tentui/jiggle-mode` for app launchers, dashboards, pinned lists, and shortcut grids.
+
+## Example
+
+<ComponentPreview name="jiggle-mode-demo" />
+
+## Features
+
+- Every tile wiggles between -1.6° and +1.6°, one sweep every 220 ms, with its own 0-60 ms start offset and direction, so the grid never moves in sync. Tiles also shrink to 98%.
+- Delete badges pop in on a spring (stiffness 500, damping 24). A deleted tile shrinks and fades over 200 ms, then the grid reflows with a layout spring.
+- Drag a tile to reorder it: it lifts to 105% with a drop shadow, stops wiggling while you hold it, and the other tiles slide into place as it crosses their slots. On release it springs into its new slot.
+- Leaving jiggle mode eases every tile back upright over 160 ms instead of snapping, and tiles end exactly where the grid puts them.
+- An undo bar shows the last delete with a countdown line. The window restarts on each delete and pauses while the bar is hovered or focused.
+- Items with `deletable: false` still wiggle and reorder, but get no badge.
+- A light haptic through `web-haptics` when jiggle mode starts and on each delete, and a selection tick each time a dragged tile changes slot. No sound.
+- Long-press works with mouse, pen, and touch, and a mouse can keep dragging straight from the long-press. While editing, tile content is `inert`, so links and buttons inside tiles don't fire.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/jiggle-mode
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="jiggle-mode"
+  title="components/jiggle-mode.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { JiggleMode } from "@/components/jiggle-mode";
+```
+
+```tsx
+const apps = [
+  { id: "mail", label: "Mail" },
+  { id: "maps", label: "Maps" },
+  { id: "notes", label: "Notes" },
+  { id: "settings", label: "Settings", deletable: false },
+];
+
+<JiggleMode
+  defaultItems={apps}
+  onDelete={(id) => console.log("deleted", id)}
+  renderItem={(app) => <AppIcon app={app} />}
+>
+  <JiggleMode.Toggle>Edit</JiggleMode.Toggle>
+  <JiggleMode.Grid columns={4} />
+  <JiggleMode.Undo />
+</JiggleMode>
+```
+
+Every item needs a unique `id` and a `label`. The label names the delete badge ("Delete Maps"), the tile, the announcements, and the undo bar. `renderItem` draws the inside of a tile. The component wraps it with the wiggle, the badge, and the drag, and passes `{ editing, dragging, index }` so you can style the tile for each state.
+
+The parts are separate so you can lay them out yourself. `JiggleMode.Toggle` is the Edit / Done button, `JiggleMode.Grid` is the list, and `JiggleMode.Undo` is the undo bar. The undo bar keeps its height when it's empty, so nothing below it moves. Leave it out (or set `undoMs={0}`) if you don't need undo.
+
+The delete badge sits on the tile's top-left corner, so size the tile to its content, like the 56px icons above. Grid cells centre each tile.
+
+### Controlled items
+
+```tsx
+const [items, setItems] = useState(apps);
+const [editing, setEditing] = useState(false);
+
+<JiggleMode
+  items={items}
+  onItemsChange={setItems}
+  editing={editing}
+  onEditingChange={setEditing}
+  onDelete={(id, item) => toast(`${item.label} removed`)}
+  onRestore={(id, item) => toast(`${item.label} is back`)}
+  renderItem={(item) => <Tile item={item} />}
+>
+  <JiggleMode.Grid columns={3} />
+  <JiggleMode.Undo />
+</JiggleMode>
+```
+
+`onItemsChange` receives the full next array once per change: after a drop, after a deleted tile has animated out, and after an undo. A drag doesn't call it on every slot it crosses. `onDelete` fires after the tile has animated out, and `onRestore` when Undo puts it back at its old position.
+
+### Undo window
+
+`undoMs` sets how long the last delete stays undoable (4000 ms by default). Each new delete restarts the window, and Undo restores deletes one at a time, newest first. `Cmd+Z` or `Ctrl+Z` inside the component also undoes.
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Long-press an item (500 ms) or press Edit | Enters jiggle mode |
+| Done or `Escape` | Leaves jiggle mode |
+| Drag an item while editing | Reorders the grid |
+| Tap a delete badge | Deletes the item |
+| `Tab` while editing | Moves through tiles and their delete badges |
+| Arrow keys, `Home`, `End` | Move focus between tiles |
+| `Space` | Picks up the focused tile, or drops it |
+| Arrow keys while holding a tile | Move it by one slot or one row |
+| `Escape` while holding a tile | Puts it back where it was |
+| `Delete` or `Backspace` | Deletes the focused tile |
+| `Cmd+Z` / `Ctrl+Z` | Undoes the last delete |
+
+## Accessibility
+
+The grid is a `role="list"` named by `label`, and each tile is a `listitem` named by its item's label. The toggle is a button with `aria-pressed` that follows jiggle mode, and `aria-controls` points at the list.
+
+Tiles and delete badges are in the tab order only while editing. Delete badges are real buttons named after their item, such as "Delete Maps". Each tile is described by short instructions, and keyboard reordering follows the pick-up pattern: `Space` picks up, the arrow keys move, `Space` drops, and `Escape` cancels. Every move is announced in a polite live region ("Moved to position 3 of 8"), as are deletes, restores, and entering or leaving jiggle mode. After a delete, focus moves to the tile that took its place. After an undo it moves to the restored tile. `Escape` hands focus back to the toggle. The undo button is focusable, and hovering or focusing the bar pauses its countdown.
+
+Under `prefers-reduced-motion: reduce` there is no wiggle, lift, or shrink. Jiggle mode shows a dashed outline around each tile instead, the badges and deleted tiles fade, and the grid reflows without animation. Wrapping the component in Motion's `<MotionConfig reducedMotion="always">` does the same.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/jiggle-mode/jiggle-mode.tsx"
+  name="JiggleModeProps"
+/>
+
+### JiggleModeItem
+
+<AutoTypeTable
+  path="src/registry/components/jiggle-mode/jiggle-mode.tsx"
+  name="JiggleModeItem"
+/>
+
+### JiggleMode.Grid
+
+<AutoTypeTable
+  path="src/registry/components/jiggle-mode/jiggle-mode.tsx"
+  name="JiggleModeGridProps"
+/>
+
+### JiggleMode.Toggle
+
+<AutoTypeTable
+  path="src/registry/components/jiggle-mode/jiggle-mode.tsx"
+  name="JiggleModeToggleProps"
+/>
+
+### JiggleMode.Undo
+
+<AutoTypeTable
+  path="src/registry/components/jiggle-mode/jiggle-mode.tsx"
+  name="JiggleModeUndoProps"
+/>
+
+## FAQ
+
+### How do I install Jiggle Mode with shadcn?
+
+Run `npx shadcn@latest add @tentui/jiggle-mode` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `jiggle-mode.tsx` into your project and installs `motion` and `web-haptics`.
+
+### How do I save the new order after a drag or a delete?
+
+Use it controlled with `items` and `onItemsChange`. The callback receives the full next array once per drop, delete, or undo, so you can store it in state or send it to your API.
+
+### Can people reorder and delete items with the keyboard?
+
+Yes. In jiggle mode each tile is focusable: `Space` picks it up, the arrow keys move it, `Space` drops it, and `Escape` cancels. Every move is announced. `Delete` removes the focused tile, and the delete badges are labelled buttons.
+
+### What happens with prefers-reduced-motion?
+
+The wiggle, lift, and shrink are removed. Jiggle mode shows a dashed outline around each tile instead, badges and deletes fade, and the grid reflows without animation.
+
+### Can I stop some items from being deleted?
+
+Yes. Set `deletable: false` on an item. It still wiggles and can be reordered, but it shows no delete badge and `Delete` does nothing on it.
+
+### Is Jiggle Mode free to use?
+
+Yes. Jiggle Mode is free and source-available: the shadcn CLI copies its source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).

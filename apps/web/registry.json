@@ -466,6 +466,32 @@
       "type": "registry:block"
     },
     {
+      "name": "jiggle-mode",
+      "title": "Jiggle Mode",
+      "description": "An iOS-style edit mode for grids: items wiggle out of phase, show delete badges, drag to reorder with layout animation, and deletes stay undoable for a few seconds.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/jiggle-mode/jiggle-mode.tsx",
+          "type": "registry:component",
+          "target": "@components/jiggle-mode.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-16",
+        "image": "https://cdn.tentui.com/images/components/jiggle-mode?v=1",
+        "video": "https://cdn.tentui.com/videos/components/jiggle-mode?v=1"
+      },
+      "docs": "https://tentui.com/components/jiggle-mode",
+      "categories": [
+        "lists"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "swatch-loupe",
       "title": "Swatch Loupe",
       "description": "A colour swatch picker where dragging across the row lifts a spring-loaded loupe that magnifies the swatch under your finger, shows its name and hex, and commits on release.",

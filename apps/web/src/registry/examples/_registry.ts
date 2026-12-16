@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "jiggle-mode-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("jiggle-mode")],
+		files: [
+			{
+				path: "examples/jiggle-mode-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "jiggle-mode-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("jiggle-mode")],
+		files: [
+			{
+				path: "examples/jiggle-mode-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[36rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "swatch-loupe-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("swatch-loupe")],
