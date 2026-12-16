@@ -2008,4 +2008,19 @@ export const scenarios = {
 			await d.wait(900);
 		},
 	},
+
+	"live-cursors": {
+		async run(d) {
+			// Remote cursors only: the recorder's own pointer stays hidden.
+			d.hideCursor();
+			await d.wait(400);
+			// The scene's script glides Maya, Leo and Priya around the board;
+			// Leo pulls up beside Maya at 2.7 s so their tags stack, and all
+			// three are back at rest by ~6.8 s, so the clip loops.
+			await d.page.evaluate(() =>
+				window.dispatchEvent(new Event("live-cursors-capture")),
+			);
+			await d.wait(7000);
+		},
+	},
 };

@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "live-cursors-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("live-cursors")],
+		files: [
+			{
+				path: "examples/live-cursors-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "live-cursors-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("live-cursors")],
+		files: [
+			{
+				path: "examples/live-cursors-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "code-morph-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("code-morph")],

@@ -68,6 +68,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},
 	"like-burst": { zoom: 2.2 },
+	// A 21rem board; 1.2 keeps it inside the index card's side crop.
+	"live-cursors": {
+		zoom: 1.2,
+		className: "place-items-center content-center",
+	},
 	// The popover is portaled out of the stage, so it stays at 1:1. The app bar
 	// sits near the top, leaving room below for the stack to fan out.
 	"inbox-popover": { className: "items-start px-12 pt-8" },

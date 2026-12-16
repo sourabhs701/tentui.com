@@ -16,6 +16,7 @@ import { KineticHeadingCapture } from "@/components/capture/kinetic-heading-capt
 import { LetterIndexCapture } from "@/components/capture/letter-index-capture";
 import { LikeBurstCapture } from "@/components/capture/like-burst-capture";
 import { LiquidGlassMenuCapture } from "@/components/capture/liquid-glass-menu-capture";
+import { LiveCursorsCapture } from "@/components/capture/live-cursors-capture";
 import { MentionFieldCapture } from "@/components/capture/mention-field-capture";
 import { MoneyFieldCapture } from "@/components/capture/money-field-capture";
 import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
@@ -67,6 +68,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"jiggle-mode": JiggleModeCapture,
 	"kinetic-heading": KineticHeadingCapture,
 	"like-burst": LikeBurstCapture,
+	"live-cursors": LiveCursorsCapture,
 	"mention-field": MentionFieldCapture,
 	"letter-index": LetterIndexCapture,
 	"money-field": MoneyFieldCapture,
