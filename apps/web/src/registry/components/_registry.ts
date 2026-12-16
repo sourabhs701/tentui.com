@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "live-cursors",
+		type: "registry:component",
+		title: "Live Cursors",
+		description:
+			"Named presence cursors for collaborative canvases: each teammate's pointer glides on a spring with a name tag that flips at the edges, stacks on overlap, and fades when idle.",
+		dependencies: ["motion"],
+		files: [
+			{
+				path: "components/live-cursors/live-cursors.tsx",
+				type: "registry:component",
+				target: "@components/live-cursors.tsx",
+			},
+		],
+		categories: ["feedback"],
+		meta: {
+			createdAt: "2026-12-16",
+			image: "https://cdn.tentui.com/images/components/live-cursors?v=1",
+			video: "https://cdn.tentui.com/videos/components/live-cursors?v=1",
+		},
+		docs: "https://tentui.com/components/live-cursors",
+	},
+	{
 		name: "code-morph",
 		type: "registry:component",
 		title: "Code Morph",

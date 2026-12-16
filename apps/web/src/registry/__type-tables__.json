@@ -7626,6 +7626,235 @@
 			]
 		}
 	],
+	"src/registry/components/live-cursors/live-cursors.tsx#LiveCursorsProps#": [
+		{
+			"id": "live-cursors.tsx-LiveCursorsProps",
+			"name": "LiveCursorsProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "users",
+					"description": "Everyone present. Positions are relative to the container.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "LiveCursorUser[]",
+					"simplifiedType": "array",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "self",
+					"description": "The local user's id. That user is never drawn, so nobody sees their own cursor.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "coordinates",
+					"description": "`\"pixels\"`: `x`/`y` are CSS pixels. `\"fraction\"`: `x`/`y` are 0-1 of the\ncontainer's width and height, so cursors stay on the same content across\ndifferent screen sizes.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "\"pixels\""
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"pixels\" | \"fraction\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "idleAfter",
+					"description": "Ms without an update before a cursor fades out. It fades back in on the\nnext update. `0` turns idle fading off.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "8000"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "showNames",
+					"description": "Show the name tag beside each arrow.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "true"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Name of the visually hidden list of present users.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "\"People here\""
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/live-cursors/live-cursors.tsx#LiveCursorUser#": [
+		{
+			"id": "live-cursors.tsx-LiveCursorUser",
+			"name": "LiveCursorUser",
+			"description": "One remote participant and where their pointer is.",
+			"entries": [
+				{
+					"name": "id",
+					"description": "Stable id, used for keys and for `self` exclusion.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "name",
+					"description": "Shown in the name tag, the user list, and join/leave announcements.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "color",
+					"description": "Hex colour for the arrow and tag. Picked from a palette by `id` if omitted.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "x",
+					"description": "Horizontal position, in `coordinates` units, from the container's left edge.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number",
+					"simplifiedType": "number",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "y",
+					"description": "Vertical position, in `coordinates` units, from the container's top edge.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number",
+					"simplifiedType": "number",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "lastActiveAt",
+					"description": "When the user last moved, in ms since the epoch (`Date.now()`). If omitted,\nthe component treats any change of `x` or `y` as activity.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/live-cursors/live-cursors.tsx#UseLiveCursorOptions#": [
+		{
+			"id": "live-cursors.tsx-UseLiveCursorOptions",
+			"name": "UseLiveCursorOptions",
+			"description": "",
+			"entries": [
+				{
+					"name": "coordinates",
+					"description": "Units for the reported position, matching `LiveCursors`' `coordinates`.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "\"pixels\""
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"pixels\" | \"fraction\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/mention-field/mention-field.tsx#MentionFieldProps#": [
 		{
 			"id": "mention-field.tsx-MentionFieldProps",

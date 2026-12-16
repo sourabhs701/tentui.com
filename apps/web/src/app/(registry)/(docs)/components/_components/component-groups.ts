@@ -149,9 +149,11 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "feedback-and-status",
 		title: "Feedback and status",
 		navTitle: "Feedback & Status",
-		description: "Show that something is working, and how much has been done.",
+		description:
+			"Show that something is working, how much has been done, and who else is here.",
 		components: [
 			"agent-thinking",
+			"live-cursors",
 			"presence-pills",
 			"step-progress",
 			"typing-indicator",
