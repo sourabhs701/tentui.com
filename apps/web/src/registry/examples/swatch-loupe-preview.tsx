@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 
 import {
 	SwatchLoupe,
@@ -18,7 +18,24 @@ const SWATCHES: SwatchLoupeSwatch[] = [
 	{ value: "#f5f5f4", label: "Chalk" },
 ];
 
+/**
+ * Phones: the 8-swatch `md` row is 346px, wider than a docs card on a ~400px
+ * screen, so the preview steps down to `sm` (268px) instead of scrolling.
+ */
+const COMPACT_QUERY = "(max-width: 409px)";
+
+function subscribeCompact(onChange: () => void) {
+	const query = window.matchMedia(COMPACT_QUERY);
+	query.addEventListener("change", onChange);
+	return () => query.removeEventListener("change", onChange);
+}
+
 function SwatchLoupePreview() {
+	const compact = useSyncExternalStore(
+		subscribeCompact,
+		() => window.matchMedia(COMPACT_QUERY).matches,
+		() => false,
+	);
 	const labelId = useId();
 	const [value, setValue] = useState("#3b82f6");
 	const name = SWATCHES.find((swatch) => swatch.value === value)?.label;
@@ -34,6 +51,7 @@ function SwatchLoupePreview() {
 			<SwatchLoupe
 				aria-labelledby={labelId}
 				swatches={SWATCHES}
+				size={compact ? "sm" : "md"}
 				value={value}
 				onValueChange={setValue}
 			/>

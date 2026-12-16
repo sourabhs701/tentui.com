@@ -359,12 +359,19 @@ export function SwatchLoupe({
 		);
 	};
 
-	/** Keeps the loupe centre over the visible part of the row. */
+	/**
+	 * Keeps the loupe centre over the visible part of the row, and the whole
+	 * loupe inside the root so it never pokes past a narrow screen's edge.
+	 */
 	const clampToRow = (x: number) => {
 		const scroller = scrollerRef.current;
-		if (!scroller) return x;
+		const root = rootRef.current;
+		if (!scroller || !root) return x;
 		const start = rowOffset.get();
-		return clamp(x, start, start + scroller.clientWidth);
+		const half = metrics.loupe / 2;
+		const min = Math.max(start, half);
+		const max = Math.min(start + scroller.clientWidth, root.offsetWidth - half);
+		return max < min ? x : clamp(x, min, max);
 	};
 
 	const updateFlip = (x: number) => {
@@ -749,7 +756,7 @@ export function SwatchLoupe({
 								onFocus={() => setFocusIndex(index)}
 								className={cn(
 									"relative block shrink-0 rounded-full outline-none",
-									"focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[5px]",
+									"focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid focus-visible:outline-offset-[5px]",
 									!reduceMotion && "transition-transform duration-150 ease-out",
 									previewed && "-translate-y-0.5 scale-110",
 									swatch.disabled && "cursor-not-allowed",

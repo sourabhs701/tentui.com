@@ -43,6 +43,38 @@ const LIGHTS: SwatchLoupeSwatch[] = [
 	{ value: "#e0f2fe", label: "Ice" },
 ];
 
+/** Teal sits early in the hue walk, so it survives the default 12 swatches with lights on. */
+const DEFAULT_VALUE = "#14b8a6";
+
+function isSelectable(swatches: SwatchLoupeSwatch[], value: string | null) {
+	return swatches.some((swatch) => swatch.value === value && !swatch.disabled);
+}
+
+/**
+ * When the slider or a toggle removes the selected colour, keeps a visible one
+ * selected: the enabled swatch closest to where the old value used to sit.
+ */
+function fallbackValue(
+	swatches: SwatchLoupeSwatch[],
+	previous: SwatchLoupeSwatch[],
+	value: string | null,
+) {
+	if (isSelectable(swatches, value)) return value;
+	const from = Math.max(
+		previous.findIndex((swatch) => swatch.value === value),
+		0,
+	);
+	let best: string | null = null;
+	let bestDistance = Number.POSITIVE_INFINITY;
+	for (const [index, swatch] of swatches.entries()) {
+		const distance = Math.abs(index - from);
+		if (swatch.disabled || distance >= bestDistance) continue;
+		best = swatch.value;
+		bestDistance = distance;
+	}
+	return best;
+}
+
 const MODE_OPTIONS = [
 	{ value: "controlled", label: "Controlled" },
 	{ value: "uncontrolled", label: "Uncontrolled" },
@@ -120,7 +152,9 @@ function SwatchLoupeDemo() {
 	const [withDisabled, setWithDisabled] = useState(true);
 	const [sound, setSound] = useState(false);
 	const [reduceMotion, setReduceMotion] = useState(false);
-	const [value, setValue] = useState<string | null>("#3b82f6");
+	const [value, setValue] = useState<string | null>(DEFAULT_VALUE);
+	// Mirrors the uncontrolled picker's value so a remount can restore it.
+	const [ownValue, setOwnValue] = useState<string | null>(DEFAULT_VALUE);
 	const [preview, setPreview] = useState<string | null>(null);
 	// Remounts the uncontrolled picker on mode switch.
 	const [generation, setGeneration] = useState(0);
@@ -134,6 +168,20 @@ function SwatchLoupeDemo() {
 		const room = Math.max(count - LIGHTS.length, 0);
 		return [...base.slice(0, room), ...LIGHTS].slice(0, count);
 	}, [count, withLights, withDisabled]);
+
+	// Adjust state while rendering (no effect, so no frame with an orphaned value).
+	const [previousSwatches, setPreviousSwatches] = useState(swatches);
+	if (previousSwatches !== swatches) {
+		setPreviousSwatches(swatches);
+		const nextValue = fallbackValue(swatches, previousSwatches, value);
+		if (nextValue !== value) setValue(nextValue);
+		const nextOwn = fallbackValue(swatches, previousSwatches, ownValue);
+		if (nextOwn !== ownValue) {
+			setOwnValue(nextOwn);
+			// The uncontrolled picker only reads defaultValue on mount.
+			if (mode === "uncontrolled") setGeneration((n) => n + 1);
+		}
+	}
 
 	const shared = {
 		"aria-labelledby": labelId,
@@ -153,6 +201,9 @@ function SwatchLoupeDemo() {
 							value={mode}
 							options={MODE_OPTIONS}
 							onChange={(next) => {
+								// Carry the selection across, so switching modes never jumps.
+								if (next === "uncontrolled") setOwnValue(value);
+								else setValue(ownValue);
 								setMode(next);
 								setGeneration((n) => n + 1);
 							}}
@@ -209,7 +260,8 @@ function SwatchLoupeDemo() {
 							<SwatchLoupe
 								key={`uncontrolled-${generation}`}
 								{...shared}
-								defaultValue="#3b82f6"
+								defaultValue={ownValue}
+								onValueChange={setOwnValue}
 							/>
 						)}
 					</div>
