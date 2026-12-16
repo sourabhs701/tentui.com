@@ -10,6 +10,7 @@
 		"start": "next start",
 		"dev": "next dev --port 3001",
 		"indexnow": "tsx ./scripts/indexnow.mts",
+		"stats": "node scripts/component-stats.mjs",
 		"preview:deploy": "node scripts/preview-deploy.mjs deploy",
 		"preview:delete": "node scripts/preview-deploy.mjs delete",
 		"dev:portless": "next dev --hostname 127.0.0.1",

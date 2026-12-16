@@ -1,48 +1,31 @@
 import { getDb } from "@/lib/d1";
 
-/** Headless browsers, audits and crawlers that run JS. */
-const botUserAgent = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed/i;
+/** Crawlers, audits, link previews, monitors and automation that run JS. */
+const botUserAgent =
+	/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|scrape|preview|facebookexternalhit|whatsapp|embedly|phantomjs|puppeteer|playwright|selenium|webdriver|ptst/i;
 
 export function isBotRequest(userAgent: string | null) {
 	return !userAgent || botUserAgent.test(userAgent);
 }
 
-// The client only POSTs once per browser session; this also collapses
-// refresh spam from one client. Best effort: kept per Worker isolate.
-const dedupeWindowMs = 30 * 60_000;
-const recentViews = new Map<string, number>();
+/**
+ * True for a `fetch` made by a page on this site. Browsers set
+ * `Sec-Fetch-Site` themselves and scripts cannot forge it from another
+ * origin; older browsers fall back to the `Origin` header.
+ */
+export function isSameOriginRequest(request: Request) {
+	const fetchSite = request.headers.get("sec-fetch-site");
+	if (fetchSite) return fetchSite === "same-origin";
 
-export function isRepeatView(slug: string, headers: Headers) {
-	const client =
-		headers.get("cf-connecting-ip") ??
-		headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-		"local";
-	const key = `${client}|${headers.get("user-agent")}|${slug}`;
-	const now = Date.now();
+	const origin = request.headers.get("origin");
+	const host = request.headers.get("host");
+	if (!origin || !host) return false;
 
-	for (const [entry, at] of recentViews) {
-		if (now - at > dedupeWindowMs) recentViews.delete(entry);
+	try {
+		return new URL(origin).host === host;
+	} catch {
+		return false;
 	}
-
-	const isRepeat = recentViews.has(key);
-	recentViews.set(key, now);
-	return isRepeat;
-}
-
-export async function incrementViews(slug: string) {
-	const db = getDb();
-	if (!db) return 0;
-
-	const row = await db
-		.prepare(
-			`INSERT INTO component_views (slug, count, updated_at)
-			VALUES (?1, 1, ?2)
-			ON CONFLICT(slug) DO UPDATE SET count = count + 1, updated_at = ?2
-			RETURNING count`,
-		)
-		.bind(slug, Date.now())
-		.first<{ count: number }>();
-	return row?.count ?? 0;
 }
 
 export async function getViews(slug: string) {

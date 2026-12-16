@@ -1,11 +1,7 @@
 import type { NextFetchEvent, NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-	getRegistryItemSlug,
-	incrementDownloads,
-	isInstallRequest,
-	isRepeatFetch,
-} from "@/lib/downloads";
+import { recordStat } from "@/lib/component-stats";
+import { classifyRegistryClient, getRegistryItemSlug } from "@/lib/downloads";
 
 const componentPathPrefix = "/components/";
 const docsPathPrefix = "/docs/";
@@ -15,12 +11,18 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
 	const { pathname } = request.nextUrl;
 	const registrySlug = getRegistryItemSlug(pathname);
 	if (registrySlug) {
-		if (
-			request.method === "GET" &&
-			isInstallRequest(request.headers.get("user-agent")) &&
-			!isRepeatFetch(registrySlug, request.headers)
-		) {
-			event.waitUntil(incrementDownloads(registrySlug).catch(console.error));
+		if (request.method === "GET") {
+			const client = classifyRegistryClient(request.headers);
+			event.waitUntil(
+				recordStat({
+					slug: registrySlug,
+					event: client.event,
+					source: client.source,
+					// Only installs are deduplicated per visitor; other fetches
+					// are tallied by client so the noise stays measurable.
+					headers: client.event === "install" ? request.headers : null,
+				}).catch(console.error),
+			);
 		}
 		return NextResponse.next();
 	}

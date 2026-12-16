@@ -18,28 +18,14 @@ type ComponentViewsProps = {
 	slug: string;
 };
 
-// Count a page view once per browser session; later visits only read.
-function claimView(slug: string) {
-	const key = `component-viewed:${slug}`;
-	try {
-		if (sessionStorage.getItem(key)) return false;
-		sessionStorage.setItem(key, "1");
-		return true;
-	} catch {
-		return false;
-	}
-}
-
 export function ComponentViews({ slug }: ComponentViewsProps) {
 	const [count, setCount] = useState<number | null>(null);
 
 	useEffect(() => {
 		const controller = new AbortController();
 
-		fetch(`/api/views/${slug}`, {
-			method: claimView(slug) ? "POST" : "GET",
-			signal: controller.signal,
-		})
+		// Read only: the view itself is reported by ComponentViewTracker.
+		fetch(`/api/views/${slug}`, { signal: controller.signal })
 			.then((response) => {
 				if (!response.ok) throw new Error("View count request failed");
 				return response.json() as Promise<{ count?: unknown }>;
