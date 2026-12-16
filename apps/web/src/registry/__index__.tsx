@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"swatch-loupe": {
+		name: "swatch-loupe",
+		title: "Swatch Loupe",
+		description: "A colour swatch picker where dragging across the row lifts a spring-loaded loupe that magnifies the swatch under your finger, shows its name and hex, and commits on release.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/swatch-loupe/swatch-loupe.tsx","type":"registry:component","target":"@components/swatch-loupe.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/swatch-loupe/swatch-loupe")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for swatch-loupe");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-16","image":"https://cdn.tentui.com/images/components/swatch-loupe?v=1","video":"https://cdn.tentui.com/videos/components/swatch-loupe?v=1"},
+	},
 	"tag-merge-input": {
 		name: "tag-merge-input",
 		title: "Tag Merge Input",
@@ -1552,6 +1570,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"swatch-loupe-preview": {
+		name: "swatch-loupe-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/swatch-loupe-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/swatch-loupe-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for swatch-loupe-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"swatch-loupe-demo": {
+		name: "swatch-loupe-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/swatch-loupe-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/swatch-loupe-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for swatch-loupe-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
 	},
 	"tag-merge-input-preview": {
 		name: "tag-merge-input-preview",

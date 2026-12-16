@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "swatch-loupe",
+		type: "registry:component",
+		title: "Swatch Loupe",
+		description:
+			"A colour swatch picker where dragging across the row lifts a spring-loaded loupe that magnifies the swatch under your finger, shows its name and hex, and commits on release.",
+		dependencies: ["@rexa-developer/tiks", "motion", "web-haptics"],
+		files: [
+			{
+				path: "components/swatch-loupe/swatch-loupe.tsx",
+				type: "registry:component",
+				target: "@components/swatch-loupe.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-16",
+			image: "https://cdn.tentui.com/images/components/swatch-loupe?v=1",
+			video: "https://cdn.tentui.com/videos/components/swatch-loupe?v=1",
+		},
+		docs: "https://tentui.com/components/swatch-loupe",
+	},
+	{
 		name: "tag-merge-input",
 		type: "registry:component",
 		title: "Tag Merge Input",

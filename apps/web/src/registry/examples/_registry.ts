@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "swatch-loupe-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("swatch-loupe")],
+		files: [
+			{
+				path: "examples/swatch-loupe-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "swatch-loupe-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("swatch-loupe")],
+		files: [
+			{
+				path: "examples/swatch-loupe-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[30rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "tag-merge-input-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("tag-merge-input")],

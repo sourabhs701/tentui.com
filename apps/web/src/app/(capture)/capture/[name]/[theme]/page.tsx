@@ -29,6 +29,7 @@ import { SignatureStrokeCapture } from "@/components/capture/signature-stroke-ca
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
 import { StepProgressCapture } from "@/components/capture/step-progress-capture";
 import { StoryReelsCapture } from "@/components/capture/story-reels-capture";
+import { SwatchLoupeCapture } from "@/components/capture/swatch-loupe-capture";
 import { TagMergeInputCapture } from "@/components/capture/tag-merge-input-capture";
 import { TextScrambleCapture } from "@/components/capture/text-scramble-capture";
 import { TypingIndicatorCapture } from "@/components/capture/typing-indicator-capture";
@@ -79,6 +80,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"sparkline-stat": SparklineStatCapture,
 	"story-reels": StoryReelsCapture,
 	"step-progress": StepProgressCapture,
+	"swatch-loupe": SwatchLoupeCapture,
 	"tag-merge-input": TagMergeInputCapture,
 	"text-scramble": TextScrambleCapture,
 	"typing-indicator": TypingIndicatorCapture,

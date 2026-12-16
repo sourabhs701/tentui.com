@@ -134,6 +134,12 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center",
 	},
 	"swipe-actions": { zoom: 1.1 },
+	// Eight swatches plus room above for the lifted loupe; kept under ~85% of
+	// the frame width so the index card crop leaves side margins.
+	"swatch-loupe": {
+		zoom: 1.15,
+		className: "place-items-center content-center",
+	},
 	// A 22rem field with five tags; zoomed only so far that it keeps clear side
 	// margins after the index card's object-fit: cover crop.
 	"tag-merge-input": {
