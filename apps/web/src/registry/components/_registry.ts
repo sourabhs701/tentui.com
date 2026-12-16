@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "code-morph",
+		type: "registry:component",
+		title: "Code Morph",
+		description:
+			"A code block that morphs one snippet into the next character by character: only the changed characters blur in or out, with syntax colours for TS, TSX, CSS and Bash.",
+		dependencies: ["lucide-react", "motion"],
+		files: [
+			{
+				path: "components/code-morph/code-morph.tsx",
+				type: "registry:component",
+				target: "@components/code-morph.tsx",
+			},
+		],
+		categories: ["typography"],
+		meta: {
+			createdAt: "2026-12-16",
+			image: "https://cdn.tentui.com/images/components/code-morph?v=1",
+			video: "https://cdn.tentui.com/videos/components/code-morph?v=1",
+		},
+		docs: "https://tentui.com/components/code-morph",
+	},
+	{
 		name: "jiggle-mode",
 		type: "registry:component",
 		title: "Jiggle Mode",

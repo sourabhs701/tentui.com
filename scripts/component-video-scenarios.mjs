@@ -961,6 +961,15 @@ export const scenarios = {
 		},
 	},
 
+	"code-morph": {
+		rest: { x: 420, y: 330 },
+		async run(d) {
+			// Hands off: the counter morphs useState -> setter + handler ->
+			// custom hook, then back, each edit blurring in at the caret.
+			await d.wait(7000);
+		},
+	},
+
 	"text-scramble": {
 		rest: { x: 410, y: 315 },
 		async run(d) {

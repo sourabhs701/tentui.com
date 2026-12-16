@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "code-morph-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("code-morph")],
+		files: [
+			{
+				path: "examples/code-morph-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "code-morph-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("code-morph")],
+		files: [
+			{
+				path: "examples/code-morph-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[40rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "jiggle-mode-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("jiggle-mode")],

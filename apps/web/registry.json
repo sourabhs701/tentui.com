@@ -466,6 +466,32 @@
       "type": "registry:block"
     },
     {
+      "name": "code-morph",
+      "title": "Code Morph",
+      "description": "A code block that morphs one snippet into the next character by character: only the changed characters blur in or out, with syntax colours for TS, TSX, CSS and Bash.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/code-morph/code-morph.tsx",
+          "type": "registry:component",
+          "target": "@components/code-morph.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-16",
+        "image": "https://cdn.tentui.com/images/components/code-morph?v=1",
+        "video": "https://cdn.tentui.com/videos/components/code-morph?v=1"
+      },
+      "docs": "https://tentui.com/components/code-morph",
+      "categories": [
+        "typography"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "jiggle-mode",
       "title": "Jiggle Mode",
       "description": "An iOS-style edit mode for grids: items wiggle out of phase, show delete badges, drag to reorder with layout animation, and deletes stay undoable for a few seconds.",
