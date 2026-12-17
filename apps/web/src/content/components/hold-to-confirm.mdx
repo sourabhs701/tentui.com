@@ -4,7 +4,7 @@ description: Guard destructive actions behind a press-and-hold fill with rising 
 seoTitle: React Hold-to-Confirm Button for shadcn/ui
 seoDescription: Hold to Confirm is a React button for shadcn/ui that guards destructive actions behind a press-and-hold fill, with rising sound, haptic ticks, and a checkmark.
 createdAt: 2026-10-22
-updatedAt: 2026-11-15
+updatedAt: 2026-12-17
 ---
 
 <ComponentPreview name="hold-to-confirm-demo" />
@@ -121,6 +121,10 @@ The button keeps native focus behavior and is held from the keyboard with
 cancels the hold. The `instructions` prop is linked through
 `aria-describedby`, and the confirmed label is announced through a polite live
 region.
+
+The guide [How to Build a Hold-to-Confirm Button in React](/blog/react-hold-to-confirm-button)
+walks through pointer capture, the long-press menu on mobile, keyboard holds,
+and async deletes step by step.
 
 With reduced motion enabled, the press scale and spring-back are replaced by a
 short fade, and sound is muted to match the rest of TentUI. The fill and
