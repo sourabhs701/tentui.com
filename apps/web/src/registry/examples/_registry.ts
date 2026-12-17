@@ -34,6 +34,202 @@ export const examples: Registry["items"] = [
 		},
 	},
 	{
+		name: "live-cursors-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("live-cursors")],
+		files: [
+			{
+				path: "examples/live-cursors-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "live-cursors-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("live-cursors")],
+		files: [
+			{
+				path: "examples/live-cursors-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "code-morph-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("code-morph")],
+		files: [
+			{
+				path: "examples/code-morph-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "code-morph-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("code-morph")],
+		files: [
+			{
+				path: "examples/code-morph-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[40rem] place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "jiggle-mode-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("jiggle-mode")],
+		files: [
+			{
+				path: "examples/jiggle-mode-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "jiggle-mode-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("jiggle-mode")],
+		files: [
+			{
+				path: "examples/jiggle-mode-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[36rem] place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "swatch-loupe-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("swatch-loupe")],
+		files: [
+			{
+				path: "examples/swatch-loupe-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "swatch-loupe-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("swatch-loupe")],
+		files: [
+			{
+				path: "examples/swatch-loupe-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[30rem] place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "tag-merge-input-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("tag-merge-input")],
+		files: [
+			{
+				path: "examples/tag-merge-input-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "tag-merge-input-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("tag-merge-input")],
+		files: [
+			{
+				path: "examples/tag-merge-input-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[30rem] place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "natural-date-field-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("natural-date-field")],
+		files: [
+			{
+				path: "examples/natural-date-field-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "natural-date-field-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("natural-date-field")],
+		files: [
+			{
+				path: "examples/natural-date-field-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[30rem] place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "voice-wave-input-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("voice-wave-input")],
+		files: [
+			{
+				path: "examples/voice-wave-input-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "voice-wave-input-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("voice-wave-input")],
+		files: [
+			{
+				path: "examples/voice-wave-input-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[26rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "reaction-bar-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("reaction-bar")],

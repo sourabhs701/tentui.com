@@ -22,9 +22,10 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Text animations",
 		navTitle: "Text Animations",
 		description:
-			"Decode, scramble, scribble, morph, and stretch headings and inline text.",
+			"Decode, scramble, scribble, morph, and stretch headings, inline text, and code.",
 		components: [
 			"ascii-decode-text",
+			"code-morph",
 			"kinetic-heading",
 			"morphing-words",
 			"scribbled-text",
@@ -72,13 +73,14 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Inputs and pickers",
 		navTitle: "Inputs & Pickers",
 		description:
-			"Write a prompt with chips, mention people, enter a code or an amount, sign your name, filter a list, or pick a date, number, rating, or time by dragging, scrolling, or typing.",
+			"Write a prompt with chips, dictate by voice, mention people, merge duplicate tags, enter a code or an amount, sign your name, filter a list, type a date in plain words, or pick a colour, date, number, rating, or time by dragging, scrolling, or typing.",
 		components: [
 			"date-scrub-field",
 			"elastic-slider",
 			"ink-filter-bar",
 			"mention-field",
 			"money-field",
+			"natural-date-field",
 			"number-stepper",
 			"otp-field",
 			"prompt-chip-input",
@@ -86,8 +88,11 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"rotary-knob",
 			"signature-stroke",
 			"star-rating",
+			"swatch-loupe",
+			"tag-merge-input",
 			"tick-ruler",
 			"time-ring",
+			"voice-wave-input",
 			"wheel-picker",
 		],
 	},
@@ -96,7 +101,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Navigation, menus, and overlays",
 		navTitle: "Navigation & Overlays",
 		description:
-			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, triage notifications, browse and view images and stories, and show sheets, tooltips, or live activity.",
+			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, triage notifications, rearrange a grid in edit mode, browse and view images and stories, and show sheets, tooltips, or live activity.",
 		components: [
 			"animated-tabs",
 			"brand-context-menu",
@@ -106,6 +111,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"fluid-tooltip",
 			"hover-peek-card",
 			"inbox-popover",
+			"jiggle-mode",
 			"letter-index",
 			"liquid-glass-carousel",
 			"liquid-glass-menu",
@@ -144,9 +150,11 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "feedback-and-status",
 		title: "Feedback and status",
 		navTitle: "Feedback & Status",
-		description: "Show that something is working, and how much has been done.",
+		description:
+			"Show that something is working, how much has been done, and who else is here.",
 		components: [
 			"agent-thinking",
+			"live-cursors",
 			"presence-pills",
 			"step-progress",
 			"typing-indicator",

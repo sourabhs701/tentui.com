@@ -291,7 +291,133 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["media"],
-		meta: {"createdAt":"2026-12-14","image":"https://cdn.tentui.com/images/components/swipe-cards?v=1","video":"https://cdn.tentui.com/videos/components/swipe-cards?v=1"},
+		meta: {"createdAt":"2026-12-17","image":"https://cdn.tentui.com/images/components/swipe-cards?v=1","video":"https://cdn.tentui.com/videos/components/swipe-cards?v=1"},
+	},
+	"live-cursors": {
+		name: "live-cursors",
+		title: "Live Cursors",
+		description: "Named presence cursors for collaborative canvases: each teammate's pointer glides on a spring with a name tag that flips at the edges, stacks on overlap, and fades when idle.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/live-cursors/live-cursors.tsx","type":"registry:component","target":"@components/live-cursors.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/live-cursors/live-cursors")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for live-cursors");
+			}
+			return { default: module.default };
+		}),
+		categories: ["feedback"],
+		meta: {"createdAt":"2026-12-16","image":"https://cdn.tentui.com/images/components/live-cursors?v=1","video":"https://cdn.tentui.com/videos/components/live-cursors?v=1"},
+	},
+	"code-morph": {
+		name: "code-morph",
+		title: "Code Morph",
+		description: "A code block that morphs one snippet into the next character by character: only the changed characters blur in or out, with syntax colours for TS, TSX, CSS and Bash.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/code-morph/code-morph.tsx","type":"registry:component","target":"@components/code-morph.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/code-morph/code-morph")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for code-morph");
+			}
+			return { default: module.default };
+		}),
+		categories: ["typography"],
+		meta: {"createdAt":"2026-12-16","image":"https://cdn.tentui.com/images/components/code-morph?v=1","video":"https://cdn.tentui.com/videos/components/code-morph?v=1"},
+	},
+	"jiggle-mode": {
+		name: "jiggle-mode",
+		title: "Jiggle Mode",
+		description: "An iOS-style edit mode for grids: items wiggle out of phase, show delete badges, drag to reorder with layout animation, and deletes stay undoable for a few seconds.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/jiggle-mode/jiggle-mode.tsx","type":"registry:component","target":"@components/jiggle-mode.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/jiggle-mode/jiggle-mode")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for jiggle-mode");
+			}
+			return { default: module.default };
+		}),
+		categories: ["lists"],
+		meta: {"createdAt":"2026-12-16","image":"https://cdn.tentui.com/images/components/jiggle-mode?v=1","video":"https://cdn.tentui.com/videos/components/jiggle-mode?v=1"},
+	},
+	"swatch-loupe": {
+		name: "swatch-loupe",
+		title: "Swatch Loupe",
+		description: "A colour swatch picker where dragging across the row lifts a spring-loaded loupe that magnifies the swatch under your finger, shows its name and hex, and commits on release.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/swatch-loupe/swatch-loupe.tsx","type":"registry:component","target":"@components/swatch-loupe.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/swatch-loupe/swatch-loupe")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for swatch-loupe");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-16","image":"https://cdn.tentui.com/images/components/swatch-loupe?v=1","video":"https://cdn.tentui.com/videos/components/swatch-loupe?v=1"},
+	},
+	"tag-merge-input": {
+		name: "tag-merge-input",
+		title: "Tag Merge Input",
+		description: "A tag input where dragging one tag onto another merges them: the source collapses into the target, counts combine through your merge function, and keyboard users merge with M.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/tag-merge-input/tag-merge-input.tsx","type":"registry:component","target":"@components/tag-merge-input.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/tag-merge-input/tag-merge-input")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for tag-merge-input");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-15","image":"https://cdn.tentui.com/images/components/tag-merge-input?v=2","video":"https://cdn.tentui.com/videos/components/tag-merge-input?v=2"},
+	},
+	"natural-date-field": {
+		name: "natural-date-field",
+		title: "Natural Date Field",
+		description: "A date input that reads phrases like \"next Tuesday 3pm\" or \"in 2 weeks\" and shows the exact date it resolved to in a chip that morphs as you type.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/natural-date-field/natural-date-field.tsx","type":"registry:component","target":"@components/natural-date-field.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/natural-date-field/natural-date-field")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for natural-date-field");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-15","image":"https://cdn.tentui.com/images/components/natural-date-field?v=1","video":"https://cdn.tentui.com/videos/components/natural-date-field?v=1"},
+	},
+	"voice-wave-input": {
+		name: "voice-wave-input",
+		title: "Voice Wave Input",
+		description: "A text field with hold-to-talk dictation: a live waveform grows under the caret while you speak, then the transcript drops in as an editable chip.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/voice-wave-input/voice-wave-input.tsx","type":"registry:component","target":"@components/voice-wave-input.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/voice-wave-input/voice-wave-input")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for voice-wave-input");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-14","image":"https://cdn.tentui.com/images/components/voice-wave-input?v=1","video":"https://cdn.tentui.com/videos/components/voice-wave-input?v=1"},
 	},
 	"reaction-bar": {
 		name: "reaction-bar",
@@ -1552,6 +1678,258 @@ export const Index = {
 		}),
 		categories: undefined,
 		meta: {"previewClassName":"min-h-[44rem] place-items-center content-center px-4 py-8"},
+	},
+	"live-cursors-preview": {
+		name: "live-cursors-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/live-cursors-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/live-cursors-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for live-cursors-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"live-cursors-demo": {
+		name: "live-cursors-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/live-cursors-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/live-cursors-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for live-cursors-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
+	},
+	"code-morph-preview": {
+		name: "code-morph-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/code-morph-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/code-morph-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for code-morph-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"code-morph-demo": {
+		name: "code-morph-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/code-morph-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/code-morph-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for code-morph-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[40rem] place-items-center content-center px-4"},
+	},
+	"jiggle-mode-preview": {
+		name: "jiggle-mode-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/jiggle-mode-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/jiggle-mode-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for jiggle-mode-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
+	},
+	"jiggle-mode-demo": {
+		name: "jiggle-mode-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/jiggle-mode-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/jiggle-mode-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for jiggle-mode-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[36rem] place-items-center content-center px-4"},
+	},
+	"swatch-loupe-preview": {
+		name: "swatch-loupe-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/swatch-loupe-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/swatch-loupe-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for swatch-loupe-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"swatch-loupe-demo": {
+		name: "swatch-loupe-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/swatch-loupe-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/swatch-loupe-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for swatch-loupe-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
+	},
+	"tag-merge-input-preview": {
+		name: "tag-merge-input-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/tag-merge-input-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/tag-merge-input-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for tag-merge-input-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"tag-merge-input-demo": {
+		name: "tag-merge-input-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/tag-merge-input-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/tag-merge-input-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for tag-merge-input-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
+	},
+	"natural-date-field-preview": {
+		name: "natural-date-field-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/natural-date-field-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/natural-date-field-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for natural-date-field-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"natural-date-field-demo": {
+		name: "natural-date-field-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/natural-date-field-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/natural-date-field-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for natural-date-field-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4"},
+	},
+	"voice-wave-input-preview": {
+		name: "voice-wave-input-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/voice-wave-input-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/voice-wave-input-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for voice-wave-input-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"voice-wave-input-demo": {
+		name: "voice-wave-input-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/voice-wave-input-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/voice-wave-input-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for voice-wave-input-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[26rem] place-items-center content-center px-4"},
 	},
 	"reaction-bar-preview": {
 		name: "reaction-bar-preview",

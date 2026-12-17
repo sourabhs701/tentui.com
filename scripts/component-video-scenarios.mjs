@@ -961,6 +961,15 @@ export const scenarios = {
 		},
 	},
 
+	"code-morph": {
+		rest: { x: 420, y: 330 },
+		async run(d) {
+			// Hands off: the counter morphs useState -> setter + handler ->
+			// custom hook, then back, each edit blurring in at the caret.
+			await d.wait(7000);
+		},
+	},
+
 	"text-scramble": {
 		rest: { x: 410, y: 315 },
 		async run(d) {
@@ -1362,6 +1371,54 @@ export const scenarios = {
 			await d.blur();
 			await d.wait(900);
 			await d.move(d.rest, 620);
+			await d.wait(600);
+		},
+	},
+
+	"natural-date-field": {
+		rest: { x: 440, y: 332 },
+		async run(d) {
+			const input = '[data-slot="natural-date-field-input"]';
+			const suggestion = (index) =>
+				`[data-slot="natural-date-field-preview-suggestion"] >> nth=${index}`;
+			await d.wait(700);
+			// Into the field, caret at the end of "next Tuesday 3pm".
+			await d.move(input, 700, { x: 0.9, y: 0.5 });
+			await d.wait(150);
+			await d.click();
+			await d.wait(300);
+			// Trim the time: the chip dims mid-edit, then drops the time.
+			for (let step = 0; step < 3; step++) {
+				await d.key("Backspace");
+				await d.wait(160);
+			}
+			await d.wait(450);
+			// A new time rolls into the same chip.
+			await d.type("9:30am", 110);
+			await d.wait(650);
+			await d.key("Enter");
+			await d.wait(700);
+			// A whole new phrase: the chip pops back in and morphs as it reads.
+			await d.key("ControlOrMeta+a");
+			await d.type("in 2 weeks", 95);
+			await d.wait(700);
+			await d.key("Enter");
+			await d.wait(700);
+			// Something it can't read: the field shakes once and says so.
+			await d.key("ControlOrMeta+a");
+			await d.type("someday", 95);
+			await d.wait(300);
+			await d.key("Enter");
+			await d.wait(1100);
+			// Escape reverts to the last committed phrase.
+			await d.key("Escape");
+			await d.wait(700);
+			// A suggestion morphs the chip back to the opening frame.
+			await d.move(suggestion(2), 700, { x: 0.5, y: 0.55 });
+			await d.wait(150);
+			await d.click();
+			await d.wait(900);
+			await d.move(d.rest, 650);
 			await d.wait(600);
 		},
 	},
@@ -1798,6 +1855,172 @@ export const scenarios = {
 			await d.wait(1000);
 			await d.move(d.rest, 700);
 			await d.wait(1200);
+		},
+	},
+
+	"voice-wave-input": {
+		// The cursor rests on the mic, which the scene holds down from the first
+		// frame, so the clip opens (and loops back) mid-dictation.
+		rest: { x: 417, y: 164 },
+		async run(d) {
+			const mic = '[data-slot="voice-wave-input-mic"]';
+			const remove = (index) =>
+				`[data-slot="voice-wave-input-chip"] >> nth=${index} >> button[aria-label="Remove transcript"]`;
+			// Speaking: the wave grows from under the caret after "café".
+			await d.wait(1500);
+			// Release: the bars collapse and the transcript chip drops in. The
+			// press only takes over the scene's hold, so the release lands it.
+			await d.down();
+			await d.up();
+			await d.wait(1500);
+			// Hold again for a second phrase, then let go.
+			await d.down();
+			await d.wait(1900);
+			await d.up();
+			await d.wait(1500);
+			// Hold, then slide away: the mic turns red, and letting go there
+			// cancels with the wave sliding off to the left.
+			await d.down();
+			await d.wait(1000);
+			await d.move({ x: 330, y: 250 }, 420);
+			await d.wait(650);
+			await d.up();
+			await d.wait(1000);
+			// Clear both chips so the field reads "Find a quiet café" again.
+			await d.move(remove(1), 650);
+			await d.wait(150);
+			await d.click();
+			await d.wait(550);
+			await d.move(remove(0), 450);
+			await d.wait(150);
+			await d.click();
+			await d.wait(600);
+			// Back on the mic and holding, as in the first frame.
+			await d.move(mic, 700);
+			await d.wait(150);
+			await d.down();
+			await d.wait(1200);
+		},
+	},
+
+	"tag-merge-input": {
+		rest: { x: 400, y: 300 },
+		async run(d) {
+			const tag = (id) =>
+				`[data-slot="tag-merge-input-tag"][data-tag-id="${id}"]`;
+			// Rest: five article tags, two pairs of near-duplicates.
+			await d.wait(900);
+			// Pick up "front-end" and drag it onto "Frontend": it lifts, the
+			// target lights up and pulses, then the source collapses into it and
+			// the count rolls from 15 to 18.
+			await d.move(tag("front-end"), 700, { x: 0.35 });
+			await d.down();
+			await d.wait(150);
+			await d.move(tag("frontend"), 900, { x: 0.7, y: 1 });
+			await d.wait(350);
+			await d.up();
+			await d.wait(1200);
+			// Same again: "Design" into "UI" (8 + 12 = 20).
+			await d.move(tag("design"), 650, { x: 0.35 });
+			await d.down();
+			await d.wait(150);
+			await d.move(tag("ui"), 800, { x: 0.6, y: 1 });
+			await d.wait(300);
+			await d.up();
+			await d.wait(900);
+			await d.move(d.rest, 700);
+			// The scene restores the original tags, so the clip loops.
+			await d.wait(2200);
+		},
+	},
+
+	"swatch-loupe": {
+		rest: { x: 400, y: 310 },
+		async run(d) {
+			const swatch = (label) =>
+				`[data-slot="swatch-loupe-swatch"][aria-label="${label}"]`;
+			// Rest: eight swatches, Cobalt selected.
+			await d.wait(900);
+			// Press on Cobalt and scrub left: the loupe lifts and trails the
+			// pointer, magnifying each swatch it passes, then settles on
+			// Sunflower. Release commits it and the ring slides over.
+			await d.move(swatch("Cobalt"), 700);
+			await d.down();
+			await d.wait(120);
+			await d.move(swatch("Fern"), 650);
+			await d.wait(200);
+			await d.move(swatch("Sunflower"), 450);
+			await d.wait(500);
+			await d.up();
+			await d.wait(900);
+			// Scrub right past the end: near the edge the label flips to the
+			// loupe's other side. Back to Cobalt so the clip loops.
+			await d.move(swatch("Sunflower"), 300);
+			await d.down();
+			await d.wait(120);
+			await d.move(swatch("Chalk"), 1100);
+			await d.wait(450);
+			await d.move(swatch("Cobalt"), 650);
+			await d.wait(450);
+			await d.up();
+			await d.wait(700);
+			await d.move(d.rest, 700);
+			await d.wait(900);
+		},
+	},
+
+	"jiggle-mode": {
+		rest: { x: 410, y: 320 },
+		async run(d) {
+			const tile = (label) =>
+				`[data-slot="jiggle-mode-item"][aria-label="${label}"]`;
+			const icon = { x: 0.5, y: 0.35 };
+			// Rest: six apps already wiggling, out of step, with badges.
+			await d.wait(1100);
+			// Pick up Music and carry it to Calendar's slot: it lifts, stops
+			// wiggling, and Maps and Calendar slide back to make room.
+			await d.move(tile("Music"), 700, icon);
+			await d.down();
+			await d.wait(160);
+			await d.move(tile("Calendar"), 950, icon);
+			await d.wait(450);
+			await d.up();
+			await d.wait(750);
+			// Delete Camera: it shrinks away, the grid reflows, the undo bar rises.
+			await d.move('[aria-label="Delete Camera"]', 650);
+			await d.wait(150);
+			await d.click();
+			await d.wait(1000);
+			// Undo puts it back in its slot.
+			await d.move('[data-slot="jiggle-mode-undo-button"]', 650);
+			await d.wait(150);
+			await d.click();
+			await d.wait(900);
+			// Carry Music back to where it started, so the clip loops.
+			await d.move(tile("Music"), 650, icon);
+			await d.down();
+			await d.wait(160);
+			await d.move(tile("Maps"), 900, icon);
+			await d.wait(400);
+			await d.up();
+			await d.wait(600);
+			await d.move(d.rest, 700);
+			await d.wait(900);
+		},
+	},
+
+	"live-cursors": {
+		async run(d) {
+			// Remote cursors only: the recorder's own pointer stays hidden.
+			d.hideCursor();
+			await d.wait(400);
+			// The scene's script glides Maya, Leo and Priya around the board;
+			// Leo pulls up beside Maya at 2.7 s so their tags stack, and all
+			// three are back at rest by ~6.8 s, so the clip loops.
+			await d.page.evaluate(() =>
+				window.dispatchEvent(new Event("live-cursors-capture")),
+			);
+			await d.wait(7000);
 		},
 	},
 

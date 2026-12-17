@@ -1,0 +1,166 @@
+---
+title: Live Cursors
+description: React live cursors for shadcn/ui. Teammates' pointers glide on a spring with name tags that flip at edges, stack on overlap, and fade when idle.
+seoTitle: "React Live Cursors: Multiplayer Presence"
+createdAt: 2026-12-16
+updatedAt: 2026-12-16
+---
+
+<ComponentPreview name="live-cursors-preview" />
+
+Live Cursors is a free and source-available React component for multiplayer presence in shadcn/ui apps. Give it the people in a shared canvas, whiteboard, or document and it draws each teammate's pointer in their colour with a name tag. Cursors glide on a spring between updates instead of teleporting, name tags flip away from the edges and stack when people crowd together, and anyone who stops moving fades out until their next update. It works with any presence backend (Liveblocks, PartyKit, Supabase Realtime, Yjs awareness, or your own WebSocket). Install it with `npx shadcn@latest add @tentui/live-cursors`.
+
+## Example
+
+<ComponentPreview name="live-cursors-demo" />
+
+## Features
+
+- Every position update glides on a spring (stiffness 300, damping 35). A new update mid-glide carries on from the current position and velocity, so a stream of updates reads as one smooth path.
+- Name tags fade and scale in from 90% over 180 ms. Near the right edge a tag flips to the left of the arrow, and near the bottom it moves above it.
+- When cursors crowd together, their tags stack so every name stays readable.
+- A cursor with no update for `idleAfter` ms (8 s by default) fades out over 400 ms and fades back in on its next update.
+- People who join or leave scale and fade in and out. Cursors are absolutely positioned, so nobody else moves.
+- The local user is left out through `self`, so nobody sees their own cursor twice.
+- Positions are relative to the container, in pixels or as 0-1 fractions. In fraction mode cursors stay on the same content when the container resizes, and they jump to the new spot instead of gliding.
+- `useLiveCursor` reports the local pointer relative to the same container once per frame, ready to send to your backend.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/live-cursors
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install motion
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="live-cursors"
+  title="components/live-cursors.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { LiveCursors, useLiveCursor } from "@/components/live-cursors";
+```
+
+```tsx
+const presence = [
+  { id: "maya", name: "Maya", color: "#e11d48", x: 0.24, y: 0.42 },
+  { id: "leo", name: "Leo", color: "#2563eb", x: 0.55, y: 0.74 },
+  { id: "me", name: "You", x: 0.5, y: 0.5 },
+];
+
+<div className="relative h-96">
+  <Canvas />
+  <LiveCursors users={presence} self="me" coordinates="fraction" />
+</div>
+```
+
+`LiveCursors` covers its nearest positioned ancestor (`absolute inset-0`), so put it inside the container the positions refer to, usually after the content. It ignores pointer events, so everything underneath stays clickable. Each user needs a unique `id`, a `name`, and `x`/`y`. `color` is optional: without it a colour is picked from a palette by `id`. The tag text switches between white and near-black for contrast, so light colours like amber stay readable.
+
+### Sending your own cursor
+
+```tsx
+const canvasRef = useRef<HTMLDivElement>(null);
+
+useLiveCursor(
+  canvasRef,
+  (position) => room.updatePresence({ cursor: position }),
+  { coordinates: "fraction" },
+);
+
+<div ref={canvasRef} className="relative h-96">
+  <Canvas />
+  <LiveCursors users={others} self={myId} coordinates="fraction" />
+</div>
+```
+
+`useLiveCursor` calls back at most once per animation frame with the pointer's position relative to the element, in the same units as `coordinates`, and with `null` when the pointer leaves. It corrects for CSS `zoom` and transforms on the container.
+
+### Pixels or fractions
+
+With `coordinates="pixels"` (the default) `x` and `y` are CSS pixels from the container's top-left corner. That suits fixed-size canvases and scrolling documents: put `LiveCursors` inside the scrolling content and the cursors scroll with it. With `coordinates="fraction"` they are 0-1 of the container's width and height, which keeps cursors on the same content when people have different window sizes.
+
+### Idle
+
+By default the component treats any change of `x` or `y` as activity. If your backend sends heartbeats without movement, pass `lastActiveAt` (a `Date.now()` timestamp) and the cursor stays visible while fresh heartbeats keep arriving. Set `idleAfter={0}` to never fade.
+
+## Accessibility
+
+The cursors themselves are `aria-hidden`: they are a visual hint, not content. Instead, the component renders a visually hidden list (a `<ul>` named by `label`) of everyone present, marking idle people, and announces "Maya joined" or "Leo left" in a polite live region when people arrive or go after the first render. It adds no keyboard interaction and never takes focus.
+
+Under `prefers-reduced-motion: reduce` cursors jump straight to each new position, tags move without sliding, and joins and leaves only fade. Wrapping the component in Motion's `<MotionConfig reducedMotion="always">` does the same.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/live-cursors/live-cursors.tsx"
+  name="LiveCursorsProps"
+/>
+
+### LiveCursorUser
+
+<AutoTypeTable
+  path="src/registry/components/live-cursors/live-cursors.tsx"
+  name="LiveCursorUser"
+/>
+
+### useLiveCursor options
+
+<AutoTypeTable
+  path="src/registry/components/live-cursors/live-cursors.tsx"
+  name="UseLiveCursorOptions"
+/>
+
+## FAQ
+
+### How do I install Live Cursors with shadcn?
+
+Run `npx shadcn@latest add @tentui/live-cursors` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `live-cursors.tsx` into your project and installs `motion`.
+
+### Does it work with Liveblocks, PartyKit, or Supabase Realtime?
+
+Yes. Live Cursors only draws positions, so any presence backend works. Send your pointer with `useLiveCursor`, map the people you receive to `{ id, name, color, x, y }`, and pass them as `users` with your own id as `self`.
+
+### Why don't I see my own cursor?
+
+Pass your user id as `self`. That user is filtered out before anything is drawn, so you can pass the whole presence list without removing yourself.
+
+### Are live cursors accessible to screen reader users?
+
+The cursors are hidden from assistive technology, and a visually hidden list names everyone present and marks idle people. Joins and leaves are announced in a polite live region, and with reduced motion the cursors jump instead of gliding.
+
+### How do I stop idle cursors from fading out?
+
+Set `idleAfter={0}`. Otherwise a cursor fades out after `idleAfter` ms without movement (8000 by default), or after its `lastActiveAt` is that old, and fades back in on its next update.
+
+### Is Live Cursors free to use?
+
+Yes. Live Cursors is free and source-available: the shadcn CLI copies its source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).

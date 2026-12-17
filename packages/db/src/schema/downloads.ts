@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-// One row per registry item; incremented on every `shadcn add` fetch of
-// /r/<slug>.json by the web Worker (apps/web/src/middleware.ts).
+// Lifetime installs per registry item: one per shadcn CLI client per day for
+// /r/<slug>.json (apps/web/src/lib/component-stats.ts).
 export const componentDownloads = sqliteTable("component_downloads", {
 	slug: text("slug").primaryKey(),
 	count: integer("count").default(0).notNull(),

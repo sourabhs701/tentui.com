@@ -483,13 +483,202 @@
         }
       ],
       "meta": {
-        "createdAt": "2026-12-14",
+        "createdAt": "2026-12-17",
         "image": "https://cdn.tentui.com/images/components/swipe-cards?v=1",
         "video": "https://cdn.tentui.com/videos/components/swipe-cards?v=1"
       },
       "docs": "https://tentui.com/components/swipe-cards",
       "categories": [
         "media"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "live-cursors",
+      "title": "Live Cursors",
+      "description": "Named presence cursors for collaborative canvases: each teammate's pointer glides on a spring with a name tag that flips at the edges, stacks on overlap, and fades when idle.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/live-cursors/live-cursors.tsx",
+          "type": "registry:component",
+          "target": "@components/live-cursors.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-16",
+        "image": "https://cdn.tentui.com/images/components/live-cursors?v=1",
+        "video": "https://cdn.tentui.com/videos/components/live-cursors?v=1"
+      },
+      "docs": "https://tentui.com/components/live-cursors",
+      "categories": [
+        "feedback"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "code-morph",
+      "title": "Code Morph",
+      "description": "A code block that morphs one snippet into the next character by character: only the changed characters blur in or out, with syntax colours for TS, TSX, CSS and Bash.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/code-morph/code-morph.tsx",
+          "type": "registry:component",
+          "target": "@components/code-morph.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-16",
+        "image": "https://cdn.tentui.com/images/components/code-morph?v=1",
+        "video": "https://cdn.tentui.com/videos/components/code-morph?v=1"
+      },
+      "docs": "https://tentui.com/components/code-morph",
+      "categories": [
+        "typography"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "jiggle-mode",
+      "title": "Jiggle Mode",
+      "description": "An iOS-style edit mode for grids: items wiggle out of phase, show delete badges, drag to reorder with layout animation, and deletes stay undoable for a few seconds.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/jiggle-mode/jiggle-mode.tsx",
+          "type": "registry:component",
+          "target": "@components/jiggle-mode.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-16",
+        "image": "https://cdn.tentui.com/images/components/jiggle-mode?v=1",
+        "video": "https://cdn.tentui.com/videos/components/jiggle-mode?v=1"
+      },
+      "docs": "https://tentui.com/components/jiggle-mode",
+      "categories": [
+        "lists"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "swatch-loupe",
+      "title": "Swatch Loupe",
+      "description": "A colour swatch picker where dragging across the row lifts a spring-loaded loupe that magnifies the swatch under your finger, shows its name and hex, and commits on release.",
+      "dependencies": [
+        "@rexa-developer/tiks",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/swatch-loupe/swatch-loupe.tsx",
+          "type": "registry:component",
+          "target": "@components/swatch-loupe.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-16",
+        "image": "https://cdn.tentui.com/images/components/swatch-loupe?v=1",
+        "video": "https://cdn.tentui.com/videos/components/swatch-loupe?v=1"
+      },
+      "docs": "https://tentui.com/components/swatch-loupe",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "tag-merge-input",
+      "title": "Tag Merge Input",
+      "description": "A tag input where dragging one tag onto another merges them: the source collapses into the target, counts combine through your merge function, and keyboard users merge with M.",
+      "dependencies": [
+        "@number-flow/react",
+        "@rexa-developer/tiks",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/tag-merge-input/tag-merge-input.tsx",
+          "type": "registry:component",
+          "target": "@components/tag-merge-input.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-15",
+        "image": "https://cdn.tentui.com/images/components/tag-merge-input?v=2",
+        "video": "https://cdn.tentui.com/videos/components/tag-merge-input?v=2"
+      },
+      "docs": "https://tentui.com/components/tag-merge-input",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "natural-date-field",
+      "title": "Natural Date Field",
+      "description": "A date input that reads phrases like \"next Tuesday 3pm\" or \"in 2 weeks\" and shows the exact date it resolved to in a chip that morphs as you type.",
+      "dependencies": [
+        "@rexa-developer/tiks",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/natural-date-field/natural-date-field.tsx",
+          "type": "registry:component",
+          "target": "@components/natural-date-field.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-15",
+        "image": "https://cdn.tentui.com/images/components/natural-date-field?v=1",
+        "video": "https://cdn.tentui.com/videos/components/natural-date-field?v=1"
+      },
+      "docs": "https://tentui.com/components/natural-date-field",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "voice-wave-input",
+      "title": "Voice Wave Input",
+      "description": "A text field with hold-to-talk dictation: a live waveform grows under the caret while you speak, then the transcript drops in as an editable chip.",
+      "dependencies": [
+        "@rexa-developer/tiks",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/voice-wave-input/voice-wave-input.tsx",
+          "type": "registry:component",
+          "target": "@components/voice-wave-input.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-14",
+        "image": "https://cdn.tentui.com/images/components/voice-wave-input?v=1",
+        "video": "https://cdn.tentui.com/videos/components/voice-wave-input?v=1"
+      },
+      "docs": "https://tentui.com/components/voice-wave-input",
+      "categories": [
+        "inputs"
       ],
       "type": "registry:component"
     },

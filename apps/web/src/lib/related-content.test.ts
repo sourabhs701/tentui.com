@@ -28,24 +28,57 @@ for (const peer of buttonPeers) {
 	);
 }
 
-// Small groups (`feedback-and-status` has 1 item, `charts-and-data` has 2 items)
-// must still fill up to 4 unique components without including themselves.
-const agentPeers = getRelatedComponents("agent-thinking", 4);
-assert.equal(agentPeers.length, 4);
-assert.equal(new Set(agentPeers.map((item) => item.name)).size, 4);
-assert.equal(
-	agentPeers.some((item) => item.name === "agent-thinking"),
-	false,
-);
-assert.equal(agentPeers[0].name, "prompt-chip-input");
+// Ranking rules, asserted without pinning an exact order (groups grow as
+// components ship, which reorders peers): same-group peers come first, then the
+// group's curated fallbacks fill the remaining slots.
+function groupOf(slug: string) {
+	const group = COMPONENT_GROUP_DEFINITIONS.find((definition) =>
+		definition.components.includes(slug),
+	);
+	assert.ok(group, `${slug}: expected to be in a component group`);
+	return group;
+}
 
-const chartPeers = getRelatedComponents("chart-brush", 4);
-assert.equal(chartPeers.length, 4);
-assert.equal(chartPeers[0].name, "contribution-heat");
-assert.equal(
-	chartPeers.some((item) => item.name === "chart-brush"),
-	false,
+function assertSameGroupPeersFirst(slug: string, limit: number) {
+	const group = groupOf(slug);
+	const related = getRelatedComponents(slug, limit).map((item) => item.name);
+	const sameGroupSlots = Math.min(limit, group.components.length - 1);
+	assert.equal(related.length, limit);
+	assert.equal(new Set(related).size, limit, `${slug}: duplicate peers`);
+	assert.equal(related.includes(slug), false, `${slug}: relates to itself`);
+	for (const [index, name] of related.entries()) {
+		assert.equal(
+			group.components.includes(name),
+			index < sameGroupSlots,
+			`${slug}: ${name} at ${index} breaks same-group-first ranking`,
+		);
+	}
+	return related;
+}
+
+// Small groups (`feedback-and-status`, `charts-and-data`) still fill 4 unique
+// slots, with their same-group peers ahead of anything else.
+assertSameGroupPeersFirst("agent-thinking", 4);
+const chartPeers = assertSameGroupPeersFirst("chart-brush", 4);
+assert.ok(
+	chartPeers.includes("contribution-heat"),
+	"chart-brush: expected its group peer contribution-heat",
 );
+
+// Once the group is exhausted, the curated fallback is the next pick. Size the
+// limit from the group so this holds however many components the group has.
+for (const [slug, fallback] of [
+	["agent-thinking", "prompt-chip-input"],
+	["chart-brush", "range-span"],
+] as const) {
+	const limit = groupOf(slug).components.length;
+	const related = assertSameGroupPeersFirst(slug, limit);
+	assert.equal(
+		related.at(-1),
+		fallback,
+		`${slug}: expected curated fallback ${fallback} after its group peers`,
+	);
+}
 
 // Every registry component gets 4 unique related components excluding itself.
 for (const component of components) {

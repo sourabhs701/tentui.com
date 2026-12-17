@@ -25,6 +25,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"avatar-stack": { zoom: 1.5 },
 	// The capture scene sizes the headline itself, so the art stays at 1:1.
 	"ascii-decode-text": { className: "px-6" },
+	// A 21rem code card; 1.15 keeps it inside the index card's side crop.
+	"code-morph": {
+		zoom: 1.15,
+		className: "place-items-center content-center",
+	},
 	"animated-tabs": { zoom: 1.6 },
 	// The preview is its own 448x352 app frame with the tour scoped inside it;
 	// scaled down so the frame sits in the 4:3 card with room around it.
@@ -54,9 +59,20 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center px-6",
 	},
 	"hold-to-confirm": { zoom: 1.6 },
+	// A 296px home-screen card; zoomed only so far that it stays inside the
+	// frame height and keeps side margins after the index card crop.
+	"jiggle-mode": {
+		zoom: 1.1,
+		className: "place-items-center content-center",
+	},
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},
 	"like-burst": { zoom: 2.2 },
+	// A 21rem board; 1.2 keeps it inside the index card's side crop.
+	"live-cursors": {
+		zoom: 1.2,
+		className: "place-items-center content-center",
+	},
 	// The popover is portaled out of the stage, so it stays at 1:1. The app bar
 	// sits near the top, leaving room below for the stack to fan out.
 	"inbox-popover": { className: "items-start px-12 pt-8" },
@@ -75,6 +91,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The menu is portaled out of the zoomed stage, so it is framed at 1:1.
 	"liquid-glass-menu": {},
 	"money-field": { zoom: 1.2 },
+	// A 384px field with its chip and suggestions; zoomed to read at card size.
+	"natural-date-field": {
+		zoom: 1.15,
+		className: "place-items-center content-center",
+	},
 	"number-stepper": { zoom: 1.6 },
 	"otp-field": { zoom: 1.2 },
 	"pagination-rail": { zoom: 1.15 },
@@ -96,6 +117,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center",
 	},
 	"pull-cord": { zoom: 1.1 },
+	// A 352px field; a little zoom lets the wave and chip read at card size.
+	"voice-wave-input": {
+		zoom: 1.2,
+		className: "place-items-center content-center",
+	},
 	"range-span": { zoom: 1.35 },
 	// The bar sits above the message, so the scene is lifted a little and zoomed to read at card size.
 	"reaction-bar": {
@@ -128,6 +154,18 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"swipe-cards": {
 		zoom: 0.84,
 		className: "place-items-center content-center p-0",
+	},
+	// Eight swatches plus room above for the lifted loupe; kept under ~85% of
+	// the frame width so the index card crop leaves side margins.
+	"swatch-loupe": {
+		zoom: 1.15,
+		className: "place-items-center content-center",
+	},
+	// A 22rem field with five tags; zoomed only so far that it keeps clear side
+	// margins after the index card's object-fit: cover crop.
+	"tag-merge-input": {
+		zoom: 1.15,
+		className: "place-items-center content-center",
 	},
 	"text-scramble": { className: "px-6" },
 	"theme-toggle": { zoom: 2.4 },

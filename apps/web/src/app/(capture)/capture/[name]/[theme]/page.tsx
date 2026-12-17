@@ -5,20 +5,24 @@ import type { ComponentType } from "react";
 import { AgentThinkingCapture } from "@/components/capture/agent-thinking-capture";
 import { AsciiDecodeTextCapture } from "@/components/capture/ascii-decode-text-capture";
 import { AvatarStackCapture } from "@/components/capture/avatar-stack-capture";
+import { CodeMorphCapture } from "@/components/capture/code-morph-capture";
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { FluidTooltipCapture } from "@/components/capture/fluid-tooltip-capture";
 import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-capture";
 import { InboxPopoverCapture } from "@/components/capture/inbox-popover-capture";
 import { InkFilterBarCapture } from "@/components/capture/ink-filter-bar-capture";
+import { JiggleModeCapture } from "@/components/capture/jiggle-mode-capture";
 import { KineticHeadingCapture } from "@/components/capture/kinetic-heading-capture";
 import { LetterIndexCapture } from "@/components/capture/letter-index-capture";
 import { LikeBurstCapture } from "@/components/capture/like-burst-capture";
 import { LiquidGlassMenuCapture } from "@/components/capture/liquid-glass-menu-capture";
+import { LiveCursorsCapture } from "@/components/capture/live-cursors-capture";
 import { MentionFieldCapture } from "@/components/capture/mention-field-capture";
 import { MoneyFieldCapture } from "@/components/capture/money-field-capture";
 import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
 import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-capture";
 import { MorphingWordsCapture } from "@/components/capture/morphing-words-capture";
+import { NaturalDateFieldCapture } from "@/components/capture/natural-date-field-capture";
 import { PanZoomImageCapture } from "@/components/capture/pan-zoom-image-capture";
 import { PresencePillsCapture } from "@/components/capture/presence-pills-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
@@ -28,9 +32,12 @@ import { SignatureStrokeCapture } from "@/components/capture/signature-stroke-ca
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
 import { StepProgressCapture } from "@/components/capture/step-progress-capture";
 import { StoryReelsCapture } from "@/components/capture/story-reels-capture";
+import { SwatchLoupeCapture } from "@/components/capture/swatch-loupe-capture";
 import { SwipeCardsCapture } from "@/components/capture/swipe-cards-capture";
+import { TagMergeInputCapture } from "@/components/capture/tag-merge-input-capture";
 import { TextScrambleCapture } from "@/components/capture/text-scramble-capture";
 import { TypingIndicatorCapture } from "@/components/capture/typing-indicator-capture";
+import { VoiceWaveInputCapture } from "@/components/capture/voice-wave-input-capture";
 import { WaveformPlayerCapture } from "@/components/capture/waveform-player-capture";
 import {
 	COMPONENT_CAPTURE_FRAME,
@@ -56,13 +63,17 @@ const captureScenes: Record<string, ComponentType> = {
 	"fluid-tooltip": FluidTooltipCapture,
 	"hover-peek-card": HoverPeekCardCapture,
 	"ascii-decode-text": AsciiDecodeTextCapture,
+	"code-morph": CodeMorphCapture,
 	"inbox-popover": InboxPopoverCapture,
 	"ink-filter-bar": InkFilterBarCapture,
+	"jiggle-mode": JiggleModeCapture,
 	"kinetic-heading": KineticHeadingCapture,
 	"like-burst": LikeBurstCapture,
+	"live-cursors": LiveCursorsCapture,
 	"mention-field": MentionFieldCapture,
 	"letter-index": LetterIndexCapture,
 	"money-field": MoneyFieldCapture,
+	"natural-date-field": NaturalDateFieldCapture,
 	"morph-dialog": MorphDialogCapture,
 	"morphing-words": MorphingWordsCapture,
 	"morph-lightbox": MorphLightboxCapture,
@@ -75,10 +86,13 @@ const captureScenes: Record<string, ComponentType> = {
 	"signature-stroke": SignatureStrokeCapture,
 	"sparkline-stat": SparklineStatCapture,
 	"story-reels": StoryReelsCapture,
-	"swipe-cards": SwipeCardsCapture,
 	"step-progress": StepProgressCapture,
+	"swatch-loupe": SwatchLoupeCapture,
+	"tag-merge-input": TagMergeInputCapture,
+	"swipe-cards": SwipeCardsCapture,
 	"text-scramble": TextScrambleCapture,
 	"typing-indicator": TypingIndicatorCapture,
+	"voice-wave-input": VoiceWaveInputCapture,
 	"waveform-player": WaveformPlayerCapture,
 };
 

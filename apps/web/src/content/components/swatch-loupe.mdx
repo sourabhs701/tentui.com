@@ -1,0 +1,176 @@
+---
+title: Swatch Loupe
+description: A React colour swatch picker for shadcn/ui with a spring-loaded loupe that magnifies the swatch under the pointer as you drag, with keyboard and ARIA support.
+seoTitle: "React Color Swatch Picker with Loupe for shadcn"
+createdAt: 2026-12-16
+updatedAt: 2026-12-16
+---
+
+<ComponentPreview name="swatch-loupe-preview" />
+
+Swatch Loupe is a free and source-available React colour swatch picker for shadcn/ui. Click a swatch to pick it, or press and drag across the row: a loupe lifts above the pointer on a spring, trails it, and magnifies the swatch underneath with its name and hex. Releasing on the row commits the swatch under the loupe, and releasing anywhere else keeps the current colour. Install it with `npx shadcn@latest add @tentui/swatch-loupe` for theme pickers, brand settings, and design tools.
+
+## Example
+
+<ComponentPreview name="swatch-loupe-demo" />
+
+## Features
+
+- The loupe lifts from `scale(0.8)` to 1 and rises 12px on a spring (stiffness 420, damping 28), then trails the pointer on a softer spring (240, 26) and settles when you stop.
+- Inside the loupe the row is drawn about 1.65x larger, so you see the swatch under the pointer and the edges of its neighbours, with a centre dot.
+- A label beside the loupe shows the colour name and hex, and flips to the loupe's other side near the end of the row.
+- The selection ring slides between swatches with a shared-layout spring (500, 40).
+- Starting a new drag while the loupe is still settling retargets it from where it is.
+- From 3 to 24 swatches. Rows wider than their container scroll horizontally, fade at the edges, and scroll by themselves while you drag near an edge.
+- Light swatches like white or cream get a visible inner border, and dark ones get one in dark mode.
+- A selection tick through `web-haptics` each time the previewed swatch changes (at most every 60 ms), and a soft `tiks` pop when a pick lands.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/swatch-loupe
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install motion web-haptics @rexa-developer/tiks
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="swatch-loupe"
+  title="components/swatch-loupe.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { SwatchLoupe } from "@/components/swatch-loupe";
+```
+
+```tsx
+<SwatchLoupe
+  label="Accent colour"
+  swatches={[
+    { value: "#ef4444", label: "Red" },
+    { value: "#3b82f6", label: "Blue" },
+    { value: "#22c55e", label: "Green" },
+  ]}
+  defaultValue="#3b82f6"
+/>
+```
+
+Each swatch is `{ value, label?, disabled?, tone? }`. `value` is any CSS colour. Hex values are shown upper-case in the loupe and get an automatic light or dark inner border. For other formats, set `tone: "light"` or `tone: "dark"` yourself.
+
+The loupe floats about 65px above the top of the row, so leave some room above the picker (or let it overlap the content there, like a tooltip).
+
+### Controlled value
+
+```tsx
+const [color, setColor] = useState("#3b82f6");
+
+<SwatchLoupe
+  label="Accent colour"
+  swatches={swatches}
+  value={color}
+  onValueChange={(value, swatch) => setColor(value)}
+/>
+```
+
+`onValueChange` fires once per pick: on a click, a key press, or a drag release. To react while someone scrubs, for example to tint a live preview, use `onPreviewChange`. It receives the previewed value and `null` when the drag ends. Pass `name` to also submit the value through a hidden input in a native form.
+
+### Disabled swatches
+
+```tsx
+<SwatchLoupe
+  swatches={[
+    { value: "#0f172a", label: "Midnight" },
+    { value: "#facc15", label: "Gold", disabled: true },
+  ]}
+/>
+```
+
+A disabled swatch is struck through and stays focusable, so people can discover it with the keyboard, but it can't be selected and a drag skips it.
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Click or tap a swatch | Selects it |
+| Press and drag along the row | Lifts the loupe and previews the nearest swatch |
+| Release on the row | Selects the previewed swatch |
+| Release away from the row | Cancels and keeps the current colour |
+| `Escape` while dragging | Cancels the drag |
+| Drag near either end of a long row | Scrolls the row |
+| `Tab` | Focuses the selected swatch |
+| `ArrowLeft` / `ArrowRight` / `ArrowUp` / `ArrowDown` | Moves focus and selection, wrapping at the ends |
+| `Home` / `End` | Jumps to the first or last swatch |
+| `Space` or `Enter` | Selects the focused swatch |
+
+## Accessibility
+
+The row is a `role="radiogroup"` named by `label` or `aria-labelledby`, and each swatch is a `role="radio"` with `aria-checked` and its colour name (or hex) as its name. The group has one tab stop. Arrow keys move focus and selection together and wrap at the ends, and disabled swatches take focus with `aria-disabled` but are never selected. The loupe is `aria-hidden` and never takes focus. Each new value is announced in a polite live region ("Cobalt selected"). Focused swatches show a ring outside the selection ring.
+
+Under `prefers-reduced-motion: reduce` the loupe appears in place without the lift or the trailing spring, and the selection ring jumps to the new swatch. Wrapping the picker in Motion's `<MotionConfig reducedMotion="always">` does the same.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/swatch-loupe/swatch-loupe.tsx"
+  name="SwatchLoupeProps"
+/>
+
+### SwatchLoupeSwatch
+
+<AutoTypeTable
+  path="src/registry/components/swatch-loupe/swatch-loupe.tsx"
+  name="SwatchLoupeSwatch"
+/>
+
+## FAQ
+
+### How do I install the Swatch Loupe with shadcn?
+
+Run `npx shadcn@latest add @tentui/swatch-loupe` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `swatch-loupe.tsx` into your project and installs `motion`, `web-haptics`, and `@rexa-developer/tiks`.
+
+### Can I use the Swatch Loupe with React Hook Form?
+
+Yes. Use it controlled with `value` and `onValueChange` inside a `Controller`, or pass `name` to submit the selected value through a hidden input in a native form.
+
+### Is the Swatch Loupe accessible to keyboard and screen reader users?
+
+Yes. The row is a labelled `role="radiogroup"` with one tab stop, arrow keys move the selection and wrap at the ends, and each swatch is a named `role="radio"`. The loupe is hidden from assistive tech, new values are announced politely, and `prefers-reduced-motion` removes the lift and the trailing spring.
+
+### Which colour formats does the Swatch Loupe support?
+
+Any CSS colour works as a swatch `value`, including `oklch()` and CSS variables. Hex colours are shown upper-case in the loupe and get an automatic inner border when they are very light or very dark; for other formats, set `tone` on the swatch.
+
+### How many swatches can the Swatch Loupe show?
+
+It is designed for 3 to 24 swatches and renders at most 24. When the row is wider than its container it scrolls horizontally, fades at the edges, and scrolls on its own while you drag near an edge.
+
+### Is the Swatch Loupe free to use?
+
+Yes. The Swatch Loupe is free and source-available: the shadcn CLI copies its source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).

@@ -10,6 +10,7 @@ export type ComponentCategoryId =
 	| "inputs-and-pickers"
 	| "navigation-menus-and-overlays"
 	| "charts-and-data"
+	| "media"
 	| "feedback-and-status"
 	| "text-animations"
 	| "visual-effects";
@@ -42,7 +43,8 @@ type CategoryComponent = Pick<
 
 /**
  * SEO metadata, curated guides, and category-specific FAQ definitions for the
- * 7 `/components/category/<id>` hub pages. Slugs mirror
+ * `/components/category/<id>` hub pages, one per entry in
+ * `COMPONENT_GROUP_DEFINITIONS` (same slugs). Slugs mirror
  * `COMPONENT_GROUP_DEFINITIONS`.
  */
 export const COMPONENT_CATEGORIES: readonly ComponentCategoryDefinition[] = [
@@ -140,6 +142,30 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryDefinition[] = [
 				"No. Both Chart Brush and Contribution Heat render responsive SVG directly in React using your copied TypeScript component and Tailwind CSS tokens, so you avoid heavy charting bundles and can customize scales, labels, and tooltips in place.",
 		},
 		updatedAt: "2026-12-01",
+	},
+	{
+		id: "media",
+		title: "Media",
+		heading: "Shadcn media components",
+		noun: "media",
+		pluralNoun: "media components",
+		seoTitle: "shadcn Media Components: Audio Player & Image Zoom",
+		seoDescription:
+			"Free, source-available shadcn media components for React: a waveform audio player with scrubbing and a pinch, scroll, and keyboard pan zoom image viewer.",
+		introDetail:
+			"Play and scrub audio on a real waveform, and pinch, scroll, or key-zoom into images, with springs that settle naturally and full keyboard control.",
+		relatedGuideSlugs: [
+			"best-animated-shadcn-ui-components-2026",
+			"how-to-add-animations-to-shadcn-components",
+			"motion-that-earns-its-place",
+		],
+		categoryFaq: {
+			question:
+				"Can I use TentUI media components with a keyboard and reduced motion?",
+			answer:
+				"Yes. Waveform Player's waveform is a slider where arrow keys seek 5 seconds (15 with Shift), and Pan Zoom Image zooms with + and -, pans with the arrow keys, and resets with 0. Under prefers-reduced-motion both swap their springs for instant jumps.",
+		},
+		updatedAt: "2026-12-15",
 	},
 	{
 		id: "feedback-and-status",
