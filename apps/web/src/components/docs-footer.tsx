@@ -1,72 +1,49 @@
-import {
-	FileTextIcon,
-	HeartIcon,
-	HistoryIcon,
-	NewspaperIcon,
-	RssIcon,
-} from "lucide-react";
 import type { Route } from "next";
 import { IntentLink as Link } from "@/components/intent-link";
 import { SOURCE_CODE_GITHUB_URL, X_PROFILE_URL } from "@/config/site";
-import { GitHubIcon, XIcon } from "./icons";
+
+const LINK =
+	"rounded-sm outline-none transition-colors duration-150 hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const INTERNAL_LINKS = [
+	{ label: "Blog", href: "/blog" },
+	{ label: "Changelog", href: "/changelog" },
+	{ label: "Sponsor", href: "/sponsor" },
+	{ label: "llms.txt", href: "/llms.txt" },
+	{ label: "RSS", href: "/rss" },
+] as const;
+
+const EXTERNAL_LINKS = [
+	{ label: "GitHub", href: SOURCE_CODE_GITHUB_URL },
+	{ label: "X", href: X_PROFILE_URL },
+] as const;
 
 export function DocsFooter() {
 	return (
-		<footer className="container mx-auto border-border border-t border-dashed">
-			<div className="flex min-h-14 flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 py-3 font-mono text-[12px] text-muted-foreground tracking-tight">
+		<footer className="mt-16 border-t">
+			<div className="container mx-auto flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-muted-foreground text-sm lg:px-2">
 				<p>&copy; 2026 TentUI</p>
-				<Link
-					href="/blog"
-					className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-				>
-					<NewspaperIcon className="size-3" aria-hidden="true" />
-					Blog
-				</Link>
-				<Link
-					href="/changelog"
-					className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-				>
-					<HistoryIcon className="size-3" aria-hidden="true" />
-					Changelog
-				</Link>
-				<Link
-					href={"/sponsor" as Route}
-					className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-				>
-					<HeartIcon className="size-3" aria-hidden="true" />
-					Sponsor
-				</Link>
-				<Link
-					href={"/llms.txt" as Route}
-					className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-				>
-					<FileTextIcon className="size-3" aria-hidden="true" />
-					llms.txt
-				</Link>
-				<Link
-					href="/rss"
-					className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-				>
-					<RssIcon className="size-3" aria-hidden="true" />
-					RSS
-				</Link>
-				<a
-					href={SOURCE_CODE_GITHUB_URL}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-				>
-					<GitHubIcon className="size-3" aria-hidden="true" />
-					GitHub
-				</a>
-				<a
-					href={X_PROFILE_URL}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-				>
-					<XIcon className="size-3" aria-hidden="true" />X
-				</a>
+				<ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+					{INTERNAL_LINKS.map((link) => (
+						<li key={link.href}>
+							<Link href={link.href as Route} className={LINK}>
+								{link.label}
+							</Link>
+						</li>
+					))}
+					{EXTERNAL_LINKS.map((link) => (
+						<li key={link.href}>
+							<a
+								href={link.href}
+								target="_blank"
+								rel="noopener noreferrer"
+								className={LINK}
+							>
+								{link.label}
+							</a>
+						</li>
+					))}
+				</ul>
 			</div>
 		</footer>
 	);

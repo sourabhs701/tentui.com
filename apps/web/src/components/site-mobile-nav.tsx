@@ -100,7 +100,7 @@ export function SiteMobileNav({
 				aria-controls="mobile-menu"
 				onClick={toggle}
 				className={cn(
-					"-mr-2 flex size-11 cursor-pointer items-center justify-center rounded-full text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+					"-mr-2 flex size-11 cursor-pointer items-center justify-center rounded-lg text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
 					className,
 				)}
 			>
@@ -126,7 +126,7 @@ export function SiteMobileNav({
 							transition={{ duration: 0.35, delay: 0.05, ease }}
 							className="flex h-full flex-col gap-6 overflow-y-auto px-4 pt-4 pb-[env(safe-area-inset-bottom)]"
 						>
-							<div className="*:data-[slot=command-menu-trigger]:h-11 *:data-[slot=command-menu-trigger]:w-full *:data-[slot=command-menu-trigger]:justify-start *:data-[slot=command-menu-trigger]:rounded-full *:data-[slot=command-menu-trigger]:bg-muted *:data-[slot=command-menu-trigger]:px-4">
+							<div className="*:data-[slot=command-menu-trigger]:h-11 *:data-[slot=command-menu-trigger]:w-full *:data-[slot=command-menu-trigger]:justify-start *:data-[slot=command-menu-trigger]:rounded-lg *:data-[slot=command-menu-trigger]:bg-muted *:data-[slot=command-menu-trigger]:px-4">
 								<CommandMenu
 									components={headerCommandComponents}
 									blocks={headerCommandBlocks}
@@ -165,7 +165,7 @@ function MobileNavLinks({
 									href={href}
 									aria-current={isActive ? "page" : undefined}
 									onClick={onNavigate}
-									className="relative isolate flex h-12 items-center rounded-full px-4 font-medium text-base text-muted-foreground outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:text-foreground"
+									className="relative isolate flex h-12 items-center rounded-lg px-4 font-medium text-base text-muted-foreground outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-foreground"
 								>
 									{/* The pill slides between rows on navigation. */}
 									{isActive && (
@@ -177,7 +177,7 @@ function MobileNavLinks({
 												duration: 0.35,
 												bounce: 0.12,
 											}}
-											className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-accent"
+											className="pointer-events-none absolute inset-0 -z-10 rounded-lg bg-accent"
 										/>
 									)}
 									{title}

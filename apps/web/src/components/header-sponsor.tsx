@@ -24,7 +24,7 @@ export function HeaderSponsor() {
 	const shown = getShownSponsors();
 
 	return (
-		<div className="flex items-center gap-1.5">
+		<div className="flex items-center gap-0.5">
 			{shown.headerOpen ? <OpenSponsorSlot /> : null}
 			{shown.header.map((sponsor) => (
 				<SponsoredMark key={sponsor.href} sponsor={sponsor} />
@@ -40,9 +40,9 @@ function SponsoredMark({ sponsor }: { sponsor: HeaderSponsorBrand }) {
 				render={
 					<Button
 						nativeButton={false}
-						variant="outline"
+						variant="ghost"
 						size="icon-sm"
-						className="border-border bg-background p-1.5 hover:bg-muted"
+						className="p-1.5"
 						render={
 							<a
 								href={sponsorHref(sponsor.href)}
@@ -93,11 +93,11 @@ function OpenSponsorSlot() {
 				render={
 					<Button
 						nativeButton={false}
-						variant="outline"
+						variant="ghost"
 						size="icon-sm"
 						className={cn(
-							"border-dashed text-muted-foreground",
-							current && "border-foreground/40 bg-muted text-foreground",
+							"text-muted-foreground",
+							current && "bg-muted text-foreground",
 						)}
 						render={
 							<Link

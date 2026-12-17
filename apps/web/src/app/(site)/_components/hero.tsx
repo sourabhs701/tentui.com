@@ -15,8 +15,6 @@ import { IntentLink as Link } from "@/components/intent-link";
 import { components } from "@/lib/components";
 import { cn } from "@/lib/utils";
 
-import { SoftButton } from "./soft-button";
-
 // Order mixes shapes and colors so neighbouring cards read differently.
 const SHOWCASE_ORDER = [
 	"hold-to-confirm",
@@ -43,14 +41,20 @@ const SHOWCASE_ITEMS = SHOWCASE_ORDER.flatMap((name) => {
 
 const MARQUEE_SETS = [0, 1, 2] as const;
 const PRIMARY_SET_INDEX = 1;
-const EAGER_CARD_COUNT = 4;
+const EAGER_CARD_COUNT = 5;
 
-const CARD_WIDTH = { mobile: 300, desktop: 420 } as const;
-const CARD_GAP = 20;
-const CARD_IMAGE_SIZES = "(max-width: 639px) 300px, 420px";
+const CARD_WIDTH = { mobile: 280, desktop: 340 } as const;
+const CARD_GAP = 16;
+const CARD_IMAGE_SIZES = "(max-width: 639px) 280px, 340px";
 const STILL_WIDTH = 480;
 const STILL_HEIGHT = 360;
 const THEMES = ["light", "dark"] as const;
+
+const HERO_BUTTON =
+	"inline-flex h-11 items-center justify-center rounded-lg px-5 font-medium text-[15px] outline-none transition-[background-color,transform] duration-150 ease-out-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] motion-reduce:active:scale-100";
+const CARD_FRAME =
+	"relative aspect-4/3 w-full overflow-hidden rounded-xl border bg-background transition-colors duration-150 group-hover/card:border-foreground/25 group-focus-visible/card:border-ring group-focus-visible/card:ring-2 group-focus-visible/card:ring-ring/40";
+const CARD_CAPTION = "mt-3 block font-medium text-sm";
 
 function themedStillUrl(base: string, theme: (typeof THEMES)[number]) {
 	const queryIndex = base.indexOf("?");
@@ -114,6 +118,11 @@ export function Hero({ blockCount }: { blockCount: number }) {
 		return () => window.removeEventListener("resize", handleResize);
 	}, [baseX]);
 
+	// The marquee starts at cruising speed; with reduced motion it never starts.
+	useEffect(() => {
+		if (reduceMotion) scrollVelocity.current = 0;
+	}, [reduceMotion]);
+
 	useAnimationFrame((_t, delta) => {
 		if (!oneSetWidth || isDragging) return;
 
@@ -128,33 +137,41 @@ export function Hero({ blockCount }: { blockCount: number }) {
 	});
 
 	return (
-		<section className="w-full overflow-hidden bg-background px-4 pt-12 pb-8 sm:px-6 lg:px-8">
-			<div className="mx-auto max-w-6xl">
-				{/* A CSS entrance, not motion's initial state: the copy is the LCP
-				    element, and opacity 0 until hydration would delay it by seconds. */}
-				<div className="motion-safe:fade-in-25 motion-safe:slide-in-from-bottom-5 max-w-4xl motion-safe:animate-in motion-safe:duration-600 motion-safe:ease-out">
-					<h1 className="font-medium text-5xl text-foreground leading-[1.05] tracking-tight sm:text-[5rem]">
-						Animated components <br className="hidden sm:block" />
-						for shadcn/ui.
-					</h1>
-					<p className="mt-6 mb-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-						TentUI is a free, source-available library of {components.length}{" "}
-						animated React and Next.js components and {blockCount} landing-page
-						blocks, built with Tailwind CSS for developers shipping production
-						UIs with shadcn/ui. Add any of them with the shadcn CLI, then
-						customize the source.
-					</p>
-					<div className="flex flex-col gap-5 sm:flex-row sm:gap-3">
-						<SoftButton href="/components">Browse Components</SoftButton>
-						<SoftButton href="/blocks" variant="outline">
-							Explore Blocks
-						</SoftButton>
-					</div>
+		<section className="w-full overflow-hidden pt-16 sm:pt-24">
+			{/* No entrance animation: the copy is the LCP element. */}
+			<div className="site-container">
+				<h1 className="max-w-4xl text-balance font-semibold text-[2.5rem] leading-[1.05] tracking-[-0.035em] sm:text-6xl sm:leading-none lg:text-7xl">
+					Animated components <br className="hidden sm:block" />
+					for shadcn/ui.
+				</h1>
+				<p className="mt-6 max-w-[36rem] text-pretty text-lg text-muted-foreground leading-7">
+					{components.length} animated React and Next.js components and{" "}
+					{blockCount} landing-page blocks, built with Tailwind CSS. Free and{" "}
+					<span className="whitespace-nowrap">source-available</span>. Add one
+					with the shadcn CLI and the source is yours to change.
+				</p>
+				<div className="mt-8 flex flex-col gap-3 sm:flex-row">
+					<Link
+						href="/components"
+						className={cn(
+							HERO_BUTTON,
+							"bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),black_8%)]",
+						)}
+					>
+						Browse components
+					</Link>
+					<Link
+						href="/blocks"
+						className={cn(HERO_BUTTON, "border bg-background hover:bg-muted")}
+					>
+						Browse blocks
+					</Link>
 				</div>
 			</div>
 
-			{/* Infinite carousel of live component previews */}
-			<div className="relative -mx-4 mt-16 overflow-hidden py-10 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] sm:-mx-6 lg:-mx-8">
+			{/* Infinite carousel of component previews. Hover or focus slows it to
+			    a stop; the cards themselves stay still. */}
+			<div className="mt-16 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] sm:mt-20">
 				<motion.div
 					className="flex cursor-grab active:cursor-grabbing"
 					style={{ x: baseX, gap: CARD_GAP }}
@@ -186,57 +203,53 @@ export function Hero({ blockCount }: { blockCount: number }) {
 								{SHOWCASE_ITEMS.map((component, itemIndex) => {
 									const cardKey = `${setIndex}-${component.name}`;
 									const href = `/components/${component.name}` as Route;
+									const title = component.title ?? component.name;
 									const isInitialVisible =
 										setIndex === 0 && itemIndex < EAGER_CARD_COUNT;
 
 									return (
-										<motion.div
+										<div
 											key={cardKey}
-											className="w-[300px] shrink-0 select-none sm:w-[420px]"
-											animate={
-												hoveredKey === cardKey
-													? { scale: 1.03, rotateX: -8, y: -12 }
-													: { scale: 1, rotateX: 0, y: 0 }
-											}
-											transition={{ duration: 0.3, ease: "backOut" }}
+											className="w-[280px] shrink-0 select-none sm:w-[340px]"
 											onMouseEnter={() => setHoveredKey(cardKey)}
 											onMouseLeave={() => setHoveredKey(null)}
-											style={{ transformPerspective: 1000 }}
 										>
 											{isPrimarySet ? (
 												<Link
 													href={href}
-													aria-label={component.title ?? component.name}
 													draggable={false}
+													onFocus={() => setHoveredKey(cardKey)}
+													onBlur={() => setHoveredKey(null)}
 													onClick={(event) => {
 														if (didDrag.current) event.preventDefault();
 													}}
-													className="flex flex-col rounded-[22px] border bg-muted p-1 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.35)] outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+													className="group/card block rounded-xl outline-none"
 												>
-													<div className="relative aspect-4/3 w-full overflow-hidden rounded-[18px] border bg-background">
+													<div className={CARD_FRAME}>
 														<ComponentPreviewMedia
 															component={component}
 															sizes={CARD_IMAGE_SIZES}
 														/>
 													</div>
+													<span className={CARD_CAPTION}>{title}</span>
 												</Link>
 											) : (
 												<div
-													tabIndex={-1}
 													onClick={() => {
 														if (!didDrag.current) router.push(href);
 													}}
-													className="flex cursor-pointer flex-col rounded-[22px] border bg-muted p-1 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.35)] outline-none transition-colors hover:bg-accent"
+													className="group/card block cursor-pointer"
 												>
-													<div className="relative aspect-4/3 w-full overflow-hidden rounded-[18px] border bg-background">
+													<div className={CARD_FRAME}>
 														<HeroCloneStill
 															component={component}
 															eager={isInitialVisible}
 														/>
 													</div>
+													<span className={CARD_CAPTION}>{title}</span>
 												</div>
 											)}
-										</motion.div>
+										</div>
 									);
 								})}
 							</div>
