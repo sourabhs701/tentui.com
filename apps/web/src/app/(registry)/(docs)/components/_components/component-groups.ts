@@ -117,6 +117,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"snap-sheet",
 			"story-reels",
 			"swipe-actions",
+			"swipe-cards",
 		],
 	},
 	{

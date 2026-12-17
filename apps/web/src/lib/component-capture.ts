@@ -124,6 +124,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center",
 	},
 	"swipe-actions": { zoom: 1.1 },
+	// A portrait deck plus its buttons; scaled so both sit inside the 360px height.
+	"swipe-cards": {
+		zoom: 0.84,
+		className: "place-items-center content-center p-0",
+	},
 	"text-scramble": { className: "px-6" },
 	"theme-toggle": { zoom: 2.4 },
 	"tick-ruler": { zoom: 1.15 },

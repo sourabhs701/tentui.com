@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"swipe-cards": {
+		name: "swipe-cards",
+		title: "Swipe Cards",
+		description: "Tinder-style swipe cards: Like and Nope stamps fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/swipe-cards/swipe-cards.tsx","type":"registry:component","target":"@components/swipe-cards.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/swipe-cards/swipe-cards")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for swipe-cards");
+			}
+			return { default: module.default };
+		}),
+		categories: ["media"],
+		meta: {"createdAt":"2026-12-14","image":"https://cdn.tentui.com/images/components/swipe-cards?v=1","video":"https://cdn.tentui.com/videos/components/swipe-cards?v=1"},
+	},
 	"reaction-bar": {
 		name: "reaction-bar",
 		title: "Reaction Bar",
@@ -1498,6 +1516,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"swipe-cards-preview": {
+		name: "swipe-cards-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/swipe-cards-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/swipe-cards-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for swipe-cards-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4 py-8"},
+	},
+	"swipe-cards-demo": {
+		name: "swipe-cards-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/swipe-cards-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/swipe-cards-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for swipe-cards-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[44rem] place-items-center content-center px-4 py-8"},
 	},
 	"reaction-bar-preview": {
 		name: "reaction-bar-preview",

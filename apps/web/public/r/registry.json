@@ -466,6 +466,34 @@
       "type": "registry:block"
     },
     {
+      "name": "swipe-cards",
+      "title": "Swipe Cards",
+      "description": "Tinder-style swipe cards: Like and Nope stamps fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
+      "dependencies": [
+        "@rexa-developer/tiks",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/swipe-cards/swipe-cards.tsx",
+          "type": "registry:component",
+          "target": "@components/swipe-cards.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-14",
+        "image": "https://cdn.tentui.com/images/components/swipe-cards?v=1",
+        "video": "https://cdn.tentui.com/videos/components/swipe-cards?v=1"
+      },
+      "docs": "https://tentui.com/components/swipe-cards",
+      "categories": [
+        "media"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "reaction-bar",
       "title": "Reaction Bar",
       "description": "iMessage-style emoji reactions: long-press an item and a bar blooms out of it, the picked emoji pops off and flies onto a counted stack on the item's corner.",

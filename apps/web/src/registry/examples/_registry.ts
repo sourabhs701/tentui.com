@@ -4,6 +4,36 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "swipe-cards-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("swipe-cards")],
+		files: [
+			{
+				path: "examples/swipe-cards-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName:
+				"min-h-[30rem] place-items-center content-center px-4 py-8",
+		},
+	},
+	{
+		name: "swipe-cards-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("swipe-cards")],
+		files: [
+			{
+				path: "examples/swipe-cards-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName:
+				"min-h-[44rem] place-items-center content-center px-4 py-8",
+		},
+	},
+	{
 		name: "reaction-bar-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("reaction-bar")],

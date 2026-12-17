@@ -2,6 +2,33 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "swipe-cards",
+		type: "registry:component",
+		title: "Swipe Cards",
+		description:
+			"Tinder-style swipe cards: Like and Nope stamps fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
+		dependencies: [
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/swipe-cards/swipe-cards.tsx",
+				type: "registry:component",
+				target: "@components/swipe-cards.tsx",
+			},
+		],
+		categories: ["media"],
+		meta: {
+			createdAt: "2026-12-17",
+			image: "https://cdn.tentui.com/images/components/swipe-cards?v=1",
+			video: "https://cdn.tentui.com/videos/components/swipe-cards?v=1",
+		},
+		docs: "https://tentui.com/components/swipe-cards",
+	},
+	{
 		name: "reaction-bar",
 		type: "registry:component",
 		title: "Reaction Bar",
