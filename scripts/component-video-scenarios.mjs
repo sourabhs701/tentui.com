@@ -2042,9 +2042,9 @@ export const scenarios = {
 				await d.up();
 			};
 			await d.wait(1200);
-			// A hesitant drag right: the card tilts, LIKE fades in halfway, the
+			// A hesitant drag right, short of the threshold: the card tilts, LIKE fades in, the
 			// next card swells, then it all settles back without overshoot.
-			await drag(70, 700, 250);
+			await drag(50, 700, 250);
 			await d.wait(800);
 			// A quick flick right flings Lago di Braies off along its velocity.
 			await drag(150, 260);

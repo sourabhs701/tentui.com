@@ -291,7 +291,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["media"],
-		meta: {"createdAt":"2026-12-17","image":"https://cdn.tentui.com/images/components/swipe-cards?v=1","video":"https://cdn.tentui.com/videos/components/swipe-cards?v=1"},
+		meta: {"createdAt":"2026-12-17","image":"https://cdn.tentui.com/images/components/swipe-cards?v=2","video":"https://cdn.tentui.com/videos/components/swipe-cards?v=2"},
 	},
 	"live-cursors": {
 		name: "live-cursors",

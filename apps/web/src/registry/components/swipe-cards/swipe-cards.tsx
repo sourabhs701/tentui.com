@@ -91,6 +91,8 @@ const VELOCITY_WINDOW_MS = 80;
 /** Movement before a press becomes a drag, so taps and inner buttons still work. */
 const DRAG_SLOP = 6;
 const SOUND_THROTTLE_MS = 200;
+/** How far each card behind the top one sits lower, in px. */
+const STACK_OFFSET = 14;
 
 const flingSpring = { type: "spring", stiffness: 300, damping: 32 } as const;
 const snapSpring = { type: "spring", stiffness: 420, damping: 40 } as const;
@@ -582,6 +584,8 @@ export function SwipeCards({
 			<div
 				ref={deckRef}
 				data-slot="swipe-cards-deck"
+				// The cards behind peek out below the deck; keep that space clear.
+				style={{ marginBottom: STACK_OFFSET * (visible - 1) }}
 				className={cn("relative aspect-[3/4] w-72 max-w-full", deckClassName)}
 			>
 				{isEmpty ? (
@@ -707,7 +711,7 @@ function SwipeCardsLayer({
 		Math.max(0, base.get() - (behind.get() === 1 ? progress.get() : 0)),
 	);
 	const scale = useTransform(() => 1 - 0.06 * level.get());
-	const y = useTransform(() => card.y.get() + 14 * level.get());
+	const y = useTransform(() => card.y.get() + STACK_OFFSET * level.get());
 	const rotate = useTransform(() => {
 		if (reduced.get() === 1) return 0;
 		const l = level.get();

@@ -5,6 +5,17 @@ import { useEffect, useRef } from "react";
 import { SwipeCards } from "@/registry/components/swipe-cards/swipe-cards";
 import { TripCard, trips } from "@/registry/examples/swipe-cards-preview";
 
+// The still exporter runs with reduced motion, which drops the card tilt this
+// still is about. The deck itself still honours the setting everywhere else.
+if (
+	typeof window !== "undefined" &&
+	window.location.pathname.startsWith("/capture/swipe-cards/")
+) {
+	const matchMedia = window.matchMedia.bind(window);
+	window.matchMedia = (query: string) =>
+		matchMedia(query.includes("prefers-reduced-motion") ? "not all" : query);
+}
+
 /** Pointer id for the scripted hold, so it never collides with the real mouse (id 1). */
 const HOLD_POINTER = 77;
 
