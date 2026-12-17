@@ -1,0 +1,377 @@
+---
+title: How to Build a Hold-to-Confirm Button in React
+description: Build a React press-and-hold button that confirms destructive actions, with pointer capture, touch and keyboard support, async deletes, and reduced motion.
+author: Sourabh Soni
+authorImage: https://cdn.tentui.com/srb.avif
+category: Engineering
+createdAt: "2026-12-17"
+updatedAt: "2026-12-17"
+---
+
+A hold-to-confirm button runs a destructive action only after the user presses
+and holds it until a fill completes. It replaces the "Are you sure?" dialog
+with one deliberate gesture: no second click, no modal, and no way to delete a
+project by accident.
+
+The first version most people write is a `setInterval` started on `mousedown`
+and cleared on `mouseup`. It works on a desktop demo and fails in four places:
+releasing the mouse outside the button never clears the timer, a finger hold
+opens the browser's long-press menu, the keyboard can't use it at all, and the
+progress re-renders the component on every tick.
+
+This guide builds it properly with the
+[Hold to Confirm component](/components/hold-to-confirm), a free and
+source-available React button for shadcn/ui. Every detail below comes from its
+source.
+
+<ComponentPreview name="hold-to-confirm-demo" />
+
+Press and hold the button, or focus it and hold `Space` or `Enter`. Let go
+early and the fill springs back without doing anything.
+
+## Quick start
+
+Install the component from the TentUI registry:
+
+```bash
+npx shadcn@latest add @tentui/hold-to-confirm
+```
+
+The CLI copies `hold-to-confirm.tsx` and the `use-hold-to-confirm.ts` hook into
+your project and installs `motion`, `lucide-react`, and `web-haptics`. Then put
+the destructive action on `onConfirm`:
+
+```tsx
+import { HoldToConfirm } from "@/components/hold-to-confirm";
+
+export function DeleteProject({ id }: { id: string }) {
+  return (
+    <HoldToConfirm onConfirm={() => deleteProject(id)}>
+      Hold to delete
+    </HoldToConfirm>
+  );
+}
+```
+
+The default hold is 1.5 seconds (`holdDuration={1500}`). After confirming, the
+button shows "Deleted" with a drawn checkmark and returns to idle after
+2 seconds (`resetDelay={2000}`).
+
+Don't add an `onClick` for the action. The component has none, so a quick
+press never runs anything; only a completed hold calls `onConfirm`.
+
+## Drive progress with an animation, not a timer
+
+The hold needs two things: a progress value from 0 to 1 that the fill can
+draw, and a callback when it reaches 1. The hook does both with one Motion
+animation on a motion value:
+
+```ts
+const progress = useMotionValue(0);
+
+// on press
+const from = progress.get();
+const remaining = (holdDuration / 1000) * (1 - from);
+
+animation = animate(progress, 1, {
+  duration: remaining,
+  ease: "linear",
+  onComplete: confirm,
+});
+```
+
+There is no timer to keep in sync with the visuals: the animation finishing
+*is* the confirmation, so the fill and the action can't disagree. And because
+`progress` is a motion value, not React state, holding the button doesn't
+re-render anything. The fill reads it through `useTransform`:
+
+```tsx
+const clipPath = useTransform(progress, (value) => {
+  const clamped = Math.min(Math.max(value, 0), 1);
+  return `inset(0 ${(1 - clamped) * 100}% 0 0)`;
+});
+```
+
+The fill is a second copy of the label on a red layer, revealed by
+`clip-path` from left to right. The text under the fill is redrawn in white
+instead of being covered, so it stays readable at every point of the hold.
+
+Note the `remaining` calculation. When the user lets go early, the fill
+springs back to 0. If they press again before it gets there, the hold resumes
+from where the fill is now and only takes the remaining time, so the fill
+never jumps.
+
+## Pointer capture: releasing outside the button
+
+With `onMouseDown` and `onMouseUp`, pressing the button, dragging off it, and
+releasing sends the `mouseup` to some other element. The button never hears
+it, the timer keeps running, and the action fires even though the user let go.
+
+Pointer events with pointer capture fix this. On press, the hook captures the
+pointer, so every later event for that pointer goes to the button, wherever it
+is on screen:
+
+```ts
+onPointerDown: (event) => {
+  if (event.button !== 0) return; // primary button only
+  event.currentTarget.setPointerCapture(event.pointerId);
+  start();
+},
+onPointerUp: cancel,
+onPointerCancel: cancel,
+onLostPointerCapture: cancel,
+```
+
+`onPointerUp` cancels a release anywhere. `onPointerCancel` covers the
+browser taking the pointer away, for example when a touch turns into a scroll.
+`onLostPointerCapture` is the safety net for anything else that ends the
+capture. `cancel` only acts while the state is `holding`, so a release after
+the hold already confirmed does nothing.
+
+## Touch: stop the long-press menu
+
+On phones, holding a finger on a button is also how you select text and open
+the context menu. Without these lines, a hold-to-confirm button shows a
+callout or a "Copy" bubble halfway through the hold:
+
+```ts
+onContextMenu: (event) => event.preventDefault(),
+```
+
+```tsx
+className="touch-manipulation select-none [-webkit-touch-callout:none]"
+```
+
+`select-none` stops text selection, `[-webkit-touch-callout:none]` stops the
+iOS callout, and preventing `contextmenu` stops the long-press menu on
+Android and the right-click menu on desktop. `touch-manipulation` still lets
+the page scroll when a finger starts on the button. That scroll fires
+`pointercancel`, so scrolling past a delete button never deletes anything.
+
+## Keyboard: hold Space or Enter
+
+A hold-to-confirm button has to work without a pointer. The hook treats
+`Space` and `Enter` like a press:
+
+```ts
+onKeyDown: (event) => {
+  if (event.key !== " " && event.key !== "Enter") return;
+  event.preventDefault();
+  if (!event.repeat) start();
+},
+onKeyUp: (event) => {
+  if (event.key === " " || event.key === "Enter") cancel();
+},
+onBlur: cancel,
+```
+
+Holding a key sends a stream of repeated `keydown` events, so the hook ignores
+any with `event.repeat` set; otherwise each repeat would try to restart the
+hold. Releasing the key cancels, and so does moving focus away with `Tab`.
+
+Sighted mouse users learn the gesture from the fill. Everyone else needs to be
+told, so the button points to an instruction with `aria-describedby`, and the
+result goes to a live region:
+
+```tsx
+<motion.button aria-describedby={descriptionId} {...handlers}>…</motion.button>
+<span id={descriptionId} className="sr-only">
+  {instructions /* "Press and hold to confirm" */}
+</span>
+<span aria-live="polite" className="sr-only">
+  {isConfirmed ? confirmedLabel : null}
+</span>
+```
+
+Change `instructions` when the label doesn't make the gesture obvious, for
+example `instructions="Press and hold for 2 seconds to delete this project"`.
+
+## Async deletes: keep the confirmed state
+
+`onConfirm` usually starts a request. With the default `resetDelay`, the
+button goes back to "Hold to delete" two seconds later, possibly before the
+request finishes. Pass `resetDelay={false}` to keep it confirmed until you
+decide what happens next, such as navigating away:
+
+```tsx
+<HoldToConfirm
+  resetDelay={false}
+  confirmedLabel="Deleting…"
+  onConfirm={async () => {
+    await deleteProject(id);
+    router.push("/projects");
+  }}
+>
+  Hold to delete project
+</HoldToConfirm>
+```
+
+If the request can fail, the user needs a way to try again. The simplest is to
+remount the button with a new `key`, which puts it back to idle:
+
+```tsx
+const [attempt, setAttempt] = useState(0);
+const [error, setError] = useState<string | null>(null);
+
+<HoldToConfirm
+  key={attempt}
+  resetDelay={false}
+  confirmedLabel="Deleting…"
+  onConfirm={async () => {
+    setError(null);
+    try {
+      await deleteProject(id);
+      router.push("/projects");
+    } catch {
+      setError("Couldn't delete the project. Hold again to retry.");
+      setAttempt((n) => n + 1);
+    }
+  }}
+>
+  Hold to delete project
+</HoldToConfirm>
+{error ? <p role="alert" className="text-destructive text-sm">{error}</p> : null}
+```
+
+The hook keeps the latest `onConfirm` in a ref, so an inline async function
+like this always sees current props and state.
+
+## Build your own surface with the hook
+
+The button's look is one opinion. For a progress ring, a slider-style track,
+or a list row, use `useHoldToConfirm` directly. It returns the hold `state`,
+the `progress` motion value, the `handlers` to spread on any element, and a
+`reset` function, so the async retry above becomes:
+
+```tsx
+"use client";
+
+import { motion } from "motion/react";
+import { useId, useState } from "react";
+import { useHoldToConfirm } from "@/hooks/use-hold-to-confirm";
+
+export function HoldToRevokeKey({ keyId }: { keyId: string }) {
+  const hintId = useId();
+  const [failed, setFailed] = useState(false);
+  const { state, progress, handlers, reset } = useHoldToConfirm({
+    holdDuration: 1200,
+    resetDelay: false,
+    sound: false,
+    onConfirm: async () => {
+      setFailed(false);
+      const res = await fetch(`/api/keys/${keyId}`, { method: "DELETE" });
+      if (!res.ok) {
+        setFailed(true);
+        reset();
+      }
+    },
+  });
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-describedby={hintId}
+        className="relative h-10 select-none overflow-hidden rounded-md border px-4 text-sm touch-manipulation [-webkit-touch-callout:none]"
+        {...handlers}
+      >
+        <motion.span
+          aria-hidden
+          className="absolute inset-0 origin-left bg-destructive/20"
+          style={{ scaleX: progress }}
+        />
+        <span className="relative">
+          {state === "confirmed" ? "Revoking…" : "Hold to revoke key"}
+        </span>
+      </button>
+      <span id={hintId} className="sr-only">
+        Press and hold to revoke this API key
+      </span>
+      {failed ? <p role="alert">Couldn't revoke the key. Try again.</p> : null}
+    </>
+  );
+}
+```
+
+`progress` goes straight into `style`, so the bar still animates without
+re-renders. Calling `reset()` after a failed request puts the hook back to
+idle with progress at 0, ready for another hold.
+
+## Reduced motion, sound, and haptics
+
+Feedback during a hold is what tells the user it is working, so the component
+layers three kinds:
+
+- **Motion.** The button scales to 97% while held, and the fill springs back
+  on release. With `prefers-reduced-motion`, the scale is off and the
+  spring-back becomes a short 200 ms ease-out. The fill and checkmark stay, because they
+  carry the state, not decoration.
+- **Sound.** A tone rises two octaves with progress and resolves into a chime
+  on confirm. It is muted under reduced motion, like the other TentUI sounds,
+  and `sound={false}` turns it off.
+- **Haptics.** On supported devices, the button ticks at each tenth of the
+  hold, a little stronger each time, and plays a success pattern on confirm.
+  `haptics={false}` turns it off.
+
+The audio uses the Web Audio API with no files to load, and browsers only let
+it play after a user gesture, which a press always is.
+
+## Common pitfalls
+
+- **Putting the action on `onClick`.** A click fires on every quick press and
+  defeats the whole pattern. Only `onConfirm` should run it.
+- **Holds that are too long.** Somewhere between 1 and 2 seconds is enough to
+  stop accidents. Longer holds feel broken, especially for people with motor
+  impairments. The default is 1.5 seconds.
+- **Using it for everything.** Save it for actions that are destructive and
+  hard to undo. For reversible ones, act immediately and offer undo; for async
+  saves, a [stateful loading button](/components/stateful-button) fits better.
+- **Hiding what happens.** The label should name the action ("Hold to delete
+  project"), not just "Hold". `confirmedLabel` should say what happened.
+- **Disabling mid-hold.** Setting `disabled` while a hold is in progress
+  cancels it, so it's safe to disable the button while the action is pending.
+
+For more on choosing motion like this, see
+[Motion That Earns Its Place](/blog/motion-that-earns-its-place) and the
+[shadcn loading button guide](/blog/shadcn-loading-button) for async buttons
+that run on a single click.
+
+## FAQ
+
+### How do I make a hold-to-confirm button in React?
+
+Animate a progress value from 0 to 1 while the button is pressed and run the
+action when the animation completes, cancelling on release. The
+[Hold to Confirm component](/components/hold-to-confirm) does this with a
+Motion value, pointer capture, and keyboard support; install it with
+`npx shadcn@latest add @tentui/hold-to-confirm`.
+
+### Why does my long-press button fire after I release outside it?
+
+Mouse events are sent to the element under the pointer, so a `mouseup`
+outside the button never reaches it and the timer keeps running. Use pointer
+events and call `setPointerCapture` on press, then cancel on `pointerup`,
+`pointercancel`, and `lostpointercapture`.
+
+### How do I stop the context menu on a long press on mobile?
+
+Call `preventDefault()` in `onContextMenu` and add `user-select: none` and
+`-webkit-touch-callout: none` to the button. Keep `touch-action: manipulation`
+so the page can still scroll, which cancels the hold.
+
+### Is a hold-to-confirm button accessible?
+
+It can be. Make it a native button that can be held with `Space` or `Enter`,
+cancel on key release and blur, describe the gesture with `aria-describedby`,
+and announce the result in a live region. The TentUI component does all four.
+
+### How long should a hold-to-confirm button take?
+
+Between 1 and 2 seconds is a good range. The TentUI component defaults to
+1.5 seconds and takes a `holdDuration` in milliseconds.
+
+### Is the Hold to Confirm button free to use?
+
+Yes. The Hold to Confirm button is free and source-available: the shadcn CLI
+copies its source into your project, and you can use it in unlimited personal
+and client projects under the [TentUI License](/license).
