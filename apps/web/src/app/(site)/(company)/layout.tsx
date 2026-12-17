@@ -8,11 +8,8 @@ export default function CompanyLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<Section
-			line={false}
-			className="grid grid-cols-1 md:grid-cols-5 md:divide-x md:divide-dashed md:divide-border"
-		>
-			<aside className="border-border border-b border-dashed md:col-span-1 md:border-b-0">
+		<Section className="grid grid-cols-1 md:grid-cols-5 md:divide-x md:divide-border">
+			<aside className="border-b md:col-span-1 md:border-b-0">
 				<CompanySidebar />
 			</aside>
 
