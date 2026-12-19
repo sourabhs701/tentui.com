@@ -6,7 +6,7 @@ authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 featured: true
 createdAt: "2026-11-15"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-19"
 ---
 
 The best animated shadcn/ui component is the one whose motion explains a state
@@ -46,7 +46,9 @@ Every component here meets four practical tests:
 The official shadcn catalog already includes Tabs, Tooltip, Carousel, Switch,
 Dropdown Menu, Drawer, Input OTP, and more. Use those when you do not need the
 specialized motion. The TentUI components below are for the cases where the
-interaction itself is the point.
+interaction itself is the point. For the patterns the official catalog leaves
+out entirely, see
+[components shadcn/ui doesn't ship](/blog/shadcn-missing-components).
 
 ## Add the TentUI registry
 
@@ -91,7 +93,9 @@ model behind it.
 **[Hold to Confirm](/components/hold-to-confirm)** guards destructive actions
 behind a press-and-hold fill with a rising tone, haptic ticks, and a
 checkmark. It works with pointer, touch, and keyboard (hold `Space` or `Enter`),
-and fits deletes that are too frequent for a confirmation dialog.
+and fits deletes that are too frequent for a confirmation dialog. The guide to
+[building a hold-to-confirm button in React](/blog/react-hold-to-confirm-button)
+covers pointer capture, the mobile long-press menu, and async deletes.
 
 **[Copy Button](/components/copy-button)** animates between idle, success, and
 error icons, with matching sounds and haptics. Use it for install commands, API
@@ -104,6 +108,15 @@ glass thumb: flip it and a pixel moon scatters and reassembles as a pixel sun.
 It is built from CSS and SVG layers, with no WebGL or canvas, and suits a
 showcase setting such as a theme or lamp control.
 
+**[Like Burst](/components/like-burst)** is a like button whose heart
+overshoots and sheds a burst of coloured dots while the count rolls up. Pass
+`liked` and `count` to sync it with your server, and reduced motion removes the
+scale and the burst.
+
+**[Theme Toggle](/components/theme-toggle)** is a dark mode switch for
+`next-themes` with a hydration-safe animated icon, a click sound, and a
+selection haptic. It renders the shadcn Button, so its variants still apply.
+
 **[Animated Arrow](/components/animated-arrow)** slides an arrow on hover and
 keyboard focus with a CSS transition. It is the lightest item here and a good
 default for call-to-action links.
@@ -113,6 +126,8 @@ npx shadcn@latest add @tentui/stateful-button
 npx shadcn@latest add @tentui/hold-to-confirm
 npx shadcn@latest add @tentui/copy-button
 npx shadcn@latest add @tentui/glass-toggle
+npx shadcn@latest add @tentui/like-burst
+npx shadcn@latest add @tentui/theme-toggle
 npx shadcn@latest add @tentui/animated-arrow
 ```
 
@@ -136,6 +151,11 @@ scale, [Tick Ruler](/components/tick-ruler) lets users flick a ruler under a
 fixed needle, and [Rotary Knob](/components/rotary-knob) turns it into a dial
 with a tick as it crosses each detent.
 
+**[Money Field](/components/money-field)** is a currency input whose changed
+digits roll into place as you type, with locale formatting, a sliding currency
+symbol, and values stored in minor units so amounts never pick up floating-point
+errors.
+
 **[Date Scrub Field](/components/date-scrub-field)** replaces a date picker
 popover for quick edits: drag month, day, or year horizontally and a loupe
 shows the neighbouring values while the digits roll.
@@ -154,6 +174,11 @@ on a 24-hour dial.
 or the arrow keys, supports half stars, and submits through native forms with
 `name`.
 
+**[Swatch Loupe](/components/swatch-loupe)** is a colour swatch picker with a
+spring-loaded loupe that magnifies the swatch under your pointer as you drag.
+The row is a `radiogroup` with arrow-key selection, and under reduced motion
+the loupe appears in place without the lift.
+
 **[Ink Filter Bar](/components/ink-filter-bar)** turns filter chips and a
 results count into one capsule: picking a chip floods it with ink from the
 count pill while the number rolls to the new total. Use it above a filtered
@@ -163,9 +188,11 @@ list where the count is the feedback.
 npx shadcn@latest add @tentui/otp-field
 npx shadcn@latest add @tentui/wheel-picker
 npx shadcn@latest add @tentui/number-stepper
+npx shadcn@latest add @tentui/money-field
 npx shadcn@latest add @tentui/elastic-slider
 npx shadcn@latest add @tentui/range-span
 npx shadcn@latest add @tentui/star-rating
+npx shadcn@latest add @tentui/swatch-loupe
 npx shadcn@latest add @tentui/ink-filter-bar
 ```
 
@@ -189,6 +216,7 @@ keys, with the headline digits rolling to the new value.
 ```bash
 npx shadcn@latest add @tentui/contribution-heat
 npx shadcn@latest add @tentui/chart-brush
+npx shadcn@latest add @tentui/sparkline-stat
 ```
 
 ## Navigation, menus, and overlays
@@ -228,7 +256,14 @@ includes a Vaul migration table and gesture breakdown.
 **[Morph Dialog](/components/morph-dialog)** grows a card or button directly
 into its own dialog without distorting text, uncrops media, glides the title
 into place, and lets you pull the open dialog to rewind the morph back into its
-origin card.
+origin card. The
+[React morphing dialog guide](/blog/react-morphing-dialog-expand-from-card)
+explains why it resizes and clips instead of scaling, and how focus returns to
+the card.
+
+**[Inbox Popover](/components/inbox-popover)** is a notification inbox whose
+cards sit in a fanned, toast-style stack, fan out on hover or focus, expand in
+place, and swipe left to dismiss or right to mark read.
 
 **[Scroll Accordion](/components/scroll-accordion)** opens sections as you
 scroll: read headers stack at the top like a deck of index cards, upcoming
@@ -236,6 +271,23 @@ headers wait at the bottom, and each header fills a progress ring as you read.
 
 **[Swipe Actions](/components/swipe-actions)** gives list rows iOS-style swipe
 actions with threshold haptics and a full-swipe snap, plus keyboard support.
+For long alphabetical lists, [Letter Index](/components/letter-index) adds an
+A-to-Z rail that magnifies the letter under your finger with a fisheye and
+dims letters with no entries.
+
+**[Jiggle Mode](/components/jiggle-mode)** brings the home-screen edit mode to
+a grid: items wiggle out of phase, show delete badges, and drag to reorder
+with layout animation, and every delete can be undone. Under reduced motion,
+a dashed outline replaces the wiggle.
+
+**[Step Progress](/components/step-progress)** is a stepper whose spring fill
+ticks from one completed step to the next, with clickable completed steps,
+error states, and horizontal or vertical layouts.
+
+**[Coach Tour](/components/coach-tour)** spotlights one element at a time
+through a rounded hole in the overlay and glides between targets on a spring,
+with a flipping card and full keyboard support. Use it for onboarding a new
+feature, not a ten-step tour of the whole app.
 
 **[Dynamic Island](/components/dynamic-island)** morphs one pill between an
 idle state, a compact live activity, and an expanded card. Use it for a timer
@@ -249,8 +301,13 @@ npx shadcn@latest add @tentui/hover-peek-card
 npx shadcn@latest add @tentui/liquid-glass-menu
 npx shadcn@latest add @tentui/snap-sheet
 npx shadcn@latest add @tentui/morph-dialog
+npx shadcn@latest add @tentui/inbox-popover
 npx shadcn@latest add @tentui/scroll-accordion
 npx shadcn@latest add @tentui/swipe-actions
+npx shadcn@latest add @tentui/letter-index
+npx shadcn@latest add @tentui/jiggle-mode
+npx shadcn@latest add @tentui/step-progress
+npx shadcn@latest add @tentui/coach-tour
 npx shadcn@latest add @tentui/dynamic-island
 ```
 
@@ -279,11 +336,27 @@ sensitive value behind a ripple that starts exactly where you tap, drawn by a
 WebGL shader over live DOM. With reduced motion, or without WebGL, the two faces
 cross-fade instead.
 
+**[Pan Zoom Image](/components/pan-zoom-image)** pinch-zooms toward your
+fingers, `Ctrl` or `Cmd` scroll-zooms toward the cursor, double-taps to zoom,
+and rubber-bands back inside its edges on a spring. Use it for maps, floor
+plans, and product detail shots.
+
+**[Story Reels](/components/story-reels)** is a stories viewer for images and
+video with a segmented progress rail: tap either half to step, hold to pause,
+swipe to switch, and pull down to close.
+
+**[Waveform Player](/components/waveform-player)** draws a scrubbable waveform
+from peaks or decoded audio, with a spring playhead, 1x, 1.5x, and 2x speed,
+and full slider keyboard support.
+
 ```bash
 npx shadcn@latest add @tentui/before-after-compare
 npx shadcn@latest add @tentui/morph-lightbox
 npx shadcn@latest add @tentui/liquid-glass-carousel
 npx shadcn@latest add @tentui/ripple-reveal
+npx shadcn@latest add @tentui/pan-zoom-image
+npx shadcn@latest add @tentui/story-reels
+npx shadcn@latest add @tentui/waveform-player
 ```
 
 ## Text effects
@@ -310,12 +383,52 @@ type. It suits a hero headline or section title, not body copy.
 hand-drawn underlines, highlights, and enclosures that draw once as they enter
 the viewport. Use it to emphasise one phrase, not a paragraph.
 
+**[Morphing Words](/components/morphing-words)** rotates a headline word letter
+by letter, keeping shared letters in place while new ones rise in and the slot
+width springs to fit. Under reduced motion the words crossfade instead.
+
+**[Code Morph](/components/code-morph)** animates one code snippet into the
+next, blurring only the changed characters in or out with their syntax colours.
+It suits docs and landing pages that compare a before and after.
+
+The guide to [accessible React text animation](/blog/react-text-animation)
+covers the rules behind these components: one readable copy of the text, no
+layout shift, and a reduced-motion fallback.
+
 ```bash
 npx shadcn@latest add @tentui/text-scramble
 npx shadcn@latest add @tentui/kinetic-heading
 npx shadcn@latest add @tentui/variable-font-hover
 npx shadcn@latest add @tentui/ascii-decode-text
 npx shadcn@latest add @tentui/scribbled-text
+npx shadcn@latest add @tentui/morphing-words
+npx shadcn@latest add @tentui/code-morph
+```
+
+## Collaboration and presence
+
+**[Live Cursors](/components/live-cursors)** shows teammates' pointers gliding
+on a spring, with name tags that flip at the edges, stack on overlap, and fade
+when someone goes idle. It only draws the positions you pass in, so it works
+with Liveblocks, PartyKit, Supabase Realtime, or your own WebSocket.
+
+**[Avatar Stack](/components/avatar-stack)** fans overlapping avatars apart on
+hover, focus, or tap, lifts the one you reach for and shows its name, with a
+`+N` overflow badge and an initials fallback.
+
+**[Presence Pills](/components/presence-pills)** is an online status pill with
+online, away, and offline states and a breathing dot that morphs between
+shapes. The label is always present, so colour is never the only signal.
+
+**[Reaction Bar](/components/reaction-bar)** adds iMessage-style tapbacks that
+bloom from a long-press and fly onto a counted stack, with optimistic counts.
+Keyboard users press `Enter` or `Space` to open it as a toolbar.
+
+```bash
+npx shadcn@latest add @tentui/live-cursors
+npx shadcn@latest add @tentui/avatar-stack
+npx shadcn@latest add @tentui/presence-pills
+npx shadcn@latest add @tentui/reaction-bar
 ```
 
 ## AI interfaces
@@ -377,7 +490,7 @@ leave it out.
 The best choice depends on the job. For async actions use a stateful button,
 for destructive actions a hold-to-confirm button, and for segmented views
 animated tabs. TentUI's catalog covers each of these, plus pickers, overlays,
-media, text effects, and AI interface components.
+media, text effects, collaboration, and AI interface components.
 
 ### How do I install animated components into a shadcn project?
 
