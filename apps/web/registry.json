@@ -466,6 +466,33 @@
       "type": "registry:block"
     },
     {
+      "name": "reorder-list",
+      "title": "Reorder List",
+      "description": "A Things-style drag-to-reorder list: the held row lifts and tilts with your drag while the rows around it squash out of its way, with full keyboard reordering.",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/reorder-list/reorder-list.tsx",
+          "type": "registry:component",
+          "target": "@components/reorder-list.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-21",
+        "image": "https://cdn.tentui.com/images/components/reorder-list?v=1",
+        "video": "https://cdn.tentui.com/videos/components/reorder-list?v=1"
+      },
+      "docs": "https://tentui.com/components/reorder-list",
+      "categories": [
+        "lists"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "swipe-cards",
       "title": "Swipe Cards",
       "description": "Tinder-style swipe cards: Like and Nope stamps fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",

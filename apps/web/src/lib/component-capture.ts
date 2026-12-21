@@ -128,6 +128,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		zoom: 1.15,
 		className: "place-items-center content-center",
 	},
+	// Five task rows, 18rem wide: ~77% of the frame width so the card crop keeps margins.
+	"reorder-list": { zoom: 1.15 },
 	"ripple-reveal": { zoom: 1.2 },
 	"rotary-knob": { zoom: 1.5 },
 	"scratch-card": { zoom: 1.3 },

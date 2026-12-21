@@ -12422,6 +12422,197 @@
 			]
 		}
 	],
+	"src/registry/components/reorder-list/reorder-list.tsx#ReorderListProps#": [
+		{
+			"id": "reorder-list.tsx-ReorderListProps",
+			"name": "ReorderListProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "items",
+					"description": "The items, in order (controlled). Update them from `onReorder`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultItems",
+					"description": "The items on mount (uncontrolled).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "getId",
+					"description": "A stable, unique id for each item.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(item: T) => ReorderId",
+					"simplifiedType": "function",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "renderItem",
+					"description": "Content of a row. The list draws the row surface and its drag handle.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(item: T, state: ReorderItemState) => ReactNode",
+					"simplifiedType": "function",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "getLabel",
+					"description": "Accessible name of a row, used for its handle and announcements. Defaults to the id.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((item: T) => string) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onReorder",
+					"description": "Called once per drop that changes the order, with the new ids in order. Not called when a row lands where it started.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((ids: ReorderId[], detail: ReorderDetail<T>) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "isItemDisabled",
+					"description": "Rows that can't be picked up. Other rows still move past them.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((item: T) => boolean) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "Disables reordering for the whole list.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "dragFrom",
+					"description": "Where a press starts a drag: anywhere on the row, or only on its handle. On touch, the row body needs a short hold first so the page still scrolls.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"row\" | \"handle\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "handlePosition",
+					"description": "Side of the row the drag handle sits on.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"start\" | \"end\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Accessible name of the list.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Light haptic tap each time the lifted row crosses into a new slot (where supported).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "rowClassName",
+					"description": "Class for each row surface.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/ripple-reveal/ripple-reveal.tsx#RippleRevealProps#": [
 		{
 			"id": "ripple-reveal.tsx-RippleRevealProps",
