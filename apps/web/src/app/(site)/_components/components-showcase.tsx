@@ -1,93 +1,123 @@
+"use client";
+
+import { ArrowUpRight } from "lucide-react";
 import type { Route } from "next";
 import { ComponentPreviewMedia } from "@/components/component-preview-media";
 import { IntentLink as Link } from "@/components/intent-link";
+import { TentUiMark } from "@/components/tentui-mark";
 import { components } from "@/lib/components";
 import { cn } from "@/lib/utils";
-import {
-	HOME_CARD,
-	HOME_SECTION,
-	SectionHeader,
-	SectionLink,
-} from "./section-header";
 
-// Six fill the grid at every breakpoint: 2 or 3 columns.
-const SHOWCASE_COUNT = 6;
+// The first entry fills the large card.
+const FEATURED = [
+	"search-command",
+	"hold-to-confirm",
+	"stateful-button",
+	"animated-tabs",
+	"scribbled-text",
+];
+
+const featuredComponents = FEATURED.flatMap((name) => {
+	const component = components.find((item) => item.name === name);
+	return component ? [component] : [];
+});
 
 type ComponentItem = (typeof components)[number];
 
-function createdAt(item: ComponentItem) {
-	const value = item.meta?.createdAt;
-	return typeof value === "string" ? value : "";
-}
-
-// The newest components that have a recorded preview. The hero carousel
-// already shows the long-standing ones, so this never repeats it for long.
-const newestComponents = components
-	.filter((item) => createdAt(item) && typeof item.meta?.video === "string")
-	.sort((a, b) => createdAt(b).localeCompare(createdAt(a)))
-	.slice(0, SHOWCASE_COUNT);
-
-// Fixed locale and time zone: the dates are calendar days, not instants.
-const dateFormat = new Intl.DateTimeFormat("en", {
-	day: "numeric",
-	month: "short",
-	timeZone: "UTC",
-});
-
-function ShowcaseCard({ item }: { item: ComponentItem }) {
+function ShowcaseCard({
+	item,
+	large,
+	className,
+}: {
+	item: ComponentItem;
+	large?: boolean;
+	className?: string;
+}) {
 	return (
 		<Link
 			href={`/components/${item.name}` as Route}
-			className="group flex flex-col rounded-xl outline-none"
+			className={cn(
+				"group flex flex-col rounded-[21px] border bg-muted p-0.5 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
+				large && "lg:h-full",
+				className,
+			)}
 		>
 			<div
 				className={cn(
-					HOME_CARD,
-					"relative aspect-4/3 w-full overflow-hidden transition-colors duration-150 group-hover:border-foreground/25 group-focus-visible:border-ring group-focus-visible:ring-2 group-focus-visible:ring-ring/40",
+					"relative aspect-4/3 w-full overflow-hidden rounded-3xl border bg-background",
+					large && "lg:aspect-auto lg:flex-1",
 				)}
 			>
 				<ComponentPreviewMedia
 					component={item}
-					sizes="(min-width: 1024px) 33vw, 50vw"
+					sizes={
+						large
+							? "(min-width: 1024px) 66vw, 100vw"
+							: "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+					}
 				/>
 			</div>
-			<div className="mt-3 flex items-baseline justify-between gap-3 text-sm">
-				<h3 className="min-w-0 truncate font-medium">
+
+			<div className="flex items-center justify-between gap-3 px-3 pt-2 pb-1">
+				<h3 className="min-w-0 truncate font-semibold tracking-tight">
 					{item.title ?? item.name}
 				</h3>
-				<time
-					className="shrink-0 text-muted-foreground tabular-nums max-sm:hidden"
-					dateTime={createdAt(item)}
-				>
-					{dateFormat.format(new Date(createdAt(item)))}
-				</time>
+				<ArrowUpRight
+					aria-hidden="true"
+					className="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+				/>
 			</div>
 		</Link>
 	);
 }
 
+function ViewAllCard({ count }: { count: number }) {
+	return (
+		<Link
+			href="/components"
+			className="group relative flex min-h-45 flex-col justify-between overflow-hidden rounded-[32px] bg-primary p-6 text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 sm:col-span-2 lg:col-span-1"
+		>
+			<TentUiMark className="pointer-events-none absolute -right-12 -bottom-16 size-64 opacity-15" />
+			<ArrowUpRight
+				aria-hidden="true"
+				className="relative size-8 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+			/>
+			<span className="relative font-bold text-2xl tracking-tight">
+				View all
+				<br />
+				{count} components
+			</span>
+		</Link>
+	);
+}
+
 export function ComponentsShowcase() {
-	if (newestComponents.length === 0) return null;
+	const [hero, ...rest] = featuredComponents;
+	if (!hero) return null;
 
 	return (
-		<section
-			aria-labelledby="landing-showcase-heading"
-			className={HOME_SECTION}
-		>
-			<SectionHeader
-				id="landing-showcase-heading"
-				title={`${components.length} components`}
-				description="The six newest are below. Every page has a live preview, the props, and the one command that installs it."
-				action={<SectionLink href="/components">All components</SectionLink>}
-			/>
+		<section className="site-container pt-24 md:pt-32">
+			<header className="flex flex-col items-center gap-3 text-center">
+				<h2 className="max-w-2xl text-balance font-bold text-2xl tracking-tight sm:text-3xl md:text-4xl">
+					{components.length}+ unique components
+				</h2>
+				<p className="max-w-lg text-balance font-medium text-muted-foreground text-sm sm:text-base">
+					Add any component with the shadcn CLI using your favorite package
+					manager, then customize the source.
+				</p>
+			</header>
 
-			<ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-3">
-				{newestComponents.map((item) => (
-					<li key={item.name}>
-						<ShowcaseCard item={item} />
-					</li>
+			<div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<ShowcaseCard
+					item={hero}
+					large
+					className="sm:col-span-2 lg:row-span-2"
+				/>
+				{rest.map((item) => (
+					<ShowcaseCard key={item.name} item={item} />
 				))}
-			</ul>
+				<ViewAllCard count={components.length} />
+			</div>
 		</section>
 	);
 }

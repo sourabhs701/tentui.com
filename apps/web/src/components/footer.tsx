@@ -1,3 +1,4 @@
+import { BookOpenIcon, FileTextIcon, HistoryIcon, RssIcon } from "lucide-react";
 import type { Route } from "next";
 import { IntentLink as Link } from "@/components/intent-link";
 import { TentUiMark } from "@/components/tentui-mark";
@@ -6,11 +7,16 @@ import { SOURCE_CODE_GITHUB_URL, X_PROFILE_URL } from "@/config/site";
 import { getBlogPosts } from "@/lib/documents";
 import { cn } from "@/lib/utils";
 import { components } from "@/registry/components/_registry";
+import FooterBigLogo from "./footer-big-logo";
+import FooterSection from "./footer-section";
+import { GitHubIcon } from "./icons";
+import Marker from "./marker";
 
 type FooterLink = {
 	label: string;
 	href: string;
 	external?: boolean;
+	icon?: React.ReactElement;
 };
 
 const componentLinks: FooterLink[] = [
@@ -75,103 +81,169 @@ const makerLinks: FooterLink[] = [
 	},
 ];
 
-const projectLinks: FooterLink[] = [
-	{ label: "Docs", href: "/docs" },
-	{ label: "Changelog", href: "/changelog" },
-	{ label: "Sponsor", href: "/sponsor" },
-	{ label: "llms.txt", href: "/llms.txt" },
-	{ label: "RSS", href: "/rss" },
-	{ label: "Blog RSS", href: "/blog/rss" },
-	{ label: "GitHub", href: SOURCE_CODE_GITHUB_URL, external: true },
-	{ label: "X", href: X_PROFILE_URL, external: true },
+const brandLinks: FooterLink[] = [
+	{
+		label: "Docs",
+		href: "/docs",
+		icon: <BookOpenIcon className="size-3" aria-hidden="true" />,
+	},
+	{
+		label: "Sponsor",
+		href: "/sponsor",
+	},
+	{
+		label: "Changelog",
+		href: "/changelog",
+		icon: <HistoryIcon className="size-3" aria-hidden="true" />,
+	},
+	{
+		label: "llms.txt",
+		href: "/llms.txt",
+		icon: <FileTextIcon className="size-3" aria-hidden="true" />,
+	},
+	{
+		label: "GitHub",
+		href: SOURCE_CODE_GITHUB_URL,
+		external: true,
+		icon: <GitHubIcon className="size-3" aria-hidden="true" />,
+	},
+	{
+		label: "X (formerly Twitter)",
+		href: X_PROFILE_URL,
+		external: true,
+	},
+	{
+		label: "RSS",
+		href: "/rss",
+		icon: <RssIcon className="size-3" aria-hidden="true" />,
+	},
+	{
+		label: "Blog RSS",
+		href: "/blog/rss",
+		icon: <RssIcon className="size-3" aria-hidden="true" />,
+	},
 ];
 
-const columns: { title: string; links: FooterLink[] }[] = [
-	{ title: "Components", links: componentLinks },
-	{ title: "Blocks", links: blockCategoryLinks },
-	{ title: "Blog", links: blogLinks },
-	{ title: "Project", links: projectLinks },
-	{ title: "More by srb", links: makerLinks },
-];
-
-const LINK =
-	"rounded-sm text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-
-function FooterLinkItem({ link }: { link: FooterLink }) {
-	if (link.external) {
-		return (
-			<a href={link.href} target="_blank" rel="noopener" className={LINK}>
-				{link.label}
-			</a>
-		);
-	}
+function ArrowUpRight() {
 	return (
-		<Link href={link.href as Route} className={LINK}>
-			{link.label}
-		</Link>
+		<svg
+			viewBox="0 0 12 12"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			className="inline-block size-2.5"
+			aria-hidden="true"
+		>
+			<path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" />
+		</svg>
+	);
+}
+
+function LinkList({ links }: { links: FooterLink[] }) {
+	return (
+		<ul className="mt-5 space-y-1.5 font-mono text-[12px] text-primary-foreground/65 tracking-tight">
+			{links.map((l) => (
+				<li key={l.label}>
+					<Link
+						href={l.href as Route}
+						{...(l.external
+							? { target: "_blank", rel: "noopener" }
+							: undefined)}
+						className="inline-flex items-center gap-1 transition-colors hover:text-primary-foreground"
+					>
+						{l.icon}
+						{l.label}
+						{l.external && <ArrowUpRight />}
+					</Link>
+				</li>
+			))}
+		</ul>
 	);
 }
 
 function Footer() {
 	return (
-		<footer className="border-t">
-			<div className="site-container py-12 md:py-16">
-				<div className="grid grid-cols-2 gap-x-6 gap-y-10 text-sm sm:grid-cols-3 lg:grid-cols-[1.4fr_repeat(5,1fr)]">
-					<div className="col-span-2 sm:col-span-3 lg:col-span-1">
-						<Link
-							href="/"
-							aria-label="TentUI home"
-							className="inline-flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-						>
-							<TentUiMark className="h-5 w-auto text-primary" />
-							<span className="font-semibold text-[15px] tracking-tight">
+		<footer className="relative isolate w-full overflow-hidden text-primary-foreground">
+			<div aria-hidden="true" className="absolute inset-0 -z-20 bg-primary" />
+			<FooterSection
+				line={false}
+				borderClassName="border-primary-foreground/15"
+			>
+				<Grain opacity={0.1} />
+				<div className="flex flex-col divide-y divide-dashed divide-primary-foreground/15 md:flex-row md:divide-x md:divide-y-0">
+					<div className="px-4 py-7 md:flex-1">
+						<div className="flex items-center gap-2">
+							<TentUiMark className="h-5 w-auto text-white" />
+							<span className="font-mono text-[12px] text-white tracking-tight">
 								TentUI
 							</span>
-						</Link>
-						<p className="mt-3 max-w-[26ch] text-muted-foreground leading-relaxed">
-							Animated components for shadcn/ui. Free and{" "}
-							<span className="whitespace-nowrap">source-available</span>.
-						</p>
+							<span className="text-primary-foreground/35">&middot;</span>
+							<span className="font-mono text-[12px] text-primary-foreground/65 tracking-tight">
+								&copy; 2026
+							</span>
+						</div>
+						<LinkList links={brandLinks} />
 					</div>
 
-					{columns.map((column) => (
-						<nav key={column.title} aria-label={column.title}>
-							<h3 className="font-medium text-foreground">{column.title}</h3>
-							<ul className="mt-3 flex flex-col gap-2">
-								{column.links.map((link) => (
-									<li key={link.label}>
-										<FooterLinkItem link={link} />
-									</li>
-								))}
-							</ul>
-						</nav>
-					))}
-				</div>
+					<div className="relative px-4 py-7 md:flex-1">
+						<Marker position="top-left" />
+						<h3 className="font-mono text-[12px] tracking-tight">Components</h3>
+						<LinkList links={componentLinks} />
+					</div>
 
-				<div className="mt-12 flex flex-col gap-3 border-t pt-6 text-muted-foreground text-sm sm:flex-row sm:items-center sm:justify-between">
-					<p>
-						&copy; 2026 TentUI. Made by{" "}
-						<a
-							href="https://srb.codes/?ref=tentui.com"
-							target="_blank"
-							rel="noopener"
-							className={cn(LINK, "text-foreground")}
-						>
-							Sourabh Soni
-						</a>
-						.
-					</p>
-					<ul className="flex flex-wrap gap-x-5 gap-y-2">
-						{legalLinks.map((link) => (
-							<li key={link.label}>
-								<FooterLinkItem link={link} />
-							</li>
-						))}
-					</ul>
+					<div className="relative px-4 py-7 md:flex-1">
+						<Marker position="top-left" />
+						<h3 className="font-mono text-[12px] tracking-tight">
+							Shadcn Compatible Blocks
+						</h3>
+						<LinkList links={blockCategoryLinks} />
+					</div>
+
+					<div className="relative px-4 py-7 md:flex-1">
+						<Marker position="top-left" />
+						<h3 className="font-mono text-[12px] tracking-tight">Blog</h3>
+						<LinkList links={blogLinks} />
+					</div>
+
+					<div className="relative px-4 py-7 md:flex-1">
+						<Marker position="top-left" />
+						<h3 className="font-mono text-[12px] tracking-tight">Legal</h3>
+						<LinkList links={legalLinks} />
+					</div>
+
+					<div className="relative px-4 py-7 md:flex-1">
+						<Marker position="top-left" />
+						<h3 className="font-mono text-[12px] tracking-tight">
+							More by srb
+						</h3>
+						<LinkList links={makerLinks} />
+					</div>
 				</div>
-			</div>
+				<FooterBigLogo />
+			</FooterSection>
 		</footer>
 	);
 }
 
 export default Footer;
+
+type GrainProps = {
+	opacity?: number;
+	className?: string;
+};
+
+const Grain = ({ opacity, className }: GrainProps) => {
+	return (
+		<div
+			aria-hidden="true"
+			className={cn(
+				"film-grain pointer-events-none absolute inset-0 -z-10",
+				opacity === undefined && "opacity-[0.07] dark:opacity-[0.02]",
+				className,
+			)}
+			style={opacity === undefined ? undefined : { opacity }}
+		/>
+	);
+};

@@ -1,14 +1,21 @@
 "use client";
 
+import { PlusIcon } from "lucide-react";
 import {
 	Accordion,
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
 } from "@/components/ui/accordion";
-import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Button } from "@/components/ui/button";
+import {
+	Message,
+	MessageAvatar,
+	MessageContent,
+} from "@/components/ui/message";
 import type { LandingFaqItem } from "./landing-faq-items";
-import { HOME_FOCUS, HOME_SECTION } from "./section-header";
 
 declare global {
 	interface Window {
@@ -20,52 +27,93 @@ export default function LandingFaq({ items }: { items: LandingFaqItem[] }) {
 	return (
 		<section
 			aria-labelledby="landing-faq-heading"
-			className={cn(
-				HOME_SECTION,
-				"grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_2fr]",
-			)}
+			className="w-full bg-background px-4 py-24 font-sans sm:px-6 md:py-32"
 		>
-			<header>
-				<h2
-					className="font-semibold text-2xl tracking-tight sm:text-[2rem] sm:leading-10"
-					id="landing-faq-heading"
-				>
-					Questions
-				</h2>
-				<p className="mt-2 max-w-xs text-base text-muted-foreground leading-relaxed">
-					Not covered here?{" "}
-					<button
-						className={cn(
-							"cursor-pointer rounded-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground",
-							HOME_FOCUS,
-						)}
-						onClick={() => window.Tkit?.open()}
-						type="button"
+			<div className="mx-auto w-full max-w-6xl">
+				<header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
+					<h2
+						className="text-balance font-bold text-2xl tracking-tight sm:text-3xl md:text-4xl"
+						id="landing-faq-heading"
 					>
-						Send a message
-					</button>
-					.
-				</p>
-			</header>
+						Questions, answered
+					</h2>
+					<p className="max-w-lg text-balance font-medium text-muted-foreground text-sm sm:text-base">
+						Everything you need to know before adding TentUI to your next
+						project.
+					</p>
+				</header>
 
-			{/* hiddenUntilFound keeps closed answers in the HTML, so they match
-			    the FAQPage JSON-LD and stay findable with in-page search. */}
-			<Accordion
-				className="border-y"
-				defaultValue={items.slice(0, 1).map((item) => item.id)}
-				hiddenUntilFound
-			>
-				{items.map((faq) => (
-					<AccordionItem key={faq.id} value={faq.id}>
-						<AccordionTrigger className="py-4 font-medium text-base hover:no-underline">
-							{faq.question}
-						</AccordionTrigger>
-						<AccordionContent className="max-w-[65ch] pb-5 text-base text-muted-foreground leading-relaxed">
-							{faq.answer}
-						</AccordionContent>
-					</AccordionItem>
-				))}
-			</Accordion>
+				<div className="mt-12 w-full rounded-[21px] border bg-muted p-0.5">
+					<div className="rounded-[19px] border bg-background px-4 py-6 sm:px-8 sm:py-8">
+						{/* hiddenUntilFound keeps closed answers in the HTML, so they match
+						    the FAQPage JSON-LD and stay findable with in-page search. */}
+						<Accordion
+							className="gap-3"
+							defaultValue={items.slice(0, 1).map((item) => item.id)}
+							hiddenUntilFound
+						>
+							{items.map((faq) => (
+								<AccordionItem
+									className="border-0 not-last:border-b-0"
+									key={faq.id}
+									value={faq.id}
+								>
+									<AccordionTrigger className="group/question [&>[data-slot=accordion-trigger-icon]]:hidden! ml-auto w-fit max-w-[92%] flex-none touch-manipulation items-center justify-end gap-2 rounded-full border-0 py-0 font-normal transition-none hover:no-underline focus-visible:ring-2 sm:max-w-[82%]">
+										<span className="flex size-9 shrink-0 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-xs transition-[transform,background-color,border-color,color] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] group-active/question:scale-[0.96] group-aria-expanded/question:border-primary group-aria-expanded/question:bg-primary group-aria-expanded/question:text-primary-foreground motion-reduce:transition-colors motion-reduce:group-active/question:scale-100">
+											<PlusIcon
+												aria-hidden="true"
+												className="size-4 transition-transform duration-180 ease-[cubic-bezier(0.77,0,0.175,1)] group-aria-expanded/question:rotate-45 motion-reduce:transition-none"
+											/>
+										</span>
+										<span className="rounded-full border bg-background px-5 py-3 text-left font-medium text-base leading-relaxed shadow-xs transition-[transform,background-color,border-color,color] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] group-active/question:scale-[0.98] group-aria-expanded/question:border-primary group-aria-expanded/question:bg-primary group-aria-expanded/question:text-primary-foreground motion-reduce:transition-colors motion-reduce:group-active/question:scale-100">
+											{faq.question}
+										</span>
+									</AccordionTrigger>
+
+									<AccordionContent className="pt-3 pb-5 sm:pb-6">
+										<Message align="start">
+											<MessageAvatar>
+												<Avatar size="lg">
+													<AvatarImage
+														alt="Sourabh"
+														height={40}
+														src="https://cdn.tentui.com/srb.avif"
+														width={40}
+													/>
+													<AvatarFallback>SR</AvatarFallback>
+												</Avatar>
+											</MessageAvatar>
+											<MessageContent>
+												<Bubble
+													className="max-w-[92%] sm:max-w-[80%]"
+													variant="secondary"
+												>
+													<BubbleContent className="rounded-2xl rounded-bl-sm px-5 py-4 text-base leading-relaxed">
+														{faq.answer}
+													</BubbleContent>
+												</Bubble>
+											</MessageContent>
+										</Message>
+									</AccordionContent>
+								</AccordionItem>
+							))}
+						</Accordion>
+					</div>
+
+					<div className="flex flex-col items-center justify-between gap-4 px-3 py-2 sm:flex-row">
+						<p className="text-center font-semibold tracking-tight sm:text-left">
+							Still have a question?
+						</p>
+						<Button
+							className="rounded-xl border-primary-foreground/20 px-4"
+							onClick={() => window.Tkit?.open()}
+							size="lg"
+						>
+							Send us a message
+						</Button>
+					</div>
+				</div>
+			</div>
 		</section>
 	);
 }

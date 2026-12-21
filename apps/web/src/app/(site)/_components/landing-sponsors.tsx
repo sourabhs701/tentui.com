@@ -4,7 +4,6 @@ import {
 	type HeaderSponsor,
 	SPONSOR_X_URL,
 	sponsorHref,
-	sponsorMailto,
 	sponsorRel,
 } from "@/config/sponsor";
 import { cn } from "@/lib/utils";
@@ -102,10 +101,6 @@ export function LandingSponsors() {
 
 				<p className="flex shrink-0 flex-wrap items-center gap-x-1.5 text-muted-foreground lg:ml-auto">
 					Your logo here:
-					<a href={sponsorMailto()} className={CONTACT_LINK}>
-						email
-					</a>
-					or
 					<a
 						href={SPONSOR_X_URL}
 						target="_blank"

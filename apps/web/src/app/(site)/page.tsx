@@ -23,10 +23,10 @@ const counts = { componentCount: components.length, blockCount: blocks.length };
 const faqItems = getLandingFaqItems(counts);
 
 export default function Home() {
-	const latestGuides = getBlogPosts().slice(0, 3);
+	const posts = getBlogPosts();
 
 	return (
-		<div className="pb-24 md:pb-32">
+		<div>
 			<JsonLdScript data={libraryJsonLd()} />
 			<JsonLdScript
 				data={faqPageJsonLd(
@@ -37,7 +37,7 @@ export default function Home() {
 			<Hero />
 			<LandingSponsors />
 			<ComponentsShowcase />
-			<LatestGuides posts={latestGuides} />
+			<LatestGuides posts={posts.slice(0, 3)} total={posts.length} />
 			<LandingTestimonials />
 			<LandingFaq items={faqItems} />
 		</div>
