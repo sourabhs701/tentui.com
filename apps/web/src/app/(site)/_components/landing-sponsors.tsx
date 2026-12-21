@@ -1,6 +1,4 @@
-import { ArrowUpRight, Mail } from "lucide-react";
 import Image from "next/image";
-import { XIcon } from "@/components/icons";
 import {
 	getShownSponsors,
 	type HeaderSponsor,
@@ -10,13 +8,9 @@ import {
 	sponsorRel,
 } from "@/config/sponsor";
 import { cn } from "@/lib/utils";
+import { HOME_FOCUS } from "./section-header";
 
-const CARD =
-	"relative flex h-36 items-center justify-center overflow-hidden rounded-3xl border bg-muted/50 px-6 sm:h-44";
-const FOCUS =
-	"focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2";
-
-function SponsorLogoCard({ sponsor }: { sponsor: HeaderSponsor }) {
+function SponsorMark({ sponsor }: { sponsor: HeaderSponsor }) {
 	return (
 		<a
 			href={sponsorHref(sponsor.href)}
@@ -24,114 +18,46 @@ function SponsorLogoCard({ sponsor }: { sponsor: HeaderSponsor }) {
 			rel={sponsorRel(sponsor)}
 			aria-label={`Sponsor: ${sponsor.name}`}
 			className={cn(
-				CARD,
-				"group transition-colors duration-200 hover:border-foreground/20 hover:bg-muted",
-				FOCUS,
+				"flex h-11 items-center gap-2 rounded-md font-medium text-[15px] text-foreground/80 tracking-tight transition-colors duration-150 hover:text-foreground sm:h-9",
+				HOME_FOCUS,
 			)}
 		>
-			<span className="flex items-center gap-3 transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transform-none">
+			<Image
+				src={sponsor.logoSrc}
+				alt=""
+				width={20}
+				height={20}
+				unoptimized
+				draggable={false}
+				className={cn(
+					"size-5 object-contain",
+					sponsor.logoDarkSrc && "dark:hidden",
+				)}
+			/>
+			{sponsor.logoDarkSrc ? (
 				<Image
-					src={sponsor.logoSrc}
+					src={sponsor.logoDarkSrc}
 					alt=""
-					width={32}
-					height={32}
+					width={20}
+					height={20}
 					unoptimized
 					draggable={false}
-					className={cn(
-						"size-8 object-contain",
-						sponsor.logoDarkSrc && "dark:hidden",
-					)}
+					className="hidden size-5 object-contain dark:block"
 				/>
-				{sponsor.logoDarkSrc ? (
-					<Image
-						src={sponsor.logoDarkSrc}
-						alt=""
-						width={32}
-						height={32}
-						unoptimized
-						draggable={false}
-						className="hidden size-8 object-contain dark:block"
-					/>
-				) : null}
-				<span className="font-medium text-2xl tracking-tight">
-					{sponsor.name}
-				</span>
-			</span>
-			<ArrowUpRight
-				aria-hidden="true"
-				className="absolute top-4 right-4 size-4 text-muted-foreground opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transform-none"
-			/>
+			) : null}
+			{sponsor.name}
 		</a>
 	);
 }
 
 const CONTACT_LINK = cn(
-	"inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1 font-medium text-foreground text-xs transition-colors hover:border-foreground/25 hover:bg-accent",
-	FOCUS,
+	"inline-flex h-11 items-center rounded-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground sm:h-9",
+	HOME_FOCUS,
 );
-
-function OpenSlotCard({ className }: { className?: string }) {
-	return (
-		<div
-			className={cn(
-				CARD,
-				"flex-col gap-4 border-dashed bg-muted/20 text-center",
-				className,
-			)}
-		>
-			<span className="flex flex-col gap-1">
-				<span className="font-medium text-base">Become a sponsor</span>
-				<span className="text-muted-foreground text-sm">
-					Put your product in front of developers browsing TentUI.
-				</span>
-			</span>
-			<span className="flex shrink-0 flex-wrap items-center justify-center gap-2">
-				<a href={sponsorMailto()} className={CONTACT_LINK}>
-					<Mail aria-hidden="true" className="size-3.5" />
-					Email
-				</a>
-				<a
-					href={SPONSOR_X_URL}
-					target="_blank"
-					rel="noopener noreferrer"
-					className={CONTACT_LINK}
-				>
-					<XIcon aria-hidden="true" className="size-3" />
-					DM on X
-				</a>
-			</span>
-		</div>
-	);
-}
-
-/**
- * The open-slot card spans whatever is left of its row, so the grid always
- * ends flush. Indexed by the sponsor count modulo the column count: on two
- * columns it takes the full row after an even count, on three it takes the
- * one, two or three remaining columns. Once it spans two or more columns it
- * reads as a banner (copy left, links right). Literal classes so Tailwind
- * can see them.
- */
-const CTA_SPAN_SM = ["sm:col-span-2", "sm:col-span-1"] as const;
-const CTA_SPAN_LG = [
-	"lg:col-span-3",
-	"lg:col-span-2",
-	"lg:col-span-1",
-] as const;
-const CTA_LAYOUT_SM = [
-	"sm:flex-row sm:justify-between sm:px-10 sm:text-left",
-	"",
-] as const;
-const CTA_LAYOUT_LG = [
-	"lg:flex-row lg:justify-between lg:px-10 lg:text-left",
-	"lg:flex-row lg:justify-between lg:px-10 lg:text-left",
-	"lg:flex-col lg:justify-center lg:px-6 lg:text-center",
-] as const;
 
 /**
  * Every sponsor, top bar and feed alike, once each, on the home page above
- * the showcase. The section always ends with exactly one "Become a sponsor"
- * card, whatever the sponsor count (TNT-292).
+ * the showcase, followed by exactly one "sponsor this" line (TNT-292).
  */
 function getLandingSponsors(): HeaderSponsor[] {
 	const shown = getShownSponsors();
@@ -144,40 +70,52 @@ function getLandingSponsors(): HeaderSponsor[] {
 	return [...sponsors.values()];
 }
 
+/**
+ * One quiet strip between two hairlines: label, marks, and the way to book a
+ * slot. It wraps, so any number of sponsors fits without layout rules.
+ */
 export function LandingSponsors() {
 	const sponsors = getLandingSponsors();
-	const count = sponsors.length;
 
 	return (
 		<section
 			aria-labelledby="landing-sponsors-heading"
-			className="mx-auto w-full max-w-6xl px-1 pt-20 md:pt-28"
+			className="site-container mt-16 sm:mt-20"
 		>
-			<h2
-				id="landing-sponsors-heading"
-				className="text-center font-bold text-2xl tracking-tight sm:text-3xl md:text-4xl"
-			>
-				Sponsors
-			</h2>
-
-			<ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-				{sponsors.map((sponsor) => (
-					<li key={sponsor.name} className="flex flex-col">
-						<SponsorLogoCard sponsor={sponsor} />
-					</li>
-				))}
-				<li
-					className={cn(
-						"flex flex-col",
-						CTA_SPAN_SM[count % 2],
-						CTA_SPAN_LG[count % 3],
-					)}
+			<div className="flex flex-col gap-x-10 gap-y-1 border-y py-4 text-sm lg:flex-row lg:items-center">
+				<h2
+					id="landing-sponsors-heading"
+					className="shrink-0 text-muted-foreground"
 				>
-					<OpenSlotCard
-						className={cn(CTA_LAYOUT_SM[count % 2], CTA_LAYOUT_LG[count % 3])}
-					/>
-				</li>
-			</ul>
+					Sponsors
+				</h2>
+
+				{sponsors.length > 0 ? (
+					<ul className="flex min-w-0 flex-wrap items-center gap-x-8">
+						{sponsors.map((sponsor) => (
+							<li key={sponsor.name}>
+								<SponsorMark sponsor={sponsor} />
+							</li>
+						))}
+					</ul>
+				) : null}
+
+				<p className="flex shrink-0 flex-wrap items-center gap-x-1.5 text-muted-foreground lg:ml-auto">
+					Your logo here:
+					<a href={sponsorMailto()} className={CONTACT_LINK}>
+						email
+					</a>
+					or
+					<a
+						href={SPONSOR_X_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={CONTACT_LINK}
+					>
+						DM on X
+					</a>
+				</p>
+			</div>
 		</section>
 	);
 }

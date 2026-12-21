@@ -20,7 +20,7 @@ export function SiteNavigation({
 	const pathname = usePathname();
 
 	return (
-		<nav className={cn("flex items-center gap-4", className)}>
+		<nav aria-label="Main" className={cn("flex items-center gap-5", className)}>
 			{items.map(({ title, href }) => {
 				const isActive =
 					pathname === href ||
@@ -31,7 +31,7 @@ export function SiteNavigation({
 						key={href}
 						href={href}
 						aria-current={isActive ? "page" : undefined}
-						className="font-medium text-muted-foreground text-sm tracking-wide transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+						className="rounded-sm text-muted-foreground text-sm outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background aria-[current=page]:font-medium aria-[current=page]:text-foreground"
 					>
 						{title}
 					</Link>

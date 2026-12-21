@@ -2023,4 +2023,45 @@ export const scenarios = {
 			await d.wait(7000);
 		},
 	},
+
+	"swipe-cards": {
+		rest: { x: 452, y: 330 },
+		async run(d) {
+			const top = '[data-slot="swipe-cards-layer"][data-top]';
+			const undo = '[data-slot="swipe-cards-undo"]';
+			// Grab the top card a third of the way down and drag it `dx` in `ms`.
+			const drag = async (dx, ms, holdMs = 0) => {
+				const box = await d.page.locator(top).boundingBox();
+				const x = box.x + box.width * 0.5;
+				const y = box.y + box.height * 0.32;
+				await d.move({ x, y }, 650);
+				await d.wait(150);
+				await d.down();
+				await d.move({ x: x + dx, y: y - Math.abs(dx) * 0.12 }, ms);
+				await d.wait(holdMs);
+				await d.up();
+			};
+			await d.wait(1200);
+			// A hesitant drag right, short of the threshold: the card tilts, LIKE fades in, the
+			// next card swells, then it all settles back without overshoot.
+			await drag(50, 700, 250);
+			await d.wait(800);
+			// A quick flick right flings Lago di Braies off along its velocity.
+			await drag(150, 260);
+			await d.wait(900);
+			// And a firm drag left sends Moab off with NOPE.
+			await drag(-170, 520);
+			await d.wait(900);
+			// Undo twice: each card flicks back onto the stack from the side
+			// it left, so the clip ends where it started.
+			await d.move(undo, 700);
+			await d.wait(150);
+			await d.click(120);
+			await d.wait(650);
+			await d.click(120);
+			await d.wait(1000);
+			await d.move(d.rest, 700);
+			await d.wait(900);
+		},
+	},
 };

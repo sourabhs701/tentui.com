@@ -478,7 +478,7 @@ function ReleaseEntry({
 	return (
 		<article
 			id={`release-${release.id}`}
-			className="scroll-mt-20 border-border border-b border-dashed px-5 py-12 sm:px-8 md:px-12 md:py-16"
+			className="scroll-mt-20 border-b px-5 py-12 sm:px-8 md:px-12 md:py-16"
 		>
 			<div className="flex flex-wrap items-center gap-3">
 				<span className="font-mono text-[11px] text-muted-foreground tabular-nums">

@@ -15,7 +15,7 @@ export const revalidate = false;
 const TITLE = "Privacy";
 const DESCRIPTION =
 	"What TentUI collects when you browse tentui.com: page views and usage events, what local storage remembers, how data is used (never sold), and how to opt out.";
-const UPDATED = "22 May 2026";
+const UPDATED = "21 December 2026";
 const OG_IMAGE = `/og/simple?title=${encodeURIComponent(TITLE)}&description=${encodeURIComponent(DESCRIPTION)}`;
 
 export const metadata: Metadata = {
@@ -53,8 +53,8 @@ const CLAUSES: Clause[] = [
 		title: "Analytics tools",
 		body: (
 			<p>
-				We use umami to understand traffic and product usage patterns. If your
-				browser blocks analytics scripts, the corresponding data is not
+				We use OpenPanel to understand traffic and product usage patterns. If
+				your browser blocks analytics scripts, the corresponding data is not
 				collected.
 			</p>
 		),

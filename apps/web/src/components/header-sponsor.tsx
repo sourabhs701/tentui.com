@@ -20,13 +20,19 @@ import {
 } from "@/config/sponsor";
 import { cn } from "@/lib/utils";
 
-export function HeaderSponsor() {
+/**
+ * Booked top-bar sponsors only. House ads for our own products stay out of the
+ * header (unlabelled marks read as clutter); the footer's "More by srb" column
+ * links them. Hidden below `sm`, where the bar keeps only search, theme and menu.
+ */
+export function HeaderSponsor({ className }: { className?: string }) {
 	const shown = getShownSponsors();
+	const booked = shown.header.filter((sponsor) => !sponsor.house);
 
 	return (
-		<div className="flex items-center gap-1.5">
+		<div className={cn("flex items-center gap-0.5", className)}>
 			{shown.headerOpen ? <OpenSponsorSlot /> : null}
-			{shown.header.map((sponsor) => (
+			{booked.map((sponsor) => (
 				<SponsoredMark key={sponsor.href} sponsor={sponsor} />
 			))}
 		</div>
@@ -40,9 +46,9 @@ function SponsoredMark({ sponsor }: { sponsor: HeaderSponsorBrand }) {
 				render={
 					<Button
 						nativeButton={false}
-						variant="outline"
+						variant="ghost"
 						size="icon-sm"
-						className="border-border bg-background p-1.5 hover:bg-muted"
+						className="p-1.5"
 						render={
 							<a
 								href={sponsorHref(sponsor.href)}
@@ -93,11 +99,11 @@ function OpenSponsorSlot() {
 				render={
 					<Button
 						nativeButton={false}
-						variant="outline"
+						variant="ghost"
 						size="icon-sm"
 						className={cn(
-							"border-dashed text-muted-foreground",
-							current && "border-foreground/40 bg-muted text-foreground",
+							"text-muted-foreground",
+							current && "bg-muted text-foreground",
 						)}
 						render={
 							<Link

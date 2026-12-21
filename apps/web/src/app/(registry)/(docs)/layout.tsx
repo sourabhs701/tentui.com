@@ -43,10 +43,6 @@ const sidebarPreviews = Object.fromEntries(
 
 const sidebarGroups = [
 	{
-		title: "Follow the updates",
-		items: [{ title: "X @srbcode", href: "https://x.com/srbcode" }],
-	},
-	{
 		title: "Getting Started",
 		items: [
 			{ title: "Introduction", href: "/docs" },
@@ -55,6 +51,11 @@ const sidebarGroups = [
 		],
 	},
 	...sidebarCategoryGroups,
+	// Last, so the list opens on the docs instead of a promo link.
+	{
+		title: "Updates",
+		items: [{ title: "@srbcode on X", href: "https://x.com/srbcode" }],
+	},
 ];
 
 export default function ComponentPageLayout({
