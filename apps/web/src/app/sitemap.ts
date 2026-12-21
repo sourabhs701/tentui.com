@@ -19,7 +19,7 @@ const STATIC_PAGE_UPDATED_AT = {
 	sponsor: "2026-12-01",
 	license: "2026-07-18",
 	terms: "2026-05-22",
-	privacy: "2026-05-22",
+	privacy: "2026-12-21",
 	copyright: "2026-05-22",
 } as const;
 
