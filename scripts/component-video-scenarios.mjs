@@ -2099,4 +2099,20 @@ export const scenarios = {
 			await d.wait(900);
 		},
 	},
+
+	"stream-text": {
+		async run(d) {
+			// Nothing to click: the answer streams on its own.
+			d.hideCursor();
+			await d.wait(600);
+			// The scene streams two words every 110 ms on the virtual clock:
+			// words fade up, the list and the code fence build in place, the
+			// caret hides when it's done, then the scene clears for the loop.
+			await d.page.evaluate(() =>
+				window.dispatchEvent(new Event("stream-text-capture")),
+			);
+			// ~2 s of streaming, a 2.2 s hold on the answer, then the reset; end just after it.
+			await d.wait(4700);
+		},
+	},
 };

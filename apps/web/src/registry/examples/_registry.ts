@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "stream-text-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("stream-text")],
+		files: [
+			{
+				path: "examples/stream-text-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "stream-text-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("stream-text")],
+		files: [
+			{
+				path: "examples/stream-text-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[40rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "reorder-list-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("reorder-list")],

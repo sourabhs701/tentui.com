@@ -169,6 +169,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		zoom: 1.15,
 		className: "place-items-center content-center",
 	},
+	// A chat answer mid-stream; the scene sets its own width, so centre it in the frame.
+	"stream-text": { className: "place-items-center content-center px-6" },
 	"text-scramble": { className: "px-6" },
 	"theme-toggle": { zoom: 2.4 },
 	"tick-ruler": { zoom: 1.15 },

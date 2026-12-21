@@ -15476,6 +15476,147 @@
 			]
 		}
 	],
+	"src/registry/components/stream-text/stream-text.tsx#StreamTextProps#": [
+		{
+			"id": "stream-text.tsx-StreamTextProps",
+			"name": "StreamTextProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "text",
+					"description": "The text received so far. Append to it as chunks arrive. A string that\ndoesn't start with what is already on screen is treated as new text: the\nqueue clears and the reveal starts over.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "done",
+					"description": "Set when the stream has finished. The queue drains at `speed`, then the\ncaret hides, `aria-busy` turns `false`, and `onComplete` fires.\nMounting with `done` already set shows the text at once, without motion.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "false"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "speed",
+					"description": "Most tokens revealed per second. Bursts are queued and stream out evenly\nat this rate. Pass `Infinity` to reveal each chunk as soon as it arrives.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "60"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "granularity",
+					"description": "Reveal by whole words (a trailing half-word waits for the rest), or by\ncharacters (grapheme clusters, so emoji never split).",
+					"tags": [
+						{
+							"name": "default",
+							"text": "\"word\""
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "StreamTextGranularity | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "cursor",
+					"description": "Show a caret after the last revealed token while streaming. It stays solid\nwhile text arrives, blinks when the stream pauses, and hides when done.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "false"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "markdown",
+					"description": "Render the text as streaming-safe Markdown: headings, paragraphs, bold,\nitalic, strikethrough, inline code, links, nested lists, blockquotes,\nfenced code blocks, tables and rules. Unclosed syntax renders as if it\nwere already closed, so markers never flash on screen. When `false`, the\ntext renders as-is with line breaks preserved.",
+					"tags": [
+						{
+							"name": "default",
+							"text": "true"
+						},
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "minHeight",
+					"description": "Reserve this much height up front (e.g. the expected answer height), so\ncontent below the stream doesn't move while it grows.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "Property.MinHeight<string | number> | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onComplete",
+					"description": "Called once when `done` is set and every queued token has been revealed.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(() => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/swatch-loupe/swatch-loupe.tsx#SwatchLoupeProps#": [
 		{
 			"id": "swatch-loupe.tsx-SwatchLoupeProps",

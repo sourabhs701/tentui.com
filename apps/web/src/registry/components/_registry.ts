@@ -2,6 +2,27 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "stream-text",
+		type: "registry:component",
+		title: "Stream Text",
+		description:
+			"Streaming Markdown for AI output: tokens fade up word by word at a steady rate while half-built lists, tables and unclosed code fences render safely, so the page never jumps.",
+		files: [
+			{
+				path: "components/stream-text/stream-text.tsx",
+				type: "registry:component",
+				target: "@components/stream-text.tsx",
+			},
+		],
+		categories: ["typography"],
+		meta: {
+			createdAt: "2026-12-21",
+			image: "https://cdn.tentui.com/images/components/stream-text?v=1",
+			video: "https://cdn.tentui.com/videos/components/stream-text?v=1",
+		},
+		docs: "https://tentui.com/components/stream-text",
+	},
+	{
 		name: "reorder-list",
 		type: "registry:component",
 		title: "Reorder List",

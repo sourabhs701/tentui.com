@@ -1,0 +1,151 @@
+---
+title: Stream Text
+description: React streaming Markdown for shadcn/ui. AI output fades in word by word while half-built lists, tables and code fences render safely, with no layout jumps.
+seoTitle: "React Streaming Markdown for AI Chat (shadcn/ui)"
+createdAt: 2026-12-21
+updatedAt: 2026-12-21
+---
+
+<ComponentPreview name="stream-text-preview" />
+
+Stream Text is a free and source-available React component for streaming Markdown, built for AI chat and live-generation UIs on shadcn/ui. Pass it the text received so far and it reveals new tokens at a steady rate, each one fading up into place, while earlier text stays put. The Markdown parser is written for text that can stop anywhere: an unclosed code fence already renders as a code block, a table renders from its header row, and a `**` waiting for its closing pair never shows. Install it with `npx shadcn@latest add @tentui/stream-text`.
+
+## Example
+
+<ComponentPreview name="stream-text-demo" />
+
+## Features
+
+- Only new tokens animate. Each fades from 0 to 1 and drifts up 1px over 180 ms, staggered 15 ms apart when several land in one frame. Text already on screen never re-animates.
+- A queue smooths bursts: however the model sends its chunks, tokens come out at `speed` per second. The first token after a pause lands at once.
+- Reveals by word (a half-received last word waits for the rest) or by character, splitting on grapheme clusters so emoji and accented letters never break.
+- Streaming-safe Markdown with no dependencies: headings, paragraphs, bold, italic, strikethrough, inline code, links, nested lists, blockquotes, fenced code blocks, tables and rules. Syntax still arriving, like a lone `-`, `##` or `|---`, stays hidden until its content follows.
+- Tables use a fixed layout, so columns don't resize while cells fill in, and code blocks show their frame as soon as the fence opens.
+- Text that no longer continues what's on screen (a regenerated answer) clears the queue and restarts cleanly.
+- An optional caret follows the last token. It stays solid while text arrives, blinks 500 ms on, 500 ms off when the stream pauses, and hides when it's done.
+- `minHeight` reserves space up front so content below the answer doesn't move.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/stream-text
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="stream-text"
+  title="components/stream-text.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { StreamText } from "@/components/stream-text";
+```
+
+```tsx
+<StreamText text={response} done={!isStreaming} speed={60} cursor />
+```
+
+### With the Vercel AI SDK
+
+Render each assistant message part with `StreamText`. `status` tells you when the last message is still streaming.
+
+```tsx
+const { messages, status } = useChat();
+
+{messages.map((message, index) =>
+  message.parts.map((part, partIndex) =>
+    part.type === "text" ? (
+      <StreamText
+        key={`${message.id}-${partIndex}`}
+        text={part.text}
+        done={index < messages.length - 1 || status !== "streaming"}
+        cursor
+      />
+    ) : null,
+  ),
+)}
+```
+
+Messages loaded from history mount with `done` already set, so they appear at once without animating.
+
+### Characters instead of words
+
+Character reveals look best at a higher rate.
+
+```tsx
+<StreamText text={text} done={done} granularity="character" speed={240} />
+```
+
+### Plain text
+
+Set `markdown={false}` to render the text as-is, with its line breaks preserved.
+
+```tsx
+<StreamText text={transcript} done={done} markdown={false} />
+```
+
+### Styling
+
+The root takes `className` and inherits its font size, so `className="text-base"` scales headings, code and tables with it. Each part has a `data-slot` (`stream-text-paragraph`, `stream-text-heading`, `stream-text-list`, `stream-text-code-block`, `stream-text-table`, `stream-text-blockquote`, `stream-text-caret`) for targeted styles, and the root has `data-state="streaming"` or `"done"`.
+
+## Accessibility
+
+The root is an `aria-live="polite"` region with `aria-atomic="true"` and `aria-busy="true"` while streaming, so screen readers don't announce every token. When `done` is set and the queue has drained, `aria-busy` turns `false` and the finished answer is read once. The caret is `aria-hidden`. Links in the answer are real `<a>` elements with a visible focus ring, and `javascript:` and other unsafe URLs are dropped.
+
+Under `prefers-reduced-motion: reduce`, tokens still arrive at `speed` but appear without the fade or drift, and the caret doesn't blink.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/stream-text/stream-text.tsx"
+  name="StreamTextProps"
+/>
+
+## FAQ
+
+### How do I install Stream Text with shadcn?
+
+Run `npx shadcn@latest add @tentui/stream-text` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `stream-text.tsx` into your project. It has no dependencies beyond React and your `cn` helper.
+
+### How do I render streaming Markdown in React without layout jumps?
+
+Pass the growing string to `StreamText` as `text` and set `done` when the stream ends. Its parser renders unclosed code fences, half-built lists and tables as their final shape and hides syntax still arriving, and `minHeight` reserves space so nothing below moves.
+
+### Does Stream Text work with the Vercel AI SDK useChat hook?
+
+Yes. Pass each text part of the assistant message as `text` and set `done` from `status` (or when the message isn't the last one). Messages that mount already done render immediately without animating.
+
+### How do I control how fast the text appears?
+
+Set `speed` to the most tokens revealed per second (default 60). Bursts are queued and released evenly at that rate, and `speed={Infinity}` reveals each chunk as soon as it arrives. Use `granularity="character"` for a typewriter feel.
+
+### Is Stream Text accessible to screen reader users?
+
+Yes. It is a polite live region with `aria-busy="true"` while streaming, so the answer is announced once when it finishes instead of token by token, and the caret is hidden from assistive tech. With `prefers-reduced-motion`, tokens appear without fading and the caret stops blinking.
+
+### Is Stream Text free to use?
+
+Yes. Stream Text is free and source-available: the shadcn CLI copies its source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).
