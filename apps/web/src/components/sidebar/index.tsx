@@ -16,6 +16,7 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 import {
 	ComponentSidebar,
 	ComponentSidebarContent,
@@ -129,9 +130,19 @@ function MobileSidebar({ children }: { children: React.ReactNode }) {
 					className="relative flex shrink-0 items-end after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border"
 					style={{ height: Math.max(anchor.top - 8, 0) }}
 				>
-					<div className="flex h-(--header-height) items-center pl-[calc(--spacing(4)+1px)]">
-						<Link aria-label="TentUI home" href="/">
-							<TentUiMark className="size-6 w-auto shrink-0 text-primary" />
+					<div className="flex h-(--header-height) items-center pl-4">
+						<Link
+							aria-label="TentUI home"
+							className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+							href="/"
+						>
+							<TentUiMark className="h-5 w-auto shrink-0 text-primary" />
+							<span
+								className="font-semibold text-[15px] tracking-tight"
+								translate="no"
+							>
+								TentUI
+							</span>
 						</Link>
 					</div>
 				</div>
@@ -151,7 +162,7 @@ function MobileSidebar({ children }: { children: React.ReactNode }) {
 					>
 						<ComponentSidebarIcon aria-hidden="true" open />
 					</SheetClose>
-					<SheetTitle className="font-semibold text-[12px] text-foreground/70 uppercase tracking-widest">
+					<SheetTitle className="font-medium text-foreground text-sm">
 						Browse
 					</SheetTitle>
 				</div>
@@ -179,6 +190,14 @@ type SidebarContentProps = Omit<
 	previews?: Readonly<Record<string, RegistryItem>>;
 };
 
+/**
+ * Site-level override of the component's group labels: sentence case at the
+ * UI size instead of spaced capitals (docs/design/DESIGN.md, Type). The
+ * published component keeps its own default.
+ */
+const GROUP_LABEL =
+	"[&>section>div:first-child]:font-medium [&>section>div:first-child]:text-[13px] [&>section>div:first-child]:text-foreground [&>section>div:first-child]:normal-case [&>section>div:first-child]:tracking-normal";
+
 export function SidebarContent({ previews, ...props }: SidebarContentProps) {
 	const pathname = usePathname();
 	const canHover = useCanHover();
@@ -204,6 +223,7 @@ export function SidebarContent({ previews, ...props }: SidebarContentProps) {
 		<>
 			<ComponentSidebarContent
 				{...props}
+				className={cn(GROUP_LABEL, props.className)}
 				activeHref={pathname}
 				renderLink={renderLink}
 			/>

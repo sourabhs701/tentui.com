@@ -1,10 +1,8 @@
-import { Separator } from "@tentui.com/ui/components/separator";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
-import { Suspense } from "react";
 import { IntentLink as Link } from "@/components/intent-link";
 
-import { GITHUB_REPOSITORY, MAIN_NAV, MOBILE_NAV } from "@/config/site";
+import { MAIN_NAV, MOBILE_NAV } from "@/config/site";
 import { getBlogPosts, getDocs } from "@/lib/documents";
 
 const SiteHeaderSearchCommand = dynamic(
@@ -16,8 +14,6 @@ const BrandContextMenu = dynamic(
 
 import { cn } from "@/lib/utils";
 import { HeaderSponsor } from "./header-sponsor";
-import Marker from "./marker";
-import { NavItemGitHub } from "./nav-item-github";
 import {
 	headerCommandBlocks,
 	headerCommandComponents,
@@ -28,10 +24,11 @@ import { SiteThemeToggle } from "./site-theme-toggle";
 import { TentUiMark } from "./tentui-mark";
 
 type SiteHeaderProps = {
-	showGutters?: boolean;
+	/** Registry pages run wider than the 72rem marketing column. */
+	wide?: boolean;
 };
 
-export function SiteHeader({ showGutters = true }: SiteHeaderProps) {
+export function SiteHeader({ wide = false }: SiteHeaderProps) {
 	const headerCommandDocs = getDocs().map((doc) => ({
 		title: doc.metadata.title,
 		description: doc.metadata.description,
@@ -52,90 +49,53 @@ export function SiteHeader({ showGutters = true }: SiteHeaderProps) {
 		// shifts the sticky header a few px while its toolbar collapses/expands and
 		// during rubber-banding; without it, content scrolls through that gap and
 		// the header looks like it is shaking.
-		<header className="sticky top-0 z-50 mt-2 max-w-screen overflow-x-clip bg-background before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-screen before:bg-background">
+		<header className="sticky top-0 z-50 max-w-screen border-b bg-background before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-screen before:bg-background">
 			<div
 				className={cn(
-					"relative isolate mx-auto w-full px-2",
-					showGutters &&
-						"border-border lg:w-[calc(100%-4rem)] lg:border-x lg:border-dashed",
+					"flex h-(--header-height) items-center gap-3 sm:gap-6",
+					wide ? "container mx-auto px-4 lg:px-2" : "site-container",
 				)}
 			>
-				{showGutters && (
-					<>
-						<HeaderGutterGrain />
-						<Marker position="bottom-left" className="hidden lg:block" />
-						<Marker position="bottom-right" className="hidden lg:block" />
-						<Marker position="top-left" className="hidden lg:block" />
-						<Marker position="top-right" className="hidden lg:block" />
-					</>
-				)}
-				<div
-					className={cn(
-						"relative mx-auto max-w-6xl group-has-data-[slot=layout-wide]/layout:container",
-						"border-border border-x border-dashed",
-					)}
-				>
-					<HeaderSectionGrain />
-					<div className="screen-line-top screen-line-bottom mx-auto flex h-(--header-height) items-center gap-2 border-line px-2 group-has-data-[slot=layout-wide]/layout:container after:z-1 after:bg-border group-has-data-[slot=layout-6xl]/layout:max-w-6xl sm:gap-4">
-						<BrandContextMenu>
-							<Link href="/" aria-label="TentUI home">
-								<TentUiMark className="size-6 w-auto shrink-0 text-primary" />
-							</Link>
-						</BrandContextMenu>
+				{/* The context-menu trigger replaces its child's className, so it
+				    wraps a bare span and the link keeps its own styles. */}
+				<BrandContextMenu>
+					<span>
+						<Link
+							href="/"
+							aria-label="TentUI home"
+							className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+						>
+							<TentUiMark className="h-5 w-auto shrink-0 text-primary" />
+							<span
+								className="font-semibold text-[15px] tracking-tight"
+								translate="no"
+							>
+								TentUI
+							</span>
+						</Link>
+					</span>
+				</BrandContextMenu>
 
-						<SiteNavigation items={MAIN_NAV} className="max-sm:hidden" />
-						<div className="flex-1" />
+				<SiteNavigation items={MAIN_NAV} className="max-sm:hidden" />
+				<div className="flex-1" />
 
-						<div className="flex items-center max-sm:*:data-[slot=command-menu-trigger]:hidden">
-							<HeaderSponsor />
-							<Separator
-								orientation="vertical"
-								className="mx-2 data-vertical:h-5 data-vertical:self-center"
-							/>
-							<SiteHeaderSearchCommand
-								components={headerCommandComponents}
-								blocks={headerCommandBlocks}
-								docs={headerCommandDocs}
-								posts={headerCommandPosts}
-								enabledHotkeys
-							/>
-							<Separator
-								orientation="vertical"
-								className="mx-2 hidden data-vertical:h-5 data-vertical:self-center sm:block"
-							/>
-							<SiteThemeToggle />
-							<SiteMobileNav items={MOBILE_NAV} className="ml-1 sm:hidden" />
-						</div>
-					</div>
-					<Marker position="bottom-left" />
-					<Marker position="bottom-right" />
-					<Marker position="top-left" />
-					<Marker position="top-right" />
+				<div className="flex items-center gap-1 max-sm:*:data-[slot=command-menu-trigger]:hidden">
+					<HeaderSponsor className="max-sm:hidden" />
+					<span
+						aria-hidden="true"
+						className="mx-2 h-4 w-px bg-border max-sm:hidden"
+					/>
+					<SiteHeaderSearchCommand
+						components={headerCommandComponents}
+						blocks={headerCommandBlocks}
+						docs={headerCommandDocs}
+						posts={headerCommandPosts}
+						enabledHotkeys
+					/>
+					<SiteThemeToggle />
+					<SiteMobileNav items={MOBILE_NAV} className="sm:hidden" />
 				</div>
 			</div>
 		</header>
-	);
-}
-
-function HeaderSectionGrain() {
-	return (
-		<div
-			aria-hidden="true"
-			// Hidden on phones: re-rasterizing the SVG-noise tile inside a sticky
-			// layer on every scroll frame makes mobile Safari stutter.
-			className="film-grain pointer-events-none absolute inset-0 -z-10 opacity-[0.12] max-sm:hidden dark:opacity-[0.06]"
-		/>
-	);
-}
-
-function HeaderGutterGrain() {
-	return (
-		<div
-			aria-hidden="true"
-			className="pointer-events-none absolute inset-0 -z-10 hidden lg:block"
-		>
-			<span className="film-grain absolute inset-y-0 left-0 w-[calc((100%-72rem)/2)] opacity-[0.06] dark:opacity-[0.03]" />
-			<span className="film-grain absolute inset-y-0 right-0 w-[calc((100%-72rem)/2)] opacity-[0.06] dark:opacity-[0.03]" />
-		</div>
 	);
 }

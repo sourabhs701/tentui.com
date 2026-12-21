@@ -1,15 +1,6 @@
-"use client";
-
-import {
-	motion,
-	useAnimationFrame,
-	useInView,
-	useMotionValue,
-	useReducedMotion,
-} from "motion/react";
-import { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { HOME_CARD, HOME_FOCUS } from "./section-header";
 
 export interface Testimonial {
 	id: string;
@@ -21,16 +12,6 @@ export interface Testimonial {
 		verified?: boolean;
 	};
 }
-
-// Speed is px/s; negative scrolls down. Extra columns appear as space allows.
-const COLUMNS = [
-	{ speed: 24, className: "" },
-	{ speed: -20, className: "hidden sm:block" },
-	{ speed: 30, className: "hidden lg:block" },
-];
-
-// Each loop must be taller than the viewport, so short lists repeat.
-const MIN_CARDS_PER_LOOP = 6;
 
 export function XLogo({ className }: { className?: string }) {
 	return (
@@ -68,43 +49,26 @@ function initials(name: string) {
 		.toUpperCase();
 }
 
-// Short posts read as a headline, longer ones as a quote.
-function Quote({ text }: { text: string }) {
-	const words = text.split(/\s+/).length;
-
-	return (
-		<blockquote
-			className={cn(
-				"text-pretty font-semibold text-foreground tracking-tight",
-				words <= 3 && "text-[clamp(2rem,11cqi,2.75rem)] leading-none",
-				words > 3 &&
-					words <= 18 &&
-					"text-[clamp(1.25rem,7cqi,1.75rem)] leading-[1.15]",
-				words > 18 && "text-[clamp(1rem,5cqi,1.125rem)] leading-snug",
-			)}
-		>
-			{text}
-		</blockquote>
-	);
-}
-
 function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 	const { author } = testimonial;
 
 	return (
 		<a
 			aria-label={`Read ${author.name}'s post on X`}
-			className="group flex flex-col rounded-[21px] border bg-muted p-0.5 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+			className={cn(
+				HOME_CARD,
+				"flex w-full min-w-0 flex-col justify-between gap-5 p-5 transition-colors duration-150 hover:border-foreground/25",
+				HOME_FOCUS,
+			)}
 			href={`https://x.com/${author.handle}/status/${testimonial.id}`}
 			rel="noreferrer"
 			target="_blank"
 		>
-			<div className="@container relative flex min-h-40 flex-col justify-end rounded-[19px] border bg-background p-5 pt-12">
-				<XLogo className="absolute top-5 right-5 size-4 text-muted-foreground/60 transition-colors group-hover:text-foreground" />
-				<Quote text={testimonial.text} />
-			</div>
+			<blockquote className="text-pretty font-medium text-[17px] leading-snug tracking-tight">
+				{testimonial.text}
+			</blockquote>
 
-			<div className="flex items-center gap-2.5 px-3 pt-2 pb-1.5">
+			<div className="flex items-center gap-2.5">
 				<Avatar size="sm">
 					{author.avatarUrl ? (
 						<AvatarImage
@@ -118,11 +82,11 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 						{initials(author.name)}
 					</AvatarFallback>
 				</Avatar>
-				<span className="flex min-w-0 items-center gap-1 font-semibold text-sm tracking-tight">
-					<span className="truncate">{author.name}</span>
+				<span className="flex min-w-0 items-center gap-1 text-sm">
+					<span className="truncate font-medium">{author.name}</span>
 					{author.verified ? <VerifiedMark /> : null}
 				</span>
-				<span className="ml-auto shrink-0 text-muted-foreground text-xs">
+				<span className="ml-auto max-w-[45%] shrink-0 truncate text-muted-foreground text-sm">
 					@{author.handle}
 				</span>
 			</div>
@@ -130,114 +94,65 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 	);
 }
 
-function MarqueeColumn({
-	items,
-	speed,
-	className,
-}: {
-	items: Testimonial[];
-	speed: number;
-	className?: string;
-}) {
-	const reduceMotion = useReducedMotion();
-	const viewportRef = useRef<HTMLDivElement>(null);
-	const loopRef = useRef<HTMLDivElement>(null);
-	const loopHeight = useRef(0);
-	const velocity = useRef(speed);
-	const isInView = useInView(viewportRef);
-	const [isPaused, setIsPaused] = useState(false);
-	const y = useMotionValue(0);
+/**
+ * The closing cell spans whatever is left of the last row, so the grid always
+ * ends flush. Indexed by the post count modulo the column count. Literal
+ * classes so Tailwind can see them.
+ */
+const CLOSING_SPAN_SM = ["sm:col-span-2", "sm:col-span-1"] as const;
+const CLOSING_SPAN_LG = [
+	"lg:col-span-3",
+	"lg:col-span-2",
+	"lg:col-span-1",
+] as const;
 
-	// Quotes reflow with the column width and avatars load late.
-	useEffect(() => {
-		const loop = loopRef.current;
-		if (!loop) return;
-
-		const observer = new ResizeObserver(() => {
-			loopHeight.current = loop.offsetHeight;
-		});
-		observer.observe(loop);
-		return () => observer.disconnect();
-	}, []);
-
-	useAnimationFrame((_t, delta) => {
-		const height = loopHeight.current;
-		if (!height || !isInView) return;
-
-		// Ease to a stop under the pointer so a post can be read.
-		const target = reduceMotion || isPaused ? 0 : speed;
-		velocity.current = velocity.current * 0.9 + target * 0.1;
-
-		const next = y.get() - velocity.current * (delta / 1000);
-		y.set(((next % height) - height) % height || 0);
-	});
-
-	return (
-		<div
-			className={cn(
-				"relative h-[680px] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] sm:h-[800px] lg:h-[880px]",
-				className,
-			)}
-			onBlur={(event) => {
-				if (!event.currentTarget.contains(event.relatedTarget)) {
-					setIsPaused(false);
-				}
-			}}
-			onFocus={() => setIsPaused(true)}
-			onPointerEnter={() => setIsPaused(true)}
-			onPointerLeave={() => setIsPaused(false)}
-			ref={viewportRef}
-		>
-			<motion.div style={{ y }}>
-				<div className="flex flex-col gap-4 pb-4" ref={loopRef}>
-					{items.map((testimonial, index) => (
-						<TestimonialCard
-							key={`${testimonial.id}-${index}`}
-							testimonial={testimonial}
-						/>
-					))}
-				</div>
-				{/* A copy of the loop so the wrap is seamless. */}
-				<div aria-hidden="true" className="flex flex-col gap-4 pb-4" inert>
-					{items.map((testimonial, index) => (
-						<TestimonialCard
-							key={`${testimonial.id}-${index}`}
-							testimonial={testimonial}
-						/>
-					))}
-				</div>
-			</motion.div>
-		</div>
-	);
-}
-
-// Every column shows every post, offset so neighbours never line up.
-function columnItems(testimonials: Testimonial[], column: number) {
-	const start = Math.round((column * testimonials.length) / COLUMNS.length);
-	const rotated = [
-		...testimonials.slice(start),
-		...testimonials.slice(0, start),
-	];
-	const repeats = Math.ceil(MIN_CARDS_PER_LOOP / rotated.length);
-
-	return Array.from({ length: repeats }, () => rotated).flat();
-}
-
+/**
+ * Every post once, in reading order, in a plain grid. No marquee: there are
+ * only a handful of short posts, and looping them made the same quote pass
+ * several times. The posts are one-liners, so rows share a height and the
+ * last cell asks for the next one.
+ */
 export function TestimonialWall({
 	testimonials,
+	shareUrl,
 }: {
 	testimonials: Testimonial[];
+	shareUrl: string;
 }) {
+	const count = testimonials.length;
+
 	return (
-		<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-			{COLUMNS.map((column, index) => (
-				<MarqueeColumn
-					className={column.className}
-					items={columnItems(testimonials, index)}
-					key={column.speed}
-					speed={column.speed}
-				/>
+		<ul className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+			{testimonials.map((testimonial) => (
+				<li key={testimonial.id} className="flex min-w-0">
+					<TestimonialCard testimonial={testimonial} />
+				</li>
 			))}
-		</div>
+			<li
+				className={cn(
+					"flex",
+					CLOSING_SPAN_SM[count % 2],
+					CLOSING_SPAN_LG[count % 3],
+				)}
+			>
+				<a
+					className={cn(
+						"group flex w-full flex-col justify-between gap-5 rounded-xl bg-muted/60 p-5 transition-colors duration-150 hover:bg-muted",
+						HOME_FOCUS,
+					)}
+					href={shareUrl}
+					rel="noreferrer"
+					target="_blank"
+				>
+					<span className="text-pretty font-medium text-[17px] leading-snug tracking-tight">
+						Built something with TentUI?
+					</span>
+					<span className="flex h-6 items-center gap-1.5 text-muted-foreground text-sm transition-colors duration-150 group-hover:text-foreground">
+						Post it on
+						<XLogo className="size-3" />
+					</span>
+				</a>
+			</li>
+		</ul>
 	);
 }

@@ -26,7 +26,7 @@ export default function Home() {
 	const latestGuides = getBlogPosts().slice(0, 3);
 
 	return (
-		<div className="relative isolate min-h-svh overflow-hidden bg-background text-foreground">
+		<div className="pb-24 md:pb-32">
 			<JsonLdScript data={libraryJsonLd()} />
 			<JsonLdScript
 				data={faqPageJsonLd(
@@ -34,13 +34,12 @@ export default function Home() {
 					absoluteUrl("/"),
 				)}
 			/>
-			<Hero blockCount={counts.blockCount} />
+			<Hero />
 			<LandingSponsors />
 			<ComponentsShowcase />
 			<LatestGuides posts={latestGuides} />
 			<LandingTestimonials />
 			<LandingFaq items={faqItems} />
-			<div className="py-1.5" />
 		</div>
 	);
 }

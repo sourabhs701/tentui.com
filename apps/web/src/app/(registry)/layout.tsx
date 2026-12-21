@@ -8,7 +8,7 @@ export default function BlocksRootLayout({
 }) {
 	return (
 		<div className="group/layout relative isolate grid min-h-svh min-w-0 grid-rows-[auto_1fr] overflow-x-clip">
-			<SiteHeader showGutters={false} />
+			<SiteHeader wide />
 			<main
 				className="container mx-auto min-w-0 overflow-x-clip"
 				data-slot="layout-wide"

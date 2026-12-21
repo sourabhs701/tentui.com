@@ -75,7 +75,7 @@ export default function BlogPage() {
 					{ name: "Blog", href: "/blog" },
 				])}
 			/>
-			<Section line={false}>
+			<Section>
 				<header className="px-4 py-16 md:py-20">
 					<div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
 						<div>
