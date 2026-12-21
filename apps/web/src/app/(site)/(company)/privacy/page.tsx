@@ -14,7 +14,7 @@ export const revalidate = false;
 
 const TITLE = "Privacy";
 const DESCRIPTION =
-	"How Tent UI handles analytics and basic usage data on the site.";
+	"What TentUI collects when you browse tentui.com: page views and usage events, what local storage remembers, how data is used (never sold), and how to opt out.";
 const UPDATED = "21 December 2026";
 const OG_IMAGE = `/og/simple?title=${encodeURIComponent(TITLE)}&description=${encodeURIComponent(DESCRIPTION)}`;
 

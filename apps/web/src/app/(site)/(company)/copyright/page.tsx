@@ -15,7 +15,7 @@ export const revalidate = false;
 
 const TITLE = "Copyright & Attribution";
 const DESCRIPTION =
-	"Our policy on inspiration, credit, and ownership claims for designs featured on Tent UI.";
+	"How TentUI credits design inspiration on component pages, how to claim a featured design with proof, the 7–15 day review window, and keeping credit in forks.";
 const UPDATED = "22 May 2026";
 const OG_IMAGE = `/og/simple?title=${encodeURIComponent(TITLE)}&description=${encodeURIComponent(DESCRIPTION)}`;
 

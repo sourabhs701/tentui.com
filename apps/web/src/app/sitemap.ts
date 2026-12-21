@@ -18,9 +18,9 @@ const STATIC_PAGE_UPDATED_AT = {
 	changelog: "2026-12-04",
 	sponsor: "2026-12-01",
 	license: "2026-07-18",
-	terms: "2026-05-22",
+	terms: "2026-12-21",
 	privacy: "2026-12-21",
-	copyright: "2026-05-22",
+	copyright: "2026-12-21",
 } as const;
 
 function latestDate(dates: Array<Date | string | undefined>) {

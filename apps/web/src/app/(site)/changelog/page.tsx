@@ -371,7 +371,7 @@ const OG_TITLE = "TentUI Changelog";
 const OG_IMAGE = `/og/simple?title=${encodeURIComponent(OG_TITLE)}&description=${encodeURIComponent(DESCRIPTION)}`;
 
 export const metadata: Metadata = {
-	title: "Changelog",
+	title: "Changelog: New shadcn/ui Components and Blocks",
 	description: DESCRIPTION,
 	alternates: { canonical: "/changelog" },
 	openGraph: {

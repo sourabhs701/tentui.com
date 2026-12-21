@@ -15,7 +15,7 @@ export const revalidate = false;
 
 const TITLE = "Terms of Use";
 const DESCRIPTION =
-	"The terms that apply when you use Tent UI or copy components from the registry.";
+	"The terms for using tentui.com and copying TentUI components: what you can ship, third-party licenses, credit for inspired designs, and how claims are handled.";
 const UPDATED = "22 May 2026";
 const OG_IMAGE = `/og/simple?title=${encodeURIComponent(TITLE)}&description=${encodeURIComponent(DESCRIPTION)}`;
 
