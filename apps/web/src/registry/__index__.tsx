@@ -275,6 +275,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"reorder-list": {
+		name: "reorder-list",
+		title: "Reorder List",
+		description: "A Things-style drag-to-reorder list: the held row lifts and tilts with your drag while the rows around it squash out of its way, with full keyboard reordering.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/reorder-list/reorder-list.tsx","type":"registry:component","target":"@components/reorder-list.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/reorder-list/reorder-list")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for reorder-list");
+			}
+			return { default: module.default };
+		}),
+		categories: ["lists"],
+		meta: {"createdAt":"2026-12-21","image":"https://cdn.tentui.com/images/components/reorder-list?v=1","video":"https://cdn.tentui.com/videos/components/reorder-list?v=1"},
+	},
 	"swipe-cards": {
 		name: "swipe-cards",
 		title: "Swipe Cards",
@@ -1642,6 +1660,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"reorder-list-preview": {
+		name: "reorder-list-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/reorder-list-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/reorder-list-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for reorder-list-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[26rem] place-items-center content-center px-4 py-8"},
+	},
+	"reorder-list-demo": {
+		name: "reorder-list-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/reorder-list-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/reorder-list-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for reorder-list-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[40rem] place-items-center content-center px-4 py-8"},
 	},
 	"swipe-cards-preview": {
 		name: "swipe-cards-preview",

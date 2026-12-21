@@ -1,0 +1,170 @@
+---
+title: Reorder List
+description: A React drag-to-reorder list for shadcn/ui. The held row lifts and tilts with your drag, neighbours squash out of its way, and it works from the keyboard.
+seoTitle: "React Drag to Reorder List for shadcn/ui"
+createdAt: 2026-12-21
+updatedAt: 2026-12-21
+---
+
+<ComponentPreview name="reorder-list-preview" />
+
+Reorder List is a free and source-available React sortable list for shadcn/ui, in the style of Things 3. Grab a row and it lifts off the page with a soft shadow, tilts toward the way you drag it, and the rows around it squash and spring out of its way so you always see where it will land. Drop it and it glides into its slot with no bounce. Keyboard users pick a row up with Space, move it with the arrow keys, and drop it with Space again. Install it with `npx shadcn@latest add @tentui/reorder-list` for task lists, playlists, settings, and priority queues.
+
+## Example
+
+<ComponentPreview name="reorder-list-demo" />
+
+## Features
+
+- The lifted row scales to 1.02 with a soft shadow in 160 ms, and tilts up to 3° with the speed of your drag. It leans from the side you grabbed it, like a strip of paper held at one end.
+- Rows in the way spring to their new place (stiffness 380, damping 38) and squash slightly with their speed, so the list makes room before you let go.
+- Drop and the row glides into its slot on the same near-critical spring, with no bounce past it. Grab it again mid-settle and it picks up from where it is.
+- Rows of different heights reflow by their own height, so nothing overlaps. Dropping a row where it started fires no `onReorder`.
+- Drag near the top or bottom edge of a scroll container and it scrolls, faster the closer you get.
+- Disabled rows (`isItemDisabled`) can't be picked up, but other rows move past them.
+- Press the row anywhere, or only the handle with `dragFrom="handle"`. On touch, the row body needs a short hold so swipes still scroll the page; the handle lifts right away.
+- A light haptic tap each time the row crosses into a new slot, through `web-haptics`, throttled to one per 50 ms.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/reorder-list
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install motion lucide-react web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="reorder-list"
+  title="components/reorder-list.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { ReorderList } from "@/components/reorder-list";
+```
+
+```tsx
+<ReorderList
+  label="Tasks"
+  defaultItems={tasks}
+  getId={(task) => task.id}
+  getLabel={(task) => task.title}
+  renderItem={(task) => <TaskRow task={task} />}
+  onReorder={(ids) => save(ids)}
+/>
+```
+
+`renderItem` returns the content of a row. The list draws the row surface and its drag handle; style the surface with `rowClassName`. `getLabel` names each row for its handle and the announcements, so pass a readable title.
+
+### Controlled
+
+Pass `items` and update them from `onReorder`. Its second argument has the items in their new order, plus the `id` that moved and its `from` and `to` indexes.
+
+```tsx
+const [tasks, setTasks] = useState(initialTasks);
+
+<ReorderList
+  items={tasks}
+  onReorder={(ids, { items }) => setTasks(items)}
+  getId={(task) => task.id}
+  renderItem={(task, { lifted }) => <TaskRow task={task} lifted={lifted} />}
+/>
+```
+
+If you keep the old order (for example, a save failed), the rows glide back to it.
+
+### Locked rows and handles
+
+```tsx
+<ReorderList
+  items={steps}
+  onReorder={(ids, { items }) => setSteps(items)}
+  getId={(step) => step.id}
+  isItemDisabled={(step) => step.required}
+  dragFrom="handle"
+  handlePosition="start"
+  renderItem={(step) => <StepRow step={step} />}
+/>
+```
+
+Buttons, links, and inputs inside a row never start a drag. Add `data-reorder-no-drag` to any other element that should keep its own pointer behaviour.
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Press and drag a row (mouse) | Lifts it after 4 px and moves it; the other rows make room |
+| Hold and drag a row (touch) | Lifts it after a 260 ms hold; a quick swipe scrolls the page instead |
+| Drag the handle | Lifts it right away, on mouse and touch |
+| Drag near a scroll container's edge | Scrolls the container |
+| `Space` / `Enter` on a handle | Picks the row up, or drops it |
+| `ArrowUp` / `ArrowDown` | Moves the picked-up row one place |
+| `Home` / `End` | Moves the picked-up row to the top or bottom |
+| `Escape` | Cancels and puts the row back where it started |
+| `Tab` or clicking away | Drops the row where it is |
+
+## Accessibility
+
+The list is a labelled `<ul>`. Each row has a drag handle: a native `<button>` with `aria-roledescription="sortable"`, a name such as "Reorder Book flights to Lisbon", `aria-pressed` while the row is picked up, and a description of the keyboard controls. Focus stays on the handle as the row moves. A polite live region announces each step: "Picked up Book flights to Lisbon, position 3 of 5", "Moved to position 4 of 5", "Dropped … at position 4 of 5", or "Cancelled". Disabled rows have a disabled handle.
+
+Under `prefers-reduced-motion: reduce`, rows move instantly with no lift scale, tilt, squash, or spring, and the dragged row still follows the pointer. Wrapping the list in Motion's `<MotionConfig reducedMotion="always">` does the same.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/reorder-list/reorder-list.tsx"
+  name="ReorderListProps"
+/>
+
+## FAQ
+
+### How do I install Reorder List with shadcn?
+
+Run `npx shadcn@latest add @tentui/reorder-list` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `reorder-list.tsx` into your project and installs `motion`, `lucide-react`, and `web-haptics`.
+
+### How do I build a drag-and-drop sortable list in React?
+
+Render `<ReorderList>` with your items, a `getId` that returns a stable id, and a `renderItem` for the row content. Dragging, the drop slot, auto-scroll, keyboard reordering, and announcements are built in, and `onReorder` gives you the new order of ids to save.
+
+### Can I use Reorder List as a controlled component?
+
+Yes. Pass `items` and set them from `onReorder`, whose second argument includes the reordered `items`, the moved `id`, and its `from` and `to` indexes. For uncontrolled use, pass `defaultItems`; `onReorder` still fires on every drop that changes the order.
+
+### Is Reorder List accessible to keyboard and screen reader users?
+
+Yes. Each row has a sortable drag handle button: Space or Enter picks the row up, the arrow keys move it, Space or Enter drops it, and Escape puts it back. A polite live region announces every move, such as "Moved to position 2 of 5", and `prefers-reduced-motion` turns off the lift, tilt, and springs.
+
+### Can I stop some rows from moving?
+
+Yes. Return `true` from `isItemDisabled` for rows that users should not pick up, such as a locked step. Their handle is disabled, but other rows can still be dragged past them. Set `disabled` to lock the whole list.
+
+### Is Reorder List free to use?
+
+Yes. Reorder List is free and source-available: the shadcn CLI copies the source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).

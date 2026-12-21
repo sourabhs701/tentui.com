@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "reorder-list",
+		type: "registry:component",
+		title: "Reorder List",
+		description:
+			"A Things-style drag-to-reorder list: the held row lifts and tilts with your drag while the rows around it squash out of its way, with full keyboard reordering.",
+		dependencies: ["lucide-react", "motion", "web-haptics"],
+		files: [
+			{
+				path: "components/reorder-list/reorder-list.tsx",
+				type: "registry:component",
+				target: "@components/reorder-list.tsx",
+			},
+		],
+		categories: ["lists"],
+		meta: {
+			createdAt: "2026-12-21",
+			image: "https://cdn.tentui.com/images/components/reorder-list?v=1",
+			video: "https://cdn.tentui.com/videos/components/reorder-list?v=1",
+		},
+		docs: "https://tentui.com/components/reorder-list",
+	},
+	{
 		name: "swipe-cards",
 		type: "registry:component",
 		title: "Swipe Cards",

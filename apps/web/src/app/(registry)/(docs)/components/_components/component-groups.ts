@@ -101,7 +101,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Navigation, menus, and overlays",
 		navTitle: "Navigation & Overlays",
 		description:
-			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, triage notifications, rearrange a grid in edit mode, browse and view images and stories, and show sheets, tooltips, or live activity.",
+			"Move between views and sections, jump through long lists by letter, search, open menus and dialogs, guide users with tours, triage notifications, rearrange a grid in edit mode or a list by drag, browse and view images and stories, and show sheets, tooltips, or live activity.",
 		components: [
 			"animated-tabs",
 			"brand-context-menu",
@@ -118,6 +118,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"morph-dialog",
 			"morph-lightbox",
 			"pagination-rail",
+			"reorder-list",
 			"scroll-accordion",
 			"search-command",
 			"snap-sheet",

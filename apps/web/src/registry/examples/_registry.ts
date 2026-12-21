@@ -4,6 +4,36 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "reorder-list-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("reorder-list")],
+		files: [
+			{
+				path: "examples/reorder-list-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName:
+				"min-h-[26rem] place-items-center content-center px-4 py-8",
+		},
+	},
+	{
+		name: "reorder-list-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("reorder-list")],
+		files: [
+			{
+				path: "examples/reorder-list-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName:
+				"min-h-[40rem] place-items-center content-center px-4 py-8",
+		},
+	},
+	{
 		name: "swipe-cards-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("swipe-cards")],

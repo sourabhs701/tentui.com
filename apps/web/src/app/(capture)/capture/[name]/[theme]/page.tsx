@@ -27,6 +27,7 @@ import { PanZoomImageCapture } from "@/components/capture/pan-zoom-image-capture
 import { PresencePillsCapture } from "@/components/capture/presence-pills-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
 import { ReactionBarCapture } from "@/components/capture/reaction-bar-capture";
+import { ReorderListCapture } from "@/components/capture/reorder-list-capture";
 import { ScrollAccordionCapture } from "@/components/capture/scroll-accordion-capture";
 import { SignatureStrokeCapture } from "@/components/capture/signature-stroke-capture";
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
@@ -86,6 +87,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"signature-stroke": SignatureStrokeCapture,
 	"sparkline-stat": SparklineStatCapture,
 	"story-reels": StoryReelsCapture,
+	"reorder-list": ReorderListCapture,
 	"step-progress": StepProgressCapture,
 	"swatch-loupe": SwatchLoupeCapture,
 	"tag-merge-input": TagMergeInputCapture,

@@ -2064,4 +2064,39 @@ export const scenarios = {
 			await d.wait(900);
 		},
 	},
+
+	"reorder-list": {
+		rest: { x: 452, y: 330 },
+		async run(d) {
+			const row = (i) =>
+				d.page.locator('[data-slot="reorder-list-item"]').nth(i).boundingBox();
+			// Grab row `from` on the left of its title and carry it to where row
+			// `to` sits (a few px past its middle, so the slot counts for sure),
+			// over `ms`, then let go. Rows are equal height, so slots line up.
+			const carry = async (from, to, ms) => {
+				const a = await row(from);
+				const b = await row(to);
+				const start = { x: a.x + a.width * 0.3, y: a.y + a.height / 2 };
+				const end = b.y + b.height / 2 + (to > from ? 8 : -8);
+				await d.move(start, 650);
+				await d.wait(160);
+				await d.down();
+				await d.wait(220);
+				await d.move({ x: start.x + 6, y: end }, ms);
+				await d.wait(380);
+				await d.up();
+			};
+			await d.wait(1000);
+			// Book flights goes to the bottom: it lifts, tilts with the drag,
+			// and Renew passport and Call the plumber squash up out of its way.
+			await carry(2, 4, 900);
+			await d.wait(900);
+			// A quicker drag back up tilts it the other way and puts the list
+			// back in its starting order, so the clip loops.
+			await carry(4, 2, 600);
+			await d.wait(900);
+			await d.move(d.rest, 700);
+			await d.wait(900);
+		},
+	},
 };
