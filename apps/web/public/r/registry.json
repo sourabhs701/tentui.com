@@ -4,6 +4,44 @@
   "homepage": "https://tentui.com",
   "items": [
     {
+      "name": "hero-03",
+      "title": "Hero 03",
+      "description": "An API product hero with an animated integration fan that pulses tool calls into a hub and a live request card.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/hero-03/hero-03.tsx",
+          "type": "registry:component",
+          "target": "@components/hero-03/index.tsx"
+        },
+        {
+          "path": "src/registry/blocks/hero-03/orbit-fan.tsx",
+          "type": "registry:component",
+          "target": "@components/hero-03/orbit-fan.tsx"
+        },
+        {
+          "path": "src/registry/blocks/hero-03/header.tsx",
+          "type": "registry:component",
+          "target": "@components/hero-03/header.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-10",
+        "iframeHeight": 1180,
+        "previewClassName": "min-h-screen"
+      },
+      "categories": [
+        "hero"
+      ],
+      "type": "registry:block"
+    },
+    {
       "name": "pricing-03",
       "title": "Pricing 03",
       "description": "A focused two-plan pricing section with an ambient fluid treatment for the popular plan.",
@@ -495,7 +533,7 @@
     {
       "name": "swipe-cards",
       "title": "Swipe Cards",
-      "description": "Tinder-style swipe cards: Like and Nope stamps fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
+      "description": "Tinder-style swipe cards: Like and Nope badges fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
       "dependencies": [
         "@rexa-developer/tiks",
         "lucide-react",
@@ -517,57 +555,6 @@
       "docs": "https://tentui.com/components/swipe-cards",
       "categories": [
         "media"
-      ],
-      "type": "registry:component"
-    },
-    {
-      "name": "live-cursors",
-      "title": "Live Cursors",
-      "description": "Named presence cursors for collaborative canvases: each teammate's pointer glides on a spring with a name tag that flips at the edges, stacks on overlap, and fades when idle.",
-      "dependencies": [
-        "motion"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/live-cursors/live-cursors.tsx",
-          "type": "registry:component",
-          "target": "@components/live-cursors.tsx"
-        }
-      ],
-      "meta": {
-        "createdAt": "2026-12-16",
-        "image": "https://cdn.tentui.com/images/components/live-cursors?v=1",
-        "video": "https://cdn.tentui.com/videos/components/live-cursors?v=1"
-      },
-      "docs": "https://tentui.com/components/live-cursors",
-      "categories": [
-        "feedback"
-      ],
-      "type": "registry:component"
-    },
-    {
-      "name": "code-morph",
-      "title": "Code Morph",
-      "description": "A code block that morphs one snippet into the next character by character: only the changed characters blur in or out, with syntax colours for TS, TSX, CSS and Bash.",
-      "dependencies": [
-        "lucide-react",
-        "motion"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/code-morph/code-morph.tsx",
-          "type": "registry:component",
-          "target": "@components/code-morph.tsx"
-        }
-      ],
-      "meta": {
-        "createdAt": "2026-12-16",
-        "image": "https://cdn.tentui.com/images/components/code-morph?v=1",
-        "video": "https://cdn.tentui.com/videos/components/code-morph?v=1"
-      },
-      "docs": "https://tentui.com/components/code-morph",
-      "categories": [
-        "typography"
       ],
       "type": "registry:component"
     },

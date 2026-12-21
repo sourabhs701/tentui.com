@@ -5,6 +5,24 @@
 import * as React from "react";
 
 export const Index = {
+	"hero-03": {
+		name: "hero-03",
+		title: "Hero 03",
+		description: "An API product hero with an animated integration fan that pulses tool calls into a hub and a live request card.",
+		type: "registry:block",
+		files: [{"path":"src/registry/blocks/hero-03/hero-03.tsx","type":"registry:component","target":"@components/hero-03/index.tsx"},{"path":"src/registry/blocks/hero-03/orbit-fan.tsx","type":"registry:component","target":"@components/hero-03/orbit-fan.tsx"},{"path":"src/registry/blocks/hero-03/header.tsx","type":"registry:component","target":"@components/hero-03/header.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/blocks/hero-03/hero-03")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for hero-03");
+			}
+			return { default: module.default };
+		}),
+		categories: ["hero"],
+		meta: {"createdAt":"2026-12-10","iframeHeight":1180,"previewClassName":"min-h-screen"},
+	},
 	"pricing-03": {
 		name: "pricing-03",
 		title: "Pricing 03",
@@ -296,7 +314,7 @@ export const Index = {
 	"swipe-cards": {
 		name: "swipe-cards",
 		title: "Swipe Cards",
-		description: "Tinder-style swipe cards: Like and Nope stamps fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
+		description: "Tinder-style swipe cards: Like and Nope badges fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
 		type: "registry:component",
 		files: [{"path":"src/registry/components/swipe-cards/swipe-cards.tsx","type":"registry:component","target":"@components/swipe-cards.tsx"}],
 		component: React.lazy(async () => {
@@ -310,42 +328,6 @@ export const Index = {
 		}),
 		categories: ["media"],
 		meta: {"createdAt":"2026-12-17","image":"https://cdn.tentui.com/images/components/swipe-cards?v=2","video":"https://cdn.tentui.com/videos/components/swipe-cards?v=2"},
-	},
-	"live-cursors": {
-		name: "live-cursors",
-		title: "Live Cursors",
-		description: "Named presence cursors for collaborative canvases: each teammate's pointer glides on a spring with a name tag that flips at the edges, stacks on overlap, and fades when idle.",
-		type: "registry:component",
-		files: [{"path":"src/registry/components/live-cursors/live-cursors.tsx","type":"registry:component","target":"@components/live-cursors.tsx"}],
-		component: React.lazy(async () => {
-			const module = (await import("@/registry/components/live-cursors/live-cursors")) as unknown as {
-				default?: React.ComponentType;
-			};
-			if (!module.default) {
-				throw new Error("No default export found for live-cursors");
-			}
-			return { default: module.default };
-		}),
-		categories: ["feedback"],
-		meta: {"createdAt":"2026-12-16","image":"https://cdn.tentui.com/images/components/live-cursors?v=1","video":"https://cdn.tentui.com/videos/components/live-cursors?v=1"},
-	},
-	"code-morph": {
-		name: "code-morph",
-		title: "Code Morph",
-		description: "A code block that morphs one snippet into the next character by character: only the changed characters blur in or out, with syntax colours for TS, TSX, CSS and Bash.",
-		type: "registry:component",
-		files: [{"path":"src/registry/components/code-morph/code-morph.tsx","type":"registry:component","target":"@components/code-morph.tsx"}],
-		component: React.lazy(async () => {
-			const module = (await import("@/registry/components/code-morph/code-morph")) as unknown as {
-				default?: React.ComponentType;
-			};
-			if (!module.default) {
-				throw new Error("No default export found for code-morph");
-			}
-			return { default: module.default };
-		}),
-		categories: ["typography"],
-		meta: {"createdAt":"2026-12-16","image":"https://cdn.tentui.com/images/components/code-morph?v=1","video":"https://cdn.tentui.com/videos/components/code-morph?v=1"},
 	},
 	"jiggle-mode": {
 		name: "jiggle-mode",
@@ -1713,7 +1695,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: undefined,
-		meta: {"previewClassName":"min-h-[30rem] place-items-center content-center px-4 py-8"},
+		meta: {"previewClassName":"min-h-[38rem] place-items-center content-center overflow-hidden px-4 py-12"},
 	},
 	"swipe-cards-demo": {
 		name: "swipe-cards-demo",
@@ -1732,78 +1714,6 @@ export const Index = {
 		}),
 		categories: undefined,
 		meta: {"previewClassName":"min-h-[44rem] place-items-center content-center px-4 py-8"},
-	},
-	"live-cursors-preview": {
-		name: "live-cursors-preview",
-		title: undefined,
-		description: "",
-		type: "registry:example",
-		files: [{"path":"src/registry/examples/live-cursors-preview.tsx","type":"registry:example"}],
-		component: React.lazy(async () => {
-			const module = (await import("@/registry/examples/live-cursors-preview")) as unknown as {
-				default?: React.ComponentType;
-			};
-			if (!module.default) {
-				throw new Error("No default export found for live-cursors-preview");
-			}
-			return { default: module.default };
-		}),
-		categories: undefined,
-		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
-	},
-	"live-cursors-demo": {
-		name: "live-cursors-demo",
-		title: undefined,
-		description: "",
-		type: "registry:example",
-		files: [{"path":"src/registry/examples/live-cursors-demo.tsx","type":"registry:example"}],
-		component: React.lazy(async () => {
-			const module = (await import("@/registry/examples/live-cursors-demo")) as unknown as {
-				default?: React.ComponentType;
-			};
-			if (!module.default) {
-				throw new Error("No default export found for live-cursors-demo");
-			}
-			return { default: module.default };
-		}),
-		categories: undefined,
-		meta: {"previewClassName":"min-h-[34rem] place-items-center content-center px-4"},
-	},
-	"code-morph-preview": {
-		name: "code-morph-preview",
-		title: undefined,
-		description: "",
-		type: "registry:example",
-		files: [{"path":"src/registry/examples/code-morph-preview.tsx","type":"registry:example"}],
-		component: React.lazy(async () => {
-			const module = (await import("@/registry/examples/code-morph-preview")) as unknown as {
-				default?: React.ComponentType;
-			};
-			if (!module.default) {
-				throw new Error("No default export found for code-morph-preview");
-			}
-			return { default: module.default };
-		}),
-		categories: undefined,
-		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
-	},
-	"code-morph-demo": {
-		name: "code-morph-demo",
-		title: undefined,
-		description: "",
-		type: "registry:example",
-		files: [{"path":"src/registry/examples/code-morph-demo.tsx","type":"registry:example"}],
-		component: React.lazy(async () => {
-			const module = (await import("@/registry/examples/code-morph-demo")) as unknown as {
-				default?: React.ComponentType;
-			};
-			if (!module.default) {
-				throw new Error("No default export found for code-morph-demo");
-			}
-			return { default: module.default };
-		}),
-		categories: undefined,
-		meta: {"previewClassName":"min-h-[40rem] place-items-center content-center px-4"},
 	},
 	"jiggle-mode-preview": {
 		name: "jiggle-mode-preview",

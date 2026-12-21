@@ -5,7 +5,6 @@ import type { ComponentType } from "react";
 import { AgentThinkingCapture } from "@/components/capture/agent-thinking-capture";
 import { AsciiDecodeTextCapture } from "@/components/capture/ascii-decode-text-capture";
 import { AvatarStackCapture } from "@/components/capture/avatar-stack-capture";
-import { CodeMorphCapture } from "@/components/capture/code-morph-capture";
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { FluidTooltipCapture } from "@/components/capture/fluid-tooltip-capture";
 import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-capture";
@@ -16,7 +15,6 @@ import { KineticHeadingCapture } from "@/components/capture/kinetic-heading-capt
 import { LetterIndexCapture } from "@/components/capture/letter-index-capture";
 import { LikeBurstCapture } from "@/components/capture/like-burst-capture";
 import { LiquidGlassMenuCapture } from "@/components/capture/liquid-glass-menu-capture";
-import { LiveCursorsCapture } from "@/components/capture/live-cursors-capture";
 import { MentionFieldCapture } from "@/components/capture/mention-field-capture";
 import { MoneyFieldCapture } from "@/components/capture/money-field-capture";
 import { MorphDialogCapture } from "@/components/capture/morph-dialog-capture";
@@ -64,13 +62,11 @@ const captureScenes: Record<string, ComponentType> = {
 	"fluid-tooltip": FluidTooltipCapture,
 	"hover-peek-card": HoverPeekCardCapture,
 	"ascii-decode-text": AsciiDecodeTextCapture,
-	"code-morph": CodeMorphCapture,
 	"inbox-popover": InboxPopoverCapture,
 	"ink-filter-bar": InkFilterBarCapture,
 	"jiggle-mode": JiggleModeCapture,
 	"kinetic-heading": KineticHeadingCapture,
 	"like-burst": LikeBurstCapture,
-	"live-cursors": LiveCursorsCapture,
 	"mention-field": MentionFieldCapture,
 	"letter-index": LetterIndexCapture,
 	"money-field": MoneyFieldCapture,

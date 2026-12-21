@@ -1,14 +1,14 @@
 ---
 title: Swipe Cards
-description: A React Tinder-style swipe card stack for shadcn/ui. Like and Nope stamps fade in as you drag, cards fling off with rotation, and Undo flicks them back.
+description: A React Tinder-style swipe card stack for shadcn/ui. Like and Nope badges fade in as you drag, cards fling off with rotation, and Undo flicks them back.
 seoTitle: "React Tinder Swipe Cards for shadcn/ui"
 createdAt: 2026-12-17
-updatedAt: 2026-12-17
+updatedAt: 2026-12-22
 ---
 
 <ComponentPreview name="swipe-cards-preview" />
 
-Swipe Cards is a free and source-available React swipe deck for shadcn/ui, in the style of Tinder. Drag the top card and it tilts with your hand while a Like or Nope stamp fades in; let go past the threshold, or flick it, and it flies off along your release velocity to reveal the next card. The buttons and arrow keys trigger the same fling, and Undo flicks the last card back onto the stack. Install it with `npx shadcn@latest add @tentui/swipe-cards` for matching flows, onboarding picks, product discovery, and photo triage.
+Swipe Cards is a free and source-available React swipe deck for shadcn/ui, in the style of Tinder. Drag the top card and it tilts with your hand while a Like or Nope badge fades in; let go past the threshold, or flick it, and it flies off along your release velocity to reveal the next card. The buttons and arrow keys trigger the same fling, and Undo flicks the last card back onto the stack. Install it with `npx shadcn@latest add @tentui/swipe-cards` for matching flows, onboarding picks, product discovery, and photo triage.
 
 ## Example
 
@@ -17,10 +17,11 @@ Swipe Cards is a free and source-available React swipe deck for shadcn/ui, in th
 ## Features
 
 - The top card follows the pointer and tilts up to 12°. Grabbing the bottom half tilts it the other way, like a real card pivoting under your finger.
-- Like and Nope stamps fade and settle in with drag distance, and reach full strength exactly at the commit threshold.
+- Like and Nope badges fade and grow in with drag distance, and reach full strength exactly at the commit threshold.
 - Release past `threshold` (35% of the card width by default) or flick faster than 650 px/s and the card flies off along the velocity of your last 80 ms of movement (spring stiffness 300, damping 32).
 - Release short of it and the card settles back on a critically damped spring (420/40) with no overshoot. Grab it again mid-settle and the drag takes over from where it is.
-- The cards behind are offset, scaled, and slightly rotated. The next one grows from 0.94 to 1 as you drag, so it is already in place when the top card leaves.
+- The cards behind sit in an even, centred stack and sink into your `background` colour with depth, in light and dark. The next one grows from 0.93 to 1 and clears as you drag, so it is already in place when the top card leaves.
+- The button you drag towards fills in with the card's progress, so the deck and its controls move as one.
 - Rapid swipes queue: every button press, key press, or flick commits exactly one card, and the next card can be dragged while the last one is still flying.
 - Undo flicks the last card back from the side it left. If it is still in the air, it turns around from where it is.
 - `loop` wraps to the first card, otherwise an `empty` slot shows after the last one. A light haptic on every swipe through `web-haptics`, and an optional swoosh through `tiks`.
@@ -83,7 +84,7 @@ import { SwipeCard, SwipeCards } from "@/components/swipe-cards";
 </SwipeCards>
 ```
 
-The first child is the top card. `SwipeCard` (also available as `SwipeCards.Card`) is a rounded, clipped surface that fills the deck; any element works as a card. Size the deck with `deckClassName`; the default is a 3:4 card, 18rem wide.
+The first child is the top card. `SwipeCard` (also available as `SwipeCards.Card`) is a clipped surface with a 1.75rem radius and a hairline edge that fills the deck; any element works as a card. Size the deck with `deckClassName`; the default is a 3:4 card, 18rem wide.
 
 ### Controlled index
 
@@ -116,19 +117,19 @@ const deck = useRef<SwipeCardsHandle>(null);
 
 | Input | Action |
 | --- | --- |
-| Drag the top card | Tilts it and fades in the Like or Nope stamp |
+| Drag the top card | Tilts it and fades in the Like or Nope badge |
 | Release past the threshold, or flick | Flings the card off along the release velocity |
 | Release under the threshold | Settles the card back with no overshoot |
 | `ArrowRight` / `ArrowLeft` | Like / Nope: flings the top card right or left |
 | `Backspace` | Undo: flicks the last card back |
 | `Home` / `End` | Jump to the first or last card without animation |
-| Like, Undo, and Nope buttons | Same as the keys. The button you drag towards swells to meet the card |
+| Like, Undo, and Nope buttons | Same as the keys. The button you drag towards swells and fills in |
 
 ## Accessibility
 
 The deck is a `role="region"` with `aria-roledescription="carousel"` and your `label` as its name. Each card is a `role="group"` with `aria-roledescription="slide"` and a name such as "2 of 5". Only the top card is focusable; the cards behind it and the ones flying out are `inert`. After every swipe or undo, a polite live region announces the result and position ("Like. Card 2 of 5"), and focus moves to the new top card when it was on the old one. The buttons are native `<button>` elements with `aria-keyshortcuts`.
 
-Vertical page scrolling still works over the cards on touch screens (`touch-action: pan-y`), and a press only becomes a drag after 6 px, so links and buttons inside a card stay clickable. Under `prefers-reduced-motion: reduce`, the stack has no rotation and a swipe becomes a 160 ms crossfade instead of a fling. Wrapping the component in Motion's `<MotionConfig reducedMotion="always">` forces the same behaviour.
+Vertical page scrolling still works over the cards on touch screens (`touch-action: pan-y`), and a press only becomes a drag after 6 px, so links and buttons inside a card stay clickable. Under `prefers-reduced-motion: reduce`, the top card has no rotation and a swipe becomes a 160 ms crossfade instead of a fling. Wrapping the component in Motion's `<MotionConfig reducedMotion="always">` forces the same behaviour.
 
 ## API reference
 
@@ -145,7 +146,7 @@ Run `npx shadcn@latest add @tentui/swipe-cards` after adding the `@tentui` regis
 
 ### How do I build Tinder-style swipe cards in React?
 
-Render your cards as children of `<SwipeCards>` and handle `onSwipe`, which receives `"left"` or `"right"` and the card's index. Dragging, flick velocity, rotation, the Like and Nope stamps, buttons, keyboard support, and Undo are built in.
+Render your cards as children of `<SwipeCards>` and handle `onSwipe`, which receives `"left"` or `"right"` and the card's index. Dragging, flick velocity, rotation, the Like and Nope badges, buttons, keyboard support, and Undo are built in.
 
 ### Can I control which card is on top?
 
@@ -155,9 +156,9 @@ Yes. Pass `index` with `onIndexChange` for controlled use, or `defaultIndex` for
 
 Yes. The deck is a labelled carousel region, the left and right arrow keys swipe the focused deck, `Backspace` undoes, and a polite live region announces each result such as "Like. Card 2 of 5". Cards behind the top one are inert, and `prefers-reduced-motion` replaces the fling with a short crossfade.
 
-### Can I change the stamps and buttons?
+### Can I change the badges and buttons?
 
-Yes. `likeLabel` and `nopeLabel` set the stamp text, button names, and announcements. Pass `controls={false}` to hide the built-in buttons and call `swipe("left" | "right")` and `undo()` on the component's ref from your own controls.
+Yes. `likeLabel` and `nopeLabel` set the badge text, button names, and announcements. Pass `controls={false}` to hide the built-in buttons and call `swipe("left" | "right")` and `undo()` on the component's ref from your own controls.
 
 ### Are Swipe Cards free to use?
 

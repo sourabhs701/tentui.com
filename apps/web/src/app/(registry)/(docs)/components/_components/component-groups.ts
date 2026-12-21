@@ -25,7 +25,6 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"Decode, scramble, scribble, morph, and stretch headings, inline text, and code.",
 		components: [
 			"ascii-decode-text",
-			"code-morph",
 			"kinetic-heading",
 			"morphing-words",
 			"scribbled-text",
@@ -155,7 +154,6 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"Show that something is working, how much has been done, and who else is here.",
 		components: [
 			"agent-thinking",
-			"live-cursors",
 			"presence-pills",
 			"step-progress",
 			"typing-indicator",

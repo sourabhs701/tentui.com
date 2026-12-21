@@ -21,7 +21,7 @@ const HOLD_POINTER = 77;
 
 /**
  * Deterministic 4:3 capture scene for the /components index card. The still
- * holds the top card mid-drag to the right: tilted, its Like stamp half in,
+ * holds the top card mid-drag to the right: tilted, its Like badge half in,
  * the next card scaling up behind it. Motion takes load with `?motion` and
  * start at rest, so the video scenario does real drags, a fling and Undo.
  */

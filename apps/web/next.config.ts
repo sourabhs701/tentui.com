@@ -153,6 +153,11 @@ const nextConfig: NextConfig = {
 				destination: "/components",
 				statusCode: 301,
 			},
+			{
+				source: "/components/:slug(live-cursors|code-morph)",
+				destination: "/components",
+				statusCode: 301,
+			},
 			// Indexed post that never shipped here; no chart content to point at.
 			{
 				source: "/blog/react-pie-chart-recharts-tailwind",

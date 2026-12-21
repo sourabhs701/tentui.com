@@ -1,7 +1,7 @@
 "use client";
 
 import { useTiks } from "@rexa-developer/tiks/react";
-import { HeartIcon, RotateCcwIcon, XIcon } from "lucide-react";
+import { HeartIcon, LayersIcon, Undo2Icon, XIcon } from "lucide-react";
 import {
 	type AnimationPlaybackControls,
 	animate,
@@ -11,6 +11,7 @@ import {
 	useMotionValue,
 	useReducedMotion,
 	useReducedMotionConfig,
+	useSpring,
 	useTransform,
 } from "motion/react";
 import {
@@ -62,9 +63,9 @@ export interface SwipeCardsProps
 	visibleCards?: number;
 	/** Accessible name of the deck. */
 	label?: string;
-	/** Stamp text shown when dragging right. Also used for the button and announcements. */
+	/** Badge text shown when dragging right. Also used for the button and announcements. */
 	likeLabel?: string;
-	/** Stamp text shown when dragging left. Also used for the button and announcements. */
+	/** Badge text shown when dragging left. Also used for the button and announcements. */
 	nopeLabel?: string;
 	/** Show the Nope, Undo and Like buttons under the deck. */
 	controls?: boolean;
@@ -92,12 +93,17 @@ const VELOCITY_WINDOW_MS = 80;
 const DRAG_SLOP = 6;
 const SOUND_THROTTLE_MS = 200;
 /** How far each card behind the top one sits lower, in px. */
-const STACK_OFFSET = 14;
+const STACK_OFFSET = 12;
+/** How much smaller each card behind the top one is. */
+const STACK_SCALE = 0.07;
+/** How much of a card still shows through the page colour, per step back. */
+const STACK_VEIL = 0.45;
 
 const flingSpring = { type: "spring", stiffness: 300, damping: 32 } as const;
 const snapSpring = { type: "spring", stiffness: 420, damping: 40 } as const;
 const undoSpring = { type: "spring", stiffness: 380, damping: 32 } as const;
 const stackSpring = { type: "spring", stiffness: 380, damping: 34 } as const;
+const leanSpring = { stiffness: 700, damping: 48 } as const;
 const fade = { duration: 0.16, ease: "easeOut" } as const;
 
 /** Per-card motion state. Lives outside React so a card keeps its motion when it moves from the stack to an exit. */
@@ -578,7 +584,7 @@ export function SwipeCards({
 			data-slot="swipe-cards"
 			data-empty={isEmpty ? "" : undefined}
 			onKeyDown={handleKeyDown}
-			className={cn("flex flex-col items-center gap-6 outline-none", className)}
+			className={cn("flex flex-col items-center gap-7 outline-none", className)}
 			{...props}
 		>
 			<div
@@ -594,9 +600,18 @@ export function SwipeCards({
 						initial={{ opacity: 0, scale: reducedMotion ? 1 : 0.96 }}
 						animate={{ opacity: 1, scale: 1 }}
 						transition={{ duration: 0.24, ease: "easeOut", delay: 0.12 }}
-						className="absolute inset-0 grid place-items-center rounded-3xl border border-border border-dashed p-6 text-center text-muted-foreground text-sm"
+						className="absolute inset-0 grid place-items-center rounded-[1.75rem] bg-muted/50 p-6 text-center text-muted-foreground text-sm ring-1 ring-border ring-inset"
 					>
-						{empty ?? "You're all caught up."}
+						{empty ?? (
+							<div className="flex flex-col items-center gap-3">
+								<LayersIcon
+									className="size-6 text-muted-foreground/60"
+									strokeWidth={1.5}
+									aria-hidden
+								/>
+								<p>You're all caught up</p>
+							</div>
+						)}
 					</motion.div>
 				) : null}
 
@@ -661,7 +676,9 @@ interface SwipeCardsLayerProps {
 	children: ReactNode;
 }
 
-const STACK_ROTATE = [0, -2.5, 2, -1.5, 1];
+// White in both themes: it sits on the card's photo, not on the page.
+const stamp =
+	"pointer-events-none absolute top-4 flex h-9 items-center gap-1.5 rounded-full bg-white pr-3.5 pl-3 font-semibold text-neutral-950 text-sm shadow-black/20 shadow-lg";
 
 function SwipeCardsLayer({
 	card,
@@ -710,22 +727,16 @@ function SwipeCardsLayer({
 	const level = useTransform(() =>
 		Math.max(0, base.get() - (behind.get() === 1 ? progress.get() : 0)),
 	);
-	const scale = useTransform(() => 1 - 0.06 * level.get());
+	const scale = useTransform(() => 1 - STACK_SCALE * level.get());
 	const y = useTransform(() => card.y.get() + STACK_OFFSET * level.get());
 	const rotate = useTransform(() => {
 		if (reduced.get() === 1) return 0;
-		const l = level.get();
-		const lower = Math.min(Math.floor(l), STACK_ROTATE.length - 2);
-		const stackTilt =
-			STACK_ROTATE[lower] +
-			(STACK_ROTATE[lower + 1] - STACK_ROTATE[lower]) * (l - lower);
 		const w = width.get();
-		const drag = clamp(
+		return clamp(
 			(card.x.get() / w) * 16 * card.grab.get(),
 			-MAX_ROTATE,
 			MAX_ROTATE,
 		);
-		return stackTilt + drag;
 	});
 	const opacity = useTransform(() => {
 		const w = width.get();
@@ -734,14 +745,20 @@ function SwipeCardsLayer({
 		const stackFade = clamp(visible - level.get(), 0, 1);
 		return Math.min(card.opacity.get(), exitFade, stackFade);
 	});
+	// Cards further back sink into the page colour, and clear as they rise.
+	const veil = useTransform(() => 1 - STACK_VEIL ** level.get());
 	const likeOpacity = useTransform(() =>
 		clamp(card.x.get() / (width.get() * threshold), 0, 1),
 	);
 	const nopeOpacity = useTransform(() =>
 		clamp(-card.x.get() / (width.get() * threshold), 0, 1),
 	);
-	const likeScale = useTransform(() => 1.25 - 0.25 * likeOpacity.get());
-	const nopeScale = useTransform(() => 1.25 - 0.25 * nopeOpacity.get());
+	const likeScale = useTransform(() =>
+		reduced.get() === 1 ? 1 : 0.8 + 0.2 * likeOpacity.get(),
+	);
+	const nopeScale = useTransform(() =>
+		reduced.get() === 1 ? 1 : 0.8 + 0.2 * nopeOpacity.get(),
+	);
 
 	return (
 		<motion.div
@@ -769,30 +786,38 @@ function SwipeCardsLayer({
 				transformOrigin: "50% 100%",
 			}}
 			className={cn(
-				"absolute inset-0 select-none rounded-3xl outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]",
+				"absolute inset-0 select-none rounded-[1.75rem] outline-none transition-shadow duration-200 [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]",
 				"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 				isTop
-					? "cursor-grab touch-pan-y shadow-black/10 shadow-xl active:cursor-grabbing dark:shadow-black/40"
-					: "pointer-events-none shadow-black/5 shadow-md dark:shadow-black/30",
+					? "cursor-grab touch-pan-y shadow-[0_1px_2px_rgb(0_0_0/0.08),0_16px_32px_-12px_rgb(0_0_0/0.28)] active:cursor-grabbing active:shadow-[0_2px_4px_rgb(0_0_0/0.08),0_28px_48px_-16px_rgb(0_0_0/0.36)]"
+					: "pointer-events-none shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_16px_-8px_rgb(0_0_0/0.16)]",
 			)}
 		>
 			{children}
 			<motion.span
 				aria-hidden
+				data-slot="swipe-cards-veil"
+				style={{ opacity: veil }}
+				className="pointer-events-none absolute inset-0 rounded-[inherit] bg-background"
+			/>
+			<motion.span
+				aria-hidden
 				data-slot="swipe-cards-stamp"
 				data-direction="right"
-				style={{ opacity: likeOpacity, scale: likeScale, rotate: -14 }}
-				className="pointer-events-none absolute top-6 left-5 rounded-lg border-[3px] border-emerald-500 bg-emerald-500/10 px-2.5 py-0.5 font-black text-2xl text-emerald-500 uppercase tracking-wider backdrop-blur-[2px] dark:border-emerald-400 dark:text-emerald-400"
+				style={{ opacity: likeOpacity, scale: likeScale }}
+				className={cn(stamp, "left-4 origin-top-left")}
 			>
+				<HeartIcon className="size-4 fill-rose-500 text-rose-500" />
 				{likeLabel}
 			</motion.span>
 			<motion.span
 				aria-hidden
 				data-slot="swipe-cards-stamp"
 				data-direction="left"
-				style={{ opacity: nopeOpacity, scale: nopeScale, rotate: 14 }}
-				className="pointer-events-none absolute top-6 right-5 rounded-lg border-[3px] border-rose-500 bg-rose-500/10 px-2.5 py-0.5 font-black text-2xl text-rose-500 uppercase tracking-wider backdrop-blur-[2px] dark:border-rose-400 dark:text-rose-400"
+				style={{ opacity: nopeOpacity, scale: nopeScale }}
+				className={cn(stamp, "right-4 origin-top-right")}
 			>
+				<XIcon className="size-4" strokeWidth={2.75} />
 				{nopeLabel}
 			</motion.span>
 		</motion.div>
@@ -811,7 +836,14 @@ interface SwipeCardsControlsProps {
 }
 
 const controlButton =
-	"relative grid cursor-pointer place-items-center rounded-full border border-border bg-background shadow-black/5 shadow-sm outline-none transition-[color,background-color,border-color,opacity] duration-150 [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 dark:bg-muted/40";
+	"relative grid cursor-pointer place-items-center rounded-full outline-none transition-[color,background-color] duration-150 [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed";
+
+const swipeButton =
+	"size-14 bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_16px_-6px_rgb(0_0_0/0.14)] ring-1 ring-border hover:bg-muted disabled:text-muted-foreground/40 disabled:shadow-none disabled:hover:bg-background dark:bg-muted/50 dark:disabled:hover:bg-muted/50";
+
+/** Filled copy of a button's face, revealed as the card is dragged towards it. */
+const buttonFill =
+	"pointer-events-none absolute inset-0 grid place-items-center rounded-full";
 
 function SwipeCardsControls({
 	lean,
@@ -823,15 +855,19 @@ function SwipeCardsControls({
 	onSwipe,
 	onUndo,
 }: SwipeCardsControlsProps) {
-	// The button on the side you're dragging towards swells to meet the card.
-	const nopeScale = useTransform(() => 1 + 0.14 * Math.max(-lean.get(), 0));
-	const likeScale = useTransform(() => 1 + 0.14 * Math.max(lean.get(), 0));
-	const press = reducedMotion ? undefined : { scale: 0.9 };
+	// The button on the side you're dragging towards swells and fills in. Sprung,
+	// so it lets go smoothly when the card leaves instead of snapping back.
+	const smoothLean = useSpring(lean, leanSpring);
+	const nopeFill = useTransform(() => clamp(-smoothLean.get(), 0, 1));
+	const likeFill = useTransform(() => clamp(smoothLean.get(), 0, 1));
+	const nopeScale = useTransform(() => 1 + 0.1 * nopeFill.get());
+	const likeScale = useTransform(() => 1 + 0.1 * likeFill.get());
+	const press = reducedMotion ? undefined : { scale: 0.94 };
 
 	return (
 		<div
 			data-slot="swipe-cards-controls"
-			className="flex items-center justify-center gap-4"
+			className="flex items-center justify-center gap-5"
 		>
 			<motion.button
 				type="button"
@@ -839,15 +875,19 @@ function SwipeCardsControls({
 				aria-keyshortcuts="ArrowLeft"
 				disabled={!canSwipe}
 				onClick={() => onSwipe("left")}
-				style={{ scale: nopeScale }}
+				style={{ scale: reducedMotion ? 1 : nopeScale }}
 				whileTap={press}
 				data-slot="swipe-cards-nope"
-				className={cn(
-					controlButton,
-					"size-14 text-rose-500 hover:border-rose-500/40 hover:bg-rose-500/10 dark:text-rose-400",
-				)}
+				className={cn(controlButton, swipeButton)}
 			>
-				<XIcon className="size-6" strokeWidth={2.75} aria-hidden />
+				<XIcon className="size-5.5" strokeWidth={2.25} aria-hidden />
+				<motion.span
+					aria-hidden
+					style={{ opacity: nopeFill }}
+					className={cn(buttonFill, "bg-foreground text-background")}
+				>
+					<XIcon className="size-5.5" strokeWidth={2.25} />
+				</motion.span>
 			</motion.button>
 			<motion.button
 				type="button"
@@ -859,10 +899,10 @@ function SwipeCardsControls({
 				data-slot="swipe-cards-undo"
 				className={cn(
 					controlButton,
-					"size-10 text-amber-500 hover:border-amber-500/40 hover:bg-amber-500/10 dark:text-amber-400",
+					"size-10 text-muted-foreground hover:bg-muted hover:text-foreground disabled:text-muted-foreground/40 disabled:hover:bg-transparent",
 				)}
 			>
-				<RotateCcwIcon className="size-4" strokeWidth={2.5} aria-hidden />
+				<Undo2Icon className="size-4.5" strokeWidth={2} aria-hidden />
 			</motion.button>
 			<motion.button
 				type="button"
@@ -870,15 +910,23 @@ function SwipeCardsControls({
 				aria-keyshortcuts="ArrowRight"
 				disabled={!canSwipe}
 				onClick={() => onSwipe("right")}
-				style={{ scale: likeScale }}
+				style={{ scale: reducedMotion ? 1 : likeScale }}
 				whileTap={press}
 				data-slot="swipe-cards-like"
 				className={cn(
 					controlButton,
-					"size-14 text-emerald-500 hover:border-emerald-500/40 hover:bg-emerald-500/10 dark:text-emerald-400",
+					swipeButton,
+					"text-rose-500 dark:text-rose-400",
 				)}
 			>
-				<HeartIcon className="size-6 fill-current" aria-hidden />
+				<HeartIcon className="size-5.5 fill-current" aria-hidden />
+				<motion.span
+					aria-hidden
+					style={{ opacity: likeFill }}
+					className={cn(buttonFill, "bg-rose-500 text-white")}
+				>
+					<HeartIcon className="size-5.5 fill-current" />
+				</motion.span>
 			</motion.button>
 		</div>
 	);
@@ -892,7 +940,9 @@ export function SwipeCard({ className, ...props }: SwipeCardProps) {
 		<div
 			data-slot="swipe-card"
 			className={cn(
-				"relative size-full overflow-hidden rounded-3xl border border-border bg-card text-card-foreground",
+				"relative size-full overflow-hidden rounded-[1.75rem] bg-card text-card-foreground",
+				// A hairline drawn over the content, so photos get a crisp edge.
+				"after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/10 after:ring-inset dark:after:ring-white/15",
 				className,
 			)}
 			{...props}

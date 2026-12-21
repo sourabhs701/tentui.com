@@ -4,6 +4,38 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const blocks: Registry["items"] = [
 	{
+		name: "hero-03",
+		title: "Hero 03",
+		description:
+			"An API product hero with an animated integration fan that pulses tool calls into a hub and a live request card.",
+		type: "registry:block",
+		dependencies: ["lucide-react", "motion"],
+		registryDependencies: ["button"],
+		files: [
+			{
+				path: "blocks/hero-03/hero-03.tsx",
+				target: "@components/hero-03/index.tsx",
+				type: "registry:component",
+			},
+			{
+				path: "blocks/hero-03/orbit-fan.tsx",
+				target: "@components/hero-03/orbit-fan.tsx",
+				type: "registry:component",
+			},
+			{
+				path: "blocks/hero-03/header.tsx",
+				target: "@components/hero-03/header.tsx",
+				type: "registry:component",
+			},
+		],
+		categories: ["hero"],
+		meta: {
+			createdAt: "2026-12-10",
+			iframeHeight: 1180,
+			previewClassName: "min-h-screen",
+		},
+	},
+	{
 		name: "pricing-03",
 		title: "Pricing 03",
 		description:

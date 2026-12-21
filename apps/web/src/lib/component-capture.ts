@@ -25,11 +25,6 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"avatar-stack": { zoom: 1.5 },
 	// The capture scene sizes the headline itself, so the art stays at 1:1.
 	"ascii-decode-text": { className: "px-6" },
-	// A 21rem code card; 1.15 keeps it inside the index card's side crop.
-	"code-morph": {
-		zoom: 1.15,
-		className: "place-items-center content-center",
-	},
 	"animated-tabs": { zoom: 1.6 },
 	// The preview is its own 448x352 app frame with the tour scoped inside it;
 	// scaled down so the frame sits in the 4:3 card with room around it.
@@ -68,11 +63,6 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	// The capture scene sizes the headline itself, so it stays at 1:1.
 	"kinetic-heading": {},
 	"like-burst": { zoom: 2.2 },
-	// A 21rem board; 1.2 keeps it inside the index card's side crop.
-	"live-cursors": {
-		zoom: 1.2,
-		className: "place-items-center content-center",
-	},
 	// The popover is portaled out of the stage, so it stays at 1:1. The app bar
 	// sits near the top, leaving room below for the stack to fan out.
 	"inbox-popover": { className: "items-start px-12 pt-8" },

@@ -45,7 +45,7 @@ export const examples: Registry["items"] = [
 		],
 		meta: {
 			previewClassName:
-				"min-h-[30rem] place-items-center content-center px-4 py-8",
+				"min-h-[38rem] place-items-center content-center overflow-hidden px-4 py-12",
 		},
 	},
 	{
@@ -61,62 +61,6 @@ export const examples: Registry["items"] = [
 		meta: {
 			previewClassName:
 				"min-h-[44rem] place-items-center content-center px-4 py-8",
-		},
-	},
-	{
-		name: "live-cursors-preview",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("live-cursors")],
-		files: [
-			{
-				path: "examples/live-cursors-preview.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-80 place-items-center content-center px-4",
-		},
-	},
-	{
-		name: "live-cursors-demo",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("live-cursors")],
-		files: [
-			{
-				path: "examples/live-cursors-demo.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-[34rem] place-items-center content-center px-4",
-		},
-	},
-	{
-		name: "code-morph-preview",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("code-morph")],
-		files: [
-			{
-				path: "examples/code-morph-preview.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-80 place-items-center content-center px-4",
-		},
-	},
-	{
-		name: "code-morph-demo",
-		type: "registry:example",
-		registryDependencies: [getRegistryItemUrl("code-morph")],
-		files: [
-			{
-				path: "examples/code-morph-demo.tsx",
-				type: "registry:example",
-			},
-		],
-		meta: {
-			previewClassName: "min-h-[40rem] place-items-center content-center px-4",
 		},
 	},
 	{

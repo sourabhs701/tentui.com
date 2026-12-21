@@ -28,7 +28,7 @@ export const components: Registry["items"] = [
 		type: "registry:component",
 		title: "Swipe Cards",
 		description:
-			"Tinder-style swipe cards: Like and Nope stamps fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
+			"Tinder-style swipe cards: Like and Nope badges fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
 		dependencies: [
 			"@rexa-developer/tiks",
 			"lucide-react",
@@ -49,50 +49,6 @@ export const components: Registry["items"] = [
 			video: "https://cdn.tentui.com/videos/components/swipe-cards?v=2",
 		},
 		docs: "https://tentui.com/components/swipe-cards",
-	},
-	{
-		name: "live-cursors",
-		type: "registry:component",
-		title: "Live Cursors",
-		description:
-			"Named presence cursors for collaborative canvases: each teammate's pointer glides on a spring with a name tag that flips at the edges, stacks on overlap, and fades when idle.",
-		dependencies: ["motion"],
-		files: [
-			{
-				path: "components/live-cursors/live-cursors.tsx",
-				type: "registry:component",
-				target: "@components/live-cursors.tsx",
-			},
-		],
-		categories: ["feedback"],
-		meta: {
-			createdAt: "2026-12-16",
-			image: "https://cdn.tentui.com/images/components/live-cursors?v=1",
-			video: "https://cdn.tentui.com/videos/components/live-cursors?v=1",
-		},
-		docs: "https://tentui.com/components/live-cursors",
-	},
-	{
-		name: "code-morph",
-		type: "registry:component",
-		title: "Code Morph",
-		description:
-			"A code block that morphs one snippet into the next character by character: only the changed characters blur in or out, with syntax colours for TS, TSX, CSS and Bash.",
-		dependencies: ["lucide-react", "motion"],
-		files: [
-			{
-				path: "components/code-morph/code-morph.tsx",
-				type: "registry:component",
-				target: "@components/code-morph.tsx",
-			},
-		],
-		categories: ["typography"],
-		meta: {
-			createdAt: "2026-12-16",
-			image: "https://cdn.tentui.com/images/components/code-morph?v=1",
-			video: "https://cdn.tentui.com/videos/components/code-morph?v=1",
-		},
-		docs: "https://tentui.com/components/code-morph",
 	},
 	{
 		name: "jiggle-mode",

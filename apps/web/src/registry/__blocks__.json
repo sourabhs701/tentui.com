@@ -1,5 +1,12 @@
 [
   {
+    "name": "hero-03",
+    "description": "An API product hero with an animated integration fan that pulses tool calls into a hub and a live request card.",
+    "categories": [
+      "hero"
+    ]
+  },
+  {
     "name": "pricing-03",
     "description": "A focused two-plan pricing section with an ambient fluid treatment for the popular plan.",
     "categories": [

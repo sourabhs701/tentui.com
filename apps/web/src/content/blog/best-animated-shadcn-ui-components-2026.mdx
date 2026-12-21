@@ -6,7 +6,7 @@ authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 featured: true
 createdAt: "2026-11-15"
-updatedAt: "2026-12-19"
+updatedAt: "2026-12-22"
 ---
 
 The best animated shadcn/ui component is the one whose motion explains a state
@@ -387,10 +387,6 @@ the viewport. Use it to emphasise one phrase, not a paragraph.
 by letter, keeping shared letters in place while new ones rise in and the slot
 width springs to fit. Under reduced motion the words crossfade instead.
 
-**[Code Morph](/components/code-morph)** animates one code snippet into the
-next, blurring only the changed characters in or out with their syntax colours.
-It suits docs and landing pages that compare a before and after.
-
 The guide to [accessible React text animation](/blog/react-text-animation)
 covers the rules behind these components: one readable copy of the text, no
 layout shift, and a reduced-motion fallback.
@@ -402,15 +398,9 @@ npx shadcn@latest add @tentui/variable-font-hover
 npx shadcn@latest add @tentui/ascii-decode-text
 npx shadcn@latest add @tentui/scribbled-text
 npx shadcn@latest add @tentui/morphing-words
-npx shadcn@latest add @tentui/code-morph
 ```
 
 ## Collaboration and presence
-
-**[Live Cursors](/components/live-cursors)** shows teammates' pointers gliding
-on a spring, with name tags that flip at the edges, stack on overlap, and fade
-when someone goes idle. It only draws the positions you pass in, so it works
-with Liveblocks, PartyKit, Supabase Realtime, or your own WebSocket.
 
 **[Avatar Stack](/components/avatar-stack)** fans overlapping avatars apart on
 hover, focus, or tap, lifts the one you reach for and shows its name, with a
@@ -425,7 +415,6 @@ bloom from a long-press and fly onto a counted stack, with optimistic counts.
 Keyboard users press `Enter` or `Space` to open it as a toolbar.
 
 ```bash
-npx shadcn@latest add @tentui/live-cursors
 npx shadcn@latest add @tentui/avatar-stack
 npx shadcn@latest add @tentui/presence-pills
 npx shadcn@latest add @tentui/reaction-bar

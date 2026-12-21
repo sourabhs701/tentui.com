@@ -961,15 +961,6 @@ export const scenarios = {
 		},
 	},
 
-	"code-morph": {
-		rest: { x: 420, y: 330 },
-		async run(d) {
-			// Hands off: the counter morphs useState -> setter + handler ->
-			// custom hook, then back, each edit blurring in at the caret.
-			await d.wait(7000);
-		},
-	},
-
 	"text-scramble": {
 		rest: { x: 410, y: 315 },
 		async run(d) {
@@ -2006,21 +1997,6 @@ export const scenarios = {
 			await d.wait(600);
 			await d.move(d.rest, 700);
 			await d.wait(900);
-		},
-	},
-
-	"live-cursors": {
-		async run(d) {
-			// Remote cursors only: the recorder's own pointer stays hidden.
-			d.hideCursor();
-			await d.wait(400);
-			// The scene's script glides Maya, Leo and Priya around the board;
-			// Leo pulls up beside Maya at 2.7 s so their tags stack, and all
-			// three are back at rest by ~6.8 s, so the clip loops.
-			await d.page.evaluate(() =>
-				window.dispatchEvent(new Event("live-cursors-capture")),
-			);
-			await d.wait(7000);
 		},
 	},
 
