@@ -82,69 +82,6 @@ const TESTIMONIALS: TestimonialSource[] = [
 			},
 		},
 	},
-	{
-		id: "2049014991836086285",
-		fallback: {
-			text: "Looks smooth mate 🔥",
-			author: {
-				name: "Nikolass | Video Editor",
-				handle: "NikolasDesignn",
-				avatarUrl:
-					"https://pbs.twimg.com/profile_images/1615137125573300224/pgKmbZh2_normal.jpg",
-				verified: true,
-			},
-		},
-	},
-	{
-		id: "2078686529443316059",
-		fallback: {
-			text: "Crazyyy components",
-			author: {
-				name: "vansh",
-				handle: "vanshdevx",
-				avatarUrl:
-					"https://pbs.twimg.com/profile_images/2043464015289151488/GFtfUf9M_normal.jpg",
-				verified: true,
-			},
-		},
-	},
-	{
-		id: "2037743266087756052",
-		fallback: {
-			text: "Looks nice!",
-			author: {
-				name: "Archit",
-				handle: "iarcI3",
-				avatarUrl:
-					"https://pbs.twimg.com/profile_images/2036806514640650240/YwsX6fu4_normal.jpg",
-			},
-		},
-	},
-	{
-		id: "2085338885895147762",
-		fallback: {
-			text: "Niiceeeeee🔥🔥🔥",
-			author: {
-				name: "lakshyaveer",
-				handle: "Lakshyaveer_s",
-				avatarUrl:
-					"https://pbs.twimg.com/profile_images/2038003635091906560/YFuNPcRW_normal.jpg",
-			},
-		},
-	},
-	{
-		id: "2049878647591551410",
-		fallback: {
-			text: "cool",
-			author: {
-				name: "Gurbinder",
-				handle: "legionsdev",
-				avatarUrl:
-					"https://pbs.twimg.com/profile_images/1924504051728670720/mqyGd02m_normal.jpg",
-				verified: true,
-			},
-		},
-	},
 ];
 
 const SHARE_URL = `https://x.com/intent/post?text=${encodeURIComponent(

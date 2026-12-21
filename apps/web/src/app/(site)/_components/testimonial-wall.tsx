@@ -108,7 +108,7 @@ const CLOSING_SPAN_LG = [
 
 /**
  * Every post once, in reading order, in a plain grid. No marquee: there are
- * about a dozen short posts, and looping them made the same quote pass
+ * only a handful of short posts, and looping them made the same quote pass
  * several times. The posts are one-liners, so rows share a height and the
  * last cell asks for the next one.
  */

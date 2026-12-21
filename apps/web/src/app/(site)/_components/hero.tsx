@@ -92,7 +92,7 @@ function HeroCloneStill({
 	));
 }
 
-export function Hero({ blockCount }: { blockCount: number }) {
+export function Hero() {
 	const router = useRouter();
 	const reduceMotion = useReducedMotion();
 	const [isDragging, setIsDragging] = useState(false);
@@ -103,14 +103,22 @@ export function Hero({ blockCount }: { blockCount: number }) {
 	const baseX = useMotionValue(0);
 	const scrollVelocity = useRef(baseVelocity);
 	const didDrag = useRef(false);
+	const copyRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
 		const handleResize = () => {
 			const cardWidth =
 				window.innerWidth < 640 ? CARD_WIDTH.mobile : CARD_WIDTH.desktop;
 			const width = (cardWidth + CARD_GAP) * SHOWCASE_ITEMS.length;
+			// Start the first card on the copy's left edge, not the viewport's:
+			// flush at x=0 its caption sat inside the edge fade and read clipped.
+			const copy = copyRef.current;
+			const inset = copy
+				? copy.getBoundingClientRect().left +
+					Number.parseFloat(getComputedStyle(copy).paddingLeft)
+				: 0;
 			setOneSetWidth(width);
-			baseX.set(-width);
+			baseX.set(-width + inset);
 		};
 
 		handleResize();
@@ -139,16 +147,13 @@ export function Hero({ blockCount }: { blockCount: number }) {
 	return (
 		<section className="w-full overflow-hidden pt-16 sm:pt-24">
 			{/* No entrance animation: the copy is the LCP element. */}
-			<div className="site-container">
+			<div ref={copyRef} className="site-container">
 				<h1 className="max-w-4xl text-balance font-semibold text-[2.5rem] leading-[1.05] tracking-[-0.035em] sm:text-6xl sm:leading-none lg:text-7xl">
 					Animated components <br className="hidden sm:block" />
 					for shadcn/ui.
 				</h1>
-				<p className="mt-6 max-w-[36rem] text-pretty text-lg text-muted-foreground leading-7">
-					{components.length} animated React and Next.js components and{" "}
-					{blockCount} landing-page blocks, built with Tailwind CSS. Free and{" "}
-					<span className="whitespace-nowrap">source-available</span>. Add one
-					with the shadcn CLI and the source is yours to change.
+				<p className="mt-6 max-w-[30rem] text-pretty text-lg text-muted-foreground leading-7">
+					Hand-tuned interactions you add with one command and make your own.
 				</p>
 				<div className="mt-8 flex flex-col gap-3 sm:flex-row">
 					<Link
@@ -171,7 +176,7 @@ export function Hero({ blockCount }: { blockCount: number }) {
 
 			{/* Infinite carousel of component previews. Hover or focus slows it to
 			    a stop; the cards themselves stay still. */}
-			<div className="mt-16 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] sm:mt-20">
+			<div className="mt-16 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)] sm:mt-20 sm:[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
 				<motion.div
 					className="flex cursor-grab active:cursor-grabbing"
 					style={{ x: baseX, gap: CARD_GAP }}

@@ -80,7 +80,7 @@ export function SiteHeader({ wide = false }: SiteHeaderProps) {
 				<div className="flex-1" />
 
 				<div className="flex items-center gap-1 max-sm:*:data-[slot=command-menu-trigger]:hidden">
-					<HeaderSponsor />
+					<HeaderSponsor className="max-sm:hidden" />
 					<span
 						aria-hidden="true"
 						className="mx-2 h-4 w-px bg-border max-sm:hidden"

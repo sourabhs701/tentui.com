@@ -34,7 +34,7 @@ export default function Home() {
 					absoluteUrl("/"),
 				)}
 			/>
-			<Hero blockCount={counts.blockCount} />
+			<Hero />
 			<LandingSponsors />
 			<ComponentsShowcase />
 			<LatestGuides posts={latestGuides} />
