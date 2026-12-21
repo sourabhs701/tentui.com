@@ -314,7 +314,7 @@ export const Index = {
 	"swipe-cards": {
 		name: "swipe-cards",
 		title: "Swipe Cards",
-		description: "Tinder-style swipe cards: Like and Nope badges fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
+		description: "Full-screen, Tinder-style swipe cards for mobile: edge-to-edge photos with floating glass buttons, a release that flings the card along its velocity, and Undo that flicks the last one back.",
 		type: "registry:component",
 		files: [{"path":"src/registry/components/swipe-cards/swipe-cards.tsx","type":"registry:component","target":"@components/swipe-cards.tsx"}],
 		component: React.lazy(async () => {
@@ -327,7 +327,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: ["media"],
-		meta: {"createdAt":"2026-12-17","image":"https://cdn.tentui.com/images/components/swipe-cards?v=2","video":"https://cdn.tentui.com/videos/components/swipe-cards?v=2"},
+		meta: {"createdAt":"2026-12-17","image":"https://cdn.tentui.com/images/components/swipe-cards?v=3","video":"https://cdn.tentui.com/videos/components/swipe-cards?v=3"},
 	},
 	"jiggle-mode": {
 		name: "jiggle-mode",
@@ -1695,7 +1695,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: undefined,
-		meta: {"previewClassName":"min-h-[38rem] place-items-center content-center overflow-hidden px-4 py-12"},
+		meta: {"previewClassName":"max-sm:[&_[data-slot=phone-screen]]:h-dvh max-sm:[&_[data-slot=phone-screen]]:max-w-none max-sm:[&_[data-slot=phone-screen]]:rounded-none max-sm:[&>.fixed]:top-4 max-sm:[&>.fixed]:bottom-auto"},
 	},
 	"swipe-cards-demo": {
 		name: "swipe-cards-demo",
@@ -1713,7 +1713,7 @@ export const Index = {
 			return { default: module.default };
 		}),
 		categories: undefined,
-		meta: {"previewClassName":"min-h-[44rem] place-items-center content-center px-4 py-8"},
+		meta: {"previewClassName":"grid place-items-center px-4 py-8"},
 	},
 	"jiggle-mode-preview": {
 		name: "jiggle-mode-preview",

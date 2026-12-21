@@ -15683,21 +15683,7 @@
 				},
 				{
 					"name": "threshold",
-					"description": "Drag distance that commits a swipe, as a fraction of the card width.",
-					"tags": [
-						{
-							"name": "component-prop",
-							"text": ""
-						}
-					],
-					"type": "number | undefined",
-					"simplifiedType": "number",
-					"required": false,
-					"deprecated": false
-				},
-				{
-					"name": "visibleCards",
-					"description": "How many cards are visible in the stack, including the top card.",
+					"description": "Drag distance that commits a swipe, as a fraction of the card width (180px at most).",
 					"tags": [
 						{
 							"name": "component-prop",
@@ -15725,7 +15711,7 @@
 				},
 				{
 					"name": "likeLabel",
-					"description": "Badge text shown when dragging right. Also used for the button and announcements.",
+					"description": "Text shown when dragging right. Also used for the button and announcements.",
 					"tags": [
 						{
 							"name": "component-prop",
@@ -15739,7 +15725,7 @@
 				},
 				{
 					"name": "nopeLabel",
-					"description": "Badge text shown when dragging left. Also used for the button and announcements.",
+					"description": "Text shown when dragging left. Also used for the button and announcements.",
 					"tags": [
 						{
 							"name": "component-prop",
@@ -15753,7 +15739,7 @@
 				},
 				{
 					"name": "controls",
-					"description": "Show the Nope, Undo and Like buttons under the deck.",
+					"description": "Show the Nope, Undo and Like buttons, floating over the bottom of the card.",
 					"tags": [
 						{
 							"name": "component-prop",
@@ -15804,20 +15790,6 @@
 					],
 					"type": "boolean | undefined",
 					"simplifiedType": "union",
-					"required": false,
-					"deprecated": false
-				},
-				{
-					"name": "deckClassName",
-					"description": "Class for the stack area. Size the cards here (defaults to a 3:4 card, 18rem wide).",
-					"tags": [
-						{
-							"name": "component-prop",
-							"text": ""
-						}
-					],
-					"type": "string | undefined",
-					"simplifiedType": "string",
 					"required": false,
 					"deprecated": false
 				},

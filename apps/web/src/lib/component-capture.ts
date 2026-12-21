@@ -142,9 +142,9 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center",
 	},
 	"swipe-actions": { zoom: 1.1 },
-	// A portrait deck plus its buttons; scaled so both sit inside the 360px height.
+	// A 704px phone screen; scaled to fit the 360px frame height with a margin.
 	"swipe-cards": {
-		zoom: 0.78,
+		zoom: 0.47,
 		className: "place-items-center content-center p-0",
 	},
 	// Eight swatches plus room above for the lifted loupe; kept under ~85% of

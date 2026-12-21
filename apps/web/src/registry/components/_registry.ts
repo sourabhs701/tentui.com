@@ -28,7 +28,7 @@ export const components: Registry["items"] = [
 		type: "registry:component",
 		title: "Swipe Cards",
 		description:
-			"Tinder-style swipe cards: Like and Nope badges fade in as you drag, a released card flings off along its velocity with rotation, and Undo flicks the last card back onto the stack.",
+			"Full-screen, Tinder-style swipe cards for mobile: edge-to-edge photos with floating glass buttons, a release that flings the card along its velocity, and Undo that flicks the last one back.",
 		dependencies: [
 			"@rexa-developer/tiks",
 			"lucide-react",
@@ -45,8 +45,8 @@ export const components: Registry["items"] = [
 		categories: ["media"],
 		meta: {
 			createdAt: "2026-12-17",
-			image: "https://cdn.tentui.com/images/components/swipe-cards?v=2",
-			video: "https://cdn.tentui.com/videos/components/swipe-cards?v=2",
+			image: "https://cdn.tentui.com/images/components/swipe-cards?v=3",
+			video: "https://cdn.tentui.com/videos/components/swipe-cards?v=3",
 		},
 		docs: "https://tentui.com/components/swipe-cards",
 	},

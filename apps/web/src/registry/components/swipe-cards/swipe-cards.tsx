@@ -1,7 +1,7 @@
 "use client";
 
 import { useTiks } from "@rexa-developer/tiks/react";
-import { HeartIcon, LayersIcon, Undo2Icon, XIcon } from "lucide-react";
+import { HeartIcon, Undo2Icon, XIcon } from "lucide-react";
 import {
 	type AnimationPlaybackControls,
 	animate,
@@ -17,6 +17,7 @@ import {
 import {
 	Children,
 	type ComponentProps,
+	type CSSProperties,
 	type KeyboardEvent,
 	type ReactNode,
 	type PointerEvent as ReactPointerEvent,
@@ -57,17 +58,15 @@ export interface SwipeCardsProps
 	onUndo?: (index: number) => void;
 	/** Wrap to the first card after the last one instead of showing `empty`. */
 	loop?: boolean;
-	/** Drag distance that commits a swipe, as a fraction of the card width. */
+	/** Drag distance that commits a swipe, as a fraction of the card width (180px at most). */
 	threshold?: number;
-	/** How many cards are visible in the stack, including the top card. */
-	visibleCards?: number;
 	/** Accessible name of the deck. */
 	label?: string;
-	/** Badge text shown when dragging right. Also used for the button and announcements. */
+	/** Text shown when dragging right. Also used for the button and announcements. */
 	likeLabel?: string;
-	/** Badge text shown when dragging left. Also used for the button and announcements. */
+	/** Text shown when dragging left. Also used for the button and announcements. */
 	nopeLabel?: string;
-	/** Show the Nope, Undo and Like buttons under the deck. */
+	/** Show the Nope, Undo and Like buttons, floating over the bottom of the card. */
 	controls?: boolean;
 	/** Shown in place of the stack after the last card (when `loop` is off). */
 	empty?: ReactNode;
@@ -75,16 +74,16 @@ export interface SwipeCardsProps
 	haptics?: boolean;
 	/** Soft swoosh sound on every fling, throttled to one per 200ms. */
 	sound?: boolean;
-	/** Class for the stack area. Size the cards here (defaults to a 3:4 card, 18rem wide). */
-	deckClassName?: string;
 	/** Imperative `swipe` and `undo` for your own controls. */
 	ref?: Ref<SwipeCardsHandle>;
 }
 
 /** Max tilt while dragging, in degrees. */
-const MAX_ROTATE = 12;
+const MAX_ROTATE = 7;
 /** Card-widths a flung card travels before it is gone (it fades out on the way). */
-const EXIT_DISTANCE = 1.35;
+const EXIT_DISTANCE = 1.4;
+/** Longest drag needed to commit, so wide screens don't ask for a huge swipe. */
+const MAX_COMMIT_PX = 180;
 /** Release speed (px/s) that commits a swipe below the distance threshold. */
 const FLICK_VELOCITY = 650;
 /** Window of pointer samples used for the release velocity. */
@@ -92,14 +91,14 @@ const VELOCITY_WINDOW_MS = 80;
 /** Movement before a press becomes a drag, so taps and inner buttons still work. */
 const DRAG_SLOP = 6;
 const SOUND_THROTTLE_MS = 200;
-/** How far each card behind the top one sits lower, in px. */
-const STACK_OFFSET = 12;
-/** How much smaller each card behind the top one is. */
-const STACK_SCALE = 0.07;
-/** How much of a card still shows through the page colour, per step back. */
-const STACK_VEIL = 0.45;
+/** Cards in the DOM: the top one, the next one, and one more so its photo is ready. */
+const RENDERED = 3;
+/** How much smaller the waiting card is; it grows to full size as you drag. */
+const BEHIND_SCALE = 0.1;
+/** Corner radius of a card once it lifts off the screen edges, in px. */
+const LIFTED_RADIUS = 44;
 
-const flingSpring = { type: "spring", stiffness: 300, damping: 32 } as const;
+const flingSpring = { type: "spring", stiffness: 260, damping: 32 } as const;
 const snapSpring = { type: "spring", stiffness: 420, damping: 40 } as const;
 const undoSpring = { type: "spring", stiffness: 380, damping: 32 } as const;
 const stackSpring = { type: "spring", stiffness: 380, damping: 34 } as const;
@@ -124,6 +123,9 @@ interface Exit {
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(Math.max(value, min), max);
 
+const commitDistance = (width: number, threshold: number) =>
+	Math.min(width * threshold, MAX_COMMIT_PX);
+
 const signOf = (direction: SwipeDirection) => (direction === "right" ? 1 : -1);
 
 function stopAll(card: CardMotion) {
@@ -140,7 +142,6 @@ export function SwipeCards({
 	onUndo,
 	loop = false,
 	threshold = 0.35,
-	visibleCards = 3,
 	label = "Cards",
 	likeLabel = "Like",
 	nopeLabel = "Nope",
@@ -149,14 +150,13 @@ export function SwipeCards({
 	haptics = true,
 	sound = false,
 	className,
-	deckClassName,
+	style,
 	onKeyDown,
 	ref,
 	...props
 }: SwipeCardsProps) {
 	const cards = Children.toArray(children);
 	const count = cards.length;
-	const visible = Math.max(1, Math.floor(visibleCards));
 
 	const [internalIndex, setInternalIndex] = useState(defaultIndex);
 	const index = clamp(indexProp ?? internalIndex, 0, count);
@@ -246,8 +246,13 @@ export function SwipeCards({
 		const root = rootRef.current;
 		if (!root?.contains(document.activeElement)) return;
 		const active = document.activeElement as HTMLElement | null;
-		if (active?.closest("[data-slot=swipe-cards-controls]")) return;
+		const onControls = active?.closest("[data-slot=swipe-cards-controls]");
+		// The old top card is about to go inert and drop focus to the page; hold it
+		// on the deck so a fast second key press still lands here.
+		if (!onControls) root.focus({ preventScroll: true });
 		requestAnimationFrame(() => {
+			// Stay on the pressed button, unless it just switched itself off.
+			if (onControls && !active?.matches(":disabled")) return;
 			const top = root.querySelector<HTMLElement>(
 				"[data-slot=swipe-cards-layer][data-top]",
 			);
@@ -458,7 +463,11 @@ export function SwipeCards({
 
 	useEffect(() => {
 		const write = (card: CardMotion) => {
-			const signed = clamp(card.x.get() / (width.get() * threshold), -1, 1);
+			const signed = clamp(
+				card.x.get() / commitDistance(width.get(), threshold),
+				-1,
+				1,
+			);
 			lean.set(signed);
 			progress.set(Math.abs(signed));
 		};
@@ -480,7 +489,7 @@ export function SwipeCards({
 			}
 			const card = cardMotion(drag.cardIndex);
 			card.x.set(drag.originX + dx);
-			card.y.set(drag.originY + dy * 0.5);
+			card.y.set(drag.originY + dy * 0.3);
 			write(card);
 			const now = performance.now();
 			drag.samples.push({ t: now, x: event.clientX, y: event.clientY });
@@ -514,13 +523,13 @@ export function SwipeCards({
 			}
 
 			const x = card.x.get();
-			const distance = Math.abs(x) / width.get();
+			const distance = Math.abs(x);
 			const flick =
 				Math.abs(vx) > FLICK_VELOCITY && Math.sign(vx) === Math.sign(x);
 			if (
 				event.type === "pointerup" &&
 				drag.cardIndex === indexRef.current &&
-				(distance >= threshold || flick) &&
+				(distance >= commitDistance(width.get(), threshold) || flick) &&
 				x !== 0
 			) {
 				swipeRef.current(x > 0 ? "right" : "left", { x: vx, y: vy });
@@ -561,7 +570,7 @@ export function SwipeCards({
 
 	const exiting = new Set(exits.map((exit) => exit.index));
 	const stack: number[] = [];
-	for (let depth = 0; depth <= visible && count > 0; depth += 1) {
+	for (let depth = 0; depth < RENDERED && count > 0; depth += 1) {
 		const cardIndex = loop ? (index + depth) % count : index + depth;
 		if (!loop && cardIndex >= count) break;
 		if (stack.includes(cardIndex) || exiting.has(cardIndex)) continue;
@@ -571,7 +580,11 @@ export function SwipeCards({
 	// One keyed list, so a card keeps its DOM node as it goes from top to exit.
 	const layers = [
 		...stack.map((cardIndex, depth) => ({ cardIndex, depth })),
-		...exits.map((exit) => ({ cardIndex: exit.index, depth: -1 })),
+		// Oldest exit furthest forward: each card leaves over the ones after it.
+		...exits.map((exit, i) => ({
+			cardIndex: exit.index,
+			depth: i - exits.length,
+		})),
 	];
 
 	return (
@@ -584,15 +597,25 @@ export function SwipeCards({
 			data-slot="swipe-cards"
 			data-empty={isEmpty ? "" : undefined}
 			onKeyDown={handleKeyDown}
-			className={cn("flex flex-col items-center gap-7 outline-none", className)}
+			style={
+				{
+					// Room the floating buttons need; SwipeCardContent stays above it.
+					"--swipe-cards-inset": controls
+						? "calc(max(1.75rem, env(safe-area-inset-bottom)) + 5.75rem)"
+						: "max(1.75rem, env(safe-area-inset-bottom))",
+					...style,
+				} as CSSProperties
+			}
+			className={cn(
+				"relative isolate h-dvh w-full overflow-hidden bg-black text-white outline-none",
+				className,
+			)}
 			{...props}
 		>
 			<div
 				ref={deckRef}
 				data-slot="swipe-cards-deck"
-				// The cards behind peek out below the deck; keep that space clear.
-				style={{ marginBottom: STACK_OFFSET * (visible - 1) }}
-				className={cn("relative aspect-[3/4] w-72 max-w-full", deckClassName)}
+				className="absolute inset-0 isolate"
 			>
 				{isEmpty ? (
 					<motion.div
@@ -600,17 +623,12 @@ export function SwipeCards({
 						initial={{ opacity: 0, scale: reducedMotion ? 1 : 0.96 }}
 						animate={{ opacity: 1, scale: 1 }}
 						transition={{ duration: 0.24, ease: "easeOut", delay: 0.12 }}
-						className="absolute inset-0 grid place-items-center rounded-[1.75rem] bg-muted/50 p-6 text-center text-muted-foreground text-sm ring-1 ring-border ring-inset"
+						className="absolute inset-0 grid place-items-center px-8 pt-8 pb-(--swipe-cards-inset) text-center"
 					>
 						{empty ?? (
-							<div className="flex flex-col items-center gap-3">
-								<LayersIcon
-									className="size-6 text-muted-foreground/60"
-									strokeWidth={1.5}
-									aria-hidden
-								/>
-								<p>You're all caught up</p>
-							</div>
+							<p className="font-semibold text-white/60 text-xl tracking-tight">
+								You're all caught up
+							</p>
 						)}
 					</motion.div>
 				) : null}
@@ -622,7 +640,6 @@ export function SwipeCards({
 						cardIndex={cardIndex}
 						count={count}
 						depth={depth}
-						visible={visible}
 						progress={progress}
 						width={width}
 						threshold={threshold}
@@ -660,9 +677,8 @@ interface SwipeCardsLayerProps {
 	card: CardMotion;
 	cardIndex: number;
 	count: number;
-	/** 0 is the top card, -1 a card flying out. */
+	/** 0 is the top card, negative a card flying out. */
 	depth: number;
-	visible: number;
 	progress: MotionValue<number>;
 	width: MotionValue<number>;
 	threshold: number;
@@ -676,16 +692,16 @@ interface SwipeCardsLayerProps {
 	children: ReactNode;
 }
 
-// White in both themes: it sits on the card's photo, not on the page.
 const stamp =
-	"pointer-events-none absolute top-4 flex h-9 items-center gap-1.5 rounded-full bg-white pr-3.5 pl-3 font-semibold text-neutral-950 text-sm shadow-black/20 shadow-lg";
+	"pointer-events-none absolute top-[26%] flex flex-col items-center gap-3 font-semibold text-white text-xl tracking-tight [text-shadow:0_1px_12px_rgb(0_0_0/0.5)]";
+const stampDisc =
+	"grid size-24 place-items-center rounded-full shadow-2xl shadow-black/40";
 
 function SwipeCardsLayer({
 	card,
 	cardIndex,
 	count,
 	depth,
-	visible,
 	progress,
 	width,
 	threshold,
@@ -727,13 +743,17 @@ function SwipeCardsLayer({
 	const level = useTransform(() =>
 		Math.max(0, base.get() - (behind.get() === 1 ? progress.get() : 0)),
 	);
-	const scale = useTransform(() => 1 - STACK_SCALE * level.get());
-	const y = useTransform(() => card.y.get() + STACK_OFFSET * level.get());
+	const scale = useTransform(() => 1 - BEHIND_SCALE * level.get());
+	// Square at rest, so the card is the screen; rounded as soon as it lifts off.
+	const borderRadius = useTransform(() => {
+		const moved = Math.hypot(card.x.get(), card.y.get()) / 48;
+		return LIFTED_RADIUS * clamp(Math.max(moved, level.get() * 4), 0, 1);
+	});
 	const rotate = useTransform(() => {
 		if (reduced.get() === 1) return 0;
 		const w = width.get();
 		return clamp(
-			(card.x.get() / w) * 16 * card.grab.get(),
+			(card.x.get() / w) * 10 * card.grab.get(),
 			-MAX_ROTATE,
 			MAX_ROTATE,
 		);
@@ -742,22 +762,21 @@ function SwipeCardsLayer({
 		const w = width.get();
 		const away = Math.abs(card.x.get()) / w;
 		const exitFade = clamp((EXIT_DISTANCE - away) / 0.45, 0, 1);
-		const stackFade = clamp(visible - level.get(), 0, 1);
-		return Math.min(card.opacity.get(), exitFade, stackFade);
+		return Math.min(card.opacity.get(), exitFade);
 	});
-	// Cards further back sink into the page colour, and clear as they rise.
-	const veil = useTransform(() => 1 - STACK_VEIL ** level.get());
+	// The waiting card sits in the dark and lights up as it rises.
+	const shade = useTransform(() => 0.6 * clamp(level.get(), 0, 1));
 	const likeOpacity = useTransform(() =>
-		clamp(card.x.get() / (width.get() * threshold), 0, 1),
+		clamp(card.x.get() / commitDistance(width.get(), threshold), 0, 1),
 	);
 	const nopeOpacity = useTransform(() =>
-		clamp(-card.x.get() / (width.get() * threshold), 0, 1),
+		clamp(-card.x.get() / commitDistance(width.get(), threshold), 0, 1),
 	);
 	const likeScale = useTransform(() =>
-		reduced.get() === 1 ? 1 : 0.8 + 0.2 * likeOpacity.get(),
+		reduced.get() === 1 ? 1 : 0.6 + 0.4 * likeOpacity.get(),
 	);
 	const nopeScale = useTransform(() =>
-		reduced.get() === 1 ? 1 : 0.8 + 0.2 * nopeOpacity.get(),
+		reduced.get() === 1 ? 1 : 0.6 + 0.4 * nopeOpacity.get(),
 	);
 
 	return (
@@ -778,36 +797,38 @@ function SwipeCardsLayer({
 			onDragStart={(event) => event.preventDefault()}
 			style={{
 				x: card.x,
-				y,
+				y: card.y,
 				rotate,
 				scale,
 				opacity,
-				zIndex: isExiting ? 100 : 50 - depth,
-				transformOrigin: "50% 100%",
+				borderRadius,
+				zIndex: 50 - depth,
 			}}
 			className={cn(
-				"absolute inset-0 select-none rounded-[1.75rem] outline-none transition-shadow duration-200 [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]",
-				"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+				"absolute inset-0 select-none overflow-hidden shadow-2xl shadow-black/60 [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]",
+				"focus-visible:outline-3 focus-visible:outline-white/90 focus-visible:-outline-offset-8",
 				isTop
-					? "cursor-grab touch-pan-y shadow-[0_1px_2px_rgb(0_0_0/0.08),0_16px_32px_-12px_rgb(0_0_0/0.28)] active:cursor-grabbing active:shadow-[0_2px_4px_rgb(0_0_0/0.08),0_28px_48px_-16px_rgb(0_0_0/0.36)]"
-					: "pointer-events-none shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_16px_-8px_rgb(0_0_0/0.16)]",
+					? "cursor-grab touch-pan-y active:cursor-grabbing"
+					: "pointer-events-none",
 			)}
 		>
 			{children}
 			<motion.span
 				aria-hidden
-				data-slot="swipe-cards-veil"
-				style={{ opacity: veil }}
-				className="pointer-events-none absolute inset-0 rounded-[inherit] bg-background"
+				data-slot="swipe-cards-shade"
+				style={{ opacity: shade }}
+				className="pointer-events-none absolute inset-0 bg-black"
 			/>
 			<motion.span
 				aria-hidden
 				data-slot="swipe-cards-stamp"
 				data-direction="right"
 				style={{ opacity: likeOpacity, scale: likeScale }}
-				className={cn(stamp, "left-4 origin-top-left")}
+				className={cn(stamp, "left-9")}
 			>
-				<HeartIcon className="size-4 fill-rose-500 text-rose-500" />
+				<span className={cn(stampDisc, "bg-rose-500 text-white")}>
+					<HeartIcon className="size-11 translate-y-0.5 fill-current" />
+				</span>
 				{likeLabel}
 			</motion.span>
 			<motion.span
@@ -815,9 +836,11 @@ function SwipeCardsLayer({
 				data-slot="swipe-cards-stamp"
 				data-direction="left"
 				style={{ opacity: nopeOpacity, scale: nopeScale }}
-				className={cn(stamp, "right-4 origin-top-right")}
+				className={cn(stamp, "right-9")}
 			>
-				<XIcon className="size-4" strokeWidth={2.75} />
+				<span className={cn(stampDisc, "bg-white text-black")}>
+					<XIcon className="size-11" strokeWidth={2.5} />
+				</span>
 				{nopeLabel}
 			</motion.span>
 		</motion.div>
@@ -835,13 +858,14 @@ interface SwipeCardsControlsProps {
 	onUndo: () => void;
 }
 
+/** Clear glass that stays legible on any photo, and turns solid when the user asks for less transparency or more contrast. */
+const glass =
+	"bg-white/15 text-white ring-1 ring-white/20 ring-inset shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_8px_24px_-6px_rgb(0_0_0/0.4)] backdrop-blur-xl backdrop-saturate-150 [@media(prefers-contrast:more)]:bg-neutral-900 [@media(prefers-reduced-transparency:reduce)]:bg-neutral-800 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none";
+
 const controlButton =
-	"relative grid cursor-pointer place-items-center rounded-full outline-none transition-[color,background-color] duration-150 [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed";
+	"pointer-events-auto relative grid cursor-pointer place-items-center rounded-full outline-none transition-[opacity,background-color,visibility] duration-200 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-3 disabled:invisible disabled:opacity-0 [@media(hover:hover)]:hover:bg-white/25";
 
-const swipeButton =
-	"size-14 bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_16px_-6px_rgb(0_0_0/0.14)] ring-1 ring-border hover:bg-muted disabled:text-muted-foreground/40 disabled:shadow-none disabled:hover:bg-background dark:bg-muted/50 dark:disabled:hover:bg-muted/50";
-
-/** Filled copy of a button's face, revealed as the card is dragged towards it. */
+/** Solid copy of a button's face, revealed as the card is dragged towards it. */
 const buttonFill =
 	"pointer-events-none absolute inset-0 grid place-items-center rounded-full";
 
@@ -860,14 +884,14 @@ function SwipeCardsControls({
 	const smoothLean = useSpring(lean, leanSpring);
 	const nopeFill = useTransform(() => clamp(-smoothLean.get(), 0, 1));
 	const likeFill = useTransform(() => clamp(smoothLean.get(), 0, 1));
-	const nopeScale = useTransform(() => 1 + 0.1 * nopeFill.get());
-	const likeScale = useTransform(() => 1 + 0.1 * likeFill.get());
-	const press = reducedMotion ? undefined : { scale: 0.94 };
+	const nopeScale = useTransform(() => 1 + 0.12 * nopeFill.get());
+	const likeScale = useTransform(() => 1 + 0.12 * likeFill.get());
+	const press = reducedMotion ? undefined : { scale: 0.92 };
 
 	return (
 		<div
 			data-slot="swipe-cards-controls"
-			className="flex items-center justify-center gap-5"
+			className="pointer-events-none absolute inset-x-0 bottom-[max(1.75rem,env(safe-area-inset-bottom))] z-10 flex items-center justify-center gap-6"
 		>
 			<motion.button
 				type="button"
@@ -878,15 +902,15 @@ function SwipeCardsControls({
 				style={{ scale: reducedMotion ? 1 : nopeScale }}
 				whileTap={press}
 				data-slot="swipe-cards-nope"
-				className={cn(controlButton, swipeButton)}
+				className={cn(glass, controlButton, "size-17")}
 			>
-				<XIcon className="size-5.5" strokeWidth={2.25} aria-hidden />
+				<XIcon className="size-7" strokeWidth={2.25} aria-hidden />
 				<motion.span
 					aria-hidden
 					style={{ opacity: nopeFill }}
-					className={cn(buttonFill, "bg-foreground text-background")}
+					className={cn(buttonFill, "bg-white text-black")}
 				>
-					<XIcon className="size-5.5" strokeWidth={2.25} />
+					<XIcon className="size-7" strokeWidth={2.25} />
 				</motion.span>
 			</motion.button>
 			<motion.button
@@ -897,12 +921,9 @@ function SwipeCardsControls({
 				onClick={onUndo}
 				whileTap={press}
 				data-slot="swipe-cards-undo"
-				className={cn(
-					controlButton,
-					"size-10 text-muted-foreground hover:bg-muted hover:text-foreground disabled:text-muted-foreground/40 disabled:hover:bg-transparent",
-				)}
+				className={cn(glass, controlButton, "size-12")}
 			>
-				<Undo2Icon className="size-4.5" strokeWidth={2} aria-hidden />
+				<Undo2Icon className="size-5" strokeWidth={2.25} aria-hidden />
 			</motion.button>
 			<motion.button
 				type="button"
@@ -913,19 +934,15 @@ function SwipeCardsControls({
 				style={{ scale: reducedMotion ? 1 : likeScale }}
 				whileTap={press}
 				data-slot="swipe-cards-like"
-				className={cn(
-					controlButton,
-					swipeButton,
-					"text-rose-500 dark:text-rose-400",
-				)}
+				className={cn(glass, controlButton, "size-17")}
 			>
-				<HeartIcon className="size-5.5 fill-current" aria-hidden />
+				<HeartIcon className="size-7 translate-y-px fill-current" aria-hidden />
 				<motion.span
 					aria-hidden
 					style={{ opacity: likeFill }}
-					className={cn(buttonFill, "bg-rose-500 text-white")}
+					className={cn(buttonFill, "bg-rose-500")}
 				>
-					<HeartIcon className="size-5.5 fill-current" />
+					<HeartIcon className="size-7 translate-y-px fill-current" />
 				</motion.span>
 			</motion.button>
 		</div>
@@ -934,15 +951,32 @@ function SwipeCardsControls({
 
 export interface SwipeCardProps extends ComponentProps<"div"> {}
 
-/** A card surface for `SwipeCards`: rounded, clipped, themed. Put an image and text inside. */
+/** An edge-to-edge card for `SwipeCards`. Put a photo or video inside, then `SwipeCardContent`. */
 export function SwipeCard({ className, ...props }: SwipeCardProps) {
 	return (
 		<div
 			data-slot="swipe-card"
 			className={cn(
-				"relative size-full overflow-hidden rounded-[1.75rem] bg-card text-card-foreground",
-				// A hairline drawn over the content, so photos get a crisp edge.
-				"after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/10 after:ring-inset dark:after:ring-white/15",
+				"relative size-full overflow-hidden bg-neutral-900 text-white",
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+export interface SwipeCardContentProps extends ComponentProps<"div"> {}
+
+/** Text at the bottom of a card: clears the floating buttons and the home indicator, on a soft scrim. */
+export function SwipeCardContent({
+	className,
+	...props
+}: SwipeCardContentProps) {
+	return (
+		<div
+			data-slot="swipe-card-content"
+			className={cn(
+				"absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 via-55% via-black/60 to-transparent px-6 pt-32 pb-(--swipe-cards-inset)",
 				className,
 			)}
 			{...props}
@@ -951,3 +985,4 @@ export function SwipeCard({ className, ...props }: SwipeCardProps) {
 }
 
 SwipeCards.Card = SwipeCard;
+SwipeCards.Content = SwipeCardContent;

@@ -1,6 +1,6 @@
 ---
 title: Swipe Cards
-description: A React Tinder-style swipe card stack for shadcn/ui. Like and Nope badges fade in as you drag, cards fling off with rotation, and Undo flicks them back.
+description: A React Tinder-style swipe card stack for shadcn/ui. Full-screen photo cards with floating glass buttons, velocity-based flings, and Undo.
 seoTitle: "React Tinder Swipe Cards for shadcn/ui"
 createdAt: 2026-12-17
 updatedAt: 2026-12-22
@@ -8,7 +8,7 @@ updatedAt: 2026-12-22
 
 <ComponentPreview name="swipe-cards-preview" />
 
-Swipe Cards is a free and source-available React swipe deck for shadcn/ui, in the style of Tinder. Drag the top card and it tilts with your hand while a Like or Nope badge fades in; let go past the threshold, or flick it, and it flies off along your release velocity to reveal the next card. The buttons and arrow keys trigger the same fling, and Undo flicks the last card back onto the stack. Install it with `npx shadcn@latest add @tentui/swipe-cards` for matching flows, onboarding picks, product discovery, and photo triage.
+Swipe Cards is a free and source-available React swipe deck for shadcn/ui, built for phones in the style of Tinder. Each card fills the whole screen, edge to edge, and the Nope, Undo, and Like buttons float over it on glass. Drag the card and it lifts off the edges and tilts with your hand; let go past the threshold, or flick it, and it flies off along your release velocity while the next card rises to fill the screen. The buttons and arrow keys trigger the same fling, and Undo flicks the last card back. Install it with `npx shadcn@latest add @tentui/swipe-cards` for matching flows, onboarding picks, product discovery, and photo triage.
 
 ## Example
 
@@ -16,12 +16,13 @@ Swipe Cards is a free and source-available React swipe deck for shadcn/ui, in th
 
 ## Features
 
-- The top card follows the pointer and tilts up to 12°. Grabbing the bottom half tilts it the other way, like a real card pivoting under your finger.
-- Like and Nope badges fade and grow in with drag distance, and reach full strength exactly at the commit threshold.
-- Release past `threshold` (35% of the card width by default) or flick faster than 650 px/s and the card flies off along the velocity of your last 80 ms of movement (spring stiffness 300, damping 32).
+- The card is the screen: square at rest, then its corners round to 44 px as it lifts away, tilting up to 7°. Grabbing the bottom half tilts it the other way, like a real card pivoting under your finger.
+- Like and Nope marks fade and grow in on the trailing side, so they stay in view as the card leaves, and reach full strength exactly at the commit threshold.
+- Glass buttons float over the photo within thumb reach. The one you drag towards fills in with the card's progress, and Undo appears only when there is something to undo.
+- Safe areas are built in: buttons and text clear the home indicator.
+- Release past `threshold` (35% of the card width by default, 180 px at most) or flick faster than 650 px/s and the card flies off along the velocity of your last 80 ms of movement (spring stiffness 260, damping 32).
 - Release short of it and the card settles back on a critically damped spring (420/40) with no overshoot. Grab it again mid-settle and the drag takes over from where it is.
-- The cards behind sit in an even, centred stack and sink into your `background` colour with depth, in light and dark. The next one grows from 0.93 to 1 and clears as you drag, so it is already in place when the top card leaves.
-- The button you drag towards fills in with the card's progress, so the deck and its controls move as one.
+- The next card waits in the dark at 0.9 scale, then grows and lights up as you drag, so it already fills the screen when the top card leaves.
 - Rapid swipes queue: every button press, key press, or flick commits exactly one card, and the next card can be dragged while the last one is still flying.
 - Undo flicks the last card back from the side it left. If it is still in the air, it turns around from where it is.
 - `loop` wraps to the first card, otherwise an `empty` slot shows after the last one. A light haptic on every swipe through `web-haptics`, and an optional swoosh through `tiks`.
@@ -68,7 +69,11 @@ npm install motion lucide-react web-haptics @rexa-developer/tiks
 ## Usage
 
 ```tsx
-import { SwipeCard, SwipeCards } from "@/components/swipe-cards";
+import {
+  SwipeCard,
+  SwipeCardContent,
+  SwipeCards,
+} from "@/components/swipe-cards";
 ```
 
 ```tsx
@@ -78,13 +83,29 @@ import { SwipeCard, SwipeCards } from "@/components/swipe-cards";
 >
   {trips.map((trip) => (
     <SwipeCard key={trip.id}>
-      <img src={trip.image} alt={trip.alt} draggable={false} className="size-full object-cover" />
+      <img src={trip.image} alt={trip.alt} draggable={false} className="absolute inset-0 size-full object-cover" />
+      <SwipeCardContent>
+        <h2 className="font-bold text-4xl tracking-tight">{trip.place}</h2>
+        <p className="mt-2 text-white/85">{trip.note}</p>
+      </SwipeCardContent>
     </SwipeCard>
   ))}
 </SwipeCards>
 ```
 
-The first child is the top card. `SwipeCard` (also available as `SwipeCards.Card`) is a clipped surface with a 1.75rem radius and a hairline edge that fills the deck; any element works as a card. Size the deck with `deckClassName`; the default is a 3:4 card, 18rem wide.
+The first child is the top card. `SwipeCard` is an edge-to-edge surface, and `SwipeCardContent` places text at the bottom on a soft scrim, clear of the buttons. Both are also available as `SwipeCards.Card` and `SwipeCards.Content`. Any element works as a card.
+
+### Size and safe areas
+
+The deck is `h-dvh w-full` by default, so it fills a phone screen by itself. Use `className` to fit it elsewhere, for example `h-full` inside a sized parent or `mx-auto max-w-md` on wide screens.
+
+On iPhone, `viewport-fit=cover` lets the photo run under the status bar and home indicator. In Next.js:
+
+```tsx
+export const viewport = { viewportFit: "cover" };
+```
+
+For your own text layout, `--swipe-cards-inset` holds the space the buttons need at the bottom, such as `pb-(--swipe-cards-inset)`.
 
 ### Controlled index
 
@@ -117,7 +138,7 @@ const deck = useRef<SwipeCardsHandle>(null);
 
 | Input | Action |
 | --- | --- |
-| Drag the top card | Tilts it and fades in the Like or Nope badge |
+| Drag the top card | Tilts it and fades in the Like or Nope mark |
 | Release past the threshold, or flick | Flings the card off along the release velocity |
 | Release under the threshold | Settles the card back with no overshoot |
 | `ArrowRight` / `ArrowLeft` | Like / Nope: flings the top card right or left |
@@ -129,7 +150,7 @@ const deck = useRef<SwipeCardsHandle>(null);
 
 The deck is a `role="region"` with `aria-roledescription="carousel"` and your `label` as its name. Each card is a `role="group"` with `aria-roledescription="slide"` and a name such as "2 of 5". Only the top card is focusable; the cards behind it and the ones flying out are `inert`. After every swipe or undo, a polite live region announces the result and position ("Like. Card 2 of 5"), and focus moves to the new top card when it was on the old one. The buttons are native `<button>` elements with `aria-keyshortcuts`.
 
-Vertical page scrolling still works over the cards on touch screens (`touch-action: pan-y`), and a press only becomes a drag after 6 px, so links and buttons inside a card stay clickable. Under `prefers-reduced-motion: reduce`, the top card has no rotation and a swipe becomes a 160 ms crossfade instead of a fling. Wrapping the component in Motion's `<MotionConfig reducedMotion="always">` forces the same behaviour.
+Vertical page scrolling still works over the cards on touch screens (`touch-action: pan-y`), and a press only becomes a drag after 6 px, so links and buttons inside a card stay clickable. Under `prefers-reduced-motion: reduce`, the top card has no rotation and a swipe becomes a 160 ms crossfade instead of a fling. Under `prefers-reduced-transparency` or `prefers-contrast: more`, the glass buttons turn solid. Wrapping the component in Motion's `<MotionConfig reducedMotion="always">` forces the same behaviour.
 
 ## API reference
 
@@ -137,6 +158,8 @@ Vertical page scrolling still works over the cards on touch screens (`touch-acti
   path="src/registry/components/swipe-cards/swipe-cards.tsx"
   name="SwipeCardsProps"
 />
+
+`SwipeCard` and `SwipeCardContent` accept all `div` props.
 
 ## FAQ
 
@@ -146,7 +169,7 @@ Run `npx shadcn@latest add @tentui/swipe-cards` after adding the `@tentui` regis
 
 ### How do I build Tinder-style swipe cards in React?
 
-Render your cards as children of `<SwipeCards>` and handle `onSwipe`, which receives `"left"` or `"right"` and the card's index. Dragging, flick velocity, rotation, the Like and Nope badges, buttons, keyboard support, and Undo are built in.
+Render your cards as children of `<SwipeCards>` and handle `onSwipe`, which receives `"left"` or `"right"` and the card's index. Dragging, flick velocity, rotation, the Like and Nope marks, buttons, keyboard support, and Undo are built in.
 
 ### Can I control which card is on top?
 
@@ -156,9 +179,13 @@ Yes. Pass `index` with `onIndexChange` for controlled use, or `defaultIndex` for
 
 Yes. The deck is a labelled carousel region, the left and right arrow keys swipe the focused deck, `Backspace` undoes, and a polite live region announces each result such as "Like. Card 2 of 5". Cards behind the top one are inert, and `prefers-reduced-motion` replaces the fling with a short crossfade.
 
-### Can I change the badges and buttons?
+### Can I change the marks and buttons?
 
-Yes. `likeLabel` and `nopeLabel` set the badge text, button names, and announcements. Pass `controls={false}` to hide the built-in buttons and call `swipe("left" | "right")` and `undo()` on the component's ref from your own controls.
+Yes. `likeLabel` and `nopeLabel` set the mark text, button names, and announcements. Pass `controls={false}` to hide the built-in buttons and call `swipe("left" | "right")` and `undo()` on the component's ref from your own controls.
+
+### How do I make the swipe cards full screen on mobile?
+
+They are full screen by default: the deck is `h-dvh w-full`, and the buttons and text respect the safe areas. Set `viewport-fit=cover` so photos also run under the status bar and home indicator.
 
 ### Are Swipe Cards free to use?
 

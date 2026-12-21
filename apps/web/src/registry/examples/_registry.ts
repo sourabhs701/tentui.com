@@ -45,7 +45,8 @@ export const examples: Registry["items"] = [
 		],
 		meta: {
 			previewClassName:
-				"min-h-[38rem] place-items-center content-center overflow-hidden px-4 py-12",
+				// On a phone, "open in new tab" is the real thing: edge to edge.
+				"max-sm:[&_[data-slot=phone-screen]]:h-dvh max-sm:[&_[data-slot=phone-screen]]:max-w-none max-sm:[&_[data-slot=phone-screen]]:rounded-none max-sm:[&>.fixed]:top-4 max-sm:[&>.fixed]:bottom-auto",
 		},
 	},
 	{
@@ -59,8 +60,7 @@ export const examples: Registry["items"] = [
 			},
 		],
 		meta: {
-			previewClassName:
-				"min-h-[44rem] place-items-center content-center px-4 py-8",
+			previewClassName: "grid place-items-center px-4 py-8",
 		},
 	},
 	{
