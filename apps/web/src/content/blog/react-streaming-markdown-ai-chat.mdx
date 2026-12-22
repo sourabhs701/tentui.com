@@ -1,0 +1,392 @@
+---
+title: How to Stream AI Markdown in React Without Flicker
+description: Render streaming LLM Markdown in React without flashing asterisks, jumping tables or layout shift, with a paced token reveal and safe links.
+author: Sourabh Soni
+authorImage: https://cdn.tentui.com/srb.avif
+category: Engineering
+createdAt: "2026-12-22"
+updatedAt: "2026-12-22"
+---
+
+An AI chat answer arrives as a string that grows a few characters at a time.
+The usual first version keeps that string in state and passes it to a Markdown
+renderer on every chunk. It works when the answer is plain prose and breaks as
+soon as the model writes Markdown:
+
+- `**` shows up as two literal asterisks until the closing pair arrives, then
+  the word turns bold.
+- A code block renders as a paragraph of backticks, then jumps into a code
+  frame when the newline after the language name lands.
+- A table shows a row of pipes, then snaps into columns, then resizes its
+  columns as every cell fills in.
+- Chunks arrive in bursts, so the text stutters: nothing for 300 ms, then a
+  whole sentence at once.
+- A screen reader announces the answer again on every token.
+- The model's links go straight into `href`, including `javascript:` URLs a
+  prompt injection can make it write.
+
+This guide fixes each of those with
+[Stream Text](/components/stream-text), a free and source-available React
+component for streaming Markdown in shadcn/ui projects. Every technique below
+is taken from its source, which has no dependencies beyond React.
+
+<ComponentPreview name="stream-text-demo" />
+
+Press play to stream a sample answer. Watch the table and the code block: both
+take their final shape from the first row and the opening fence, and nothing
+moves when the rest arrives.
+
+## Quick start
+
+Install the component from the TentUI registry:
+
+```bash
+npx shadcn@latest add @tentui/stream-text
+```
+
+Pass it the text received so far and set `done` when the stream ends:
+
+```tsx
+import { StreamText } from "@/components/stream-text";
+
+<StreamText text={response} done={!isStreaming} speed={60} cursor />;
+```
+
+With the Vercel AI SDK, render each text part of each message. Only the last
+message can still be streaming:
+
+```tsx
+const { messages, status } = useChat();
+
+{messages.map((message, index) =>
+  message.parts.map((part, partIndex) =>
+    part.type === "text" ? (
+      <StreamText
+        key={`${message.id}-${partIndex}`}
+        text={part.text}
+        done={index < messages.length - 1 || status !== "streaming"}
+        cursor
+      />
+    ) : null,
+  ),
+)}
+```
+
+Messages loaded from history mount with `done` already set, so they appear at
+once without animating. The rest of this guide explains how it works, so you
+can apply the same ideas to your own renderer.
+
+## Why re-parsing every chunk flickers
+
+A Markdown parser assumes it has the whole document. Given `We rebuilt **edits`,
+CommonMark correctly says there is no closing `**`, so the asterisks are
+literal text. One chunk later the text is `We rebuilt **edits** today` and the
+same parser makes `edits` bold. The output was right both times, and the user
+still saw markup flash and a word change weight.
+
+The fix is to tell the parser where the stream currently ends. Stream Text
+parses with a `complete` flag, and treats the last line as the **frontier**
+while it's false:
+
+```ts
+const isFrontier = (index: number) => !complete && index === last;
+const isOpen = (end: number) => !complete && end >= source.length;
+```
+
+Anything that touches the frontier is read as "still arriving" instead of
+"malformed". Here is what that does to a few real prefixes, from the
+component's parser:
+
+| Text received so far | Renders as |
+| --- | --- |
+| `We rebuilt **edits` | "We rebuilt " + **edits** in bold |
+| `We rebuilt **` | "We rebuilt " (the marker waits for its word) |
+| `` ```ts `` + newline + `const a = 1` | A `ts` code block containing `const a = 1` |
+| A table header row with two cells, no separator yet | A table with a two-column header and no rows |
+| `Read the [change` | "Read the change" (the bracket is hidden) |
+| `Read the [changelog](https://tent` | "Read the changelog", styled as a link, not clickable yet |
+
+Each prefix renders in the shape the finished text will have, so when the
+closing syntax lands nothing changes except the new words.
+
+## Inline syntax: close what's open, hide what's empty
+
+The inline parser takes an `open` argument. When it finds an emphasis marker
+with no closing pair and `open` is true, it renders the rest of the line as if
+the pair were already closed (simplified from the source):
+
+```ts
+const close = findDelimiterClose(source, index + length, marker);
+if (close >= 0) {
+  // Normal case: wrap the text between the markers.
+} else if (open) {
+  // Still streaming: treat the rest of the line as the emphasized text.
+  nodes.push(
+    wrapEmphasis(char, length, parseInline(source.slice(index + length), offset + index + length, true)),
+  );
+  index = source.length;
+}
+```
+
+A marker with nothing after it yet is skipped entirely, because there is no way
+to know if `**` will become bold or a literal pair of asterisks:
+
+```ts
+if (after === undefined && open && (char !== "~" || run <= 2)) {
+  // A marker at the frontier: wait for what it wraps.
+  index = source.length;
+  continue;
+}
+```
+
+Inline code, links and escapes get the same treatment. An unclosed backtick
+renders the rest as code. A link label renders as plain words until the `](`
+arrives, then as an inert link-styled `<span>` until the closing `)` arrives,
+and only then as an `<a>` with a checked `href`. A trailing backslash waits,
+since it might escape the next character.
+
+When the stream is `done`, `open` is false everywhere and the same text parses
+strictly, so a real stray `**` in the final answer shows as asterisks, as it
+should.
+
+## Block syntax: take the final shape early
+
+Blocks follow the same rule at the line level.
+
+**Code fences.** A line matching `` ``` `` or `~~~` opens a code block, and the
+block runs to the closing fence or to the end of the text. An unclosed fence
+is therefore a code block that is still filling, not a paragraph. A frontier
+line that is only fence characters is read as the closing fence on its way,
+so the last line of code never flashes three backticks.
+
+**Lines that are only syntax.** A frontier line such as `-`, `##`, `1.`, `>`
+or `|--` has no content yet. Rendering it would show an empty bullet or a
+stray `#`. The parser hides it until its first word arrives:
+
+```ts
+const PENDING_SYNTAX =
+  /^(?:#{1,6}|[-*+]|\d{1,9}[.)]|>|`{1,2}|~{1,2}|[-*_]{2,}|[|:\s-]+)$/;
+
+if (isFrontier(index) && PENDING_SYNTAX.test(text.trim())) {
+  index++;
+  continue;
+}
+```
+
+**Tables.** A row starting with `|` is a table when the next line is a
+separator. While streaming, a header row with no separator yet, or with a
+partial one like `| --`, also counts. So the table appears from its header
+row, and rows are added below it as they arrive.
+
+## Pace the reveal with a token queue
+
+Model output doesn't arrive evenly. Depending on the provider and the network,
+you get a burst of tokens, a pause, then another burst. Rendering chunks as
+they come makes the answer stutter. Stream Text puts arriving text in a queue
+and reveals it at a fixed rate on `requestAnimationFrame`:
+
+```ts
+if (engine.last === null) engine.budget = Math.max(engine.budget, 1);
+else {
+  engine.budget += (Math.min(now - engine.last, MAX_FRAME_MS) * options.speed) / 1000;
+}
+engine.last = now;
+let count = unlimited ? Number.POSITIVE_INFINITY : Math.floor(engine.budget);
+```
+
+`speed` is tokens per second (60 by default). Three details make it feel
+right:
+
+- **The first token after a pause lands at once.** The budget starts at 1 when
+  the queue was empty, so the answer never seems to wait for its own clock.
+- **Long frames are clamped to 100 ms** (`MAX_FRAME_MS`). If the tab was in
+  the background, coming back doesn't dump the whole backlog in one frame.
+- **Words are revealed whole.** By word, the reveal stops before a half-received
+  last word, so `Hello wor` shows `Hello` until the rest of `world` arrives.
+  By character, it steps by grapheme cluster with `Intl.Segmenter`, so an
+  emoji or an accented letter never appears in two halves.
+
+Pass `speed={Infinity}` if you want each chunk shown as soon as it arrives.
+
+## Animate only the new tokens
+
+Fading in the whole answer on every update is where most streaming text
+effects go wrong: re-rendered text replays its animation and flickers. Stream
+Text keeps a short log of tokens that are still fading, each with its source
+offsets and start time:
+
+```ts
+interface RevealEntry {
+  start: number;
+  end: number;
+  at: number;
+}
+```
+
+When the text is rendered, only ranges in the log get a `<span>`. Each span
+runs one Web Animations API fade when it mounts: opacity 0 to 1 and a 1px
+drift over 180 ms, staggered 15 ms apart when several tokens land in the same
+frame. Once a token's fade has finished, it leaves the log and merges back
+into a plain text node. A long answer ends up as normal paragraphs, not
+thousands of spans.
+
+Every text node carries its offset in the full string, so the log still lines
+up when the Markdown around a token is rebuilt, for example when a paragraph
+turns into a table. A remounted token computes its delay from `at` and picks
+its fade up where it left off.
+
+If the new `text` doesn't start with what is already on screen, the answer was
+regenerated. The queue clears and a `generation` key remounts the content, so
+the new answer streams from the start instead of animating a diff.
+
+## Stop the layout from moving
+
+Content that grows will push things below it, but it shouldn't move what is
+already there. Four rules handle that:
+
+1. **Fixed table layout.** Tables use `table-fixed`, so column widths come from
+   the header and don't change as longer cells stream in.
+2. **Code frames appear with the fence.** The bordered frame and its language
+   label render as soon as the fence line arrives, not when the first line of
+   code does.
+3. **A zero-width caret.** The caret is an inline box containing a word joiner
+   (`\u2060`) with the bar absolutely positioned inside it. It takes no width
+   and never wraps onto a line by itself.
+4. **`minHeight` for known sizes.** If you can estimate the answer's height, pass
+   `minHeight` to reserve it, so the composer or the next message stays put
+   while the answer fills in.
+
+For the chat container itself, keep the scroll pinned to the bottom only while
+the reader is already there. Pair Stream Text with a scroller that stops
+following when the user scrolls up.
+
+## Treat model links as untrusted
+
+An LLM writes whatever its input steers it toward. If the conversation includes
+a web page, a document or a tool result, that content can tell the model to
+emit `[Click here](javascript:fetch(...))`. React 19 replaces `javascript:`
+URLs in `href` with one that throws, but React 18 only logs a warning in
+development and renders the link unchanged. Neither version checks other
+schemes such as `data:`, so filter the URL yourself.
+
+Stream Text allows only `http`, `https`, `mailto` and `tel` URLs, plus relative
+ones, and normalizes the URL the way the browser will before checking it:
+
+```ts
+const SAFE_SCHEME = /^(https?|mailto|tel):/i;
+const ANY_SCHEME = /^[a-z][a-z\d+.-]*:/i;
+
+function safeHref(raw: string) {
+  const token = raw.trim().split(/\s+/)[0] ?? "";
+  const href = stripControls(token).replace(/^<|>$/g, "");
+  if (!href) return null;
+  if (ANY_SCHEME.test(href) && !SAFE_SCHEME.test(href)) return null;
+  return href;
+}
+```
+
+The `stripControls` step is the one that's easy to miss. The URL parser in
+browsers ignores leading control characters, so `\u0001javascript:alert(1)`
+runs as `javascript:`, even though a simple `startsWith("javascript:")` check
+passes it. Removing ASCII control characters first, and the angle brackets of
+`<javascript:...>`, makes the check match what the browser will run. A link
+with an unsafe URL keeps its label and link styling, but renders as a `<span>`
+with no `href`, so there is nothing to click.
+
+External links open in a new tab with `rel="noopener noreferrer"`, and the
+parser never outputs raw HTML. Stream Text builds React elements from the
+Markdown, so there is no `dangerouslySetInnerHTML` anywhere in the component.
+
+## Announce the answer once
+
+A container with `aria-live="polite"` announces every change. For a streamed
+answer, that means the screen reader starts over on every token. Stream Text
+marks the root as busy while it streams:
+
+```tsx
+<div aria-live="polite" aria-atomic="true" aria-busy={!complete}>
+```
+
+Screen readers can hold back updates to a region marked busy. When `done` is set and the
+queue has drained, `aria-busy` turns `false` and the finished answer is read
+once. The caret is `aria-hidden`. With `prefers-reduced-motion: reduce`, tokens
+still arrive at `speed` but appear without the fade or drift, and the caret
+stops blinking.
+
+## When to use a bigger library
+
+Stream Text covers what chat answers usually contain: headings, paragraphs,
+bold, italic, strikethrough, inline code, links, nested lists, blockquotes,
+fenced code blocks, tables and rules. It doesn't do syntax highlighting, math,
+diagrams, images or raw HTML.
+
+If your answers need KaTeX math or Mermaid diagrams, a fuller renderer such as
+Vercel's [Streamdown](https://github.com/vercel/streamdown), a drop-in
+replacement for react-markdown built for streaming, is the better fit. If you want a single file you can read in
+an afternoon and change, with the reveal pacing and token animation included,
+Stream Text is that file. To add syntax highlighting, style the
+`stream-text-code-block` slot or swap the `code` case in `renderBlock` for
+your highlighter.
+
+## Common pitfalls
+
+- **Keying messages by array index.** If messages reorder or one is removed,
+  React reuses a Stream Text instance for different text and the reveal
+  restarts. Key by message id plus part index.
+- **Setting `done` from the request only.** Use the stream's status. If `done`
+  stays false after the stream ends, the caret keeps blinking and `aria-busy`
+  never clears.
+- **Passing only the new chunk.** `text` is the full answer so far, not the
+  latest delta. A string that doesn't continue the previous one is treated as
+  a regenerated answer and starts over.
+- **Animating the parent's height.** Let the container grow naturally. A height
+  transition on a box that changes 60 times a second lags behind the text and
+  clips the last line.
+- **Sanitizing only `javascript:`.** `data:` and `vbscript:` URLs and control
+  character tricks get through a blocklist. Allow known-safe schemes instead.
+
+## FAQ
+
+### How do I render streaming Markdown from an LLM in React?
+
+Keep the full text received so far in state and render it with a parser that
+knows the text may stop anywhere. Unclosed bold, code and links should render
+as if closed, and lines that are only syntax should stay hidden until content
+follows. The [Stream Text component](/components/stream-text) does this with no
+dependencies; install it with `npx shadcn@latest add @tentui/stream-text`.
+
+### Why does my AI chat flash asterisks while it streams?
+
+A standard Markdown parser sees `**word` without its closing `**` and correctly
+treats the asterisks as text. When the closing pair arrives, the word becomes
+bold. Parse the end of the stream as open, so unclosed emphasis renders as
+emphasis and a lone `**` waits for the word it wraps.
+
+### How do I stop layout shift while an AI answer streams?
+
+Give tables a fixed layout so columns don't resize, show code block frames as
+soon as the fence opens, use a caret that takes no width, and reserve space with
+a minimum height when you can estimate it. Only scroll the chat to the bottom
+while the reader is already at the bottom.
+
+### Is it safe to render links from an LLM answer?
+
+Only after you check them. Model output can be steered by prompt injection to
+include `javascript:` or `data:` URLs. Strip control characters, then allow only
+`http`, `https`, `mailto`, `tel` and relative URLs. Render anything else
+without an `href`.
+
+### How do I make streaming text accessible to screen readers?
+
+Put the answer in an `aria-live="polite"` region with `aria-busy="true"` while
+it streams, and set `aria-busy` to `false` when it's finished, so the answer is
+read once instead of token by token. Hide the caret with `aria-hidden` and turn
+off the fade under `prefers-reduced-motion`.
+
+### Is Stream Text free to use?
+
+Yes. Stream Text is part of TentUI, a free and source-available collection of
+React components for shadcn/ui. Copy it into your project with the shadcn CLI
+and change anything you need. For the rest of an AI chat interface, see the
+[AI thinking indicator guide](/blog/how-to-build-ai-thinking-indicator-react)
+and the [prompt input guide](/blog/ai-prompt-input-ux-react-chips-mentions).
