@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "dust-delete-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("dust-delete")],
+		files: [
+			{
+				path: "examples/dust-delete-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "dust-delete-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("dust-delete")],
+		files: [
+			{
+				path: "examples/dust-delete-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[40rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "stream-text-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("stream-text")],

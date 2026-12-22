@@ -2076,6 +2076,27 @@ export const scenarios = {
 		},
 	},
 
+	"dust-delete": {
+		rest: { x: 452, y: 330 },
+		async run(d) {
+			const row = '[data-slot="dust-delete"]:nth-child(2)';
+			await d.wait(700);
+			// Delete "hero-final-v3.png": it erodes from the left into dust that
+			// drifts up and away, then the slot closes to the Undo pill.
+			await d.move(`${row} [data-slot="dust-delete-trigger"]`, 700);
+			await d.wait(160);
+			await d.click();
+			await d.wait(1500);
+			// Undo: the dust flies back and the row reassembles in place.
+			await d.move(`${row} [data-slot="dust-delete-undo-button"]`, 420);
+			await d.wait(220);
+			await d.click();
+			await d.wait(1000);
+			await d.move(d.rest, 650);
+			await d.wait(350);
+		},
+	},
+
 	"stream-text": {
 		async run(d) {
 			// Nothing to click: the answer streams on its own.

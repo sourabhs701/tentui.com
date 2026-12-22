@@ -504,6 +504,33 @@
       "type": "registry:block"
     },
     {
+      "name": "dust-delete",
+      "title": "Dust Delete",
+      "description": "A delete effect that breaks any row or card into dust sampled from its own pixels, then closes the gap with a spring, with an optional undo that flies the dust back.",
+      "dependencies": [
+        "motion",
+        "web-haptics",
+        "@rexa-developer/tiks"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/dust-delete/dust-delete.tsx",
+          "type": "registry:component",
+          "target": "@components/dust-delete.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-22",
+        "image": "https://cdn.tentui.com/images/components/dust-delete?v=1",
+        "video": "https://cdn.tentui.com/videos/components/dust-delete?v=1"
+      },
+      "docs": "https://tentui.com/components/dust-delete",
+      "categories": [
+        "feedback"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "stream-text",
       "title": "Stream Text",
       "description": "Streaming Markdown for AI output: tokens fade up word by word at a steady rate while half-built lists, tables and unclosed code fences render safely, so the page never jumps.",

@@ -1,0 +1,183 @@
+---
+title: Dust Delete
+description: A React delete animation for shadcn/ui. Any row or card breaks into dust sampled from its own pixels, the gap closes with a spring, and Undo flies it back.
+seoTitle: "React Delete Animation: Dust Dissolve Effect"
+createdAt: 2026-12-22
+updatedAt: 2026-12-22
+---
+
+<ComponentPreview name="dust-delete-preview" />
+
+Dust Delete is a free and source-available React delete animation for shadcn/ui. Wrap any row, card, chip, or tile, and when it is deleted it breaks into fine grains of its own colours that drift up and away, a front sweeping across it so it erodes from one side like sand. Then the gap closes on a spring. Turn on `reverse` and an Undo pill holds the slot for a few seconds: Undo, or Ctrl/Cmd+Z, flies the dust back and the item reassembles. Install it with `npx shadcn@latest add @tentui/dust-delete` for file managers, inboxes, notification lists, carts, and tag inputs.
+
+## Example
+
+<ComponentPreview name="dust-delete-demo" />
+
+## Features
+
+- The dust comes from the element itself. A small painter copies its backgrounds, gradients, borders, text, images, and SVG icons onto a canvas, and each grain takes the average colour of its cell, so the dissolve follows the element's shape and rounded corners.
+- The grain count follows the element's area and is capped by `maxParticles` (2,400 by default). A 320 px row breaks into about 1,900 grains of 3 px.
+- The live element stays on screen behind a moving mask until each part of it has turned to dust, so there is no snapshot swap or ghost. Its shadow erodes with it.
+- Grains drift up and toward the far side for about 600 ms, fading out and softening into a light blur as they age.
+- The slot then closes on a spring (stiffness 340, damping 38), including the parent's flex or grid gap, so the list never jumps when you remove the item from your data.
+- With `reverse`, Undo plays the same motion backwards: every grain flies back to the place it left. Move the pointer over the pill to pause the countdown.
+- One medium haptic tap when the dissolve starts, through `web-haptics`. An optional soft puff via `sound`, off by default.
+- Works inside scroll containers, transformed or zoomed parents, and dialogs: the dust layer follows the element every frame.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/dust-delete
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install motion web-haptics @rexa-developer/tiks
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="dust-delete"
+  title="components/dust-delete.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  DustDelete,
+  DustDeleteTrigger,
+} from "@/components/dust-delete";
+```
+
+```tsx
+<ul className="flex flex-col gap-2">
+  {files.map((file) => (
+    <DustDelete
+      as="li"
+      key={file.id}
+      reverse
+      onDeleted={() => removeFile(file.id)}
+    >
+      <FileRow file={file}>
+        <DustDeleteTrigger aria-label={`Delete ${file.name}`}>
+          <Trash2Icon />
+        </DustDeleteTrigger>
+      </FileRow>
+    </DustDelete>
+  ))}
+</ul>
+```
+
+`onDeleted` fires once, after the dust has settled and the slot has closed (and after the undo window when `reverse` is on). Remove the item from your data there, and nothing jumps.
+
+### Click to delete
+
+For chips and tiles that delete on a click, set `triggerOnClick`. Use `collapse="width"` when the items sit in a row.
+
+```tsx
+<DustDelete
+  as="li"
+  triggerOnClick
+  collapse="width"
+  onDeleted={() => removeTag(tag)}
+>
+  <button type="button" aria-label={`Remove tag ${tag}`}>
+    #{tag}
+  </button>
+</DustDelete>
+```
+
+### Controlled
+
+```tsx
+const [archived, setArchived] = useState(false);
+
+<DustDelete deleted={archived} onDeletedChange={setArchived}>
+  <DigestCard />
+</DustDelete>
+```
+
+Setting `deleted` to `true` plays the dust; setting it back to `false` reassembles the element, even after it has been removed. Inside the element, `useDustDelete()` returns `{ state, dissolve, restore }` for your own triggers, for example a menu item or a Delete key handler.
+
+### Let the parent animate the gap
+
+```tsx
+<DustDelete collapse="none" onDeleted={() => remove(id)}>
+  <Card />
+</DustDelete>
+```
+
+With `collapse="none"` the slot keeps its size until `onDeleted`, so a parent with its own layout animation can close it.
+
+## Interaction
+
+| Input | Action |
+| --- | --- |
+| Click a `DustDeleteTrigger` | Plays the dissolve; a second click while it runs is ignored |
+| Click the element (`triggerOnClick`) | Same, for chips and tiles |
+| Click Undo / `Enter` on Undo | Flies the dust back and restores the element |
+| `Ctrl` / `Cmd` + `Z` | Undoes the most recent deletion that is still in its window (not while typing in a field) |
+| Move the pointer over the undo pill | Pauses the countdown until it leaves |
+
+## Accessibility
+
+While it dissolves, the element is `inert` and `aria-hidden`, so it can't be clicked, focused, or read again, and a polite live region announces "Deleted" (or your `announce` text). If focus was inside the element, it moves to the Undo button when `reverse` is on, and otherwise to the next item (or the previous one, or the list). Undo is a real button described by the pill's text, with `aria-keyshortcuts`, and focus goes back to where it was once the element is restored, with a "Restored" announcement. When the window closes, focus moves on to the next item.
+
+Under `prefers-reduced-motion: reduce`, there are no grains: the element fades out in 120 ms and the slot closes at once. Wrapping it in Motion's `<MotionConfig reducedMotion="always">` does the same.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/dust-delete/dust-delete.tsx"
+  name="DustDeleteProps"
+/>
+
+## FAQ
+
+### How do I install Dust Delete with shadcn?
+
+Run `npx shadcn@latest add @tentui/dust-delete` after adding the `@tentui` registry to `components.json` ([installation guide](/docs/installation)). The CLI copies `dust-delete.tsx` into your project and installs `motion`, `web-haptics`, and `@rexa-developer/tiks`.
+
+### How do I make an element dissolve into particles in React?
+
+Wrap it in `<DustDelete>` and put a `<DustDeleteTrigger>` inside it, or set `triggerOnClick`. The component paints the element onto a canvas, turns it into grains of its own colours, erases the live element behind a moving mask, and closes the gap with a spring. Remove the item from your data in `onDeleted`.
+
+### Can users undo a delete?
+
+Yes. Set `reverse` and an Undo pill holds the slot for `undoTimeout` milliseconds (5,000 by default). Undo or Ctrl/Cmd+Z plays the dissolve backwards so the dust flies back into place, and `onDeleted` only fires if the window runs out.
+
+### Can I control Dust Delete from my own state?
+
+Yes. Pass `deleted` and update it from `onDeletedChange`; `true` plays the dust and `false` brings the element back. For uncontrolled use, pass `defaultDeleted` or nothing, and use `onDeleted` to remove the item once it is gone.
+
+### Is Dust Delete accessible?
+
+Yes. The dissolving element is `inert` and hidden from assistive tech, a polite live region announces the delete and the restore, focus moves to Undo or the next item, and Undo works from the keyboard and with Ctrl/Cmd+Z. With reduced motion it is a 120 ms fade with no particles.
+
+### Is Dust Delete free to use?
+
+Yes. Dust Delete is free and source-available: the shadcn CLI copies the source into your project, and you can use it in unlimited personal and client projects under the [TentUI License](/license).
