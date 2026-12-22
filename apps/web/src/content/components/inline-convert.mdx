@@ -1,0 +1,235 @@
+---
+title: Inline Convert
+description: A React unit converter input for shadcn/ui. Type "5 km", "1h30" or "3pm PST" and the converted value appears inline, ready to accept with Tab.
+seoTitle: Inline Unit Converter Input for React & shadcn
+createdAt: 2026-12-22
+updatedAt: 2026-12-22
+---
+
+<ComponentPreview name="inline-convert-preview" />
+
+Inline Convert is a free, source-available React text field for shadcn/ui
+that spots quantities while you type and offers the converted value right
+after the caret. Type "5 km" and "≈ 3.11 mi" appears next to it; press Tab
+and it replaces the quantity in place. It reads lengths, weights, volumes,
+temperatures, speeds, durations like "1h30", times like "3pm PST" and, with
+your own exchange rates, currencies. It is a plain `<input>` with no
+dropdown and no conversion library. Install it with
+`npx shadcn@latest add @tentui/inline-convert`.
+
+## Example
+
+<ComponentPreview name="inline-convert-demo" />
+
+## Features
+
+- Reads the quantity just before the caret, at the end of the text, so it
+  never interrupts mid-sentence: "5 km", "5 ft 11 in", "5'11"", "8 lb 4 oz",
+  "2 cups", "72 °F", "100 km/h", "90m", "1h30", "2.5 h", "9:30am PST",
+  "15:30 CET", "$1,200" or "20 EUR".
+- The quantity is tinted as soon as it is recognized, and the suggestion
+  sits right after it with a Tab key hint. `≈` marks a rounded result and
+  `=` an exact one.
+- Tab swaps it in: the converted value flies from the suggestion into the
+  quantity's place while the old text lifts away. The caret lands after it,
+  so you keep typing.
+- ↑ and ↓ cycle through other units ("1h30" → "90 min" → "1.5 h"), and the new
+  value rolls into the suggestion. Escape dismisses it for that quantity.
+- Composite values convert both ways: "5 ft 11 in" → "180 cm", and "1.8 m" →
+  "5 ft 11 in". A height in metres suggests feet and inches first.
+- "90m" is ambiguous, so it offers minutes first and metres second. "90 m"
+  (with a space) and "1.5m" read as metres only.
+- Times convert into the user's time zone (or `timeZone`), with
+  `timeZones` as alternatives, and say "(next day)" when the date changes.
+  "PST" is always UTC-8; "PT" follows daylight saving.
+- An accepted value is never suggested back, so "3.11 mi" doesn't offer
+  "5.01 km" right after you inserted it.
+- A tap on the suggestion accepts it too, for touch keyboards without Tab.
+  A soft click and a light haptic tick confirm the swap.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/inline-convert
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion lucide-react web-haptics @rexa-developer/tiks
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="inline-convert"
+  title="components/inline-convert.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { InlineConvert } from "@/components/inline-convert";
+```
+
+```tsx
+<InlineConvert label="Note" placeholder="Try 5 km or 3pm PST" />
+```
+
+The value is the field's text. Pass `value` and `onValueChange` to control
+it; `onValueChange` fires on every edit, including an accepted conversion.
+`onConvert` tells you what was replaced and with what.
+
+```tsx
+const [note, setNote] = useState("");
+
+<InlineConvert
+  label="Workout"
+  value={note}
+  onValueChange={setNote}
+  categories={["length", "duration"]}
+  onConvert={({ from, to }) => console.log(from.text, "→", to.text)}
+/>
+```
+
+Limit what it looks for with `categories`: `length`, `mass`, `volume`,
+`temperature`, `speed`, `duration`, `time` and `currency`. All of them are
+on by default.
+
+### Time zones
+
+Times like "3pm PST", "9:30am ET" or "15:30 CET" convert into `timeZone`,
+which defaults to the user's own zone. Add more targets with `timeZones`;
+↑/↓ cycles through them, skipping any with the same offset as the source.
+
+```tsx
+<InlineConvert
+  label="Meeting"
+  timeZone="Europe/Berlin"
+  timeZones={["UTC", "America/New_York"]}
+/>
+```
+
+A time needs either am/pm or minutes ("3pm PST", "15:00 UTC"), so a bare "5
+ET" is left alone. "IST" reads as India Standard Time.
+
+### Currency
+
+Currency needs rates, since the component never fetches anything. Pass
+`rates` as units of each currency per one unit of any shared base, and
+`currency` for the target to offer first.
+
+```tsx
+<InlineConvert
+  label="Budget"
+  rates={{ USD: 1, EUR: 0.95, GBP: 0.79 }}
+  currency="EUR"
+/>
+```
+
+It reads `$`, `€`, `£`, `¥` and `₹` before a number, a `k` suffix
+("$20k"), and three-letter codes after one ("20 USD") for any code in
+`rates`.
+
+### Without the field
+
+`findConversion(text, options)` runs the same detection on any string and
+returns the quantity at the end of it with every conversion, best first.
+Numbers are read as `1,234.5`; results are formatted with `locale`.
+
+```tsx
+import { findConversion } from "@/components/inline-convert";
+
+findConversion("Ran 5 km")?.conversions[0].text; // "3.11 mi"
+```
+
+## Accessibility
+
+The field is a plain text input with its label, and Tab only converts while
+a suggestion is showing; without one, Tab moves focus as usual and
+Shift+Tab always does. Escape is handled only when there is a suggestion to
+dismiss, so a dialog around the field still closes on the next press.
+
+The current suggestion is linked with `aria-describedby` ("Suggestion: about
+3.11 miles"), and a polite live region reads it out in words once typing
+pauses for 500 ms, then confirms "Inserted 3.11 miles" after Tab. The input
+sets `aria-keyshortcuts="Tab"` while a suggestion is available. The visible
+text is drawn by a mirror layer hidden from assistive technology; the
+input's own value is what screen readers and forms see.
+
+With reduced motion enabled, from the OS or a `MotionConfig`, the swap and
+the alternatives cross-fade instead of flying and rolling. Turn off feedback
+with `haptics={false}` and `sound={false}`.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/inline-convert/inline-convert.tsx"
+  name="InlineConvertProps"
+/>
+
+## FAQ
+
+### How do I install Inline Convert with shadcn?
+
+Run `npx shadcn@latest add @tentui/inline-convert` after adding the
+`@tentui` registry to `components.json` ([installation guide](/docs/installation)).
+The CLI copies `inline-convert.tsx` into your project and installs `motion`,
+`lucide-react`, `web-haptics`, and `@rexa-developer/tiks`.
+
+### Which units and formats does Inline Convert understand?
+
+Lengths (mm, cm, m, km, in, ft, yd, mi, and "5 ft 11 in"), weights (g, kg, oz,
+lb, and "8 lb 4 oz"), volumes (ml, L, fl oz, cups, gal), temperatures (°C,
+°F), speeds (km/h, mph, m/s, knots), durations ("90 min", "1h30", "2.5 h"),
+times with a zone ("3pm PST", "15:30 CET"), and currencies when you pass
+`rates`. Numbers are read with a dot as the decimal separator.
+
+### Does Inline Convert fetch live exchange rates?
+
+No. It never makes network requests, so currency conversion only turns on
+when you pass a `rates` object. Fetch rates from your own API, pass them in,
+and the suggestions update with them.
+
+### How do I use Inline Convert with React Hook Form?
+
+Wrap it in a `Controller` and pass `field.value` to `value` and
+`field.onChange` to `onValueChange`, plus `field.onBlur` to `onBlur`.
+`onValueChange` fires for typing and for an accepted conversion, so the form
+always holds the converted text. Use `Controller` rather than `register`:
+`register` listens to the input's change events, which an accepted
+conversion doesn't fire.
+
+### Is Inline Convert accessible?
+
+Yes. It is a labelled text input that keeps normal Tab behaviour unless a
+suggestion is showing. The suggestion is linked with `aria-describedby` and
+announced in a polite live region after a 500 ms pause, Escape dismisses
+it, and reduced motion replaces the fly and roll with a short fade.
+
+### Is Inline Convert free to use?
+
+Yes. Inline Convert is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license). The license doesn't allow
+redistributing or reselling the component itself.
