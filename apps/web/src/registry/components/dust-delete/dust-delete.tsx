@@ -968,13 +968,19 @@ export function DustDelete({
 				}
 				onDone?.();
 			};
+			// Reduced motion: no tween, write the end state directly. A zero-length
+			// `animate` resolves `finished` before its last keyframe is written, which
+			// would leave a stale pixel size behind after `finish` clears it.
+			if (latest.current.reducedMotion) {
+				sizeAnimation.current = null;
+				root.style.setProperty(prop, `${target}px`);
+				if (gapProp) root.style[gapProp as "marginTop"] = `${gapTarget}px`;
+				finish();
+				return;
+			}
 			const keyframes: Record<string, number> = { [prop]: target };
 			if (gapProp) keyframes[gapProp] = gapTarget;
-			sizeAnimation.current = animate(
-				root,
-				keyframes,
-				latest.current.reducedMotion ? { duration: 0 } : collapseSpring,
-			);
+			sizeAnimation.current = animate(root, keyframes, collapseSpring);
 			sizeAnimation.current.finished.then(finish, () => {});
 		},
 		[],
