@@ -3504,6 +3504,281 @@
 			]
 		}
 	],
+	"src/registry/components/dust-delete/dust-delete.tsx#DustDeleteProps#": [
+		{
+			"id": "dust-delete.tsx-DustDeleteProps",
+			"name": "DustDeleteProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "children",
+					"description": "The element to delete. Any row, card, chip or tile.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "as",
+					"description": "Element to render as the wrapper. Use `li` inside a list.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"div\" | \"li\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "deleted",
+					"description": "Whether the element is deleted (controlled). `true` plays the dust, `false` brings it back.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultDeleted",
+					"description": "Initial deleted state (uncontrolled).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onDeletedChange",
+					"description": "Called when a trigger, a click, or Undo asks to change the deleted state.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((deleted: boolean) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onDeleted",
+					"description": "Called once per deletion, after the dust has settled and the slot has closed. Remove the item from your data here.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(() => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "reverse",
+					"description": "Keeps an Undo pill in the slot for `undoTimeout` ms. Undo (or Ctrl/Cmd+Z) flies the dust back into place.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "undoTimeout",
+					"description": "How long the undo window stays open, in ms. Moving the pointer over the pill pauses it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "triggerOnClick",
+					"description": "Delete on a click anywhere on the element, for chips and tiles. Otherwise use `DustDeleteTrigger` or `useDustDelete`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "from",
+					"description": "Side the dissolve starts from. The dust drifts toward the other side.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"left\" | \"right\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "maxParticles",
+					"description": "Upper bound on the number of grains. The count follows the element's area up to this cap.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "collapse",
+					"description": "How the slot closes once the element is gone. `none` leaves it to you (for example a layout animation in the parent).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"height\" | \"width\" | \"none\" | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "One medium haptic tap when the dissolve starts, a light one on undo (where supported).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "sound",
+					"description": "Soft puff on delete and a tick on undo, via `@rexa-developer/tiks`. Off by default.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "announce",
+					"description": "Announced to screen readers when the element is deleted.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "restoreAnnounce",
+					"description": "Announced to screen readers when the element is restored.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "deletedLabel",
+					"description": "Text of the undo pill.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "undoLabel",
+					"description": "Label of the undo button.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "undoClassName",
+					"description": "Class for the undo pill.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/dynamic-island/dynamic-island.tsx#DynamicIslandProps#": [
 		{
 			"id": "dynamic-island.tsx-DynamicIslandProps",

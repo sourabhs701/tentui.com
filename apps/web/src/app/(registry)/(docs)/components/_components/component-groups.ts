@@ -155,6 +155,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"Show that something is working, how much has been done, and who else is here.",
 		components: [
 			"agent-thinking",
+			"dust-delete",
 			"presence-pills",
 			"step-progress",
 			"typing-indicator",

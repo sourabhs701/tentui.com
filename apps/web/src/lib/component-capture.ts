@@ -118,6 +118,8 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		zoom: 1.15,
 		className: "place-items-center content-center",
 	},
+	// Four file rows, 20rem wide: ~73% of the frame, with room above for the dust.
+	"dust-delete": { zoom: 1.1 },
 	// Five task rows, 18rem wide: ~77% of the frame width so the card crop keeps margins.
 	"reorder-list": { zoom: 1.15 },
 	"ripple-reveal": { zoom: 1.2 },

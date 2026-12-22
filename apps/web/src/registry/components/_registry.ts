@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "dust-delete",
+		type: "registry:component",
+		title: "Dust Delete",
+		description:
+			"A delete effect that breaks any row or card into dust sampled from its own pixels, then closes the gap with a spring, with an optional undo that flies the dust back.",
+		dependencies: ["motion", "web-haptics", "@rexa-developer/tiks"],
+		files: [
+			{
+				path: "components/dust-delete/dust-delete.tsx",
+				type: "registry:component",
+				target: "@components/dust-delete.tsx",
+			},
+		],
+		categories: ["feedback"],
+		meta: {
+			createdAt: "2026-12-22",
+			image: "https://cdn.tentui.com/images/components/dust-delete?v=1",
+			video: "https://cdn.tentui.com/videos/components/dust-delete?v=1",
+		},
+		docs: "https://tentui.com/components/dust-delete",
+	},
+	{
 		name: "stream-text",
 		type: "registry:component",
 		title: "Stream Text",
