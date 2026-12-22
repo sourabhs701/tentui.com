@@ -214,9 +214,11 @@ and the suggestions update with them.
 ### How do I use Inline Convert with React Hook Form?
 
 Wrap it in a `Controller` and pass `field.value` to `value` and
-`field.onChange` to `onValueChange`, plus `field.onBlur` to `onBlur`. Or
-register it as an uncontrolled field with `name` and `defaultValue`, since
-it renders a real `<input>`.
+`field.onChange` to `onValueChange`, plus `field.onBlur` to `onBlur`.
+`onValueChange` fires for typing and for an accepted conversion, so the form
+always holds the converted text. Use `Controller` rather than `register`:
+`register` listens to the input's change events, which an accepted
+conversion doesn't fire.
 
 ### Is Inline Convert accessible?
 

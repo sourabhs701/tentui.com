@@ -273,15 +273,19 @@ const UNIT_MATCHERS = UNITS.map(
 /**
  * What each unit converts to, best first. The first entry crosses to the other
  * system (metric ↔ imperial); the rest are the alternatives ↑/↓ cycle through.
+ * `base` is the amount in the category's base unit (metres, grams, minutes…),
+ * never in `unit` itself: 180 cm arrives as 1.8.
  */
-function targetsFor(unit: string, value: number): string[] {
+function targetsFor(unit: string, base: number): string[] {
+	// Lengths between 30 cm and 3 m read as a person's height: feet + inches.
+	const height = base >= 0.3 && base < 3;
 	switch (unit) {
 		case "mm":
 			return ["in", "cm"];
 		case "cm":
-			return value >= 30 ? ["ft-in", "in"] : ["in", "mm"];
+			return height ? ["ft-in", "in"] : ["in", "mm"];
 		case "m":
-			return value >= 0.3 && value < 3 ? ["ft-in", "ft"] : ["ft", "yd"];
+			return height ? ["ft-in", "ft"] : ["ft", "yd"];
 		case "km":
 			return ["mi", "m"];
 		case "in":
@@ -323,7 +327,7 @@ function targetsFor(unit: string, value: number): string[] {
 		case "kn":
 			return ["kmh", "mph"];
 		case "min":
-			return value >= 60 ? ["h-min", "h"] : ["h"];
+			return base >= 60 ? ["h-min", "h"] : ["h"];
 		case "h":
 			return ["h-min", "min"];
 		case "h-min":
@@ -1506,7 +1510,7 @@ export function InlineConvert({
 				<div
 					aria-hidden
 					data-slot="inline-convert-mirror"
-					className="pointer-events-none absolute inset-0 flex items-center overflow-hidden rounded-[inherit] pl-3 text-base text-foreground sm:text-sm"
+					className="pointer-events-none absolute inset-0 flex items-center overflow-hidden rounded-[inherit] pl-3 text-base text-foreground [clip-path:inset(0_0_0_0.75rem)] sm:text-sm"
 				>
 					<div
 						ref={innerRef}
