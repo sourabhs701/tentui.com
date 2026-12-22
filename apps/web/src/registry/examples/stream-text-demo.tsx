@@ -211,7 +211,7 @@ function StreamTextDemo() {
 						speed={speed}
 						granularity={granularity}
 						cursor={cursor === "on"}
-						minHeight="24rem"
+						className="min-h-[28rem] sm:min-h-[24rem]"
 						onComplete={() => setRevealed(true)}
 					/>
 				</div>

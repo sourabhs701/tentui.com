@@ -13,7 +13,7 @@ const ANSWER = `Pass the growing response to **StreamText** and set \`done\` whe
 - Half-built lists, tables and code fences render safely
 
 \`\`\`tsx
-<StreamText text={text} done={done} cursor />
+<StreamText text={text} done={done} />
 \`\`\``;
 
 /** Splits the answer into LLM-sized chunks of 1-4 words. */

@@ -466,11 +466,28 @@ function findParenClose(source: string, from: number) {
 	return -1;
 }
 
+/**
+ * Drops ASCII control characters and DEL. Browsers' URL parser strips leading
+ * C0 controls and removes tabs/newlines anywhere, so `\u0001javascript:` or
+ * `java\tscript:` would still run as `javascript:` if left in.
+ */
+function stripControls(value: string) {
+	let result = "";
+	for (const char of value) {
+		const code = char.charCodeAt(0);
+		if (code > 0x20 && code !== 0x7f) result += char;
+	}
+	return result;
+}
+
 function safeHref(raw: string) {
-	const href = raw.trim().split(/\s+/)[0] ?? "";
+	const token = raw.trim().split(/\s+/)[0] ?? "";
+	// Normalise exactly like the browser will before checking the scheme,
+	// including `<javascript:…>` autolink-style brackets.
+	const href = stripControls(token).replace(/^<|>$/g, "");
 	if (!href) return null;
 	if (ANY_SCHEME.test(href) && !SAFE_SCHEME.test(href)) return null;
-	return href.replace(/^<|>$/g, "");
+	return href;
 }
 
 function wrapEmphasis(
