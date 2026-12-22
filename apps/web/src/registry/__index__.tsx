@@ -293,6 +293,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"stream-text": {
+		name: "stream-text",
+		title: "Stream Text",
+		description: "Streaming Markdown for AI output: tokens fade up word by word at a steady rate while half-built lists, tables and unclosed code fences render safely, so the page never jumps.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/stream-text/stream-text.tsx","type":"registry:component","target":"@components/stream-text.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/stream-text/stream-text")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for stream-text");
+			}
+			return { default: module.default };
+		}),
+		categories: ["typography"],
+		meta: {"createdAt":"2026-12-21","image":"https://cdn.tentui.com/images/components/stream-text?v=1","video":"https://cdn.tentui.com/videos/components/stream-text?v=1"},
+	},
 	"reorder-list": {
 		name: "reorder-list",
 		title: "Reorder List",
@@ -1642,6 +1660,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"stream-text-preview": {
+		name: "stream-text-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/stream-text-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/stream-text-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for stream-text-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
+	},
+	"stream-text-demo": {
+		name: "stream-text-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/stream-text-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/stream-text-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for stream-text-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[40rem] place-items-center content-center px-4"},
 	},
 	"reorder-list-preview": {
 		name: "reorder-list-preview",

@@ -22,12 +22,13 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Text animations",
 		navTitle: "Text Animations",
 		description:
-			"Decode, scramble, scribble, morph, and stretch headings, inline text, and code.",
+			"Decode, scramble, scribble, morph, stretch, and stream headings, inline text, and code.",
 		components: [
 			"ascii-decode-text",
 			"kinetic-heading",
 			"morphing-words",
 			"scribbled-text",
+			"stream-text",
 			"text-scramble",
 			"variable-font-hover",
 		],
