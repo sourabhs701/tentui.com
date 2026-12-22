@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "inline-convert-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("inline-convert")],
+		files: [
+			{
+				path: "examples/inline-convert-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-72 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "inline-convert-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("inline-convert")],
+		files: [
+			{
+				path: "examples/inline-convert-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[32rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "dust-delete-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("dust-delete")],

@@ -1366,6 +1366,27 @@ export const scenarios = {
 		},
 	},
 
+	"inline-convert": {
+		rest: { x: 440, y: 332 },
+		async run(d) {
+			// Opens focused, caret after "21.1 km", with "≈ 13.1 mi" waiting.
+			await d.wait(900);
+			// Tab: the suggestion flies left into the quantity's place.
+			await d.key("Tab");
+			await d.wait(1000);
+			// A new note: the duration is spotted as it is typed.
+			await d.key("ControlOrMeta+a");
+			await d.type("Swim 1h30", 110);
+			await d.wait(700);
+			// Down picks the other reading; it rolls into the suggestion.
+			await d.key("ArrowDown");
+			await d.wait(800);
+			await d.key("Tab");
+			// The capture resets to the opening frame 1.4s after the second swap.
+			await d.wait(1750);
+		},
+	},
+
 	"natural-date-field": {
 		rest: { x: 440, y: 332 },
 		async run(d) {

@@ -2,6 +2,33 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "inline-convert",
+		type: "registry:component",
+		title: "Inline Convert",
+		description:
+			'A text field that spots units, durations, time zones and currencies as you type ("5 km", "1h30", "3pm PST") and shows the converted value inline, ready to accept with Tab.',
+		dependencies: [
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/inline-convert/inline-convert.tsx",
+				type: "registry:component",
+				target: "@components/inline-convert.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-22",
+			image: "https://cdn.tentui.com/images/components/inline-convert?v=1",
+			video: "https://cdn.tentui.com/videos/components/inline-convert?v=1",
+		},
+		docs: "https://tentui.com/components/inline-convert",
+	},
+	{
 		name: "dust-delete",
 		type: "registry:component",
 		title: "Dust Delete",

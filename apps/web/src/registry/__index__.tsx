@@ -293,6 +293,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"inline-convert": {
+		name: "inline-convert",
+		title: "Inline Convert",
+		description: "A text field that spots units, durations, time zones and currencies as you type (\"5 km\", \"1h30\", \"3pm PST\") and shows the converted value inline, ready to accept with Tab.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/inline-convert/inline-convert.tsx","type":"registry:component","target":"@components/inline-convert.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/inline-convert/inline-convert")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for inline-convert");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-22","image":"https://cdn.tentui.com/images/components/inline-convert?v=1","video":"https://cdn.tentui.com/videos/components/inline-convert?v=1"},
+	},
 	"dust-delete": {
 		name: "dust-delete",
 		title: "Dust Delete",
@@ -1678,6 +1696,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"inline-convert-preview": {
+		name: "inline-convert-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/inline-convert-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/inline-convert-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for inline-convert-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"inline-convert-demo": {
+		name: "inline-convert-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/inline-convert-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/inline-convert-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for inline-convert-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[32rem] place-items-center content-center px-4"},
 	},
 	"dust-delete-preview": {
 		name: "dust-delete-preview",

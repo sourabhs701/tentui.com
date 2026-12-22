@@ -80,6 +80,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"morph-lightbox": {},
 	// The menu is portaled out of the zoomed stage, so it is framed at 1:1.
 	"liquid-glass-menu": {},
+	// A 384px field with its example chips; ~85% of the frame at card size.
+	"inline-convert": {
+		zoom: 1.05,
+		className: "place-items-center content-center",
+	},
 	"money-field": { zoom: 1.2 },
 	// A 384px field with its chip and suggestions; zoomed to read at card size.
 	"natural-date-field": {
