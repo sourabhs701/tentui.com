@@ -335,7 +335,6 @@ function wordWrap(size: number, tracking: number) {
 
 function splitWords(text: string) {
 	return text.split(" ").map((word, index) => (
-		// biome-ignore lint/suspicious/noArrayIndexKey: the words never reorder.
 		<div key={index} style={{ display: "flex", whiteSpace: "nowrap" }}>
 			{word}
 		</div>
