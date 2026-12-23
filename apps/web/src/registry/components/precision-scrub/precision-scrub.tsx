@@ -45,6 +45,10 @@ const THUMB_GAP_PX = 4;
 const GRAB_PX = 22;
 /** Travel, in px, before a press becomes a drag. */
 const DRAG_SLOP_PX = 3;
+/** The same for a finger off the thumb, which is as likely to be scrolling the page. */
+const TOUCH_SLOP_PX = 10;
+/** How many times more sideways than vertical that finger must travel to scrub. */
+const TOUCH_SIDEWAYS_RATIO = 1.5;
 /** How far back past a zone's edge the pointer returns before the zone lets go. */
 const ZONE_HYSTERESIS_PX = 6;
 /** Movement back towards the track that is treated as hand wobble, in px. */
@@ -187,6 +191,29 @@ function defaultTicks({ lower, upper, step }: Scale) {
 	return levels.length ? levels : [step];
 }
 
+/**
+ * Styles for the track and thumb at a position (0 to 1) and openness (0 is the
+ * thin bar, 1 the ruler). Drawn left to right; the track mirrors itself in RTL.
+ */
+function poseAt(
+	position: number,
+	opened: number,
+	{ thin, thick, thumb }: { thin: number; thick: number; thumb: number },
+) {
+	const height = mix(thin, thick, opened);
+	const inset = `${((thick - height) / 2).toFixed(2)}px`;
+	const radius = `${Math.min(height / 2, 10).toFixed(2)}px`;
+	// The track is two bars that stop short of the thumb on either side.
+	const center = `${(position * 100).toFixed(4)}% + ${(THUMB_PX / 2 - position * THUMB_PX).toFixed(3)}px`;
+	const clear = THUMB_PX / 2 + THUMB_GAP_PX;
+	return {
+		fill: `inset(${inset} calc(100% - (${center}) + ${clear}px) ${inset} 0px round ${radius})`,
+		rest: `inset(${inset} 0px ${inset} calc(${center} + ${clear}px) round ${radius})`,
+		carriage: `translateX(${(position * 100).toFixed(4)}%)`,
+		thumb: `scaleY(${mix(thumb / (thick + 8), 1, opened).toFixed(4)})`,
+	};
+}
+
 interface TickLevel {
 	path: string;
 	opacity: number;
@@ -204,7 +231,6 @@ function tickLevels({
 	pxPerUnit,
 	width,
 	height,
-	direction,
 }: {
 	intervals: number[];
 	scale: Scale;
@@ -213,7 +239,6 @@ function tickLevels({
 	pxPerUnit: number;
 	width: number;
 	height: number;
-	direction: number;
 }): TickLevel[] {
 	const [fadeFrom, fadeTo] = TICK_FADE_PX;
 	const visible = intervals
@@ -221,9 +246,8 @@ function tickLevels({
 		.slice(0, TICK_LEVELS);
 	if (!visible.length || width <= 0) return [];
 	const { lower, upper } = scale;
-	const before = direction > 0 ? origin : width - origin;
-	const from = Math.max(lower, value - before / pxPerUnit);
-	const to = Math.min(upper, value + (width - before) / pxPerUnit);
+	const from = Math.max(lower, value - origin / pxPerUnit);
+	const to = Math.min(upper, value + (width - origin) / pxPerUnit);
 
 	return visible.map((interval, level) => {
 		const spacing = interval * pxPerUnit;
@@ -243,8 +267,7 @@ function tickLevels({
 				const ratio = (index * interval) / coarser;
 				if (Math.abs(ratio - Math.round(ratio)) < 1e-6) continue;
 			}
-			const x =
-				origin + direction * (lower + index * interval - value) * pxPerUnit;
+			const x = origin + (lower + index * interval - value) * pxPerUnit;
 			path += `M${x.toFixed(2)} ${top}V${bottom}`;
 		}
 		return {
@@ -343,7 +366,7 @@ export function PrecisionScrub({
 	...props
 }: PrecisionScrubProps) {
 	const sizeStyle = sizes[size];
-	const { thin, thick } = sizeStyle;
+	const { thick } = sizeStyle;
 	const scale = buildScale(min, max, step);
 	const { lower, upper } = scale;
 	const span = upper - lower;
@@ -399,6 +422,12 @@ export function PrecisionScrub({
 	const zoom = useMotionValue(1);
 	const tether = useMotionValue(0);
 
+	// The resting look for the server's HTML. Never changes, so React leaves the
+	// styles `draw` writes alone.
+	const [initialPose] = useState(() =>
+		poseAt(scale.fractionOf(value), 0, sizeStyle),
+	);
+
 	const targetRef = useRef(scale.fractionOf(value));
 	const valueRef = useRef(value);
 	const zoneRef = useRef(0);
@@ -412,47 +441,28 @@ export function PrecisionScrub({
 	/** Everything that moves is written here, once per frame, outside React. */
 	const draw = () => {
 		const position = clamp(targetRef.current + lag.get(), 0, 1);
-		const direction = directionRef.current;
 		const opened = clamp(open.get(), 0, 1);
 		const width = widthRef.current;
 
-		const height = mix(thin, thick, opened);
-		const inset = `${((thick - height) / 2).toFixed(2)}px`;
-		const radius = `${Math.min(height / 2, 10).toFixed(2)}px`;
-		// The track is two bars that stop short of the thumb on either side.
-		const center = `${(position * 100).toFixed(4)}% + ${(THUMB_PX / 2 - position * THUMB_PX).toFixed(3)}px`;
-		const clear = THUMB_PX / 2 + THUMB_GAP_PX;
-		const fillEnd = `calc(100% - (${center}) + ${clear}px)`;
-		const restStart = `calc(${center} + ${clear}px)`;
-		const clip = (start: string, end: string) =>
-			direction > 0
-				? `inset(${inset} ${end} ${inset} ${start} round ${radius})`
-				: `inset(${inset} ${start} ${inset} ${end} round ${radius})`;
-		if (fillRef.current) fillRef.current.style.clipPath = clip("0px", fillEnd);
-		if (restRef.current)
-			restRef.current.style.clipPath = clip(restStart, "0px");
-		if (carriageRef.current) {
-			carriageRef.current.style.transform = `translateX(${(direction * position * 100).toFixed(4)}%)`;
-		}
-		if (thumbRef.current) {
-			const rest = sizeStyle.thumb / (thick + 8);
-			thumbRef.current.style.transform = `scaleY(${mix(rest, 1, opened).toFixed(4)})`;
-		}
+		const pose = poseAt(position, opened, sizeStyle);
+		if (fillRef.current) fillRef.current.style.clipPath = pose.fill;
+		if (restRef.current) restRef.current.style.clipPath = pose.rest;
+		if (carriageRef.current)
+			carriageRef.current.style.transform = pose.carriage;
+		if (thumbRef.current) thumbRef.current.style.transform = pose.thumb;
 
 		const travel = width - THUMB_PX;
 		const along = THUMB_PX / 2 + position * travel;
-		const origin = direction > 0 ? along : width - along;
 		const levels =
 			opened > 0.01 && span > 0
 				? tickLevels({
 						intervals,
 						scale,
 						value: lower + position * span,
-						origin,
+						origin: along,
 						pxPerUnit: (travel / span) * zoom.get(),
 						width,
 						height: thick,
-						direction,
 					})
 				: [];
 		for (const svg of [fillTicksRef.current, restTicksRef.current]) {
@@ -465,7 +475,8 @@ export function PrecisionScrub({
 			}
 		}
 
-		drawTether(origin);
+		// The tether follows the real pointer, so it isn't mirrored.
+		drawTether(directionRef.current > 0 ? along : width - along);
 	};
 
 	/** A line from the thumb to the pointer, with a bead at every zone it crosses. */
@@ -797,9 +808,11 @@ export function PrecisionScrub({
 		if (!drag.active) {
 			const dx = Math.abs(event.clientX - drag.originX);
 			const dy = Math.abs(event.clientY - drag.originY);
-			if (Math.hypot(dx, dy) < DRAG_SLOP_PX) return;
-			// Off the thumb, a finger moving up or down is scrolling the page.
-			if (drag.jump && dy >= dx) return;
+			// Off the thumb, a finger scrolls the page unless it clearly goes sideways.
+			const scrollable = drag.jump && event.pointerType === "touch";
+			const slop = scrollable ? TOUCH_SLOP_PX : DRAG_SLOP_PX;
+			if (Math.hypot(dx, dy) < slop) return;
+			if (scrollable && dx < dy * TOUCH_SIDEWAYS_RATIO) return;
 			if (drag.jump) drag.along = along;
 			beginScrub(drag, true);
 		}
@@ -812,8 +825,13 @@ export function PrecisionScrub({
 		const drag = dragRef.current;
 		if (!drag || drag.pointerId !== event.pointerId) return;
 		if (!drag.active && drag.jump) {
-			// A tap on the track.
 			dragRef.current = null;
+			// Past the slop it was a short swipe, not a tap on the track.
+			const moved = Math.hypot(
+				event.clientX - drag.originX,
+				event.clientY - drag.originY,
+			);
+			if (moved >= TOUCH_SLOP_PX) return;
 			const next = scale.snap(lower + fractionAt(drag.along) * span);
 			moveTo(scale.fractionOf(next), true);
 			if (setValue(next)) {
@@ -826,7 +844,8 @@ export function PrecisionScrub({
 	};
 
 	const handlePointerCancel = (event: PointerEvent<HTMLDivElement>) => {
-		if (dragRef.current?.pointerId === event.pointerId) endScrub();
+		// The browser took the gesture over, so the scrub wasn't meant.
+		if (dragRef.current?.pointerId === event.pointerId) endScrub(true);
 	};
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -990,43 +1009,52 @@ export function PrecisionScrub({
 						bottom: Math.min(0, (thick - 44) / 2),
 					}}
 				/>
-				<div
-					ref={restRef}
-					data-slot="precision-scrub-rest"
-					className="absolute inset-0 bg-foreground/10 text-foreground/60"
-				>
-					<Ticks ref={restTicksRef} />
-				</div>
-				<div
-					ref={fillRef}
-					data-slot="precision-scrub-fill"
-					className="absolute inset-0 bg-foreground text-background/70"
-				>
-					<Ticks ref={fillTicksRef} />
-				</div>
-				{/* As wide as the thumb's travel, so moving it by its own width spans the track. */}
-				<div
-					ref={carriageRef}
-					className="pointer-events-none absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto"
-					style={{ width: `calc(100% - ${THUMB_PX}px)` }}
-				>
+				{/* Drawn left to right and mirrored, so the server's HTML is right in RTL too. */}
+				<div className="absolute inset-0 rtl:-scale-x-100">
 					<div
-						className="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto"
-						style={{ width: THUMB_PX }}
+						ref={restRef}
+						data-slot="precision-scrub-rest"
+						className="absolute inset-0 bg-foreground/10 text-foreground/60"
+						style={{ clipPath: initialPose.rest }}
 					>
-						{/* Pulling straight down from the thumb scrubs instead of scrolling. */}
-						<span
-							className="pointer-events-auto absolute -inset-y-1.5 cursor-grab touch-none group-data-scrubbing/precision-scrub:cursor-grabbing"
-							style={{
-								left: THUMB_PX / 2 - GRAB_PX,
-								right: THUMB_PX / 2 - GRAB_PX,
-							}}
-						/>
+						<Ticks ref={restTicksRef} />
+					</div>
+					<div
+						ref={fillRef}
+						data-slot="precision-scrub-fill"
+						className="absolute inset-0 bg-foreground text-background/70"
+						style={{ clipPath: initialPose.fill }}
+					>
+						<Ticks ref={fillTicksRef} />
+					</div>
+					{/* As wide as the thumb's travel, so moving it by its own width spans the track. */}
+					<div
+						ref={carriageRef}
+						className="pointer-events-none absolute inset-y-0 left-0"
+						style={{
+							width: `calc(100% - ${THUMB_PX}px)`,
+							transform: initialPose.carriage,
+						}}
+					>
 						<div
-							ref={thumbRef}
-							data-slot="precision-scrub-thumb"
-							className="absolute inset-x-0 -inset-y-1 rounded-full bg-foreground group-focus-visible/precision-scrub-track:ring-3 group-focus-visible/precision-scrub-track:ring-ring/60"
-						/>
+							className="absolute inset-y-0 left-0"
+							style={{ width: THUMB_PX }}
+						>
+							{/* Pulling straight down from the thumb scrubs instead of scrolling. */}
+							<span
+								className="pointer-events-auto absolute -inset-y-1.5 cursor-grab touch-none group-data-scrubbing/precision-scrub:cursor-grabbing"
+								style={{
+									left: THUMB_PX / 2 - GRAB_PX,
+									right: THUMB_PX / 2 - GRAB_PX,
+								}}
+							/>
+							<div
+								ref={thumbRef}
+								data-slot="precision-scrub-thumb"
+								className="absolute inset-x-0 -inset-y-1 rounded-full bg-foreground group-focus-visible/precision-scrub-track:ring-3 group-focus-visible/precision-scrub-track:ring-ring/60"
+								style={{ transform: initialPose.thumb }}
+							/>
+						</div>
 					</div>
 				</div>
 				<svg
