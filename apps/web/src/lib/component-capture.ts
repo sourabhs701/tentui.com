@@ -106,6 +106,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	"mention-field": { className: "items-start px-6 pt-6" },
 	// Starts near the top so the suggestion list opens below the field.
 	"prompt-chip-input": { className: "items-start px-6 pt-10" },
+	// A 21rem scrubber, lifted by the scene to leave room to pull away below it.
+	"precision-scrub": {
+		zoom: 1.2,
+		className: "place-items-center content-center",
+	},
 	// The team card is about 300px wide; a little zoom lets the pills read at card size.
 	"presence-pills": {
 		zoom: 1.25,

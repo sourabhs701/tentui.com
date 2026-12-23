@@ -24,6 +24,7 @@ import { MorphLightboxCapture } from "@/components/capture/morph-lightbox-captur
 import { MorphingWordsCapture } from "@/components/capture/morphing-words-capture";
 import { NaturalDateFieldCapture } from "@/components/capture/natural-date-field-capture";
 import { PanZoomImageCapture } from "@/components/capture/pan-zoom-image-capture";
+import { PrecisionScrubCapture } from "@/components/capture/precision-scrub-capture";
 import { PresencePillsCapture } from "@/components/capture/presence-pills-capture";
 import { PromptChipInputCapture } from "@/components/capture/prompt-chip-input-capture";
 import { ReactionBarCapture } from "@/components/capture/reaction-bar-capture";
@@ -80,6 +81,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"morphing-words": MorphingWordsCapture,
 	"morph-lightbox": MorphLightboxCapture,
 	"pan-zoom-image": PanZoomImageCapture,
+	"precision-scrub": PrecisionScrubCapture,
 	"presence-pills": PresencePillsCapture,
 	"prompt-chip-input": PromptChipInputCapture,
 	"reaction-bar": ReactionBarCapture,

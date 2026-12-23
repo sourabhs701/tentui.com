@@ -1387,6 +1387,36 @@ export const scenarios = {
 		},
 	},
 
+	"precision-scrub": {
+		rest: { x: 440, y: 332 },
+		async run(d) {
+			const thumb = '[data-slot="precision-scrub-thumb"]';
+			await d.wait(500);
+			await d.move(thumb, 700);
+			await d.wait(150);
+			const { x, y } = await d.point(thumb);
+			// Full speed along the track: the ruler opens and minutes fly by.
+			await d.down();
+			await d.wait(200);
+			await d.move({ x: x + 90, y: y + 4 }, 800);
+			await d.wait(200);
+			// Pull away: each zone spreads the ticks and slows the value.
+			await d.move({ x: x + 100, y: y + 90 }, 600);
+			await d.wait(300);
+			await d.move({ x: x + 40, y: y + 146 }, 700);
+			await d.wait(250);
+			// Fine: a wide sweep now moves only a few seconds at a time.
+			await d.move({ x: x + 60, y: y + 208 }, 500);
+			await d.wait(200);
+			await d.move({ x: x + 150, y: y + 208 }, 1100);
+			await d.wait(400);
+			await d.up();
+			// The scene glides back to its opening value 0.9s after the release.
+			await d.move(d.rest, 700);
+			await d.wait(1000);
+		},
+	},
+
 	"natural-date-field": {
 		rest: { x: 440, y: 332 },
 		async run(d) {

@@ -1,0 +1,209 @@
+---
+title: Precision Scrub
+description: A React slider for shadcn/ui with variable speed scrubbing. Pull away from the track while dragging and it opens into a ruler for fine control.
+seoTitle: React Precision Slider with Fine Scrubbing
+createdAt: 2026-12-23
+updatedAt: 2026-12-23
+---
+
+<ComponentPreview name="precision-scrub-preview" />
+
+Precision Scrub is a free, source-available React slider for shadcn/ui for
+ranges too long to hit by hand. Drag along the track to cover ground, then pull
+the pointer away from it, up or down, and the same drag gets two, four or ten
+times finer. It works like the scrubber in iOS video and podcast players, and
+the track shows what is happening: it opens into a ruler whose ticks spread
+apart as the speed drops. Install it with
+`npx shadcn@latest add @tentui/precision-scrub`.
+
+## Example
+
+<ComponentPreview name="precision-scrub-demo" />
+
+## Features
+
+- The farther the pointer is from the track, the slower the value moves: half
+  speed at 40px, a quarter at 90px and a tenth at 150px. It works above and
+  below the track, so there is always room on one side.
+- The track opens into a ruler while you scrub. Its ticks spread by exactly the
+  amount the speed drops, so the ruler slides under the thumb at the pointer's
+  own pace.
+- A line ties the thumb to the pointer, with a bead at each speed change it has
+  crossed. The label makes way for the current speed.
+- Coming back to the track closes the gap between thumb and pointer in step with
+  the return. The first 16px are ignored, so an unsteady hand doesn't disturb a
+  value you just set.
+- Holding `Shift` while dragging goes straight to the finest speed, for sliders
+  near the edge of the screen. `Escape` cancels the drag and restores the value.
+- Pressing the thumb never moves it. Pressing elsewhere on the track jumps there
+  first; on touch screens it waits for a tap or a sideways drag, so the page
+  still scrolls.
+- A soft click marks the ruler's lines as they pass, and a different one the
+  change of speed, each with a haptic.
+- Movement is drawn outside React, once per frame. The component re-renders only
+  when the value lands on a new step or the speed changes.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/precision-scrub
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion web-haptics @rexa-developer/tiks
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="precision-scrub"
+  title="components/precision-scrub.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { PrecisionScrub } from "@/components/precision-scrub";
+```
+
+```tsx
+<PrecisionScrub label="Exposure" min={-5} max={5} step={0.01} />
+```
+
+### Media scrubber
+
+Control the value with the current time, pause while `onScrubbingChange` is
+true, and seek in `onValueCommit`. During a drag the slider ignores `value`, so
+playback can't pull the thumb away.
+
+```tsx
+<PrecisionScrub
+  label="Episode 48"
+  value={time}
+  max={duration}
+  format={formatTime}
+  ticks={[1, 5, 15, 60, 300, 900]}
+  onValueChange={setTime}
+  onScrubbingChange={(scrubbing) => scrubbing && audio.pause()}
+  onValueCommit={(seconds) => {
+    audio.currentTime = seconds;
+  }}
+/>
+```
+
+### Speeds
+
+`zones` sets how far away each speed starts, how fast the value moves there, and
+what the label says. The nearest zone applies on the track itself. Distances are
+measured from the track's edge.
+
+```tsx
+<PrecisionScrub
+  label="Exposure"
+  zones={[
+    { distance: 0, speed: 1, label: "Coarse" },
+    { distance: 32, speed: 0.2, label: "Precise" },
+  ]}
+/>
+```
+
+### Ruler ticks
+
+By default the ruler counts in 1, 5, 10, 50, 100… steps. Pass `ticks` for units
+that don't divide by ten, such as seconds and minutes. Each interval should be a
+multiple of the one before it. Only the levels with room to breathe are drawn,
+so listing more is free.
+
+## Accessibility
+
+The track is a `slider` named by its visible label, with `aria-valuetext` from
+`format`. Variable speed is a pointer convenience; every value is reachable from
+the keyboard:
+
+| Key | Action |
+| --- | --- |
+| `←` `→` `↑` `↓` | Move by `step`; left and right follow the writing direction |
+| `Shift` + arrow, `Page Up`, `Page Down` | Move by `largeStep`, a tenth of the range by default |
+| `Home` `End` | Go to `min` or `max` |
+| `Escape` | Cancel a drag in progress |
+
+With reduced motion enabled, from the OS or a `MotionConfig`, the ruler opens
+and spreads without animating and the speed label fades instead of sliding. Turn
+off feedback with `sound={false}` and `haptics={false}`.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/precision-scrub/precision-scrub.tsx"
+  name="PrecisionScrubProps"
+/>
+
+### PrecisionScrubZone
+
+<AutoTypeTable
+  path="src/registry/components/precision-scrub/precision-scrub.tsx"
+  name="PrecisionScrubZone"
+/>
+
+## FAQ
+
+### How do I install Precision Scrub with shadcn?
+
+Run `npx shadcn@latest add @tentui/precision-scrub` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The
+CLI copies `precision-scrub.tsx` into your project and installs `motion`,
+`web-haptics`, and `@rexa-developer/tiks`.
+
+### How does variable speed scrubbing work?
+
+The slider measures how far the pointer is from the track while you drag. Past
+40px each pixel of travel counts for half, past 90px for a quarter, and past
+150px for a tenth, so the same hand movement makes a smaller change. You can
+replace those distances and speeds with the `zones` prop.
+
+### Can I use Precision Scrub for a video or podcast player?
+
+Yes. Pass the current time as `value`, the length as `max`, and a time formatter
+as `format`. Use `onScrubbingChange` to pause while the user drags and
+`onValueCommit` to seek once they let go.
+
+### Is Precision Scrub accessible by keyboard?
+
+Yes. It is an ARIA slider: arrow keys move by `step`, `Shift` with an arrow or
+`Page Up` and `Page Down` move by `largeStep`, and `Home` and `End` jump to the
+limits. Screen readers hear the formatted value.
+
+### How do I use Precision Scrub in a form?
+
+Set `name` and it submits its value through a hidden input. With React Hook
+Form, wrap it in a `Controller` and pass `field.value` to `value` and
+`field.onChange` to `onValueChange`.
+
+### Is Precision Scrub free to use?
+
+Yes. Precision Scrub is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license). The license doesn't allow
+redistributing or reselling the component itself.

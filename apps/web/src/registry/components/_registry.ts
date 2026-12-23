@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "precision-scrub",
+		type: "registry:component",
+		title: "Precision Scrub",
+		description:
+			"A slider that slows down as you pull away from it: the track opens into a ruler whose ticks spread apart, so one drag covers hours and still lands on the second.",
+		dependencies: ["@rexa-developer/tiks", "motion", "web-haptics"],
+		files: [
+			{
+				path: "components/precision-scrub/precision-scrub.tsx",
+				type: "registry:component",
+				target: "@components/precision-scrub.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-23",
+			image: "https://cdn.tentui.com/images/components/precision-scrub?v=1",
+			video: "https://cdn.tentui.com/videos/components/precision-scrub?v=1",
+		},
+		docs: "https://tentui.com/components/precision-scrub",
+	},
+	{
 		name: "inline-convert",
 		type: "registry:component",
 		title: "Inline Convert",

@@ -504,6 +504,33 @@
       "type": "registry:block"
     },
     {
+      "name": "precision-scrub",
+      "title": "Precision Scrub",
+      "description": "A slider that slows down as you pull away from it: the track opens into a ruler whose ticks spread apart, so one drag covers hours and still lands on the second.",
+      "dependencies": [
+        "@rexa-developer/tiks",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/precision-scrub/precision-scrub.tsx",
+          "type": "registry:component",
+          "target": "@components/precision-scrub.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-23",
+        "image": "https://cdn.tentui.com/images/components/precision-scrub?v=1",
+        "video": "https://cdn.tentui.com/videos/components/precision-scrub?v=1"
+      },
+      "docs": "https://tentui.com/components/precision-scrub",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "inline-convert",
       "title": "Inline Convert",
       "description": "A text field that spots units, durations, time zones and currencies as you type (\"5 km\", \"1h30\", \"3pm PST\") and shows the converted value inline, ready to accept with Tab.",
