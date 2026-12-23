@@ -29,9 +29,19 @@ import {
 	JSON_LD_ID,
 	JsonLdScript,
 } from "@/lib/json-ld";
+import { simpleOgImage } from "@/lib/og";
 
 function getDocHref(slug: string): Route {
 	return (slug === "introduction" ? "/docs" : `/docs/${slug}`) as Route;
+}
+
+function getDocOgImage(doc: Doc) {
+	return simpleOgImage({
+		title: doc.metadata.title,
+		description: doc.metadata.description,
+		label: "Docs",
+		path: getDocHref(doc.slug),
+	});
 }
 
 export function getDocsPageMetadata(doc: Doc): Metadata {
@@ -39,9 +49,7 @@ export function getDocsPageMetadata(doc: Doc): Metadata {
 		doc.metadata;
 	const url = getDocHref(doc.slug);
 	const pageTitle = seoTitle ?? title;
-	const ogImage =
-		image ||
-		`/og/simple?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`;
+	const ogImage = image || getDocOgImage(doc);
 
 	return {
 		title: doc.slug === "introduction" ? { absolute: pageTitle } : pageTitle,
@@ -68,9 +76,7 @@ export function getDocsPageMetadata(doc: Doc): Metadata {
 function techArticleJsonLd(doc: Doc) {
 	const url = getDocHref(doc.slug);
 	const canonicalUrl = absoluteUrl(url);
-	const ogImage =
-		doc.metadata.image ||
-		`/og/simple?title=${encodeURIComponent(doc.metadata.title)}&description=${encodeURIComponent(doc.metadata.description)}`;
+	const ogImage = doc.metadata.image || getDocOgImage(doc);
 
 	return {
 		"@context": "https://schema.org",

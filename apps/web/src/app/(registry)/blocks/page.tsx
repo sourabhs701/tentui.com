@@ -10,6 +10,7 @@ import {
 	JSON_LD_ID,
 	JsonLdScript,
 } from "@/lib/json-ld";
+import { simpleOgImage } from "@/lib/og";
 import { blocks } from "@/registry/blocks/_registry";
 
 const blockItems = [...blocks].sort(compareBlocksByCreatedAtDesc);
@@ -20,7 +21,7 @@ export const revalidate = false;
 const title = "Shadcn Blocks for Websites";
 const description =
 	"Copy and customize production-ready shadcn blocks for heroes, testimonials, pricing, FAQs, CTAs, footers, legal pages, and 404 pages.";
-const ogImage = `/og/simple?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`;
+const ogImage = simpleOgImage({ title, description, path: "/blocks" });
 
 export const metadata: Metadata = {
 	title,

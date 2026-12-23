@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { SITE_OG_IMAGE } from "@/lib/og";
 
 import "../index.css";
 import { cn } from "@tentui.com/ui/lib/utils";
@@ -9,7 +10,6 @@ import { META_THEME_COLORS, SITE_INFO } from "@/config/site";
 import { JsonLdScript, websiteJsonLd } from "@/lib/json-ld";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const OG_IMAGE = "https://cdn.tentui.com/og-image.png";
 
 const darkModeScript = `
 	try {
@@ -79,16 +79,16 @@ export const metadata: Metadata = {
 		locale: "en_US",
 		images: [
 			{
-				url: OG_IMAGE,
-				width: 1924,
-				height: 1080,
+				url: SITE_OG_IMAGE,
+				width: 1200,
+				height: 630,
 				alt: SITE_INFO.name,
 			},
 		],
 	},
 	twitter: {
 		card: "summary_large_image",
-		images: [OG_IMAGE],
+		images: [SITE_OG_IMAGE],
 	},
 };
 

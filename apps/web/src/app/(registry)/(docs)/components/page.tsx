@@ -7,6 +7,7 @@ import {
 	JSON_LD_ID,
 	JsonLdScript,
 } from "@/lib/json-ld";
+import { simpleOgImage } from "@/lib/og";
 import { components } from "@/registry/components/_registry";
 import { getComponentGroups } from "./_components/component-groups";
 import { ComponentsDirectory } from "./_components/components-directory";
@@ -16,7 +17,13 @@ export const revalidate = false;
 
 const title = "shadcn Components: Free Interactive React UI";
 const description = `Browse ${components.length} free, source-available shadcn components for React: buttons, sliders, pickers, menus, sheets, and text animations, each with a live demo.`;
-const ogImage = `/og/simple?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`;
+const ogImage = simpleOgImage({
+	title: `${components.length} components`,
+	description:
+		"Free, source-available React components for shadcn/ui, each with a live demo.",
+	path: "/components",
+	previews: ["contribution-heat", "morph-dialog", "typing-indicator"],
+});
 
 export const metadata: Metadata = {
 	title,

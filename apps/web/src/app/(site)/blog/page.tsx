@@ -9,6 +9,7 @@ import {
 	JSON_LD_ID,
 	JsonLdScript,
 } from "@/lib/json-ld";
+import { simpleOgImage } from "@/lib/og";
 import { BlogArchive } from "./_components/blog-archive";
 
 export const dynamic = "force-static";
@@ -17,7 +18,11 @@ export const revalidate = false;
 const TITLE = "React & shadcn/ui Guides";
 const DESCRIPTION =
 	"Practical guides to React and shadcn/ui components, accessible animation, async interaction states, and copy-paste interface blocks.";
-const OG_IMAGE = `/og/simple?title=${encodeURIComponent(TITLE)}&description=${encodeURIComponent(DESCRIPTION)}`;
+const OG_IMAGE = simpleOgImage({
+	title: TITLE,
+	description: DESCRIPTION,
+	path: "/blog",
+});
 
 const SERIF =
 	"'Iowan Old Style', 'Palatino Linotype', Georgia, Cambria, 'Times New Roman', serif";
