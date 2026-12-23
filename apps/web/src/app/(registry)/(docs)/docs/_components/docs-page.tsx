@@ -35,10 +35,16 @@ function getDocHref(slug: string): Route {
 	return (slug === "introduction" ? "/docs" : `/docs/${slug}`) as Route;
 }
 
+// Card taglines for docs whose description has no short clause to stop on.
+const DOC_TAGLINES: Record<string, string> = {
+	introduction:
+		"Install free, source-available React components and shadcn/ui blocks from the registry or the MCP server",
+};
+
 function getDocOgImage(doc: Doc) {
 	return simpleOgImage({
 		title: doc.metadata.title,
-		description: doc.metadata.description,
+		description: DOC_TAGLINES[doc.slug] ?? doc.metadata.description,
 		label: "Docs",
 		path: getDocHref(doc.slug),
 	});

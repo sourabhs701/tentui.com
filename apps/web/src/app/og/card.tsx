@@ -120,6 +120,10 @@ const DANGLING_WORDS =
 const LIST_ITEM_AHEAD =
 	/^,\s(?:(?:and|or)\s|(?!(?:with|so|while|like)\s)(?:\S+\s){0,3}\S+,)/;
 
+// A comma after "free" joins two adjectives ("free, source-available"), so the
+// noun they describe is still to come.
+const ADJECTIVE_BEHIND = /\bfree$/i;
+
 /** Places a tagline may end, best first, with the shortest result each allows. */
 const TAGLINE_BOUNDARIES = [
 	// The end of a sentence.
@@ -146,7 +150,10 @@ export function summarize(description: string, max: number) {
 	for (const { pattern, min } of TAGLINE_BOUNDARIES) {
 		let end = -1;
 		for (const match of head.matchAll(pattern)) {
-			if (!LIST_ITEM_AHEAD.test(text.slice(match.index))) end = match.index;
+			if (LIST_ITEM_AHEAD.test(text.slice(match.index))) continue;
+			if (match[0] === "," && ADJECTIVE_BEHIND.test(head.slice(0, match.index)))
+				continue;
+			end = match.index;
 		}
 		if (end >= min) return head.slice(0, end).replace(/[\s,;:]+$/, "");
 	}
@@ -311,6 +318,30 @@ export function OgWatermark() {
 	);
 }
 
+// Satori may break a line after the slash in "shadcn/ui" and leave "ui" on its
+// own. Inter has no glyph for a word joiner, so text with a slash is set word by
+// word in a wrapping row, which only breaks at spaces.
+const hasSlash = (text: string) => /\S\/\S/.test(text);
+
+// The advance of a space in Inter before tracking, in em.
+const SPACE_WIDTH = 0.248;
+
+function wordWrap(size: number, tracking: number) {
+	return {
+		columnGap: size * (SPACE_WIDTH + tracking),
+		flexWrap: "wrap",
+	} as const;
+}
+
+function splitWords(text: string) {
+	return text.split(" ").map((word, index) => (
+		// biome-ignore lint/suspicious/noArrayIndexKey: the words never reorder.
+		<div key={index} style={{ display: "flex", whiteSpace: "nowrap" }}>
+			{word}
+		</div>
+	));
+}
+
 export function OgTitle({
 	children,
 	size,
@@ -325,6 +356,7 @@ export function OgTitle({
 	const overlong = children
 		.split(/\s+/)
 		.some((word) => measure(word) * size > width);
+	const byWord = !overlong && hasSlash(children);
 
 	return (
 		<div
@@ -338,12 +370,15 @@ export function OgTitle({
 				textWrap: overlong ? "wrap" : "balance",
 				width,
 				wordBreak: overlong ? "break-word" : "normal",
+				...(byWord && wordWrap(size, TITLE_TRACKING)),
 			}}
 		>
-			{children}
+			{byWord ? splitWords(children) : children}
 		</div>
 	);
 }
+
+const TAGLINE_TRACKING = -0.02;
 
 export function OgTagline({
 	children,
@@ -361,12 +396,13 @@ export function OgTagline({
 				display: "flex",
 				fontSize: size,
 				fontWeight: 500,
-				letterSpacing: "-0.02em",
+				letterSpacing: `${TAGLINE_TRACKING}em`,
 				lineHeight: 1.32,
 				width,
+				...(hasSlash(children) && wordWrap(size, TAGLINE_TRACKING)),
 			}}
 		>
-			{children}
+			{hasSlash(children) ? splitWords(children) : children}
 		</div>
 	);
 }
