@@ -38,7 +38,9 @@ import {
 	JSON_LD_ID,
 	JsonLdScript,
 } from "@/lib/json-ld";
+import { simpleOgImage } from "@/lib/og";
 import {
+	extractComponentMentions,
 	getFeaturedComponentsForPost,
 	getRelatedPosts,
 } from "@/lib/related-content";
@@ -59,6 +61,48 @@ const SERIF =
 
 function getBlogHref(slug: string): Route {
 	return `/blog/${slug}` as Route;
+}
+
+// Words too common in component names to tie one to a post.
+const GENERIC_NAME_WORDS = new Set([
+	"animated",
+	"button",
+	"card",
+	"field",
+	"input",
+	"list",
+	"menu",
+	"text",
+]);
+
+/**
+ * The component a guide is about, if it has one: the most-linked component
+ * whose name shares a distinctive word with the post's slug. "react-hold-to-
+ * confirm-button" is about `hold-to-confirm`; a round-up is about none.
+ */
+function getSubjectComponent(post: BlogPost) {
+	return extractComponentMentions(post.content).find(({ slug }) =>
+		slug
+			.split("-")
+			.some(
+				(word) =>
+					word.length > 2 &&
+					!GENERIC_NAME_WORDS.has(word) &&
+					post.slug.includes(word),
+			),
+	)?.slug;
+}
+
+function getBlogOgImage(post: BlogPost) {
+	const subject = getSubjectComponent(post);
+
+	return simpleOgImage({
+		title: post.metadata.title,
+		description: post.metadata.description,
+		label: "Blog",
+		path: getBlogHref(post.slug),
+		previews: subject ? [subject] : undefined,
+	});
 }
 
 /** Posts about building landing pages point to the landing page service. */
@@ -85,9 +129,7 @@ export function getBlogPostMetadata(post: BlogPost): Metadata {
 	const seoTitle = seoTitleOverride || title;
 	const seoDescription = seoDescriptionOverride || description;
 	const url = getBlogHref(post.slug);
-	const ogImage =
-		image ||
-		`/og/simple?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`;
+	const ogImage = image || getBlogOgImage(post);
 
 	return {
 		title: seoTitle,
@@ -114,9 +156,7 @@ export function getBlogPostMetadata(post: BlogPost): Metadata {
 
 function articleJsonLd(post: BlogPost) {
 	const url = getBlogHref(post.slug);
-	const image =
-		post.metadata.image ||
-		`/og/simple?title=${encodeURIComponent(post.metadata.title)}&description=${encodeURIComponent(post.metadata.description)}`;
+	const image = post.metadata.image || getBlogOgImage(post);
 
 	return {
 		"@context": "https://schema.org",

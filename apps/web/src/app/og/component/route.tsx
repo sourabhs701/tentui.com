@@ -1,99 +1,71 @@
-import { ImageResponse } from "next/og";
-
-import { getTentUiMarkSVG } from "@/components/tentui-mark";
 import { SITE_INFO } from "@/config/site";
-import { loadOgFonts } from "../fonts";
+import {
+	cachedOgResponse,
+	clampTitle,
+	fitTitle,
+	keepHyphens,
+	loadPreview,
+	OG_MARGIN,
+	OG_WIDTH,
+	OgAddress,
+	OgBrand,
+	OgCanvas,
+	OgPreviewFrame,
+	OgTagline,
+	OgTitle,
+	OgWatermark,
+	ogImageResponse,
+	parseSlug,
+	parseTheme,
+	slugFromTitle,
+	summarize,
+} from "../card";
 import { clampParam } from "../params";
 
-const WIDTH = 1200;
-const HEIGHT = 630;
-const PADDING_X = 80;
+const FRAME_WIDTH = 580;
+const GUTTER = 48;
+const TEXT_WIDTH = OG_WIDTH - OG_MARGIN * 2 - FRAME_WIDTH - GUTTER;
+const WIDE_TEXT_WIDTH = 900;
 
-// Tailwind blue-500, the same token as the site-wide OG image.
-const BLUE = "#2b7fff";
-
-// Words that read as cut off when an excerpt stops on them.
-const DANGLING_WORDS =
-	/(?:\s+(?:a|an|and|as|by|for|from|in|into|of|on|or|that|the|to|with))+$/i;
-
-// Two lines of the 28px description at its 940px measure.
-const MAX_DESCRIPTION = 125;
-
-function markDataUri(color: string, opacity = 1) {
-	const svg = getTentUiMarkSVG()
-		.replaceAll("currentColor", color)
-		.replace("<svg ", `<svg opacity="${opacity}" `);
-	return `data:image/svg+xml;base64,${btoa(svg)}`;
-}
+const TITLE_SIZES = [92, 84, 76, 68, 62, 56, 50] as const;
+const WIDE_TITLE_SIZES = [112, 100, 88, 76, 64] as const;
 
 /**
- * Shortens to `max` characters, preferring the end of a clause (a comma or
- * dash) and falling back to a word boundary, so it never stops mid-word.
+ * `/og/component?title=&description=&slug=&theme=`
+ *
+ * The card for a component page: its published preview capture in a frame
+ * beside the title and a short tagline. `slug` picks the capture and `theme`
+ * (light by default) its colour scheme. Share URLs without `slug` still work:
+ * the slug is read from the title, and a card whose capture can't be loaded
+ * falls back to a text-only layout.
  */
-function trimToWords(value: string, max: number) {
-	if (value.length <= max) return value;
-	const cut = value.slice(0, max);
-	const clause = Math.max(cut.lastIndexOf(", "), cut.lastIndexOf(" – "));
-	const space = cut.lastIndexOf(" ");
-	const end = clause >= max * 0.55 ? clause : space > 0 ? space : max;
-	const excerpt = cut
-		.slice(0, end)
-		.replace(DANGLING_WORDS, "")
-		.replace(/[\s,.;:–-]+$/, "");
-	return `${excerpt}…`;
+export function GET(request: Request) {
+	return cachedOgResponse(request, () => render(request));
 }
 
-/** First sentence when it reads well on its own, otherwise a word-trimmed excerpt. */
-function summarize(description: string) {
-	const firstSentence = description.match(/^.+?[.!?](?=\s|$)/)?.[0];
-	if (
-		firstSentence &&
-		firstSentence.length >= 60 &&
-		firstSentence.length <= MAX_DESCRIPTION
-	)
-		return firstSentence;
-	return trimToWords(description, MAX_DESCRIPTION);
-}
-
-function titleSize(title: string) {
-	if (title.length <= 16) return 104;
-	if (title.length <= 24) return 88;
-	if (title.length <= 34) return 72;
-	return 60;
-}
-
-export async function GET(request: Request) {
+async function render(request: Request) {
 	const { searchParams } = new URL(request.url);
-	const title = clampParam(searchParams.get("title"), 60, SITE_INFO.name);
-	const description = summarize(
-		clampParam(searchParams.get("description"), 400),
+	const title = keepHyphens(
+		clampTitle(searchParams.get("title"), 60, SITE_INFO.name),
 	);
-	const fonts = await loadOgFonts(
-		`${SITE_INFO.name}${title}${description}ComponentshadcnuiReact…`,
+	const description = clampParam(searchParams.get("description"), 400);
+	const requestedSlug = parseSlug(searchParams.get("slug"));
+	const slug = requestedSlug ?? slugFromTitle(title);
+	const preview = await loadPreview(
+		slug,
+		parseTheme(searchParams.get("theme")),
 	);
+	const path = slug && (preview || requestedSlug) ? `/components/${slug}` : "";
 
-	return new ImageResponse(
-		<div
-			style={{
-				background: BLUE,
-				color: "#ffffff",
-				display: "flex",
-				flexDirection: "column",
-				fontFamily: "Inter",
-				height: "100%",
-				position: "relative",
-				width: "100%",
-			}}
-		>
-			{/* Oversized mark as a quiet watermark, bleeding off the top-right. */}
-			{/* biome-ignore lint/performance/noImgElement: Satori renders plain img only. */}
-			<img
-				alt=""
-				src={markDataUri("#ffffff", 0.08)}
-				width={420}
-				height={358}
-				style={{ position: "absolute", right: -36, top: -28 }}
-			/>
+	const width = preview ? TEXT_WIDTH : WIDE_TEXT_WIDTH;
+	const tagline = keepHyphens(summarize(description, preview ? 84 : 120));
+	const titleSize = preview
+		? fitTitle(title, width, TITLE_SIZES, 200)
+		: fitTitle(title, width, WIDE_TITLE_SIZES, 230);
+
+	return ogImageResponse(
+		<OgCanvas>
+			{preview ? null : <OgWatermark />}
 
 			<div
 				style={{
@@ -101,110 +73,41 @@ export async function GET(request: Request) {
 					flexDirection: "column",
 					height: "100%",
 					justifyContent: "space-between",
-					padding: `64px ${PADDING_X}px 68px`,
-					width: "100%",
+					padding: OG_MARGIN,
+					width: preview ? OG_MARGIN + TEXT_WIDTH + GUTTER : "100%",
 				}}
 			>
-				<header
+				<OgBrand />
+
+				<div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+					<OgTitle size={titleSize} width={width}>
+						{title}
+					</OgTitle>
+					{tagline ? <OgTagline width={width}>{tagline}</OgTagline> : null}
+				</div>
+
+				<OgAddress path={path} />
+			</div>
+
+			{preview ? (
+				<div
 					style={{
 						alignItems: "center",
 						display: "flex",
-						justifyContent: "space-between",
-						width: "100%",
+						height: "100%",
+						// Sits a touch high so a long address line clears its shadow.
+						paddingBottom: 20,
+						paddingRight: OG_MARGIN,
 					}}
 				>
-					<div style={{ alignItems: "flex-end", display: "flex", gap: 14 }}>
-						{/* biome-ignore lint/performance/noImgElement: Satori renders plain img only. */}
-						<img alt="" src={markDataUri("#ffffff")} width={50} height={43} />
-						<div
-							style={{
-								display: "flex",
-								fontSize: 44,
-								fontWeight: 500,
-								letterSpacing: "-0.07em",
-								lineHeight: 0.9,
-							}}
-						>
-							{SITE_INFO.name}
-						</div>
-					</div>
-				</header>
-
-				<main style={{ display: "flex", flexDirection: "column" }}>
-					<div style={{ display: "flex", gap: 10, marginBottom: 28 }}>
-						<Pill strong>Component</Pill>
-						<Pill>React</Pill>
-						<Pill>shadcn/ui</Pill>
-					</div>
-
-					<div
-						style={{
-							display: "flex",
-							fontSize: titleSize(title),
-							fontWeight: 600,
-							letterSpacing: "-0.055em",
-							lineHeight: 0.95,
-							maxWidth: WIDTH - PADDING_X * 2,
-						}}
-					>
-						{title}
-					</div>
-
-					{description ? (
-						<div
-							style={{
-								color: "rgba(255, 255, 255, 0.82)",
-								display: "flex",
-								fontSize: 28,
-								fontWeight: 500,
-								letterSpacing: "-0.02em",
-								lineHeight: 1.35,
-								marginTop: 22,
-								maxWidth: 940,
-							}}
-						>
-							{description}
-						</div>
-					) : null}
-				</main>
-			</div>
-		</div>,
+					<OgPreviewFrame preview={preview} width={FRAME_WIDTH} />
+				</div>
+			) : null}
+		</OgCanvas>,
 		{
-			width: WIDTH,
-			height: HEIGHT,
-			// An empty array would replace next/og's bundled fallback font and fail.
-			fonts: fonts.length > 0 ? fonts : undefined,
-			headers: {
-				"Cache-Control": "public, max-age=3600, s-maxage=31536000, immutable",
-			},
+			text: `${title}${tagline}${path}`,
+			// Asked for a capture and didn't get one: let it be retried soon.
+			degraded: Boolean(requestedSlug) && !preview,
 		},
-	);
-}
-
-function Pill({
-	children,
-	strong = false,
-}: {
-	children: string;
-	strong?: boolean;
-}) {
-	return (
-		<div
-			style={{
-				background: strong
-					? "rgba(255, 255, 255, 0.25)"
-					: "rgba(255, 255, 255, 0.14)",
-				borderRadius: 9,
-				color: strong ? "#ffffff" : "rgba(255, 255, 255, 0.8)",
-				display: "flex",
-				fontSize: 24,
-				fontWeight: 500,
-				letterSpacing: "-0.03em",
-				lineHeight: 1,
-				padding: "9px 14px 10px",
-			}}
-		>
-			{children}
-		</div>
 	);
 }

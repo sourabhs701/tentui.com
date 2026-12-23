@@ -40,6 +40,7 @@ import {
 	JsonLdScript,
 	sourceCodeJsonLdProperties,
 } from "@/lib/json-ld";
+import { componentOgImage } from "@/lib/og";
 import { getRegistryDisplayItem } from "@/lib/registry";
 import {
 	getBlocksUsingComponent,
@@ -54,11 +55,11 @@ function getComponentHref(slug: string): Route {
 }
 
 function getComponentOgImage(doc: Doc) {
-	const params = new URLSearchParams({
+	return componentOgImage({
+		slug: doc.slug,
 		title: doc.metadata.title,
 		description: doc.metadata.description,
 	});
-	return `/og/component?${params}`;
 }
 
 export function getComponentPageMetadata(doc: Doc): Metadata {

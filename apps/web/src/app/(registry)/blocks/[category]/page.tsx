@@ -9,6 +9,7 @@ import { getBlockCategoryCopy } from "@/lib/block-category-seo";
 import { getAllBlocks } from "@/lib/blocks";
 import { faqPageJsonLd } from "@/lib/faq";
 import { absoluteUrl, breadcrumbJsonLd, JsonLdScript } from "@/lib/json-ld";
+import { simpleOgImage } from "@/lib/og";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -29,7 +30,11 @@ export async function generateMetadata({
 	if (!item) return {};
 
 	const url = `/blocks/${item.name}`;
-	const ogImage = `/og/simple?title=${encodeURIComponent(item.title)}&description=${encodeURIComponent(item.description)}`;
+	const ogImage = simpleOgImage({
+		title: item.heading,
+		description: item.description,
+		path: url,
+	});
 
 	return {
 		title: item.seoTitle,

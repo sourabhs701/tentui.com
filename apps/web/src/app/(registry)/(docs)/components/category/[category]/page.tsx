@@ -12,6 +12,7 @@ import {
 import { getBlogPosts } from "@/lib/documents";
 import { faqPageJsonLd } from "@/lib/faq";
 import { absoluteUrl, breadcrumbJsonLd, JsonLdScript } from "@/lib/json-ld";
+import { simpleOgImage } from "@/lib/og";
 import { getRelatedGuidesForCategory } from "@/lib/related-content";
 import { components as registryComponents } from "@/registry/components/_registry";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
@@ -36,7 +37,12 @@ export async function generateMetadata({
 	if (!item) return {};
 
 	const url = `/components/category/${item.id}`;
-	const ogImage = `/og/simple?title=${encodeURIComponent(item.title)}&description=${encodeURIComponent(item.seoDescription)}`;
+	const ogImage = simpleOgImage({
+		title: item.title,
+		description: item.seoDescription,
+		label: "Components",
+		path: url,
+	});
 
 	return {
 		title: item.seoTitle,
