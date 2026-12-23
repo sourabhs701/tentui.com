@@ -1,18 +1,19 @@
 ---
 title: "shadcn Components: What's Included, What's Missing, and How to Add More"
 seoTitle: "shadcn Components: Full List and What's Missing"
-description: "The full shadcn/ui component list for December 2026, which component to use for lists, FAQs and command palettes, and how to safely add what shadcn lacks."
+description: "All 66 shadcn/ui components, plus copy-paste code for the ones it lacks, like a list panel and a searchable help center, and how to add more safely."
 author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 createdAt: "2026-07-29"
-updatedAt: "2026-12-10"
+updatedAt: "2026-12-23"
 ---
 
 The official shadcn/ui catalog lists 66 components as of December 2026, from
 Accordion to Typography. Many interfaces people search for, such as a list
 panel, a help center, or an FAQ, are not separate components: they are built
-from a few of those 66. The full list and a lookup table are below.
+from a few of those 66. The full list, a lookup table, and working code for a
+list panel and a help center are below.
 
 When a component really is missing from shadcn, the answer is not always to
 build it from scratch. It may live in a community registry, use a different name, or be
@@ -60,16 +61,195 @@ If you searched for a component by what it does, this is where to start:
 
 | You want | Use from shadcn/ui | Ready-made option |
 | --- | --- | --- |
-| A list panel or settings list | Item, with Scroll Area for long lists | [Letter Index](/components/letter-index) for A-to-Z jumps in long lists |
+| A list panel or settings list | Item inside Item Group ([code below](#build-a-list-panel-with-item)) | [Reorder List](/components/reorder-list) for drag to sort, [Swipe Actions](/components/swipe-actions) for row actions, [Letter Index](/components/letter-index) for A-to-Z jumps |
 | An FAQ section | Accordion | [FAQ blocks](/blocks/faq) |
-| A help center | Command for search, Accordion for answers, Item for article lists, Empty for no results | [Search Command](/components/search-command), [FAQ blocks](/blocks/faq) |
+| A help center | Input Group for search, Item for article lists, Empty for no results, Accordion for short answers ([code below](#build-a-help-center-with-search)) | [FAQ blocks](/blocks/faq), [Search Command](/components/search-command) for a Cmd+K version |
 | A command palette | Command inside a Dialog | [Search Command](/components/search-command) with Cmd+K and `/` shortcuts |
 | A form field with label, hint, and error | Field | [Password input guide](/blog/accessible-password-input-shadcn) |
 | An empty state | Empty | |
 | A keyboard shortcut hint | Kbd, with Tooltip | |
-| Pills, tags, or chips | Badge, or Toggle Group for selectable ones | [Ink Filter Bar](/components/ink-filter-bar), [Prompt Chip Input](/components/prompt-chip-input) |
+| Pills, tags, or chips | Badge, or Toggle Group for selectable ones | [Ink Filter Bar](/components/ink-filter-bar), [Tag Merge Input](/components/tag-merge-input), [Prompt Chip Input](/components/prompt-chip-input) |
 | A loading state | Spinner, Skeleton | [Stateful Button](/components/stateful-button) |
 | A hero, pricing, or footer section | Blocks, not components | [Hero](/blocks/hero), [pricing](/blocks/pricing), [footer](/blocks/footer) blocks |
+
+## Build a list panel with Item
+
+shadcn/ui has no List or List Panel component. Item is the row, and Item Group
+is the list around it:
+
+```bash
+npx shadcn@latest add item
+```
+
+Save this as `components/list-panel.tsx`. It renders bordered rows where the
+whole row is clickable:
+
+```tsx
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
+
+export type Article = {
+  href: string;
+  title: string;
+  summary: string;
+};
+
+export function ListPanel({ articles }: { articles: Article[] }) {
+  return (
+    <ItemGroup className="gap-0 rounded-lg border">
+      {articles.map((article) => (
+        <Item
+          className="relative rounded-none border-0 border-border border-b ring-inset last:border-b-0 hover:bg-muted/50 has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring/50"
+          key={article.href}
+          role="listitem"
+        >
+          <ItemContent>
+            <ItemTitle>
+              <a
+                className="outline-none after:absolute after:inset-0"
+                href={article.href}
+              >
+                {article.title}
+              </a>
+            </ItemTitle>
+            <ItemDescription>{article.summary}</ItemDescription>
+          </ItemContent>
+        </Item>
+      ))}
+    </ItemGroup>
+  );
+}
+```
+
+A few details matter here:
+
+- **One real link per row.** The `after:inset-0` pseudo-element stretches the
+  link over the row, so people can click anywhere and still open it in a new
+  tab. The link's accessible name stays the title, not the whole row's text.
+- **List semantics.** Item Group sets `role="list"`, but Item is a plain `div`,
+  so each row needs `role="listitem"`.
+- **Row borders.** Item already has a transparent border on every side, which
+  hides the lines you would expect from `divide-y`. Resetting it with
+  `border-0` and adding `border-b` puts one visible line between rows.
+- **Both primitive libraries.** Item takes `render` in the Base UI version and
+  `asChild` in the Radix version. A link inside Item Title needs neither, so
+  this file works with both.
+
+If you add a button to a row, put it in Item Actions with `relative z-10` so it
+sits above the stretched link. For rows people drag into order, use
+[Reorder List](/components/reorder-list). For rows with swipe actions, use
+[Swipe Actions](/components/swipe-actions).
+
+## Build a help center with search
+
+A help center is that same list panel with a search field above it and an empty
+state for when nothing matches:
+
+```bash
+npx shadcn@latest add input-group empty
+```
+
+```tsx
+"use client";
+
+import { SearchIcon } from "lucide-react";
+import { useState } from "react";
+
+import { type Article, ListPanel } from "@/components/list-panel";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+
+export function HelpCenter({ articles }: { articles: Article[] }) {
+  const [query, setQuery] = useState("");
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const results = articles.filter((article) => {
+    const text = `${article.title} ${article.summary}`.toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+
+  return (
+    <div className="space-y-4">
+      <InputGroup>
+        <InputGroupInput
+          aria-label="Search help articles"
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search help articles"
+          type="search"
+          value={query}
+        />
+        <InputGroupAddon>
+          <SearchIcon aria-hidden="true" />
+        </InputGroupAddon>
+      </InputGroup>
+
+      <p className="text-muted-foreground text-sm" role="status">
+        {results.length} {results.length === 1 ? "article" : "articles"}
+      </p>
+
+      {results.length > 0 ? (
+        <ListPanel articles={results} />
+      ) : (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>No articles found</EmptyTitle>
+            <EmptyDescription>
+              Try fewer words, or <a href="/contact">contact support</a>.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
+    </div>
+  );
+}
+```
+
+Pass it your articles from a server component, so the full list is in the HTML
+before any JavaScript runs:
+
+```tsx
+<HelpCenter
+  articles={[
+    {
+      href: "/help/reset-password",
+      title: "Reset your password",
+      summary: "Get a reset link by email.",
+    },
+    {
+      href: "/help/invoices",
+      title: "Download an invoice",
+      summary: "Find past invoices and billing receipts.",
+    },
+  ]}
+/>
+```
+
+The filter needs every word to appear, in any order, so "invoice download"
+still finds "Download an invoice". The `role="status"` line tells screen reader
+users how many articles are left as they type.
+
+Command looks like the obvious choice for the search field, but it renders
+results as listbox options rather than links, so people can't open an article
+in a new tab. Keep Command for a Cmd+K palette, where picking a result runs an
+action. [Search Command](/components/search-command) covers that case.
+
+For short questions that don't need their own page, add an Accordion under the
+panel. The [shadcn FAQ section guide](/blog/shadcn-faq-section) shows how to
+keep those answers crawlable. Filtering in the browser suits a small set of
+articles; for a large help center, send the query to a search endpoint instead.
 
 ## First, define what is actually missing
 
@@ -163,7 +343,7 @@ Read the installed diff as if it came from a pull request.
 
 ## Why “Unexpected token &lt;” appears
 
-One GSC-visible query for this site contains the command:
+A typical example is a React Bits install command copied from an old post:
 
 ```bash
 npx shadcn@latest add @react-bits/blurtext-ts-tw
@@ -332,6 +512,19 @@ components rather than single files.
 Run `npx shadcn@latest add --all` in a project with a `components.json` file.
 It copies every component into your project, so most teams add components one
 at a time instead.
+
+### Does shadcn have a list or list panel component?
+
+Not under that name. Use Item for each row and Item Group for the list, then
+add a border to the group to make it a panel. The
+[list panel code](#build-a-list-panel-with-item) above works with the Base UI
+and Radix versions of Item.
+
+### Does shadcn have a help center component?
+
+No. Compose one from Input Group for search, Item for the article list, and
+Empty for no results. The [help center code](#build-a-help-center-with-search)
+above is a complete example you can paste into a project.
 
 ### Does shadcn include every component?
 

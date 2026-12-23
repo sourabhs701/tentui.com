@@ -11,7 +11,9 @@
 		"directory": ".open-next/assets",
 		"binding": "ASSETS",
 		"not_found_handling": "none",
-		"html_handling": "auto-trailing-slash",
+		// Required by OpenNext whenever the Worker runs first: public files are
+		// served at their exact path only, so aliases cannot skip the middleware.
+		"html_handling": "none",
 		"run_worker_first": ["/r/*"]
 	},
 	"routes": [
