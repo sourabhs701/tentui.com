@@ -293,6 +293,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"precision-scrub": {
+		name: "precision-scrub",
+		title: "Precision Scrub",
+		description: "A slider that slows down as you pull away from it: the track opens into a ruler whose ticks spread apart, so one drag covers hours and still lands on the second.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/precision-scrub/precision-scrub.tsx","type":"registry:component","target":"@components/precision-scrub.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/precision-scrub/precision-scrub")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for precision-scrub");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-23","image":"https://cdn.tentui.com/images/components/precision-scrub?v=1","video":"https://cdn.tentui.com/videos/components/precision-scrub?v=1"},
+	},
 	"inline-convert": {
 		name: "inline-convert",
 		title: "Inline Convert",
@@ -1696,6 +1714,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"precision-scrub-preview": {
+		name: "precision-scrub-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/precision-scrub-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/precision-scrub-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for precision-scrub-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-72 place-items-center content-center px-4"},
+	},
+	"precision-scrub-demo": {
+		name: "precision-scrub-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/precision-scrub-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/precision-scrub-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for precision-scrub-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[32rem] place-items-center content-center px-4"},
 	},
 	"inline-convert-preview": {
 		name: "inline-convert-preview",
