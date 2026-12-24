@@ -21,18 +21,20 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * Booked top-bar sponsors only. House ads for our own products stay out of the
- * header (unlabelled marks read as clutter); the footer's "More by srb" column
- * links them. Hidden below `sm`, where the bar keeps only search, theme and menu.
+ * Booked top-bar sponsors, plus house ads marked `inTopBar`. Our other products
+ * stay out of the header (unlabelled marks read as clutter); the footer's "More
+ * by srb" column links them. Hidden below `sm`, where the bar keeps only search, theme and menu.
  */
 export function HeaderSponsor({ className }: { className?: string }) {
 	const shown = getShownSponsors();
-	const booked = shown.header.filter((sponsor) => !sponsor.house);
+	const sponsors = shown.header.filter(
+		(sponsor) => !sponsor.house || sponsor.inTopBar,
+	);
 
 	return (
 		<div className={cn("flex items-center gap-0.5", className)}>
 			{shown.headerOpen ? <OpenSponsorSlot /> : null}
-			{booked.map((sponsor) => (
+			{sponsors.map((sponsor) => (
 				<SponsoredMark key={sponsor.href} sponsor={sponsor} />
 			))}
 		</div>

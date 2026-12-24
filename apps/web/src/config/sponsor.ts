@@ -16,6 +16,8 @@ export type HeaderSponsor = {
 	logoDarkSrc?: string;
 	/** Our own product, not a paid placement: linked without `rel="sponsored"`. */
 	house?: boolean;
+	/** Show this house ad in the top bar itself, not only in the sponsor lists. */
+	inTopBar?: boolean;
 };
 
 /** Booked top-bar sponsors (up to `SPONSOR_PLACEMENTS.header.slots`). */
@@ -24,11 +26,12 @@ export const HEADER_SPONSORS: HeaderSponsor[] = [];
 /** House ads (our own products) filling top-bar slots that are still open, in order. */
 export const HEADER_HOUSE_SPONSORS: HeaderSponsor[] = [
 	{
-		name: "srb.codes",
-		href: "https://work.srb.codes",
-		logoSrc: "/images/srb-logo.svg",
-		logoDarkSrc: "/images/srb-logo-dark.svg",
+		name: "Penwobble",
+		href: "https://penwobble.com",
+		logoSrc: "/images/sponsors/penwobble-mark.svg",
+		logoDarkSrc: "/images/sponsors/penwobble-mark-dark.svg",
 		house: true,
+		inTopBar: true,
 	},
 	{
 		name: "tools.srb.codes",
