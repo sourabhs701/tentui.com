@@ -4,7 +4,7 @@ description: iOS-style list rows you swipe to reveal actions, with threshold hap
 seoTitle: React Swipe Actions List Rows for shadcn/ui
 seoDescription: Swipe Actions is a React list row component for shadcn/ui with iOS-style swipe actions, threshold haptics, a full-swipe snap, and keyboard access.
 createdAt: 2026-10-24
-updatedAt: 2026-12-09
+updatedAt: 2026-12-24
 ---
 
 <ComponentPreview name="swipe-actions-preview" />
@@ -144,6 +144,10 @@ With reduced motion enabled there is no rubber band, stretch, or icon pop.
 Rows open and close with a 120 ms fade instead of sliding. Sound and haptics
 stay on because they confirm a threshold rather than decorate movement; turn
 them off with `sound={false}` and `haptics={false}`.
+
+The guide [How to Build Swipe to Delete in React](/blog/react-swipe-to-delete-list-item)
+covers the axis lock, page scrolling, deletes that fail, undo, and what to add
+for touch users who can't swipe.
 
 ## API reference
 
