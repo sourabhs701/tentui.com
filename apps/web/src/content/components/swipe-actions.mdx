@@ -29,6 +29,8 @@ Swipe Actions is a free, source-available React list row component for shadcn/ui
   slide up. If `onAction` rejects, the row comes back with an error cue.
 - Waits for 8 px of travel before picking an axis, so vertical scrolling and
   taps on the row's content still work.
+- Swipes with a mouse from anywhere on the row, links and images included. A
+  click on a link still follows it; the click that ends a swipe doesn't.
 - Keeps one row open per `SwipeList`. Tapping anywhere else or scrolling
   closes it.
 - Shows a ⋯ button on hover devices, supports full keyboard control, and
