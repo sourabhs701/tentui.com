@@ -122,6 +122,9 @@ const GULP = 95;
 const INTERACTIVE =
 	"input, textarea, select, button, a[href], [contenteditable=''], [contenteditable=true], [data-no-drag]";
 
+/** What takes a dropped file without any script. */
+const NATIVE_FILE_TARGET = "input[type=file]:enabled, :read-write";
+
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(Math.max(value, min), max);
 
@@ -396,11 +399,23 @@ interface Drag {
 	/** Pointer, in client px. */
 	clientX: number;
 	clientY: number;
+	/** Elements under dragged files, innermost first. */
+	path: EventTarget[];
 	/** From the pointer to the item's centre, in root px. */
 	grabX: number;
 	grabY: number;
 	samples: { t: number; x: number; y: number }[];
 	keyboard: boolean;
+}
+
+/** What a field would do with dragged files, to compare with the other fields on the page. */
+interface FileBid {
+	/** Target that could take them. */
+	targetId: string | null;
+	/** Client px from the pointer to that target. Lower wins. */
+	score: number;
+	/** Target right under the pointer, whether it takes them or not. */
+	over: HTMLElement | null;
 }
 
 interface Press {
@@ -439,6 +454,10 @@ interface FieldOptions {
  * React only hears about a drag starting, changing target, or ending.
  */
 class MagneticField {
+	/** Every field on the page. A file drag belongs to all of them until it is dropped. */
+	private static readonly fields = new Set<MagneticField>();
+	private static fileTimer?: ReturnType<typeof setTimeout>;
+
 	private root: HTMLElement | null = null;
 	private readonly items = new Map<string, ItemBody>();
 	private readonly targets = new Map<string, TargetBody>();
@@ -452,7 +471,7 @@ class MagneticField {
 	private rootTop = 0;
 	/** Client px per root px, for a root inside a CSS zoom or scale. */
 	private zoom = 1;
-	private fileTimer?: ReturnType<typeof setTimeout>;
+	private bid: FileBid | null = null;
 	private swallowClick = false;
 	/** The last input was a pointer, not a key. Tracked while an item is picked up. */
 	private pointing = false;
@@ -468,24 +487,20 @@ class MagneticField {
 				event.preventDefault();
 		};
 		root.addEventListener("touchmove", block, { passive: false });
-		window.addEventListener("dragenter", this.onFileDrag);
-		window.addEventListener("dragover", this.onFileDrag);
-		window.addEventListener("dragleave", this.onFileLeave);
-		window.addEventListener("drop", this.onFileDrop);
+		if (MagneticField.fields.size === 0) MagneticField.listenForFiles();
+		MagneticField.fields.add(this);
 		return () => {
 			root.removeEventListener("touchmove", block);
-			window.removeEventListener("dragenter", this.onFileDrag);
-			window.removeEventListener("dragover", this.onFileDrag);
-			window.removeEventListener("dragleave", this.onFileLeave);
-			window.removeEventListener("drop", this.onFileDrop);
+			MagneticField.fields.delete(this);
+			if (MagneticField.fields.size === 0) MagneticField.unlistenForFiles();
 			this.unlisten();
 			this.unlistenPick();
 			clearTimeout(this.press?.holdTimer);
-			clearTimeout(this.fileTimer);
 			cancelAnimationFrame(this.frame);
 			this.frame = 0;
 			this.press = null;
 			this.drag = null;
+			this.bid = null;
 			this.pending = null;
 			this.root = null;
 		};
@@ -574,9 +589,7 @@ class MagneticField {
 		this.swallowClick = false;
 		if (event.button !== 0 || this.press || this.options?.disabled) return;
 		if (this.drag && this.drag.mode !== "pick") return;
-		const from = event.target as HTMLElement;
-		const control = from.closest(INTERACTIVE);
-		if (control && event.currentTarget.contains(control)) return;
+		if (isFromControl(event.target, event.currentTarget)) return;
 
 		const press: Press = {
 			itemId: id,
@@ -630,6 +643,7 @@ class MagneticField {
 			fileTypes: [],
 			clientX,
 			clientY,
+			path: [],
 			grabX: x - pointer.x,
 			grabY: y - pointer.y,
 			// Browsers send one move per frame, so a quick flick may be over in
@@ -772,6 +786,12 @@ class MagneticField {
 	/** The target right under the item, other than the one it came from. */
 	private claimedBy(drag: Drag, { x, y }: Held) {
 		if (drag.mode === "pick") return null;
+		if (drag.mode === "files") {
+			for (const target of this.targets.values())
+				if (targetReacts(target.options, "files") && isUnder(drag, target))
+					return target;
+			return null;
+		}
 		for (const target of this.targets.values())
 			if (
 				target.id !== drag.from &&
@@ -856,6 +876,7 @@ class MagneticField {
 			fileTypes: [],
 			clientX: 0,
 			clientY: 0,
+			path: [],
 			grabX: 0,
 			grabY: 0,
 			samples: [],
@@ -983,66 +1004,132 @@ class MagneticField {
 		return false;
 	}
 
-	private readonly onFileDrag = (event: globalThis.DragEvent) => {
-		const { dataTransfer } = event;
-		if (!dataTransfer?.types.includes("Files") || !this.takesFiles()) return;
-		// Another dropzone on the page has already claimed this one.
-		if (event.defaultPrevented) return;
-		if (!this.drag) {
-			this.measureRoot();
-			this.measureTargets();
+	private static listenForFiles() {
+		window.addEventListener("dragenter", MagneticField.onFileDrag);
+		window.addEventListener("dragover", MagneticField.onFileDrag);
+		window.addEventListener("dragleave", MagneticField.onFileLeave);
+		window.addEventListener("drop", MagneticField.onFileDrop);
+	}
+
+	private static unlistenForFiles() {
+		window.removeEventListener("dragenter", MagneticField.onFileDrag);
+		window.removeEventListener("dragover", MagneticField.onFileDrag);
+		window.removeEventListener("dragleave", MagneticField.onFileLeave);
+		window.removeEventListener("drop", MagneticField.onFileDrop);
+		clearTimeout(MagneticField.fileTimer);
+	}
+
+	private static readonly onFileDrag = (event: globalThis.DragEvent) => {
+		if (!event.dataTransfer || !MagneticField.followFiles(event)) return;
+		const holder = MagneticField.fileHolder();
+		if (!holder && isOverNativeTarget(event)) return;
+		// Near misses must not make the browser open the file.
+		event.preventDefault();
+		event.dataTransfer.dropEffect = holder ? "copy" : "none";
+	};
+
+	private static readonly onFileLeave = (event: globalThis.DragEvent) => {
+		if (event.relatedTarget) return;
+		const { clientX: x, clientY: y } = event;
+		if (x <= 0 || y <= 0 || x >= innerWidth || y >= innerHeight)
+			MagneticField.endFiles();
+	};
+
+	private static readonly onFileDrop = (event: globalThis.DragEvent) => {
+		if (!MagneticField.followFiles(event)) return;
+		const holder = MagneticField.fileHolder();
+		const targetId = holder?.drag?.targetId;
+		if (holder || !isOverNativeTarget(event)) event.preventDefault();
+		const files = Array.from(event.dataTransfer?.files ?? []);
+		MagneticField.endFiles();
+		if (holder && targetId != null) holder.receive(targetId, files);
+	};
+
+	/** Moves the file drag along in every field. False when it isn't theirs to handle. */
+	private static followFiles(event: globalThis.DragEvent) {
+		if (!event.dataTransfer?.types.includes("Files")) return false;
+		// Something else on the page has already taken this one.
+		if (event.defaultPrevented) {
+			MagneticField.endFiles();
+			return false;
+		}
+		const fields = [...MagneticField.fields].filter((f) => f.takesFiles());
+		if (fields.length === 0) return false;
+		for (const field of fields) field.bidForFiles(event, event.dataTransfer);
+		MagneticField.awardFiles();
+		clearTimeout(MagneticField.fileTimer);
+		MagneticField.fileTimer = setTimeout(
+			MagneticField.endFiles,
+			FILE_DRAG_TIMEOUT_MS,
+		);
+		return true;
+	}
+
+	private bidForFiles(event: globalThis.DragEvent, data: DataTransfer) {
+		this.measureRoot();
+		this.measureTargets();
+		if (!this.drag)
 			this.begin({
 				mode: "files",
 				itemId: null,
 				from: null,
 				targetId: null,
-				fileTypes: Array.from(dataTransfer.items, (item) => item.type),
+				fileTypes: Array.from(data.items, (item) => item.type),
 				clientX: event.clientX,
 				clientY: event.clientY,
+				path: [],
 				grabX: 0,
 				grabY: 0,
 				samples: [],
 				keyboard: false,
 			});
-		}
 		const { drag } = this;
 		if (drag?.mode !== "files") return;
 		drag.clientX = event.clientX;
 		drag.clientY = event.clientY;
-		// Near misses must not make the browser open the file.
-		event.preventDefault();
-		dataTransfer.dropEffect = drag.targetId === null ? "none" : "copy";
-		clearTimeout(this.fileTimer);
-		this.fileTimer = setTimeout(() => this.endFiles(), FILE_DRAG_TIMEOUT_MS);
-	};
-
-	private readonly onFileLeave = (event: globalThis.DragEvent) => {
-		if (this.drag?.mode !== "files" || event.relatedTarget) return;
-		const { clientX: x, clientY: y } = event;
-		if (x <= 0 || y <= 0 || x >= innerWidth || y >= innerHeight)
-			this.endFiles();
-	};
-
-	private readonly onFileDrop = (event: globalThis.DragEvent) => {
-		const { drag } = this;
-		if (drag?.mode !== "files") return;
-		event.preventDefault();
-		drag.clientX = event.clientX;
-		drag.clientY = event.clientY;
-		this.measureRoot();
-		this.measureTargets();
+		drag.path = event.composedPath();
 		const held = this.held(drag);
 		if (held) this.aim(drag, held);
-		const target = this.targets.get(drag.targetId ?? "");
-		const files = Array.from(event.dataTransfer?.files ?? []);
-		this.endFiles();
-		if (target) this.receive(target.id, files);
-	};
-
-	private endFiles() {
-		clearTimeout(this.fileTimer);
-		if (this.drag?.mode === "files") this.stop();
 	}
+
+	/**
+	 * Lets one field at most take hold of the files: the one with the target
+	 * right under the pointer, or else the one with the nearest target.
+	 */
+	private static awardFiles() {
+		const fields = [...MagneticField.fields].filter((f) => f.bid);
+		let winner: MagneticField | null = null;
+		let best = Number.POSITIVE_INFINITY;
+		for (const field of fields) {
+			const { bid } = field;
+			if (!bid || bid.targetId === null || bid.score >= best) continue;
+			// With one dropzone inside another, the inner target comes first.
+			const beaten = fields.some(
+				({ bid: other }) =>
+					other?.over &&
+					other !== bid &&
+					(!bid.over || bid.over.contains(other.over)),
+			);
+			if (beaten) continue;
+			best = bid.score;
+			winner = field;
+		}
+		for (const field of fields)
+			field.arm(field === winner ? (field.bid?.targetId ?? null) : null);
+	}
+
+	private static fileHolder() {
+		for (const field of MagneticField.fields)
+			if (field.drag?.mode === "files" && field.drag.targetId !== null)
+				return field;
+		return null;
+	}
+
+	private static readonly endFiles = () => {
+		clearTimeout(MagneticField.fileTimer);
+		for (const field of MagneticField.fields)
+			if (field.drag?.mode === "files") field.stop();
+	};
 
 	/** Hands files to a target, from a drop or from its file picker. */
 	receive(id: string, files: File[]) {
@@ -1094,6 +1181,7 @@ class MagneticField {
 	private stop() {
 		this.unlistenPick();
 		this.drag = null;
+		this.bid = null;
 		this.emit();
 		this.wake();
 	}
@@ -1360,7 +1448,10 @@ class MagneticField {
 
 	/* ------------------------------- the pull -------------------------------- */
 
-	/** Sets where every target wants to reach, and which one has hold of the item. */
+	/**
+	 * Sets where every target wants to reach, and which one has hold of the item.
+	 * For files it only places a bid, since other fields may want them too.
+	 */
 	private aim(drag: Drag, held: Held) {
 		const range = Math.max(this.options?.range ?? DEFAULT_RANGE, 1);
 		let best: TargetBody | null = null;
@@ -1373,6 +1464,11 @@ class MagneticField {
 			target.gap = Number.POSITIVE_INFINITY;
 			if (!targetReacts(options, drag.mode) || target.outline.length === 0)
 				continue;
+			const x = held.x - target.left;
+			const y = held.y - target.top;
+			const inside = x > 0 && y > 0 && x < target.width && y < target.height;
+			// Something covers it, like a dialog.
+			if (drag.mode === "files" && inside && !isUnder(drag, target)) continue;
 
 			const takes = targetTakes(
 				options,
@@ -1381,8 +1477,6 @@ class MagneticField {
 				drag.fileTypes,
 			);
 			const isSource = target.id === drag.from;
-			const x = held.x - target.left;
-			const y = held.y - target.top;
 
 			// The point of the outline nearest the item's box. Along a flat edge
 			// many are equally near, so the one closest to its centre wins.
@@ -1403,7 +1497,6 @@ class MagneticField {
 					anchor = point;
 				}
 			}
-			const inside = x > 0 && y > 0 && x < target.width && y < target.height;
 			if (inside) gap = 0;
 			target.gap = gap;
 
@@ -1480,7 +1573,13 @@ class MagneticField {
 			}
 		}
 
-		if (drag.mode !== "pick") this.arm(best?.id ?? null);
+		if (drag.mode === "drag") this.arm(best?.id ?? null);
+		if (drag.mode === "files")
+			this.bid = {
+				targetId: best?.id ?? null,
+				score: bestScore * this.zoom,
+				over: over?.el ?? null,
+			};
 	}
 
 	private wake() {
@@ -1511,6 +1610,7 @@ class MagneticField {
 		const { drag } = this;
 		const held = drag && this.held(drag);
 		if (drag && held) this.aim(drag, held);
+		if (drag?.mode === "files") MagneticField.awardFiles();
 
 		let busy = drag !== null;
 		const steps = Math.ceil(elapsed / 0.004);
@@ -1652,6 +1752,27 @@ class MagneticField {
 	}
 }
 
+function elementOf(node: EventTarget | null | undefined) {
+	if (node instanceof Element) return node;
+	return node instanceof Node ? node.parentElement : null;
+}
+
+const isUnder = (drag: Drag, target: TargetBody) =>
+	drag.path.includes(target.el);
+
+/** Whether the browser itself puts files dropped here to use. */
+function isOverNativeTarget(event: globalThis.DragEvent) {
+	return Boolean(
+		elementOf(event.composedPath()[0])?.matches(NATIVE_FILE_TARGET),
+	);
+}
+
+/** Whether an event comes from a control inside an item, which keeps its own gestures. */
+function isFromControl(target: EventTarget, item: HTMLElement) {
+	const control = elementOf(target)?.closest(INTERACTIVE);
+	return Boolean(control && item.contains(control));
+}
+
 /** The translation in an element's inline transform. */
 function appliedOffset(el: HTMLElement) {
 	const match = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(
@@ -1779,6 +1900,7 @@ export function MagneticDropzoneItem({
 	onClick,
 	onBlur,
 	onContextMenu,
+	onDragStart,
 	...props
 }: MagneticDropzoneItemProps) {
 	const {
@@ -1825,13 +1947,18 @@ export function MagneticDropzoneItem({
 			}}
 			onClick={(event) => {
 				onClick?.(event);
-				const control = (event.target as HTMLElement).closest(INTERACTIVE);
-				if (control && event.currentTarget.contains(control)) return;
+				if (isFromControl(event.target, event.currentTarget)) return;
 				if (!event.defaultPrevented && !disabled) field.pick(id, false);
 			}}
 			onBlur={(event) => {
 				onBlur?.(event);
 				field.blur(id, event.relatedTarget);
+			}}
+			onDragStart={(event) => {
+				onDragStart?.(event);
+				// The browser's own drag of an image inside would end this one.
+				if (!isFromControl(event.target, event.currentTarget))
+					event.preventDefault();
 			}}
 			onContextMenu={(event) => {
 				onContextMenu?.(event);

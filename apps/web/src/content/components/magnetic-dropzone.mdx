@@ -147,6 +147,10 @@ Prefer MIME types to extensions in `accept`. Browsers don't reveal file names un
 the drop, so only a MIME type lets the target back away from a wrong file while it
 is still being dragged. Check files on the server as well.
 
+A page can have several dropzones: a file goes to the target it is dropped on, or to
+the nearest one within reach. File inputs and text fields elsewhere on the page keep
+their own drops.
+
 ### Colours
 
 Each target reads three CSS variables. Set them in `className`:
