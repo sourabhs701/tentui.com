@@ -3,7 +3,7 @@ title: Jiggle Mode
 description: A React jiggle mode for shadcn/ui grids. Items wiggle, show delete badges, drag to reorder with layout animation, and deletes can be undone.
 seoTitle: "React Jiggle Mode: Edit Grid with Drag and Delete"
 createdAt: 2026-12-16
-updatedAt: 2026-12-16
+updatedAt: 2026-12-24
 ---
 
 <ComponentPreview name="jiggle-mode-preview" />
@@ -139,7 +139,7 @@ const [editing, setEditing] = useState(false);
 
 ## Accessibility
 
-The grid is a `role="list"` named by `label`, and each tile is a `listitem` named by its item's label. The toggle is a button with `aria-pressed` that follows jiggle mode, and `aria-controls` points at the list.
+The grid is a `role="list"` named by `label`, and each tile is a `listitem` named by its item's label. The toggle is a plain button whose label changes from "Edit" to "Done", so the label tells screen readers the state, and `aria-controls` points at the list. If you give it a label that never changes, such as a single icon with an `aria-label`, pass `aria-pressed={editing}` yourself.
 
 Tiles and delete badges are in the tab order only while editing. Delete badges are real buttons named after their item, such as "Delete Maps". Each tile is described by short instructions, and keyboard reordering follows the pick-up pattern: `Space` picks up, the arrow keys move, `Space` drops, and `Escape` cancels. Every move is announced in a polite live region ("Moved to position 3 of 8"), as are deletes, restores, and entering or leaving jiggle mode. After a delete, focus moves to the tile that took its place. After an undo it moves to the restored tile. `Escape` hands focus back to the toggle. The undo button is focusable, and hovering or focusing the bar pauses its countdown.
 

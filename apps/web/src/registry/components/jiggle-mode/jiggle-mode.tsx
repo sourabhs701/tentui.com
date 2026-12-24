@@ -654,7 +654,8 @@ export interface JiggleModeToggleProps
 }
 
 /**
- * The Edit / Done button. `aria-pressed` follows the jiggle state. Both labels
+ * The Edit / Done button. The label carries the state, so there is no
+ * `aria-pressed`: with both, screen readers would say "Done, pressed". Both labels
  * are stacked in one grid cell, so swapping them never changes the button's width.
  */
 function JiggleModeToggle({
@@ -670,7 +671,6 @@ function JiggleModeToggle({
 			ref={toggleRef}
 			type="button"
 			data-slot="jiggle-mode-toggle"
-			aria-pressed={editing}
 			aria-controls={listId}
 			onClick={(event) => {
 				onClick?.(event);
