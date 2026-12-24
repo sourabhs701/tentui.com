@@ -14,6 +14,7 @@ import {
 } from "motion/react";
 import {
 	createContext,
+	type DragEvent,
 	type FocusEvent,
 	type KeyboardEvent,
 	type MouseEvent,
@@ -248,10 +249,12 @@ function ActionButton({
 	const progress = useTransform(width, (value) =>
 		clamp(value / actionWidth, 0, 1),
 	);
-	const iconScale = useTransform(progress, (value) =>
-		reduceMotion ? 1 : 0.6 + 0.4 * value,
+	// Reduced motion skips the ramp, except at 0: the button has no width there,
+	// and the server, which can't read the setting, renders the same styles.
+	const shown = useTransform(progress, (value) =>
+		reduceMotion && value > 0 ? 1 : value,
 	);
-	const opacity = useTransform(progress, (value) => (reduceMotion ? 1 : value));
+	const iconScale = useTransform(shown, (value) => 0.6 + 0.4 * value);
 
 	return (
 		<motion.button
@@ -269,7 +272,7 @@ function ActionButton({
 			)}
 		>
 			<motion.span
-				style={{ width: actionWidth, opacity }}
+				style={{ width: actionWidth, opacity: shown }}
 				className="flex h-full shrink-0 flex-col items-center justify-center gap-1 px-1"
 			>
 				{action.icon ? (
@@ -806,6 +809,14 @@ export function SwipeActions({
 		release();
 	};
 
+	// The browser's own drag of a link or image would cancel the pointer mid-swipe.
+	const handleDragStart = (event: DragEvent<HTMLDivElement>) => {
+		if (!dragRef.current) return;
+		const source = event.target as HTMLElement;
+		// Content that opts in with `draggable` keeps its drag.
+		if (source.getAttribute("draggable") !== "true") event.preventDefault();
+	};
+
 	const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
 		if (!suppressClickRef.current) return;
 		suppressClickRef.current = false;
@@ -957,11 +968,12 @@ export function SwipeActions({
 					onPointerMove={handlePointerMove}
 					onPointerUp={endDrag}
 					onPointerCancel={endDrag}
+					onDragStart={handleDragStart}
 					onClickCapture={handleClickCapture}
 					onKeyDown={handleKeyDown}
 					onBlur={handleBlur}
 					className={cn(
-						"group/swipe relative isolate touch-pan-y overflow-hidden outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2 data-dragging:cursor-grabbing data-dragging:select-none data-disabled:opacity-60",
+						"group/swipe relative isolate touch-pan-y overflow-hidden outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid focus-visible:-outline-offset-2 data-dragging:cursor-grabbing data-dragging:select-none data-disabled:opacity-60",
 						variant === "inset"
 							? "rounded-xl border bg-card text-card-foreground shadow-xs"
 							: "border-b bg-background group-last/swipe-item:border-b-0",
