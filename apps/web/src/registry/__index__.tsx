@@ -293,6 +293,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"magnetic-dropzone": {
+		name: "magnetic-dropzone",
+		title: "Magnetic Dropzone",
+		description: "Drop targets whose edge leans and stretches towards what you drag, takes hold of it on contact, and backs away from things it can't accept. Works with items, desktop files, and the keyboard.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx","type":"registry:component","target":"@components/magnetic-dropzone.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/magnetic-dropzone/magnetic-dropzone")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for magnetic-dropzone");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-24","image":"https://cdn.tentui.com/images/components/magnetic-dropzone?v=1","video":"https://cdn.tentui.com/videos/components/magnetic-dropzone?v=1"},
+	},
 	"precision-scrub": {
 		name: "precision-scrub",
 		title: "Precision Scrub",
@@ -1714,6 +1732,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"magnetic-dropzone-preview": {
+		name: "magnetic-dropzone-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/magnetic-dropzone-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/magnetic-dropzone-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for magnetic-dropzone-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-80 place-items-center content-center px-4"},
+	},
+	"magnetic-dropzone-demo": {
+		name: "magnetic-dropzone-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/magnetic-dropzone-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/magnetic-dropzone-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for magnetic-dropzone-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[32rem] place-items-center content-center px-4"},
 	},
 	"precision-scrub-preview": {
 		name: "precision-scrub-preview",

@@ -504,6 +504,32 @@
       "type": "registry:block"
     },
     {
+      "name": "magnetic-dropzone",
+      "title": "Magnetic Dropzone",
+      "description": "Drop targets whose edge leans and stretches towards what you drag, takes hold of it on contact, and backs away from things it can't accept. Works with items, desktop files, and the keyboard.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx",
+          "type": "registry:component",
+          "target": "@components/magnetic-dropzone.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-24",
+        "image": "https://cdn.tentui.com/images/components/magnetic-dropzone?v=1",
+        "video": "https://cdn.tentui.com/videos/components/magnetic-dropzone?v=1"
+      },
+      "docs": "https://tentui.com/components/magnetic-dropzone",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "precision-scrub",
       "title": "Precision Scrub",
       "description": "A slider that slows down as you pull away from it: the track opens into a ruler whose ticks spread apart, so one drag covers hours and still lands on the second.",

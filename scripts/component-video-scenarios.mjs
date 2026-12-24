@@ -1387,6 +1387,47 @@ export const scenarios = {
 		},
 	},
 
+	"magnetic-dropzone": {
+		rest: { x: 452, y: 336 },
+		async run(d) {
+			const battery = '[aria-label="Battery"]';
+			const center = async (selector) => {
+				const box = await d.page.locator(selector).boundingBox();
+				return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+			};
+			const grab = async (ms) => {
+				await d.move(battery, ms);
+				await d.wait(140);
+				const point = await center(battery);
+				await d.down();
+				await d.wait(120);
+				return point;
+			};
+			await d.wait(500);
+			// Up towards the bags: both notice, Checked backs away.
+			let { x, y } = await grab(650);
+			await d.move({ x: x + 70, y: y - 20 }, 520);
+			await d.wait(150);
+			await d.move({ x: x + 168, y: y - 30 }, 520);
+			await d.wait(350);
+			// Carry-on reaches down and takes it.
+			await d.move({ x: x + 18, y: y - 20 }, 650);
+			await d.wait(450);
+			await d.move({ x: x + 6, y: y - 84 }, 300);
+			await d.up();
+			await d.wait(950);
+			// Back out: the edge holds on, then lets go.
+			({ x, y } = await grab(420));
+			await d.move({ x: x + 10, y: y + 116 }, 800);
+			await d.wait(200);
+			await d.move({ x: x + 4, y: y + 160 }, 380);
+			await d.up();
+			await d.wait(700);
+			await d.move(d.rest, 600);
+			await d.wait(500);
+		},
+	},
+
 	"precision-scrub": {
 		rest: { x: 440, y: 332 },
 		async run(d) {

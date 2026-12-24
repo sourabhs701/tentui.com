@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "magnetic-dropzone-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("magnetic-dropzone")],
+		files: [
+			{
+				path: "examples/magnetic-dropzone-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-80 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "magnetic-dropzone-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("magnetic-dropzone")],
+		files: [
+			{
+				path: "examples/magnetic-dropzone-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[32rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "precision-scrub-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("precision-scrub")],

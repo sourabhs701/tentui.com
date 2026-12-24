@@ -102,6 +102,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		zoom: 1.2,
 		className: "place-items-center content-center px-0",
 	},
+	// Two bags over a tray, 21rem wide.
+	"magnetic-dropzone": {
+		zoom: 1.06,
+		className: "place-items-center content-center",
+	},
 	// Top-aligned so the open suggestion list fits under the field.
 	"mention-field": { className: "items-start px-6 pt-6" },
 	// Starts near the top so the suggestion list opens below the field.

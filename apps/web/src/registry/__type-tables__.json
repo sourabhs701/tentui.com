@@ -7957,6 +7957,308 @@
 			]
 		}
 	],
+	"src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx#MagneticDropEvent#": [
+		{
+			"id": "magnetic-dropzone.tsx-MagneticDropEvent",
+			"name": "MagneticDropEvent",
+			"description": "",
+			"entries": [
+				{
+					"name": "itemId",
+					"description": "Id of the item that was dropped.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "targetId",
+					"description": "Id of the target it was dropped on.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "from",
+					"description": "Id of the target the item came from, or `null` if it wasn't in one.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | null",
+					"simplifiedType": "union",
+					"required": true,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx#MagneticDropzoneItemProps#": [
+		{
+			"id": "magnetic-dropzone.tsx-MagneticDropzoneItemProps",
+			"name": "MagneticDropzoneItemProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "id",
+					"description": "Unique id of the item, passed to `onItemDrop` and `accepts`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Accessible name, also used in announcements.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "Keeps the item where it is.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx#MagneticDropzoneProps#": [
+		{
+			"id": "magnetic-dropzone.tsx-MagneticDropzoneProps",
+			"name": "MagneticDropzoneProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "onItemDrop",
+					"description": "Called when an item is dropped on a target. Move the item in your state here; it springs from where it was let go to where it renders next.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((event: MagneticDropEvent) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "range",
+					"description": "How close an item has to be, in px, before a target starts to reach for it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "stretch",
+					"description": "How far a target's edge can reach, in px. Once the edge touches the item, letting go drops it in.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "Turns dragging off for every item.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Haptic taps when a target takes hold of an item and when the item lands (where supported).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx#MagneticDropzoneTargetProps#": [
+		{
+			"id": "magnetic-dropzone.tsx-MagneticDropzoneTargetProps",
+			"name": "MagneticDropzoneTargetProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "id",
+					"description": "Unique id of the target, passed to `onItemDrop`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Accessible name, also used in announcements.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "accepts",
+					"description": "Which items the target takes. It bends away from the others. Defaults to all items, or none when `onFiles` is set.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((itemId: string) => boolean) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onFiles",
+					"description": "Makes the target take files dragged in from the desktop, and files picked with `MagneticDropzoneBrowse`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((files: File[]) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "accept",
+					"description": "File types for `onFiles`, in the format of an input's `accept`: `\"image/*,application/pdf\"`. Other files are left out.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "multiple",
+					"description": "Take more than one file at a time.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "stretch",
+					"description": "Overrides the root's `stretch` for this target. `0` keeps its edge still.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "The target ignores every drag.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/mention-field/mention-field.tsx#MentionFieldProps#": [
 		{
 			"id": "mention-field.tsx-MentionFieldProps",

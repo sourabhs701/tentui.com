@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "magnetic-dropzone",
+		type: "registry:component",
+		title: "Magnetic Dropzone",
+		description:
+			"Drop targets whose edge leans and stretches towards what you drag, takes hold of it on contact, and backs away from things it can't accept. Works with items, desktop files, and the keyboard.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/magnetic-dropzone/magnetic-dropzone.tsx",
+				type: "registry:component",
+				target: "@components/magnetic-dropzone.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-24",
+			image: "https://cdn.tentui.com/images/components/magnetic-dropzone?v=1",
+			video: "https://cdn.tentui.com/videos/components/magnetic-dropzone?v=1",
+		},
+		docs: "https://tentui.com/components/magnetic-dropzone",
+	},
+	{
 		name: "precision-scrub",
 		type: "registry:component",
 		title: "Precision Scrub",

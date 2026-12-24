@@ -1,0 +1,259 @@
+---
+title: Magnetic Dropzone
+description: A React drag and drop zone for shadcn/ui whose edge stretches towards what you drag and snaps it in. Takes items, desktop files, and keyboard input.
+seoTitle: React Drag and Drop Zone with Magnetic Targets
+createdAt: 2026-12-24
+updatedAt: 2026-12-24
+---
+
+<ComponentPreview name="magnetic-dropzone-preview" />
+
+Magnetic Dropzone is a free, source-available set of React drag and drop
+components for shadcn/ui. As an item comes near, a target leans over and its edge
+stretches out to meet it. Once the edge touches the item, letting go drops it in,
+so nobody has to aim for the middle of a box. A target that can't take the item
+backs away instead. Try putting the battery in the checked bag above. Install it
+with `npx shadcn@latest add @tentui/magnetic-dropzone`.
+
+## Example
+
+<ComponentPreview name="magnetic-dropzone-demo" />
+
+## Features
+
+- A target starts to reach when the item is within `range`, and reaches farther
+  the closer it gets, up to `stretch`. On contact its edge stays on the item all
+  the way in, and holds on for a moment when you pull the item back out.
+- Contact and catching are the same moment. If the edge is touching the item, the
+  target has it.
+- Targets that refuse an item bend away from it and dim, before you let go.
+- A dropped item keeps its speed: it springs from where you released it into its
+  new place, and the target swells as it lands. Throw an item at a target and it
+  gets there on its own.
+- Desktop files pull on targets too. Set `onFiles` on a target, and `accept` to
+  filter by type.
+- The shape follows the target's own border radius, so round and square targets
+  both stretch from their real outline.
+- Every target and item is moved outside React, on one frame loop that stops when
+  everything is still. Components re-render only when a drag starts, changes
+  target, or ends.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/magnetic-dropzone
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="magnetic-dropzone"
+  title="components/magnetic-dropzone.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  MagneticDropzone,
+  MagneticDropzoneItem,
+  MagneticDropzoneTarget,
+} from "@/components/magnetic-dropzone";
+```
+
+Keep track of where each item is, render it there, and update that in
+`onItemDrop`. The item animates from where it was let go to where it renders
+next.
+
+```tsx
+const [bag, setBag] = useState<string | null>(null);
+
+const passport = (
+  <MagneticDropzoneItem id="passport" label="Passport" className="px-3 py-2">
+    Passport
+  </MagneticDropzoneItem>
+);
+
+<MagneticDropzone onItemDrop={({ targetId }) => setBag(targetId)}>
+  {bag === null && passport}
+  <MagneticDropzoneTarget id="cabin" label="Carry-on">
+    {bag === "cabin" && passport}
+  </MagneticDropzoneTarget>
+</MagneticDropzone>;
+```
+
+Update the state right away, even if you also save it to a server. If the item
+hasn't moved by the next frame, the drop still plays: a copy goes into the target
+and the item fades back in where it was. That is also how one item can be dropped
+on several targets.
+
+### Refuse some items
+
+```tsx
+<MagneticDropzoneTarget
+  id="checked"
+  label="Checked bag"
+  accepts={(itemId) => itemId !== "battery"}
+/>
+```
+
+### Take files
+
+`MagneticDropzoneBrowse` opens the file picker of the target around it. Include it
+so people on phones and keyboards can add files too.
+
+```tsx
+<MagneticDropzone>
+  <MagneticDropzoneTarget
+    id="receipts"
+    label="Receipts"
+    accept="image/*,application/pdf"
+    multiple
+    onFiles={(files) => upload(files)}
+  >
+    Drop receipts here or{" "}
+    <MagneticDropzoneBrowse>choose files</MagneticDropzoneBrowse>
+  </MagneticDropzoneTarget>
+</MagneticDropzone>
+```
+
+Prefer MIME types to extensions in `accept`. Browsers don't reveal file names until
+the drop, so only a MIME type lets the target back away from a wrong file while it
+is still being dragged. Check files on the server as well.
+
+A page can have several dropzones: a file goes to the target it is dropped on, or to
+the nearest one within reach. File inputs and text fields elsewhere on the page keep
+their own drops.
+
+### Colours
+
+Each target reads three CSS variables. Set them in `className`:
+
+```tsx
+<MagneticDropzoneTarget
+  id="done"
+  label="Done"
+  className="[--dropzone-accent:var(--color-emerald-600)]"
+/>
+```
+
+| Variable | Used for | Default |
+| --- | --- | --- |
+| `--dropzone-accent` | Outline and tint while the target has the item | `--foreground` |
+| `--dropzone-border` | Outline at rest | `--border` |
+| `--dropzone-fill` | Background at rest, at 45% | `--muted` |
+
+A target also has `data-state` set to `idle`, `ready`, `armed`, or `rejected`.
+
+## Accessibility
+
+Dragging is never the only way. Items are focusable buttons, and a click or tap
+picks one up so the next click on a target puts it there.
+
+| Key | Action |
+| --- | --- |
+| `Space` `Enter` | Pick up the focused item, then drop it |
+| `←` `→` `↑` `↓` | Choose the next or previous target that takes it; left and right follow the writing direction |
+| `Escape` | Cancel, also during a pointer drag |
+
+Picking up, choosing, dropping, and refusals are announced in a live region, and
+focus follows the item to its new place. On touch screens a drag starts after a
+short hold, so swiping over an item still scrolls the page.
+
+With reduced motion, from the OS or a `MotionConfig`, targets keep their shape and
+only change colour, and a dropped item fades in where it lands.
+
+## API reference
+
+### MagneticDropzone
+
+<AutoTypeTable
+  path="src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx"
+  name="MagneticDropzoneProps"
+/>
+
+### MagneticDropzoneItem
+
+<AutoTypeTable
+  path="src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx"
+  name="MagneticDropzoneItemProps"
+/>
+
+### MagneticDropzoneTarget
+
+<AutoTypeTable
+  path="src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx"
+  name="MagneticDropzoneTargetProps"
+/>
+
+### MagneticDropEvent
+
+<AutoTypeTable
+  path="src/registry/components/magnetic-dropzone/magnetic-dropzone.tsx"
+  name="MagneticDropEvent"
+/>
+
+## FAQ
+
+### How do I install the Magnetic Dropzone with shadcn?
+
+Run `npx shadcn@latest add @tentui/magnetic-dropzone` after adding the `@tentui`
+registry to `components.json` ([installation guide](/docs/installation)). The CLI
+copies `magnetic-dropzone.tsx` into your project and installs `motion` and
+`web-haptics`.
+
+### Can I use it as a file upload dropzone in React?
+
+Yes. Set `onFiles` on a `MagneticDropzoneTarget` and it receives an array of
+`File` objects, from a drop or from the picker that `MagneticDropzoneBrowse`
+opens. The component doesn't upload anything itself.
+
+### Does it work without a mouse?
+
+Yes. Press `Space` on an item to pick it up, choose a target with the arrow keys,
+and press `Space` again to drop it. You can also tap an item and then tap a
+target, and touch drags start after a short hold.
+
+### How do I stop a target from accepting an item?
+
+Pass `accepts` a function that returns `false` for that item's id. The target
+bends away while the item is near, and an item released on it springs back.
+
+### Do I need dnd-kit or react-dnd?
+
+No. Dragging, the keyboard flow, and the animation are all in the one file. It is
+made for moving things between targets; to sort a list, use
+[Reorder List](/components/reorder-list).
+
+### Is the Magnetic Dropzone free to use?
+
+Yes. The Magnetic Dropzone is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license). The license doesn't allow
+redistributing or reselling the component itself.
