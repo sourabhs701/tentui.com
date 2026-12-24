@@ -70,8 +70,13 @@ const makerLinks: FooterLink[] = [
 		external: true,
 	},
 	{
-		label: "iloveimg.cv image tools",
-		href: "https://iloveimg.cv/?ref=tentui.com",
+		label: "Penwobble animated icons",
+		href: "https://penwobble.com/?ref=tentui.com",
+		external: true,
+	},
+	{
+		label: "Free image and PDF tools",
+		href: "https://tools.srb.codes/?ref=tentui.com",
 		external: true,
 	},
 	{

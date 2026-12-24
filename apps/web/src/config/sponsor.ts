@@ -31,8 +31,8 @@ export const HEADER_HOUSE_SPONSORS: HeaderSponsor[] = [
 		house: true,
 	},
 	{
-		name: "iloveimg.cv",
-		href: "https://iloveimg.cv",
+		name: "tools.srb.codes",
+		href: "https://tools.srb.codes",
 		logoSrc: "/images/sponsors/iloveimg-mark.svg",
 		logoDarkSrc: "/images/sponsors/iloveimg-mark-dark.svg",
 		house: true,
@@ -66,16 +66,27 @@ export type FeedSponsor = {
 /** Booked feed-card sponsors on /components (up to `SPONSOR_PLACEMENTS.feed.slots`). */
 export const FEED_SPONSORS: FeedSponsor[] = [];
 
-/** House ad shown in a free feed slot while one is still open. */
-export const FEED_HOUSE_SPONSOR: FeedSponsor | null = {
-	name: "srb.codes",
-	href: "https://work.srb.codes",
-	logoSrc: "/images/srb-logo.svg",
-	logoDarkSrc: "/images/srb-logo-dark.svg",
-	description: "A design studio that ships in days",
-	imageSrc: "/images/sponsors/srb-work.webp",
-	house: true,
-};
+/** House ads (our own products) filling feed slots that are still open, in order. */
+export const FEED_HOUSE_SPONSORS: FeedSponsor[] = [
+	{
+		name: "Penwobble",
+		href: "https://penwobble.com",
+		logoSrc: "/images/sponsors/penwobble-mark.svg",
+		logoDarkSrc: "/images/sponsors/penwobble-mark-dark.svg",
+		description: "Free hand-drawn icons that move",
+		imageSrc: "/images/sponsors/penwobble-card.webp",
+		house: true,
+	},
+	{
+		name: "srb.codes",
+		href: "https://work.srb.codes",
+		logoSrc: "/images/srb-logo.svg",
+		logoDarkSrc: "/images/srb-logo-dark.svg",
+		description: "A design studio that ships in days",
+		imageSrc: "/images/sponsors/srb-work.webp",
+		house: true,
+	},
+];
 
 /**
  * Default grid positions for feed sponsor cards used during SSR and initial
@@ -382,7 +393,7 @@ export function getPlacementAvailability(placement: SponsorPlacement) {
 }
 
 /**
- * What each placement shows: its booked sponsors, then the house ad while a
+ * What each placement shows: its booked sponsors, then the house ads while a
  * slot is still free. The feed gets one entry per card position; `null` is an
  * open slot.
  */
@@ -394,8 +405,9 @@ export function getShownSponsors() {
 	}
 
 	const feed: (FeedSponsor | null)[] = [...FEED_SPONSORS];
-	if (FEED_HOUSE_SPONSOR && feed.length < SPONSOR_PLACEMENTS.feed.slots) {
-		feed.push(FEED_HOUSE_SPONSOR);
+	for (const house of FEED_HOUSE_SPONSORS) {
+		if (feed.length >= SPONSOR_PLACEMENTS.feed.slots) break;
+		feed.push(house);
 	}
 	while (feed.length < SPONSOR_PLACEMENTS.feed.slots) feed.push(null);
 
