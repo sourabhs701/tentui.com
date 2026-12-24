@@ -1,0 +1,455 @@
+---
+title: How to Build Swipe to Delete in React
+description: Build swipe to delete for a React list with an axis lock, page scrolling that still works, async deletes that can fail, undo, and a keyboard path.
+author: Sourabh Soni
+authorImage: https://cdn.tentui.com/srb.avif
+category: Engineering
+createdAt: "2026-12-24"
+updatedAt: "2026-12-24"
+---
+
+Swipe to delete looks like one line of code: make the row draggable and delete
+it past a threshold. On a real phone, that version soon runs into trouble.
+Scrolling the list drags rows sideways, a tap at the end of a swipe opens the
+item you just deleted, and a failed request leaves the list out of step with
+the server.
+
+This guide builds the gesture twice. First comes a small row you can write
+yourself, to show what each part is for. Then comes the
+[Swipe Actions component](/components/swipe-actions), a free and
+source-available React list row for shadcn/ui, with the async, undo, and
+keyboard cases around it.
+
+<ComponentPreview name="swipe-actions-demo" />
+
+Swipe a row left to archive or delete it, or keep going to delete in one
+gesture. With a mouse, drag the row or use the ⋯ button.
+
+## Build a minimal swipe-to-delete row
+
+This version has one action, no revealed buttons, and one dependency,
+[Motion](https://motion.dev). Save it as `components/swipe-to-delete-row.tsx`:
+
+```tsx
+"use client";
+
+import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import { type PointerEvent, type ReactNode, useRef } from "react";
+
+const AXIS_LOCK = 8; // px of travel before choosing an axis
+const DELETE_AT = 0.4; // share of the row width that deletes
+
+export function SwipeToDeleteRow({
+  children,
+  onDelete,
+}: {
+  children: ReactNode;
+  onDelete: () => void;
+}) {
+  const x = useMotionValue(0);
+  const row = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; locked: boolean } | null>(null);
+  const swiped = useRef(false);
+  const instant = useReducedMotion() ? { duration: 0 } : undefined;
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    swiped.current = false;
+    drag.current = { x: event.clientX, y: event.clientY, locked: false };
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const start = drag.current;
+    if (!start || !event.isPrimary) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+
+    if (!start.locked) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        drag.current = null; // vertical: this gesture is a scroll
+        return;
+      }
+      start.locked = true;
+      swiped.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    x.set(Math.min(0, dx)); // left only
+  };
+
+  const settle = async (canDelete: boolean) => {
+    const start = drag.current;
+    drag.current = null;
+    if (!start?.locked || !row.current) return;
+
+    const width = row.current.offsetWidth;
+    if (!canDelete || -x.get() < width * DELETE_AT) {
+      animate(x, 0, instant ?? { type: "spring", stiffness: 500, damping: 40 });
+      return;
+    }
+    await animate(x, -width, instant ?? { duration: 0.15 });
+    await animate(
+      row.current,
+      { height: [row.current.offsetHeight, 0] },
+      instant ?? { duration: 0.2 },
+    );
+    onDelete();
+  };
+
+  return (
+    <div
+      ref={row}
+      className="relative overflow-hidden bg-red-600"
+      onDragStart={(event) => event.preventDefault()}
+    >
+      <motion.div
+        style={{ x }}
+        className="relative touch-pan-y select-none bg-background"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={() => settle(true)}
+        onPointerCancel={() => settle(false)}
+        onClickCapture={(event) => {
+          if (!swiped.current) return;
+          swiped.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+```
+
+Keep a real delete button inside the row. The swipe is a shortcut for it, not
+a replacement:
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { SwipeToDeleteRow } from "@/components/swipe-to-delete-row";
+
+export function TaskList() {
+  const [tasks, setTasks] = useState([
+    { id: "1", title: "Send the invoice" },
+    { id: "2", title: "Book the flight" },
+    { id: "3", title: "Review the pull request" },
+  ]);
+  const remove = (id: string) =>
+    setTasks((current) => current.filter((task) => task.id !== id));
+
+  return (
+    <ul className="divide-y">
+      {tasks.map((task) => (
+        <li key={task.id}>
+          <SwipeToDeleteRow onDelete={() => remove(task.id)}>
+            <div className="flex items-center justify-between p-4">
+              <span>{task.title}</span>
+              <button
+                type="button"
+                aria-label={`Delete ${task.title}`}
+                onClick={() => remove(task.id)}
+              >
+                Delete
+              </button>
+            </div>
+          </SwipeToDeleteRow>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Use a stable `key` such as the task's id. With the array index as the key,
+React reuses the deleted row's component for the next item, which then shows
+up already swiped away.
+
+## Let the page scroll
+
+A list row sits in the middle of the page's scroll area, so most touches that
+start on it are scrolls. Two things keep them working.
+
+**`touch-action: pan-y`** (`touch-pan-y` in Tailwind) tells the browser to
+handle vertical panning itself and leave horizontal movement to your pointer
+handlers. Without it, the browser may claim a sideways swipe as a pan and send
+`pointercancel` partway through. Avoid `touch-action: none` here: it stops the
+page from scrolling whenever a finger lands on a row.
+
+**The axis lock** covers the first few pixels, when the direction isn't clear
+yet. The row stays still until the pointer has moved 8 px, then compares the
+two distances. More vertical than horizontal means it gives up on that gesture.
+
+Only capture the pointer after the lock. If you call `setPointerCapture` in
+`pointerdown`, the click that follows a plain tap can go to the row instead of
+the button or link under the finger.
+
+Swipe Actions also adds a non-passive `touchmove` listener that calls
+`preventDefault()` during a locked drag, because iOS can still scroll the page
+under a captured pointer. React's `onTouchMove` prop can't do this, since React
+attaches it as a passive listener:
+
+```ts
+useEffect(() => {
+  const root = rootRef.current;
+  if (!root) return;
+  const onTouchMove = (event: TouchEvent) => {
+    if (dragRef.current?.locked) event.preventDefault();
+  };
+  root.addEventListener("touchmove", onTouchMove, { passive: false });
+  return () => root.removeEventListener("touchmove", onTouchMove);
+}, []);
+```
+
+## Swallow the click after a swipe
+
+Dragging with a mouse and letting go still produces a `click`. If the row is a
+link to a detail page, a swipe that springs back also opens it. The
+`onClickCapture` handler above stops the first click after a swipe before it
+reaches anything inside the row, and `pointerdown` resets the flag so the next
+tap works.
+
+Links and images have a second problem: the browser has its own drag for them.
+Start a mouse drag on an `<a>` and you pick up a ghost of the link, the row gets
+`pointercancel`, and the swipe dies. Preventing `dragstart` on the row fixes it.
+Put that handler on a plain element, as above: `motion.div` keeps `onDragStart`
+for Motion's own drag gesture, so the browser event never reaches it.
+
+In Swipe Actions, set `draggable={false}` on any link or image inside the row:
+
+```tsx
+<SwipeActions label={`Email from ${email.sender}`} trailing={actions}>
+  <a href={`/inbox/${email.id}`} draggable={false} className="block px-4 py-3">
+    {email.subject}
+  </a>
+</SwipeActions>
+```
+
+## Use Swipe Actions for the full pattern
+
+The minimal row leaves out a lot: revealed buttons, a second action, flick
+velocity, right-to-left layouts, haptics, and closing one row when another
+opens. Swipe Actions includes them:
+
+```bash
+npx shadcn@latest add @tentui/swipe-actions
+```
+
+```tsx
+"use client";
+
+import { Archive, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { SwipeActions, SwipeList } from "@/components/swipe-actions";
+
+type Email = { id: string; sender: string; subject: string };
+
+async function deleteEmail(id: string) {
+  const response = await fetch(`/api/emails/${id}`, { method: "DELETE" });
+  if (!response.ok) throw new Error("Delete failed");
+}
+
+async function archiveEmail(id: string) {
+  const response = await fetch(`/api/emails/${id}/archive`, { method: "POST" });
+  if (!response.ok) throw new Error("Archive failed");
+}
+
+export function Inbox({ initialEmails }: { initialEmails: Email[] }) {
+  const [emails, setEmails] = useState(initialEmails);
+  const remove = (id: string) =>
+    setEmails((current) => current.filter((email) => email.id !== id));
+
+  return (
+    <SwipeList label="Inbox">
+      {emails.map((email) => (
+        <SwipeActions
+          key={email.id}
+          label={`Email from ${email.sender}`}
+          trailing={[
+            {
+              id: "archive",
+              label: "Archive",
+              icon: <Archive />,
+              tone: "blue",
+              destructive: true,
+              onAction: async () => {
+                await archiveEmail(email.id);
+                remove(email.id);
+              },
+            },
+            {
+              id: "delete",
+              label: "Delete",
+              icon: <Trash2 />,
+              tone: "destructive",
+              destructive: true,
+              onAction: async () => {
+                await deleteEmail(email.id);
+                remove(email.id);
+              },
+            },
+          ]}
+        >
+          <div className="px-4 py-3">
+            <p className="font-medium text-sm">{email.sender}</p>
+            <p className="text-muted-foreground text-sm">{email.subject}</p>
+          </div>
+        </SwipeActions>
+      ))}
+    </SwipeList>
+  );
+}
+```
+
+`trailing` actions are listed from the content outwards, so the last one sits
+at the edge. That is the one a full swipe fires, which is why Delete comes last.
+
+Here is what a release does with the default settings:
+
+| Release | Result |
+| --- | --- |
+| Under 40% of the buttons' width | The row springs closed |
+| Past 40% of the buttons' width | The buttons stay open |
+| Past 60% of the row's width | The outermost action fires |
+| Past the buttons, faster than 800 px/s | The outermost action fires |
+
+The component adds a little of the release speed before it compares the first
+two, so a quick short swipe opens the buttons too. On a narrow row, the 60% line moves out so it is always
+at least 32 px past the buttons. Change it with `fullSwipeThreshold`, or set `fullSwipe={false}` to require a tap on the button.
+
+## Handle deletes that fail
+
+`destructive: true` means "this action removes the row". The row collapses to
+zero height first, then `onAction` runs. If the promise rejects, the row opens
+back up and a live region announces "Delete failed: Email from Ava". That only
+works if you follow three rules:
+
+1. **Throw on a bad response.** `fetch` resolves for a 404 or a 500. Without the
+   `response.ok` check, the action counts as a success, and the row disappears
+   while the email still exists on the server.
+2. **Remove the item after the request, not before.** The row brings itself back
+   on failure. If you filter it out of state first, it has unmounted and there
+   is nothing left to bring back.
+3. **Always remove the item on success.** A collapsed row stays collapsed until
+   it unmounts. If `onAction` resolves and the item is still in your state, you
+   have an invisible row in the list.
+
+If your server action returns `{ error }` instead of throwing, throw it yourself
+inside `onAction`.
+
+## Offer undo or ask first
+
+A full swipe is easy to do by accident, so give people a way back. For things
+you can restore, delete right away and show an undo toast. This one uses
+[Sonner](https://ui.shadcn.com/docs/components/sonner) and puts the item back
+where it was:
+
+```tsx
+const removeWithUndo = async (email: Email) => {
+  const index = emails.findIndex((item) => item.id === email.id);
+  await deleteEmail(email.id);
+  remove(email.id);
+
+  toast("Email deleted", {
+    action: {
+      label: "Undo",
+      onClick: async () => {
+        try {
+          await restoreEmail(email.id);
+          setEmails((current) => current.toSpliced(index, 0, email));
+        } catch {
+          toast.error("Couldn't restore the email");
+        }
+      },
+    },
+  });
+};
+```
+
+Pass it as `onAction: () => removeWithUndo(email)`. `restoreEmail` is your own
+endpoint, so the server needs a soft delete for this to work.
+
+For things you can't restore, set `confirm: true` on the action. The first press
+or full swipe stretches the button and changes its label to "Confirm?", and a
+second press deletes. For one important button outside a list, a
+[hold-to-confirm button](/blog/react-hold-to-confirm-button) suits the job better.
+
+## Make it work without swiping
+
+Nobody can swipe with a keyboard, and not everyone can swipe on a screen.
+Focus a Swipe Actions row and these keys work:
+
+| Key | Action |
+| --- | --- |
+| `ArrowLeft` / `ArrowRight` | Reveals the actions on one side, or closes them |
+| `Tab` | Moves through the revealed buttons |
+| `Enter` | Fires the focused button |
+| `Delete` / `Backspace` | Fires the row's destructive action |
+| `Escape` | Closes the row |
+
+Hidden buttons are `inert`, so `Tab` and screen readers skip them until the row
+opens. After a delete from the keyboard, focus moves to the next row instead of
+falling back to the top of the page.
+
+There is one gap to fill yourself. WCAG 2.2 asks for
+[a way to do any dragging action without dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html),
+and a keyboard doesn't count, because phone users may not have one. With a mouse,
+the ⋯ button covers this. On touch screens that button is visible only to screen
+readers, so add another route: a delete button on the item's detail page, an Edit
+mode with checkboxes, or a menu in the row.
+
+## Common pitfalls
+
+- **Putting swipe rows inside a sideways scroller.** A carousel or a wide table
+  wants the same gesture. Give one of them up.
+- **Starting swipes at the screen edge.** iOS and Android use the edge for the
+  back gesture. Some padding around the list helps.
+- **Hiding the only delete button behind a swipe.** Nothing on screen says a row
+  can be swiped. Treat it as the fast path.
+- **Swiping to do something surprising.** Right-to-left for delete is what people
+  know from mail apps. Keep the outermost action the same for every row.
+
+To let people reorder the same kind of list, see
+[Reorder List](/components/reorder-list). For a card deck you swipe through one
+at a time, see [Swipe Cards](/components/swipe-cards).
+
+## FAQ
+
+### How do I add swipe to delete to a React list?
+
+Track the pointer, move the row with a transform once the movement is clearly
+horizontal, and delete the item if it is released past a threshold. The
+[Swipe Actions component](/components/swipe-actions) does this for shadcn/ui
+projects. Install it with `npx shadcn@latest add @tentui/swipe-actions`.
+
+### Why does my swipeable row stop the page from scrolling?
+
+It probably uses `touch-action: none`, or it starts dragging on the first pixel
+of movement. Use `touch-action: pan-y` and wait about 8 px before you decide
+whether the gesture is a swipe or a scroll.
+
+### Why does swiping a row also click it?
+
+The browser can send a `click` after a mouse drag ends on the same element. Set
+a flag when the swipe starts, then stop the next click in an `onClickCapture`
+handler on the row.
+
+### How do I undo a swipe to delete?
+
+Save the item and its index before you remove it, show a toast with an Undo
+button, and insert the item at that index if it is pressed. The server needs a
+restore endpoint or a soft delete.
+
+### Is swipe to delete accessible?
+
+Only if there is another way to delete. Add keyboard support and a button that
+works with a single tap, and announce the result in a live region.
+
+### Is Swipe Actions free to use?
+
+Yes. Swipe Actions is free and source-available: the shadcn CLI copies its
+source into your project, and you can use it in unlimited personal and client
+projects under the [TentUI License](/license).
