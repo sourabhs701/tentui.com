@@ -54,6 +54,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center px-6",
 	},
 	"hold-to-confirm": { zoom: 1.6 },
+	// Three columns, 33rem wide: ~85% of the frame width so the card crop keeps margins.
+	"kanban-lift": {
+		zoom: 0.77,
+		className: "place-items-center content-center p-0",
+	},
 	// A 296px home-screen card; zoomed only so far that it stays inside the
 	// frame height and keeps side margins after the index card crop.
 	"jiggle-mode": {

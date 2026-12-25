@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "kanban-lift",
+		type: "registry:component",
+		title: "Kanban Lift",
+		description:
+			"A kanban board whose cards lift off, hang from the point you grab, and swing as you carry them, while columns make room. Card limits, drop rules, keyboard, and touch included.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/kanban-lift/kanban-lift.tsx",
+				type: "registry:component",
+				target: "@components/kanban-lift.tsx",
+			},
+		],
+		categories: ["data-display"],
+		meta: {
+			createdAt: "2026-12-25",
+			image: "https://cdn.tentui.com/images/components/kanban-lift?v=1",
+			video: "https://cdn.tentui.com/videos/components/kanban-lift?v=1",
+		},
+		docs: "https://tentui.com/components/kanban-lift",
+	},
+	{
 		name: "magnetic-dropzone",
 		type: "registry:component",
 		title: "Magnetic Dropzone",

@@ -13,6 +13,7 @@ import { InboxPopoverCapture } from "@/components/capture/inbox-popover-capture"
 import { InkFilterBarCapture } from "@/components/capture/ink-filter-bar-capture";
 import { InlineConvertCapture } from "@/components/capture/inline-convert-capture";
 import { JiggleModeCapture } from "@/components/capture/jiggle-mode-capture";
+import { KanbanLiftCapture } from "@/components/capture/kanban-lift-capture";
 import { KineticHeadingCapture } from "@/components/capture/kinetic-heading-capture";
 import { LetterIndexCapture } from "@/components/capture/letter-index-capture";
 import { LikeBurstCapture } from "@/components/capture/like-burst-capture";
@@ -72,6 +73,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"ink-filter-bar": InkFilterBarCapture,
 	"inline-convert": InlineConvertCapture,
 	"jiggle-mode": JiggleModeCapture,
+	"kanban-lift": KanbanLiftCapture,
 	"kinetic-heading": KineticHeadingCapture,
 	"like-burst": LikeBurstCapture,
 	"magnetic-dropzone": MagneticDropzoneCapture,

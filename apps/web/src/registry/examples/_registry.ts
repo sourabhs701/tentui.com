@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "kanban-lift-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("kanban-lift")],
+		files: [
+			{
+				path: "examples/kanban-lift-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "kanban-lift-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("kanban-lift")],
+		files: [
+			{
+				path: "examples/kanban-lift-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[32rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "magnetic-dropzone-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("magnetic-dropzone")],
