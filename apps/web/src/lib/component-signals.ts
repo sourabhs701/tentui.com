@@ -1,4 +1,4 @@
-import { isAnalyticsIgnored } from "@/lib/analytics-opt-out";
+import { shouldCount } from "@/lib/real-visitors";
 
 /** Mirrors `BrowserStatEvent` in src/lib/component-stats.ts. */
 export type ComponentSignal = "view" | "copy_command" | "copy_code";
@@ -10,9 +10,8 @@ export type ComponentSignal = "view" | "copy_command" | "copy_code";
  * slugs and counts each visitor once per day.
  */
 export function sendComponentSignal(slug: string, event: ComponentSignal) {
-	if (typeof window === "undefined") return;
-	// Automated browsers (Playwright, Puppeteer, Selenium) are not demand.
-	if (navigator.webdriver || isAnalyticsIgnored()) return;
+	// Automated browsers and our own visits are not demand.
+	if (!shouldCount()) return;
 
 	fetch(`/api/views/${encodeURIComponent(slug)}`, {
 		method: "POST",
