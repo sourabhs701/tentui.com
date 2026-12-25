@@ -149,10 +149,12 @@ export default async function ComponentCategoryPage({
 				/>
 			) : null}
 
-			<div className="pt-2">
+			{/* Below `lg` the sidebar toggle sits in the top-left corner, so the
+			    link starts after it and matches its height. */}
+			<div className="max-lg:flex max-lg:pl-8 lg:pt-2">
 				<Link
 					href={"/components" as Route}
-					className="inline-flex items-center gap-1.5 text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+					className="inline-flex items-center gap-1.5 text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 max-lg:h-8"
 				>
 					<ArrowLeftIcon aria-hidden="true" className="size-3.5" />
 					All components
