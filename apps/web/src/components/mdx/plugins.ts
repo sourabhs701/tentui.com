@@ -1,6 +1,7 @@
 import rehypePrettyCode, { type Options } from "rehype-pretty-code";
 import { hastToHtml } from "shiki/core";
 import { visit } from "unist-util-visit";
+import { getInstallCommands } from "@/lib/install-commands";
 import { registry } from "@/registry";
 import sourceFiles from "@/registry/__sources__.json";
 import { getHighlighter } from "./highlighter";
@@ -230,24 +231,8 @@ export function rehypeNpmCommand() {
 			const command = node.properties?.__rawString__;
 			if (typeof command !== "string") return;
 
-			if (command.startsWith("npm install")) {
-				node.properties = {
-					...node.properties,
-					__pnpm__: command.replaceAll("npm install", "pnpm add"),
-					__yarn__: command.replaceAll("npm install", "yarn add"),
-					__npm__: command,
-					__bun__: command.replaceAll("npm install", "bun add"),
-				};
-			}
-			if (command.startsWith("npx shadcn")) {
-				node.properties = {
-					...node.properties,
-					__pnpm__: command.replace("npx", "pnpm dlx"),
-					__yarn__: command.replace("npx", "yarn dlx"),
-					__npm__: command,
-					__bun__: command.replace("npx", "bunx --bun"),
-				};
-			}
+			const commands = getInstallCommands(command);
+			if (commands) node.properties = { ...node.properties, ...commands };
 		});
 	};
 }

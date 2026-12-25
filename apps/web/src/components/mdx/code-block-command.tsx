@@ -79,7 +79,7 @@ export function CodeBlockCommand({
 										data-slot="code-block"
 										data-language="bash"
 										data-line=""
-										className="font-mono text-muted-foreground text-sm/none"
+										className="block w-max min-w-full font-mono text-muted-foreground text-sm/5"
 									>
 										{value}
 									</code>
