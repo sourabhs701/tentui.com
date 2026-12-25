@@ -6976,6 +6976,457 @@
 			]
 		}
 	],
+	"src/registry/components/kanban-lift/kanban-lift.tsx#KanbanCardState#": [
+		{
+			"id": "kanban-lift.tsx-KanbanCardState",
+			"name": "KanbanCardState",
+			"description": "",
+			"entries": [
+				{
+					"name": "lifted",
+					"description": "This is the copy in the air: held, or on its way down.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean",
+					"simplifiedType": "union",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "The card can't be moved.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean",
+					"simplifiedType": "union",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "columnId",
+					"description": "Id of the column the card is in.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/kanban-lift/kanban-lift.tsx#KanbanColumn#": [
+		{
+			"id": "kanban-lift.tsx-KanbanColumn",
+			"name": "KanbanColumn",
+			"description": "",
+			"entries": [
+				{
+					"name": "id",
+					"description": "A stable id, unique on the board.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "title",
+					"description": "Name shown in the header and read by screen readers.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "cards",
+					"description": "The cards, from top to bottom.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T[]",
+					"simplifiedType": "array",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "limit",
+					"description": "Most cards the column takes (a WIP limit). A full column refuses more.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/kanban-lift/kanban-lift.tsx#KanbanColumnState#": [
+		{
+			"id": "kanban-lift.tsx-KanbanColumnState",
+			"name": "KanbanColumnState",
+			"description": "",
+			"entries": [
+				{
+					"name": "count",
+					"description": "Cards in the column, counting the one held over it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number",
+					"simplifiedType": "number",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "state",
+					"description": "`over` while a held card would land here, `refused` while the column won't take it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"idle\" | \"over\" | \"refused\"",
+					"simplifiedType": "union",
+					"required": true,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/kanban-lift/kanban-lift.tsx#KanbanLiftProps#": [
+		{
+			"id": "kanban-lift.tsx-KanbanLiftProps",
+			"name": "KanbanLiftProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "columns",
+					"description": "The columns and their cards (controlled). Update them from `onColumnsChange`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "KanbanColumn<T>[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultColumns",
+					"description": "The columns on mount (uncontrolled).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "KanbanColumn<T>[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onColumnsChange",
+					"description": "Called once per drop that moves a card, with the new columns and what moved.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((columns: KanbanColumn<T>[], move: KanbanMove<T>) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "getCardId",
+					"description": "A stable id for each card, unique on the board.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(card: T) => string",
+					"simplifiedType": "function",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "renderCard",
+					"description": "Content of a card. The board draws the card surface around it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "(card: T, state: KanbanCardState) => ReactNode",
+					"simplifiedType": "function",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "getCardLabel",
+					"description": "Accessible name of a card, used for its button and announcements. Defaults to the id.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((card: T) => string) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "canDrop",
+					"description": "Return `false` to keep a card out of a column. Checked on top of the column's `limit`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((card: T, column: KanbanColumn<T>) => boolean) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "isCardDisabled",
+					"description": "Cards that can't be picked up. Other cards still move around them.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((card: T) => boolean) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "Turns off moving cards on the whole board.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "renderHeader",
+					"description": "Replaces the column header (title and count).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((column: KanbanColumn<T>, state: KanbanColumnState) => ReactNode) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "renderFooter",
+					"description": "Content under the cards of a column, such as an \"Add card\" button.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((column: KanbanColumn<T>) => ReactNode) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "emptyMessage",
+					"description": "Shown in a column with no cards.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "ReactNode",
+					"simplifiedType": "ReactNode",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Accessible name of the board.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Light haptic tap when a card lifts and each time its slot moves (where supported).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "columnClassName",
+					"description": "Class for each column.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "listClassName",
+					"description": "Class for the list of cards in a column. Give it a max height and `overflow-y-auto` to scroll long columns.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "cardClassName",
+					"description": "Class for each card surface.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/kanban-lift/kanban-lift.tsx#KanbanMove#": [
+		{
+			"id": "kanban-lift.tsx-KanbanMove",
+			"name": "KanbanMove",
+			"description": "",
+			"entries": [
+				{
+					"name": "card",
+					"description": "The card that moved.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T",
+					"simplifiedType": "T",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "from",
+					"description": "Where it was.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "KanbanPlace",
+					"simplifiedType": "object",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "to",
+					"description": "Where it is now.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "KanbanPlace",
+					"simplifiedType": "object",
+					"required": true,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/kinetic-heading/kinetic-heading.tsx#KineticHeadingHandle#": [
 		{
 			"id": "kinetic-heading.tsx-KineticHeadingHandle",

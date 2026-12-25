@@ -1387,6 +1387,62 @@ export const scenarios = {
 		},
 	},
 
+	"kanban-lift": {
+		rest: { x: 456, y: 340 },
+		async run(d) {
+			const card = (label) =>
+				d.page
+					.locator('[data-slot="kanban-lift-card"]')
+					.filter({ has: d.page.locator(`[aria-label="Move ${label}"]`) })
+					.boundingBox();
+			await d.wait(600);
+			// Surly Straggler, held by its right side, swings over to the stand
+			// and goes in above the Peugeot.
+			let box = await card("Surly Straggler");
+			let grab = { x: box.x + box.width - 22, y: box.y + 12 };
+			const stand = await card("Peugeot PX-10");
+			await d.move(grab, 650);
+			await d.wait(140);
+			await d.down();
+			await d.wait(60);
+			await d.move({ x: grab.x + 70, y: grab.y - 24 }, 420);
+			await d.move(
+				{ x: stand.x + stand.width - 18, y: stand.y + stand.height + 14 },
+				380,
+			);
+			await d.wait(420);
+			await d.move({ x: stand.x + stand.width - 20, y: stand.y + 8 }, 420);
+			await d.wait(380);
+			await d.up();
+			await d.wait(750);
+			// The stand is full now, so it turns the Brompton away.
+			box = await card("Brompton C Line");
+			grab = { x: box.x + box.width - 26, y: box.y + 14 };
+			await d.move(grab, 480);
+			await d.wait(120);
+			await d.down();
+			await d.wait(60);
+			await d.move({ x: grab.x + 128, y: grab.y + 34 }, 560);
+			await d.wait(700);
+			await d.up();
+			await d.wait(650);
+			// Back to the start, so the clip loops.
+			box = await card("Surly Straggler");
+			const below = await card("Trek FX 2");
+			grab = { x: box.x + 24, y: box.y + 12 };
+			await d.move(grab, 450);
+			await d.wait(120);
+			await d.down();
+			await d.wait(60);
+			await d.move({ x: below.x + 28, y: below.y + 10 }, 620);
+			await d.wait(350);
+			await d.up();
+			await d.wait(600);
+			await d.move(d.rest, 600);
+			await d.wait(500);
+		},
+	},
+
 	"magnetic-dropzone": {
 		rest: { x: 452, y: 336 },
 		async run(d) {

@@ -135,11 +135,12 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		title: "Charts and data",
 		navTitle: "Charts & Data",
 		description:
-			"Read a series over time, inspect activity patterns, pick out the stretch that matters, and see who is involved.",
+			"Read a series over time, inspect activity patterns, pick out the stretch that matters, move work across a kanban board, and see who is involved.",
 		components: [
 			"avatar-stack",
 			"chart-brush",
 			"contribution-heat",
+			"kanban-lift",
 			"sparkline-stat",
 		],
 	},

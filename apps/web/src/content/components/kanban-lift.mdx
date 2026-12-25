@@ -1,0 +1,254 @@
+---
+title: Kanban Lift
+description: A React kanban board for shadcn/ui with drag and drop. Cards lift, hang from where you grab them, and swing, with card limits and full keyboard support.
+seoTitle: React Kanban Board with Drag and Drop
+createdAt: 2026-12-25
+updatedAt: 2026-12-25
+---
+
+<ComponentPreview name="kanban-lift-preview" />
+
+Kanban Lift is a free, source-available React kanban board for shadcn/ui. Pick a
+card up and it hangs from the exact point you grabbed: hold a corner and it droops,
+carry it sideways and it swings. A slot shows where it will land, and the columns
+open and close around it. The stand above only has room for two bikes, so try
+putting a third one on it. Install it with
+`npx shadcn@latest add @tentui/kanban-lift`.
+
+## Example
+
+A magazine issue with long, scrolling columns, a locked card, and a column that
+only takes cards from the one before it.
+
+<ComponentPreview name="kanban-lift-demo" />
+
+## Features
+
+- The held card tilts by where you grip it, and its lower edge trails behind your
+  hand. Stop, and it swings past level once before it hangs still.
+- The slot is always the answer to "what happens if I let go now?". Over a column
+  that won't take the card, the slot goes back to where the card came from.
+- Cards, column backgrounds, and footers glide to their new places on one spring,
+  and cards of different heights never overlap.
+- Give a column a `limit` and it refuses more cards than that. `canDrop` covers any
+  other rule.
+- The board doesn't get shorter while a card is held, so the page below stays put.
+- Long columns, wide boards, and the page scroll by themselves when you hold a card
+  near an edge.
+- Cards can contain links and buttons. A click still reaches them, and a drag that
+  starts on one doesn't.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/kanban-lift
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="kanban-lift"
+  title="components/kanban-lift.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { type KanbanColumn, KanbanLift } from "@/components/kanban-lift";
+```
+
+Keep the columns and their cards in state. `onColumnsChange` gets the new columns
+once per drop, so it can be the state setter itself.
+
+```tsx
+type Task = { id: string; title: string };
+
+const [columns, setColumns] = useState<KanbanColumn<Task>[]>([
+  { id: "todo", title: "To do", cards: [{ id: "1", title: "Write the docs" }] },
+  { id: "doing", title: "Doing", limit: 3, cards: [] },
+  { id: "done", title: "Done", cards: [] },
+]);
+
+<KanbanLift
+  columns={columns}
+  onColumnsChange={setColumns}
+  getCardId={(task) => task.id}
+  getCardLabel={(task) => task.title}
+  renderCard={(task) => task.title}
+/>;
+```
+
+### Save a move
+
+The second argument says what moved. Update the state first and save after, so the
+card doesn't fly back while the request is on its way.
+
+```tsx
+<KanbanLift
+  onColumnsChange={(next, { card, to }) => {
+    setColumns(next);
+    saveTask(card.id, { column: to.columnId, position: to.index });
+  }}
+/>
+```
+
+### Rules for moving cards
+
+```tsx
+<KanbanLift
+  isCardDisabled={(task) => task.locked}
+  canDrop={(task, column) => column.id !== "done" || task.approved}
+/>
+```
+
+### Scroll long columns
+
+Cap the height of the lists, or give the whole board a height and let the lists fill
+it.
+
+```tsx
+<KanbanLift listClassName="max-h-96 overflow-y-auto" />
+
+<KanbanLift className="h-[40rem]" listClassName="overflow-y-auto" />
+```
+
+### Styling
+
+Columns share the width of the board and scroll sideways once they reach their
+minimum, `min-w-56`. Change that with `columnClassName`. The column background is the
+CSS variable `--kanban-lift-column`:
+
+```tsx
+<KanbanLift
+  className="[--kanban-lift-column:var(--color-amber-50)]"
+  columnClassName="min-w-72"
+  cardClassName="rounded-lg"
+/>
+```
+
+Each column has `data-state` set to `idle`, `over`, or `refused`. To keep a control
+inside a card from starting a drag, add `data-kanban-no-drag` to it. Text fields
+already work that way.
+
+## Accessibility
+
+Every card has a button that covers it, named with `getCardLabel`.
+
+| Key | Action |
+| --- | --- |
+| `↑` `↓` `←` `→` | Move focus between cards |
+| `Space` `Enter` | Pick up the focused card, then drop it |
+| `↑` `↓` | While holding: move within the column |
+| `←` `→` | While holding: move to the next column that takes the card; follows the writing direction |
+| `Home` `End` | While holding: go to the top or bottom of the column |
+| `Escape` | Put the card back, also during a pointer drag |
+
+Picking up, moving, dropping, and full columns are announced in a live region, and
+focus stays with the card when it changes column, or when you set `disabled` while a
+move is saving. If the column under a held card disappears or fills up, the card goes
+back to where it came from. On touch screens a short hold lifts
+a card, so swiping over the board still scrolls.
+
+With reduced motion, from the OS or a `MotionConfig`, a held card stays level and
+everything changes place without animating.
+
+## API reference
+
+### KanbanLift
+
+<AutoTypeTable
+  path="src/registry/components/kanban-lift/kanban-lift.tsx"
+  name="KanbanLiftProps"
+/>
+
+### KanbanColumn
+
+<AutoTypeTable
+  path="src/registry/components/kanban-lift/kanban-lift.tsx"
+  name="KanbanColumn"
+/>
+
+### KanbanMove
+
+<AutoTypeTable
+  path="src/registry/components/kanban-lift/kanban-lift.tsx"
+  name="KanbanMove"
+/>
+
+### KanbanCardState
+
+<AutoTypeTable
+  path="src/registry/components/kanban-lift/kanban-lift.tsx"
+  name="KanbanCardState"
+/>
+
+### KanbanColumnState
+
+<AutoTypeTable
+  path="src/registry/components/kanban-lift/kanban-lift.tsx"
+  name="KanbanColumnState"
+/>
+
+## FAQ
+
+### How do I add a kanban board to a shadcn/ui project?
+
+Run `npx shadcn@latest add @tentui/kanban-lift` after adding the `@tentui` registry to
+`components.json` ([installation guide](/docs/installation)). The CLI copies
+`kanban-lift.tsx` into your project and installs `motion` and `web-haptics`.
+
+### Do I need dnd-kit or react-beautiful-dnd?
+
+No. Dragging, touch, the keyboard flow, auto-scroll, and the animation are all in the
+one file. To sort a single list, use [Reorder List](/components/reorder-list).
+
+### How do I set a WIP limit on a column?
+
+Set `limit` on the column. Once it holds that many cards it refuses more, and its
+header says "Full" while a card is held over it. Cards already inside can still be
+reordered or moved out.
+
+### Is the kanban board keyboard accessible?
+
+Yes. Press `Space` on a card to pick it up, move it with the arrow keys, and press
+`Space` again to drop it or `Escape` to cancel. Each step is announced to screen
+readers.
+
+### How do I save the board to a database?
+
+Use the second argument of `onColumnsChange`. It has the card, the column and position
+it came from, and the ones it went to. It is called once per drop, and not at all when
+a card lands where it started.
+
+### Is Kanban Lift free to use?
+
+Yes. Kanban Lift is free and source-available: the shadcn CLI copies its source into
+your project, and you can use it in unlimited personal and client projects under the
+[TentUI License](/license). The license doesn't allow redistributing or reselling the
+component itself.
