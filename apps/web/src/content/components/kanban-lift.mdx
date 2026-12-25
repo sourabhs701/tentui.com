@@ -170,7 +170,9 @@ Every card has a button that covers it, named with `getCardLabel`.
 | `Escape` | Put the card back, also during a pointer drag |
 
 Picking up, moving, dropping, and full columns are announced in a live region, and
-focus stays with the card when it changes column. On touch screens a short hold lifts
+focus stays with the card when it changes column, or when you set `disabled` while a
+move is saving. If the column under a held card disappears or fills up, the card goes
+back to where it came from. On touch screens a short hold lifts
 a card, so swiping over the board still scrolls.
 
 With reduced motion, from the OS or a `MotionConfig`, a held card stays level and

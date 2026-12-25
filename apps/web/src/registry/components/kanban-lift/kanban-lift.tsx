@@ -321,6 +321,7 @@ export function KanbanLift<T>({
 	const columns = columnsProp ?? internalColumns;
 	const [lift, setLift] = useState<Lift | null>(null);
 	const [announcement, setAnnouncement] = useState("");
+	const [focusedId, setFocusedId] = useState<string | null>(null);
 	const instructionsId = useId();
 
 	const systemReduced = useReducedMotion();
@@ -380,6 +381,16 @@ export function KanbanLift<T>({
 		if (!home) return false;
 		if (home.column.id === column.id) return true;
 		return !isFull(column) && (canDrop?.(home.card, column) ?? true);
+	};
+	/**
+	 * The columns can change while a card is held. Returns `to` as it is now, or
+	 * nothing if its column is gone or won't take the card any more.
+	 */
+	const stillOpen = (to: KanbanPlace, id: string): KanbanPlace | null => {
+		const column = columns.find((candidate) => candidate.id === to.columnId);
+		if (!column || !accepts(column, id)) return null;
+		const others = column.cards.filter((card) => getCardId(card) !== id).length;
+		return { columnId: column.id, index: clamp(to.index, 0, others) };
 	};
 
 	const announce = (message: string) => {
@@ -638,10 +649,11 @@ export function KanbanLift<T>({
 		setLift({ ...lift, to, refusedBy });
 	};
 
-	const letGo = (to: KanbanPlace | null) => {
+	const letGo = (at: KanbanPlace | null) => {
 		if (lift?.phase !== "held") return;
 		const found = locate(lift.id);
 		if (!found) return;
+		const to = at && stillOpen(at, lift.id);
 		const from = { columnId: found.column.id, index: found.index };
 		const name = labelOf(lift.id);
 		const moved =
@@ -879,6 +891,7 @@ export function KanbanLift<T>({
 		const countIn = (column: KanbanColumn<T>) =>
 			column.cards.filter((card) => getCardId(card) !== lift.id).length;
 		let at = columns.findIndex(({ id }) => id === lift.to.columnId);
+		if (at === -1) return;
 		if (sideways === 0) {
 			const index = clamp(lift.to.index + vertical, 0, countIn(columns[at]));
 			if (index === lift.to.index) return;
@@ -942,10 +955,10 @@ export function KanbanLift<T>({
 			letGo(lift?.to ?? null);
 			return;
 		}
-		if (!pickUp(id)) return;
 		const found = locate(id);
+		if (!found || isLocked(found.card) || !pickUp(id)) return;
 		announce(
-			`Picked up ${labelOf(id)} from ${found?.column.title}, position ${(found?.index ?? 0) + 1} of ${found?.column.cards.length}. Move it with the arrow keys, Space to drop, Escape to cancel.`,
+			`Picked up ${labelOf(id)} from ${found.column.title}, position ${found.index + 1} of ${found.column.cards.length}. Move it with the arrow keys, Space to drop, Escape to cancel.`,
 		);
 	};
 
@@ -998,6 +1011,7 @@ export function KanbanLift<T>({
 	};
 
 	const onCardBlur = (event: FocusEvent<HTMLButtonElement>) => {
+		setFocusedId(null);
 		if (lift?.phase !== "held" || lift.input !== "keyboard") return;
 		// Switching windows blurs too, but focus is still on the card then.
 		if (document.activeElement !== event.currentTarget) letGo(lift.to);
@@ -1048,6 +1062,21 @@ export function KanbanLift<T>({
 		}
 		reflow(true);
 		if (lift?.phase === "held" && lift.input === "keyboard") {
+			// A pointer finds its slot again every frame. Here the slot stays where
+			// the last key press put it, so check that the card can still go there.
+			const home = locate(lift.id);
+			const to = stillOpen(lift.to, lift.id);
+			if (to) place(to);
+			else if (home) {
+				const back = { columnId: home.column.id, index: home.index };
+				place(back);
+				announce(
+					`${labelOf(lift.id)} can't go there any more. Back in ${describe(back)}.`,
+				);
+			}
+			// If the parent moved the held card to another column, its button is a
+			// new one and the keys no longer reach it.
+			if (document.activeElement === document.body) focusRef.current = lift.id;
 			slotRef.current?.scrollIntoView({
 				block: "nearest",
 				inline: "nearest",
@@ -1254,7 +1283,11 @@ export function KanbanLift<T>({
 													aria-label={`Move ${getCardLabel ? getCardLabel(card) : id}`}
 													aria-describedby={instructionsId}
 													aria-pressed={held}
-													disabled={locked}
+													// Disabling a focused button drops focus to the page, so
+													// a card locked while in use stays focusable until left.
+													disabled={locked && focusedId !== id}
+													aria-disabled={locked || undefined}
+													onFocus={() => setFocusedId(id)}
 													onClick={(event) => onCardClick(event, id)}
 													onKeyDown={(event) => onCardKeyDown(event, id)}
 													onBlur={onCardBlur}
