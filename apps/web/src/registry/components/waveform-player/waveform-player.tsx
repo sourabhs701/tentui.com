@@ -544,7 +544,8 @@ export function WaveformPlayer({
 			<button
 				type="button"
 				data-slot="waveform-player-toggle"
-				aria-pressed={playing}
+				// The label carries the state, so no aria-pressed: both together
+				// would announce "Pause, pressed".
 				aria-label={playing ? "Pause" : "Play"}
 				disabled={!canPlay}
 				onClick={() => setPlaying(!playing)}

@@ -4,7 +4,7 @@ description: A React audio player for shadcn/ui with a scrubbable waveform drawn
 seoTitle: "React Audio Waveform Player Component for shadcn/ui"
 seoDescription: Waveform Player is a React audio player for shadcn/ui with a drag-to-scrub waveform, playback speed, controlled state, and keyboard seeking.
 createdAt: 2026-12-04
-updatedAt: 2026-12-09
+updatedAt: 2026-12-25
 ---
 
 <ComponentPreview name="waveform-player-preview" />
@@ -147,10 +147,11 @@ pixels to change the bar rhythm, and pass `className` to restyle the card.
 
 ## Accessibility
 
-The play button is a native `button` with `aria-pressed` and a label that
-switches between "Play" and "Pause". The waveform is a `role="slider"` with
-`aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and an `aria-valuetext` such
-as "0:07 of 0:14". Set its accessible name with `label`.
+The play button is a native `button` whose label switches between "Play" and
+"Pause". The label carries the state, so the button doesn't set `aria-pressed`.
+The waveform is a `role="slider"` with `aria-valuemin`, `aria-valuemax`,
+`aria-valuenow`, and an `aria-valuetext` such as "0:07 of 0:14". Set its
+accessible name with `label`.
 
 | Key                   | Action                   |
 | --------------------- | ------------------------ |
@@ -190,10 +191,10 @@ the server and pass them as `peaks` with `duration` for an instant render.
 
 ### Is the Waveform Player accessible with a keyboard and screen reader?
 
-Yes. The play button is a labelled toggle with `aria-pressed`, and the waveform
-is a slider that announces the time as "elapsed of total". Space plays or
-pauses, arrow keys seek 5 seconds (15 with Shift or Page Up and Page Down), and
-Home and End jump to the start and end.
+Yes. The play button is labelled "Play" or "Pause", whichever it does next, and
+the waveform is a slider that announces the time as "elapsed of total". Space
+plays or pauses, arrow keys seek 5 seconds (15 with Shift or Page Up and Page
+Down), and Home and End jump to the start and end.
 
 ### Can I control playback from outside the component?
 
