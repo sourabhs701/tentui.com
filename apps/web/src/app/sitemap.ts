@@ -16,7 +16,7 @@ export const revalidate = false;
  */
 const STATIC_PAGE_UPDATED_AT = {
 	changelog: "2026-12-04",
-	sponsor: "2026-12-01",
+	sponsor: "2026-12-24",
 	license: "2026-07-18",
 	terms: "2026-12-21",
 	privacy: "2026-12-21",
