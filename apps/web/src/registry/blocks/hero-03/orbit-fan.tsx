@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 export type OrbitTool = {
@@ -124,6 +124,27 @@ const COMET_LENGTH = 70;
 const TRAVEL_S = 0.9;
 const DWELL_MS = 1700;
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+	const media = window.matchMedia(REDUCED_MOTION_QUERY);
+	media.addEventListener("change", onChange);
+	return () => media.removeEventListener("change", onChange);
+}
+
+/**
+ * Hydration-safe: the first client render matches the server (motion on), then
+ * switches to the real preference. Motion's `useReducedMotion` reads it during
+ * hydration, so the server-rendered pulse would not match.
+ */
+function usePrefersReducedMotion() {
+	return useSyncExternalStore(
+		subscribeReducedMotion,
+		() => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+		() => false,
+	);
+}
+
 function polar(angleDeg: number, r: number) {
 	const a = (angleDeg * Math.PI) / 180;
 	// Round so server and client render identical attribute strings.
@@ -161,7 +182,7 @@ export function OrbitFan({
 	onDeliver,
 	onActivate,
 }: OrbitFanProps) {
-	const reduceMotion = useReducedMotion();
+	const reduceMotion = usePrefersReducedMotion();
 	const rootRef = useRef<HTMLDivElement>(null);
 	const [active, setActive] = useState(2);
 	const [pulseId, setPulseId] = useState(0);
