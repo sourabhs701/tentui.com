@@ -165,8 +165,11 @@ export function ComponentPage({ doc }: { doc: Doc }) {
 					/>
 
 					<div className="flex items-center justify-between">
+						{/* Below `lg` the sidebar toggle sits in the top-left corner, so
+						    the link starts after it. A margin, not padding: the link's
+						    own box has to clear the toggle too. */}
 						<Button
-							className="h-8 gap-2 border-none pr-0 pl-6 text-muted-foreground tracking-wider hover:text-foreground hover:no-underline sm:pl-0"
+							className="ml-6 h-8 gap-2 border-none px-0 text-muted-foreground tracking-wider hover:text-foreground hover:no-underline sm:ml-8 lg:ml-0"
 							variant="link"
 							size="sm"
 							nativeButton={false}
