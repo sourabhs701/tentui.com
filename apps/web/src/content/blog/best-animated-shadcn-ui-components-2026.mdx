@@ -6,7 +6,7 @@ authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 featured: true
 createdAt: "2026-11-15"
-updatedAt: "2026-12-22"
+updatedAt: "2026-12-26"
 ---
 
 The best animated shadcn/ui component is the one whose motion explains a state
@@ -164,11 +164,35 @@ shows the neighbouring values while the digits roll.
 stretches like rubber past either end, with detents at `marks`. Use it where a
 slider's limits should be felt as well as seen.
 
+**[Precision Scrub](/components/precision-scrub)** is a slider for ranges too
+long to hit by hand, such as an hour of audio. Drag along the track to cover
+ground, then pull the pointer away from it and the same drag gets two, four, or
+ten times finer while the track opens into a ruler.
+
 **[Range Span](/components/range-span)** is a two-handle range slider with a
 stretchy selected fill, draggable span panning, rubber-band limits, and live min
 and max value labels that merge before they collide. For a time-of-day range
 that can cross midnight, [Time Ring](/components/time-ring) does the same job
 on a 24-hour dial.
+
+**[Natural Date Field](/components/natural-date-field)** reads dates the way
+people type them. Enter "next Tuesday 3pm" or "in 2 weeks" and a chip shows the
+exact date it resolved to, rolling only the parts that change. A phrase it
+can't fully read shows no chip, so a typo never becomes a wrong date.
+
+**[Inline Convert](/components/inline-convert)** spots a quantity as you type
+and offers the converted value after the caret: "5 km" suggests "≈ 3.11 mi",
+and `Tab` flies it into place. It covers units, durations, time zones, and
+currencies if you pass your own rates.
+
+**[Mention Field](/components/mention-field)** opens a filtered people picker on
+`@` and turns each pick into an avatar pill that springs in. Use it for
+assignees, reviewers, and share dialogs.
+
+**[Signature Stroke](/components/signature-stroke)** is a signature pad whose
+ink thins as the pen speeds up and settles after you lift, with undo and a
+transparent PNG export. Drawing needs a pointer, so turn on `fallbackInput` to
+let keyboard users type their name instead.
 
 **[Star Rating](/components/star-rating)** takes a tap, a sweep across the row,
 or the arrow keys, supports half stars, and submits through native forms with
@@ -190,7 +214,12 @@ npx shadcn@latest add @tentui/wheel-picker
 npx shadcn@latest add @tentui/number-stepper
 npx shadcn@latest add @tentui/money-field
 npx shadcn@latest add @tentui/elastic-slider
+npx shadcn@latest add @tentui/precision-scrub
 npx shadcn@latest add @tentui/range-span
+npx shadcn@latest add @tentui/natural-date-field
+npx shadcn@latest add @tentui/inline-convert
+npx shadcn@latest add @tentui/mention-field
+npx shadcn@latest add @tentui/signature-stroke
 npx shadcn@latest add @tentui/star-rating
 npx shadcn@latest add @tentui/swatch-loupe
 npx shadcn@latest add @tentui/ink-filter-bar
@@ -234,6 +263,10 @@ hidden pages, interactive peek trays, and horizontal drag scrubbing.
 pages and actions that opens with `Mod+K` or `/`, groups results, and leaves
 routing to your own selection callbacks.
 
+**[Component Sidebar](/components/component-sidebar)** is a navigation sidebar
+for long, grouped link lists. Its guide lines stretch as the pointer comes
+near, and the active link scrolls into view. It runs the sidebar on this site.
+
 **[Fluid Tooltip](/components/fluid-tooltip)** shares one tooltip across a
 toolbar, rail, or dock. Move between buttons and the same bubble glides and
 crossfades its label instead of closing and reopening.
@@ -273,7 +306,9 @@ headers wait at the bottom, and each header fills a progress ring as you read.
 actions with threshold haptics and a full-swipe snap, plus keyboard support.
 For long alphabetical lists, [Letter Index](/components/letter-index) adds an
 A-to-Z rail that magnifies the letter under your finger with a fisheye and
-dims letters with no entries.
+dims letters with no entries. The guide to
+[swipe to delete in React](/blog/react-swipe-to-delete-list-item) covers axis
+locking, failed deletes, and undo.
 
 **[Jiggle Mode](/components/jiggle-mode)** brings the home-screen edit mode to
 a grid: items wiggle out of phase, show delete badges, and drag to reorder
@@ -296,6 +331,7 @@ or other background activity that needs a persistent but small surface.
 ```bash
 npx shadcn@latest add @tentui/animated-tabs
 npx shadcn@latest add @tentui/pagination-rail
+npx shadcn@latest add @tentui/component-sidebar
 npx shadcn@latest add @tentui/fluid-tooltip
 npx shadcn@latest add @tentui/hover-peek-card
 npx shadcn@latest add @tentui/liquid-glass-menu
@@ -309,6 +345,42 @@ npx shadcn@latest add @tentui/jiggle-mode
 npx shadcn@latest add @tentui/step-progress
 npx shadcn@latest add @tentui/coach-tour
 npx shadcn@latest add @tentui/dynamic-island
+```
+
+## Drag, drop, and delete
+
+**[Reorder List](/components/reorder-list)** is a sortable list. The row you
+hold lifts and tilts with your drag, and its neighbours spring out of the way
+before you let go, so the landing spot is always visible.
+
+**[Kanban Lift](/components/kanban-lift)** is a kanban board whose cards hang
+from the point you grabbed and swing as you carry them. Columns can have a card
+`limit`, and `canDrop` handles any other rule.
+
+**[Magnetic Dropzone](/components/magnetic-dropzone)** stretches a drop target's
+edge towards the item you drag and catches it on contact. Targets that can't
+take the item lean away before you let go. It also accepts files from the
+desktop.
+
+**[Dust Delete](/components/dust-delete)** breaks a deleted row or card into
+dust sampled from its own pixels, then closes the gap on a spring. With
+`reverse`, an Undo pill holds the slot for a few seconds and flies the dust
+back.
+
+**[Swipe Cards](/components/swipe-cards)** is a full-screen card deck in the
+style of Tinder: flick a card and it leaves at the speed you threw it, and Undo
+brings it back.
+
+Reorder List, Kanban Lift, and Magnetic Dropzone need no drag-and-drop library,
+and all three also work from the keyboard: `Space` picks an item up, the arrow
+keys move it, and `Space` drops it.
+
+```bash
+npx shadcn@latest add @tentui/reorder-list
+npx shadcn@latest add @tentui/kanban-lift
+npx shadcn@latest add @tentui/magnetic-dropzone
+npx shadcn@latest add @tentui/dust-delete
+npx shadcn@latest add @tentui/swipe-cards
 ```
 
 ## Media and reveals
@@ -437,9 +509,22 @@ text, chips, and segments, with no editor dependency. See
 [AI prompt input UX in React](/blog/ai-prompt-input-ux-react-chips-mentions)
 for a full composer.
 
+**[Stream Text](/components/stream-text)** renders Markdown while the model is
+still writing it. New words fade in at a steady rate, and half-finished lists,
+tables, and code fences render safely. The guide to
+[streaming AI Markdown in React](/blog/react-streaming-markdown-ai-chat)
+explains the parsing and link safety behind it.
+
+**[Voice Wave Input](/components/voice-wave-input)** adds hold-to-talk dictation
+to a text field. A live waveform follows your microphone level, and the
+transcript lands as a chip you can edit before you send. You bring the
+speech-to-text service.
+
 ```bash
 npx shadcn@latest add @tentui/agent-thinking
 npx shadcn@latest add @tentui/prompt-chip-input
+npx shadcn@latest add @tentui/stream-text
+npx shadcn@latest add @tentui/voice-wave-input
 ```
 
 The catalog also has more playful pieces, such as
@@ -479,7 +564,7 @@ leave it out.
 The best choice depends on the job. For async actions use a stateful button,
 for destructive actions a hold-to-confirm button, and for segmented views
 animated tabs. TentUI's catalog covers each of these, plus pickers, overlays,
-media, text effects, collaboration, and AI interface components.
+drag and drop, media, text effects, collaboration, and AI interface components.
 
 ### How do I install animated components into a shadcn project?
 

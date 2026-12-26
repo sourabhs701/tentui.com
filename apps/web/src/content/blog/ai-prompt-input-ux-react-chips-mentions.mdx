@@ -6,7 +6,7 @@ author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 createdAt: "2026-11-15"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-26"
 ---
 
 A modern AI prompt input should turn what people type after a trigger, such as
@@ -326,7 +326,10 @@ committed from touch; turn them off with `haptics={false}`.
 ## When another approach fits better
 
 Use a plain shadcn `Textarea` when prompts never reference people, commands, or
-models. Use a full rich text editor when users need formatting, embeds, or
+models. If people are the only thing you need to pick, as in a reviewer or
+assignee field, [Mention Field](/components/mention-field) is a simpler fit. For
+dictated prompts, [Voice Wave Input](/components/voice-wave-input) turns speech
+into chips the user can edit before sending. Use a full rich text editor when users need formatting, embeds, or
 collaborative editing. If you already use the AI Elements components listed on
 the shadcn site, compare their Prompt Input and Model Selector first, since a
 composer with a separate model menu may be all you need.

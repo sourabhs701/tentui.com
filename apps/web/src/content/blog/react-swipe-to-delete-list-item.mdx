@@ -5,7 +5,7 @@ author: Sourabh Soni
 authorImage: https://cdn.tentui.com/srb.avif
 category: Engineering
 createdAt: "2026-12-24"
-updatedAt: "2026-12-24"
+updatedAt: "2026-12-26"
 ---
 
 Swipe to delete looks like one line of code: make the row draggable and delete
@@ -218,15 +218,19 @@ Start a mouse drag on an `<a>` and you pick up a ghost of the link, the row gets
 Put that handler on a plain element, as above: `motion.div` keeps `onDragStart`
 for Motion's own drag gesture, so the browser event never reaches it.
 
-In Swipe Actions, set `draggable={false}` on any link or image inside the row:
+Swipe Actions already does this, so links and images inside the row need nothing
+extra:
 
 ```tsx
 <SwipeActions label={`Email from ${email.sender}`} trailing={actions}>
-  <a href={`/inbox/${email.id}`} draggable={false} className="block px-4 py-3">
+  <a href={`/inbox/${email.id}`} className="block px-4 py-3">
     {email.subject}
   </a>
 </SwipeActions>
 ```
+
+The fix shipped on December 24, 2026. If you installed Swipe Actions before
+then, run the install command again to get it.
 
 ## Use Swipe Actions for the full pattern
 
@@ -371,6 +375,10 @@ const removeWithUndo = async (email: Email) => {
 
 Pass it as `onAction: () => removeWithUndo(email)`. `restoreEmail` is your own
 endpoint, so the server needs a soft delete for this to work.
+
+If you want the undo in the list instead of a toast,
+[Dust Delete](/components/dust-delete) with `reverse` keeps the row's slot open
+with an Undo button in it for a few seconds.
 
 For things you can't restore, set `confirm: true` on the action. The first press
 or full swipe stretches the button and changes its label to "Confirm?", and a

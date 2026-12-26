@@ -117,9 +117,9 @@ export const blockCategories = [
 		heading: "Shadcn hero section blocks",
 		description:
 			"Free, source-available shadcn hero section blocks for React and Next.js. Copy-paste shadcn/ui + Tailwind CSS animated heroes with CTAs and a dashboard preview.",
-		updatedAt: "2026-12-10",
+		updatedAt: "2026-12-26",
 		notes:
-			"The hero is usually the largest element on the page, so it decides your Largest Contentful Paint. Both TentUI heroes animate their entrance with CSS (tw-animate-css) straight from the server-rendered HTML, so the headline never waits on JavaScript, and both turn the motion off for people who prefer reduced motion. Hero 01 is a service hero with an availability badge and a technology marquee; Hero 02 is a SaaS hero with a serif headline, a pricing button, and a full-width product screenshot.",
+			"The hero is usually the largest element on the page, so it decides your Largest Contentful Paint. All three TentUI heroes animate their entrance with CSS (tw-animate-css) straight from the server-rendered HTML, so the headline never waits on JavaScript, and all three turn that entrance off for people who prefer reduced motion. Hero 01 is a service hero with an availability badge and a technology marquee; Hero 02 is a SaaS hero with a serif headline, a pricing button, and a full-width product screenshot; Hero 03 is an API product hero with an animated fan of integrations and a live request card.",
 		guide: {
 			slug: "shadcn-hero-section",
 			label: "how to build a fast shadcn hero section",
