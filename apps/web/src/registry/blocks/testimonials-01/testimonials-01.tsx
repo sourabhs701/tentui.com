@@ -41,8 +41,7 @@ const DEFAULT_TESTIMONIALS = [
 			author: {
 				name: "Jarek Avi",
 				handle: "JarekAvi",
-				avatarUrl:
-					"https://pbs.twimg.com/profile_images/2009380291572326400/K1X7xiJd_normal.jpg",
+				avatarUrl: "https://cdn.tentui.com/images/testimonials/jarekavi.webp",
 				verified: true,
 			},
 		},
@@ -55,8 +54,7 @@ const DEFAULT_TESTIMONIALS = [
 			author: {
 				name: "Gurbinder",
 				handle: "legionsdev",
-				avatarUrl:
-					"https://pbs.twimg.com/profile_images/1924504051728670720/mqyGd02m_normal.jpg",
+				avatarUrl: "https://cdn.tentui.com/images/testimonials/legionsdev.webp",
 				verified: true,
 			},
 		},
@@ -69,8 +67,7 @@ const DEFAULT_TESTIMONIALS = [
 			author: {
 				name: "Archit",
 				handle: "iarcI3",
-				avatarUrl:
-					"https://pbs.twimg.com/profile_images/2036806514640650240/YwsX6fu4_normal.jpg",
+				avatarUrl: "https://cdn.tentui.com/images/testimonials/iarci3.webp",
 			},
 		},
 	},
@@ -83,7 +80,7 @@ const DEFAULT_TESTIMONIALS = [
 				name: "Rohit Girhe",
 				handle: "rohit_girhe",
 				avatarUrl:
-					"https://pbs.twimg.com/profile_images/2010004686737420294/OgjQdz4G_normal.jpg",
+					"https://cdn.tentui.com/images/testimonials/rohit_girhe.webp",
 			},
 		},
 	},
@@ -96,7 +93,7 @@ const DEFAULT_TESTIMONIALS = [
 				name: "Nikolass | Video Editor",
 				handle: "NikolasDesignn",
 				avatarUrl:
-					"https://pbs.twimg.com/profile_images/2121056826045214720/jzdhROoW_normal.jpg",
+					"https://cdn.tentui.com/images/testimonials/nikolasdesignn.webp",
 				verified: true,
 			},
 		},
@@ -109,8 +106,7 @@ const DEFAULT_TESTIMONIALS = [
 			author: {
 				name: "vansh",
 				handle: "vanshdevx",
-				avatarUrl:
-					"https://pbs.twimg.com/profile_images/2043464015289151488/GFtfUf9M_normal.jpg",
+				avatarUrl: "https://cdn.tentui.com/images/testimonials/vanshdevx.webp",
 				verified: true,
 			},
 		},
@@ -124,7 +120,7 @@ const DEFAULT_TESTIMONIALS = [
 				name: "Coin Moebius",
 				handle: "coinmoebius",
 				avatarUrl:
-					"https://pbs.twimg.com/profile_images/2063997511509975040/LE-0tfyw_200x200.jpg",
+					"https://cdn.tentui.com/images/testimonials/coinmoebius.webp",
 			},
 		},
 	},
