@@ -69,7 +69,7 @@ const TESTIMONIALS: TestimonialSource[] = [
 				name: "Nikolass | Video Editor",
 				handle: "NikolasDesignn",
 				avatarUrl:
-					"https://pbs.twimg.com/profile_images/1615137125573300224/pgKmbZh2_normal.jpg",
+					"https://pbs.twimg.com/profile_images/2121056826045214720/jzdhROoW_normal.jpg",
 				verified: true,
 			},
 		},
