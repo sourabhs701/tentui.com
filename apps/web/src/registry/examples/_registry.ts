@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "event-drag-grid-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("event-drag-grid")],
+		files: [
+			{
+				path: "examples/event-drag-grid-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "event-drag-grid-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("event-drag-grid")],
+		files: [
+			{
+				path: "examples/event-drag-grid-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[32rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "kanban-lift-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("kanban-lift")],

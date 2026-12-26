@@ -504,6 +504,32 @@
       "type": "registry:block"
     },
     {
+      "name": "event-drag-grid",
+      "title": "Event Drag Grid",
+      "description": "A day and week calendar grid where you draw events, drag them between days, and stretch their edges. Times snap softly, and neighbours make room before you let go. Keyboard and touch included.",
+      "dependencies": [
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/event-drag-grid/event-drag-grid.tsx",
+          "type": "registry:component",
+          "target": "@components/event-drag-grid.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-26",
+        "image": "https://cdn.tentui.com/images/components/event-drag-grid?v=1",
+        "video": "https://cdn.tentui.com/videos/components/event-drag-grid?v=1"
+      },
+      "docs": "https://tentui.com/components/event-drag-grid",
+      "categories": [
+        "data-display"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "kanban-lift",
       "title": "Kanban Lift",
       "description": "A kanban board whose cards lift off, hang from the point you grab, and swing as you carry them, while columns make room. Card limits, drop rules, keyboard, and touch included.",

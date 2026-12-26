@@ -1387,6 +1387,57 @@ export const scenarios = {
 		},
 	},
 
+	"event-drag-grid": {
+		rest: { x: 462, y: 338 },
+		async run(d) {
+			const event = (label) =>
+				d.page.locator(`[aria-label^="${label}"]`).boundingBox();
+			const area = await d.page
+				.locator('[data-slot="event-drag-grid-area"]')
+				.boundingBox();
+			const day = area.width / 4;
+			// 5.5 hours on the grid.
+			const hour = area.height / 5.5;
+			await d.wait(600);
+			// String trio goes to Wednesday, where the mix makes room for it.
+			let box = await event("String trio");
+			const grab = { x: box.x + box.width / 2, y: box.y + 18 };
+			await d.move(grab, 650);
+			await d.wait(140);
+			await d.down();
+			await d.wait(80);
+			await d.move({ x: grab.x + day * 0.35, y: grab.y + hour * 0.3 }, 420);
+			await d.move({ x: grab.x + day * 1.05, y: grab.y + hour * 0.75 }, 420);
+			await d.wait(450);
+			// Up past it: the mix takes its width back.
+			await d.move({ x: grab.x + day, y: grab.y - hour * 0.5 }, 620);
+			await d.wait(350);
+			await d.up();
+			await d.wait(450);
+			// Its end stretches, slot by slot.
+			box = await event("String trio");
+			const edge = { x: box.x + box.width / 2, y: box.y + box.height - 2 };
+			await d.move(edge, 420);
+			await d.wait(120);
+			await d.down();
+			await d.move({ x: edge.x + 2, y: edge.y - hour * 0.5 }, 700);
+			await d.wait(250);
+			await d.up();
+			await d.wait(300);
+			// A new session is drawn on the free Tuesday.
+			const start = { x: area.x + day * 1.5, y: area.y + hour * 1.05 };
+			await d.move(start, 480);
+			await d.wait(100);
+			await d.down();
+			await d.move({ x: start.x + 4, y: start.y + hour * 2.2 }, 900);
+			await d.wait(200);
+			await d.up();
+			await d.wait(500);
+			await d.move(d.rest, 600);
+			await d.wait(800);
+		},
+	},
+
 	"kanban-lift": {
 		rest: { x: 456, y: 340 },
 		async run(d) {

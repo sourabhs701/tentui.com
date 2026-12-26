@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "event-drag-grid",
+		type: "registry:component",
+		title: "Event Drag Grid",
+		description:
+			"A day and week calendar grid where you draw events, drag them between days, and stretch their edges. Times snap softly, and neighbours make room before you let go. Keyboard and touch included.",
+		dependencies: ["motion", "web-haptics"],
+		files: [
+			{
+				path: "components/event-drag-grid/event-drag-grid.tsx",
+				type: "registry:component",
+				target: "@components/event-drag-grid.tsx",
+			},
+		],
+		categories: ["data-display"],
+		meta: {
+			createdAt: "2026-12-26",
+			image: "https://cdn.tentui.com/images/components/event-drag-grid?v=1",
+			video: "https://cdn.tentui.com/videos/components/event-drag-grid?v=1",
+		},
+		docs: "https://tentui.com/components/event-drag-grid",
+	},
+	{
 		name: "kanban-lift",
 		type: "registry:component",
 		title: "Kanban Lift",
