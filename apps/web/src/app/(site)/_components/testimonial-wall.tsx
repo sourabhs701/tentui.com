@@ -17,7 +17,7 @@ export interface Testimonial {
 	author: {
 		name: string;
 		handle: string;
-		avatarUrl?: string;
+		avatarUrl: string;
 		verified?: boolean;
 	};
 }
@@ -62,7 +62,7 @@ function VerifiedMark() {
 function initials(name: string) {
 	return name
 		.split(/\s+/)
-		.map((part) => part[0])
+		.map((part) => part.match(/[\p{L}\p{N}]/u)?.[0] ?? "")
 		.join("")
 		.slice(0, 2)
 		.toUpperCase();
@@ -106,14 +106,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 
 			<div className="flex items-center gap-2.5 px-3 pt-2 pb-1.5">
 				<Avatar size="sm">
-					{author.avatarUrl ? (
-						<AvatarImage
-							alt=""
-							height={24}
-							src={author.avatarUrl.replace("_normal.", "_bigger.")}
-							width={24}
-						/>
-					) : null}
+					<AvatarImage alt="" height={24} src={author.avatarUrl} width={24} />
 					<AvatarFallback className="text-[10px]">
 						{initials(author.name)}
 					</AvatarFallback>
