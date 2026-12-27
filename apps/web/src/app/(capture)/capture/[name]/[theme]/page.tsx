@@ -7,6 +7,7 @@ import { AsciiDecodeTextCapture } from "@/components/capture/ascii-decode-text-c
 import { AvatarStackCapture } from "@/components/capture/avatar-stack-capture";
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { DustDeleteCapture } from "@/components/capture/dust-delete-capture";
+import { EffortPickerCapture } from "@/components/capture/effort-picker-capture";
 import { EventDragGridCapture } from "@/components/capture/event-drag-grid-capture";
 import { FluidTooltipCapture } from "@/components/capture/fluid-tooltip-capture";
 import { HoverPeekCardCapture } from "@/components/capture/hover-peek-card-capture";
@@ -68,6 +69,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"agent-thinking": AgentThinkingCapture,
 	"avatar-stack": AvatarStackCapture,
 	"dust-delete": DustDeleteCapture,
+	"effort-picker": EffortPickerCapture,
 	"event-drag-grid": EventDragGridCapture,
 	"fluid-tooltip": FluidTooltipCapture,
 	"hover-peek-card": HoverPeekCardCapture,

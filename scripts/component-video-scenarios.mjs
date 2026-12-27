@@ -1387,6 +1387,44 @@ export const scenarios = {
 		},
 	},
 
+	"effort-picker": {
+		rest: { x: 452, y: 338 },
+		async run(d) {
+			const face = '[data-slot="effort-picker-face"]';
+			const track = await d.page
+				.locator('[data-slot="effort-picker-track"]')
+				.boundingBox();
+			const step = track.width / 4;
+			await d.wait(450);
+			// Held by its lower edge, so the cursor doesn't cover the face.
+			const middle = await d.point(face);
+			const x = middle.x + 25;
+			const y = middle.y + 26;
+			await d.move({ x, y }, 600);
+			await d.wait(120);
+			// Down to sleep, then all the way up with a stop at each mood.
+			await d.down();
+			await d.wait(100);
+			await d.move({ x: x - step, y: y + 2 }, 650);
+			await d.wait(500);
+			await d.move({ x: x + step, y }, 1000);
+			await d.wait(450);
+			await d.move({ x: x + step * 2, y: y - 2 }, 700);
+			await d.wait(350);
+			await d.up();
+			await d.wait(700);
+			// A tap on a label brings it back to where the clip starts.
+			await d.move({ x: middle.x, y: track.y + track.height - 12 }, 700);
+			await d.wait(120);
+			await d.down();
+			await d.wait(60);
+			await d.up();
+			await d.wait(500);
+			await d.move(d.rest, 600);
+			await d.wait(500);
+		},
+	},
+
 	"slide-to-confirm": {
 		rest: { x: 452, y: 338 },
 		async run(d) {

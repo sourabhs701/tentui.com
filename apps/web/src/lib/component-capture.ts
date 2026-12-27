@@ -39,6 +39,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		className: "place-items-center content-center",
 	},
 	"dynamic-island": { zoom: 1.4 },
+	// A 20rem card: ~80% of the frame width so the card crop keeps margins.
+	"effort-picker": {
+		zoom: 1.2,
+		className: "place-items-center content-center p-0",
+	},
 	"elastic-slider": { zoom: 1.5 },
 	"email-dock": { zoom: 1.2 },
 	// Four days, 34rem wide: ~85% of the frame width so the card crop keeps margins.

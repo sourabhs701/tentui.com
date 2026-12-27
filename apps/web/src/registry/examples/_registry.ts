@@ -4,6 +4,35 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "effort-picker-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("effort-picker")],
+		files: [
+			{
+				path: "examples/effort-picker-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "effort-picker-demo",
+		type: "registry:example",
+		dependencies: ["motion"],
+		registryDependencies: [getRegistryItemUrl("effort-picker")],
+		files: [
+			{
+				path: "examples/effort-picker-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[32rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "slide-to-confirm-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("slide-to-confirm")],

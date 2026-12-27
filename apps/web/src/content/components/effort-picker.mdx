@@ -1,0 +1,214 @@
+---
+title: Effort Picker
+description: A React effort slider for shadcn/ui, for AI reasoning effort or any low-to-max setting. A small character changes mood as you slide or tap.
+seoTitle: React Reasoning Effort Picker & Level Slider
+createdAt: 2026-12-27
+updatedAt: 2026-12-27
+---
+
+<ComponentPreview name="effort-picker-preview" />
+
+Effort Picker is a free, source-available React slider for picking a level from low to
+max, such as the reasoning effort of an AI model. The thumb is a small character: asleep at
+the low end, spiky at the top. Install it with
+`npx shadcn@latest add @tentui/effort-picker`.
+
+## Example
+
+A controlled picker, five workout levels, a flame with its own colors, a small one without
+labels, and a disabled one.
+
+<ComponentPreview name="effort-picker-demo" />
+
+## Features
+
+- The character changes with the drag, not only at the stops. Its body, eyes, mouth, and
+  color are all drawn from one number.
+- Each stop pulls a little, so you can feel the levels go by.
+- It leans into the movement, looks where it's going, and shivers when it reaches the top.
+- Use any number of levels. The moods in between are mixed for you.
+- Put your own glyph in its place, driven by the same number.
+- Tap a level, drag the character, or press the arrow keys.
+- Works right to left.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/effort-picker
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install @rexa-developer/tiks motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="effort-picker"
+  title="components/effort-picker.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { EffortPicker } from "@/components/effort-picker";
+```
+
+```tsx
+const [effort, setEffort] = useState<DefaultEffort>("medium");
+
+<EffortPicker value={effort} onValueChange={setEffort} />
+```
+
+It fills the width of its parent. `onValueChange` also runs in the middle of a drag. To save
+only the final level, use `onValueCommit`.
+
+### Your own levels
+
+List them from lowest to highest. A `description` shows under the picker while its level is
+selected.
+
+```tsx
+<EffortPicker
+  label="Workout"
+  defaultValue="easy"
+  levels={[
+    { value: "rest", label: "Rest", description: "A walk at most." },
+    { value: "easy", label: "Easy", description: "You can still chat." },
+    { value: "sprint", label: "Sprint", description: "One minute, all out." },
+  ]}
+/>
+```
+
+### Your own glyph
+
+`glyph` receives a motion value from 0 to 1. The current color is in `--effort-color`.
+
+```tsx
+function Bar({ intensity }: { intensity: MotionValue<number> }) {
+  const scaleY = useTransform(intensity, [0, 1], [0.2, 1]);
+  return (
+    <motion.div
+      style={{ scaleY }}
+      className="size-full origin-bottom rounded-md bg-(--effort-color)"
+    />
+  );
+}
+
+<EffortPicker glyph={(intensity) => <Bar intensity={intensity} />} />
+```
+
+### The face by itself
+
+Use `EffortFace` on the button that opens the picker, or in a message. It morphs when
+`intensity` changes. It is hidden from screen readers, so keep some text next to it.
+
+```tsx
+<EffortFace intensity={0.67} className="w-7" />
+```
+
+### In a form
+
+Pass a `name` to submit the level with a native form.
+
+```tsx
+<EffortPicker name="effort" defaultValue="high" />
+```
+
+## Accessibility
+
+It is a radio group made of native radio inputs, with one tab stop. The selected level's
+`description` is read with it.
+
+| Key                                  | What it does                           |
+| ------------------------------------ | -------------------------------------- |
+| `Arrow keys`, `Page Up`, `Page Down` | One level up or down, without wrapping |
+| `Home`, `End`                        | Lowest or highest level                |
+| `Escape`                             | Puts the level back during a drag      |
+
+On touch, a vertical swipe that starts on the track still scrolls the page.
+
+With reduced motion the character goes straight to its new place and mood. It doesn't lean,
+blink, or shiver.
+
+For a continuous number, use the [Elastic Slider](/components/elastic-slider).
+
+## API reference
+
+### EffortPicker
+
+<AutoTypeTable
+  path="src/registry/components/effort-picker/effort-picker.tsx"
+  name="EffortPickerProps"
+/>
+
+### EffortLevel
+
+<AutoTypeTable
+  path="src/registry/components/effort-picker/effort-picker.tsx"
+  name="EffortLevel"
+/>
+
+### EffortFace
+
+<AutoTypeTable
+  path="src/registry/components/effort-picker/effort-picker.tsx"
+  name="EffortFaceProps"
+/>
+
+## FAQ
+
+### How do I add a reasoning effort picker to an AI chat app?
+
+Run `npx shadcn@latest add @tentui/effort-picker` after adding the `@tentui` registry to
+`components.json`, then render `<EffortPicker value={effort} onValueChange={setEffort} />`
+and send `effort` with your request. The default values are `low`, `medium`, `high`, and
+`max`; pass `levels` if your model uses other names.
+
+### Can I change the number of levels?
+
+Yes. Pass any list to `levels`, from lowest to highest. The character's moods and colors are
+spread evenly over them.
+
+### Can I replace the character with an icon?
+
+Yes. Pass a function to `glyph` and return any element. It receives a Motion value from 0 to
+1 that follows the drag, so your icon can grow or change shape with it.
+
+### Is the Effort Picker keyboard accessible?
+
+Yes. It uses native radio inputs: arrow keys move one level, `Home` and `End` jump to the
+ends, and screen readers announce each level by its label.
+
+### Does it work with React Hook Form?
+
+Yes. Wrap it in a `Controller` and pass `field.value` to `value` and `field.onChange` to
+`onValueChange`. In a native form, set `name` instead.
+
+### Is the Effort Picker free to use?
+
+Yes. The Effort Picker is free and source-available: the shadcn CLI copies its source into
+your project, and you can use it in unlimited personal and client projects under the
+[TentUI License](/license).
