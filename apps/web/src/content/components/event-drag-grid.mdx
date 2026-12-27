@@ -3,7 +3,7 @@ title: Event Drag Grid
 description: A React calendar grid for shadcn/ui with drag and drop. Draw events, move them between days, and stretch their edges, with soft snapping and keyboard support.
 seoTitle: React Week Calendar with Drag and Drop
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 ---
 
 <ComponentPreview name="event-drag-grid-preview" />
@@ -164,7 +164,20 @@ Give the grid a height and it scrolls inside, with the days and hours in view.
 <EventDragGrid className="h-[32rem]" defaultScrollHour={8} />
 ```
 
+### Events outside the hours
+
+With `startHour={8}` and `endHour={18}`, an event from 17:00 to 21:00 is drawn up to
+18:00, with a square edge where it goes on. Its label, `renderEvent`, and
+`onEventsChange` keep the real times, and moving it keeps its full length.
+
+An edge outside the hours can't be pulled with the pointer. Move the event until the edge
+is in view, or change its end with `Shift` and an arrow key. Stretching always leaves a
+part inside the hours. Events that are completely outside them are not drawn, and neither
+is the `now` line.
+
 ### 12-hour clock
+
+The hours get as wide as their longest label, so `formatTime` can return longer text.
 
 ```tsx
 <EventDragGrid
@@ -186,11 +199,12 @@ works in light and dark. The rest are CSS variables:
 | `--event-drag-grid-color` | `var(--muted-foreground)` | Colour of events without their own |
 | `--event-drag-grid-draft` | the colour above | Colour of an event while it is drawn |
 | `--event-drag-grid-day-min` | `6.5rem` | Narrowest a day gets before the grid scrolls sideways |
-| `--event-drag-grid-gutter` | `3.25rem` | Width of the hours |
+| `--event-drag-grid-gutter` | `3.25rem` | Narrowest the hours get. Longer labels make them wider |
 
 While an event is held it has `data-held`, set to the part you hold: `all`, `start`,
-`end`, or `new`. Over a slot that is refused it also has `data-refused`. Links, buttons,
-and fields inside `renderEvent` work as usual. Add `data-event-no-drag` to an interactive
+`end`, or `new`. Over a slot that is refused it also has `data-refused`. An event that runs
+past the hours has `data-cut-start` or `data-cut-end`. Links, buttons, and fields inside
+`renderEvent` work as usual. Add `data-event-no-drag` to an interactive
 element that should never start a drag.
 
 ## Accessibility
@@ -207,6 +221,9 @@ The grid is one tab stop. Every event is a button named with its title, day, and
 | `↑` `↓` `←` `→` | While holding: move by one slot or one day |
 | `Shift` + `↑` `↓` | While holding: make it shorter or longer |
 | `Escape` | Put it back, also during a pointer drag |
+
+If focus leaves the event while you hold it, such as with `Tab` or a click elsewhere, it is
+dropped where it is. Over a refused slot it goes back, and a new event is not added.
 
 Every step is announced in a live region, with the day and time. On touch screens a
 short hold picks an event up or draws a new one, so swiping still scrolls. Tap an event

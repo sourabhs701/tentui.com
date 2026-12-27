@@ -131,7 +131,7 @@ function EventDragGridDemo() {
 				defaultScrollHour={8.5}
 				formatTime={clock}
 				now={{ day: "attic", time: at(12, 20) }}
-				className="h-96 [--event-drag-grid-day-min:8rem] [--event-drag-grid-draft:#2563eb] [--event-drag-grid-gutter:4rem]"
+				className="h-96 [--event-drag-grid-day-min:8rem] [--event-drag-grid-draft:#2563eb]"
 				renderEvent={(event, { start, end, refused, compact, held }) => (
 					<div className="group/booking flex h-full items-start gap-1 px-1.5 py-1 text-xs leading-4">
 						<div className="min-w-0 flex-1">

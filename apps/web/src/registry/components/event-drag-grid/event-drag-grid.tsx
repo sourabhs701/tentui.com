@@ -113,7 +113,7 @@ export interface EventDragGridProps<T extends GridEvent>
 	hourHeight?: number;
 	/** Hour to scroll to on mount, when the grid has a limited height. */
 	defaultScrollHour?: number;
-	/** Draws a line at the current time. */
+	/** Draws a line at the current time. Hidden while that is outside the hours. */
 	now?: { day: string; time: number };
 	/** Turns minutes from midnight into text. Defaults to "9:30". */
 	formatTime?: (minutes: number) => string;
@@ -149,6 +149,8 @@ const SCROLL_EDGE = 44;
 const SCROLL_MAX_SPEED = 14;
 /** Below this height an event has one line. */
 const COMPACT_HEIGHT = 40;
+/** The least an event is drawn at, however short it is. */
+const MIN_HEIGHT = 8;
 /** Id of the event being drawn. */
 const DRAFT = "event-drag-grid:draft";
 
@@ -178,6 +180,12 @@ interface Place {
 	w: number;
 	top: number;
 	end: number;
+}
+
+/** The earliest and latest minute that is drawn. */
+interface Limits {
+	min: number;
+	max: number;
 }
 
 interface Hold {
@@ -402,6 +410,27 @@ export function EventDragGrid<T extends GridEvent>({
 		(event) =>
 			dayIds.includes(event.day) && event.start < to && event.end > from,
 	);
+	/** The part of a slot inside the hours. An event can start before or end after them. */
+	const inHours = ({ start, end }: { start: number; end: number }) => ({
+		start: clamp(start, from, to),
+		end: clamp(end, from, to),
+	});
+	const heightOf = (slot: EventGridSlot) => {
+		const { start, end } = inHours(slot);
+		return (end - start) * pxPerMinute;
+	};
+	/**
+	 * How far an event is drawn, in minutes. One that runs past the hours is cut
+	 * off there. The others only pass them by the give of a pulled edge.
+	 */
+	const limitsOf = (event: EventGridSlot): Limits => {
+		const give = GIVE / pxPerMinute;
+		const short = heightOf(event) < MIN_HEIGHT;
+		return {
+			min: event.start < from ? from : from - give,
+			max: event.end > to || short ? to : to + give,
+		};
+	};
 	// Lanes are worked out with the held event where it would land, so its
 	// neighbours make room before you let go.
 	const places = layOut(
@@ -623,13 +652,17 @@ export function EventDragGrid<T extends GridEvent>({
 		const event = find(press.id);
 		if (!event) return null;
 		if (press.edge === "end") {
-			const least = Math.min(event.start + minDuration, event.end);
+			// Some of it has to stay inside the hours, or it would be gone.
+			const least = Math.min(
+				Math.max(event.start, from) + minDuration,
+				event.end,
+			);
 			const end = snap(raw, least, Math.max(to, event.end), event.end);
 			draw(event.start, end.shown);
 			return { day: event.day, start: event.start, end: end.at };
 		}
 		if (press.edge === "start") {
-			const most = Math.max(event.end - minDuration, event.start);
+			const most = Math.max(Math.min(event.end, to) - minDuration, event.start);
 			const start = snap(raw, Math.min(from, event.start), most, event.start);
 			draw(start.shown, event.end);
 			return { day: event.day, start: start.at, end: event.end };
@@ -894,7 +927,7 @@ export function EventDragGrid<T extends GridEvent>({
 			if (!vertical) return;
 			next.end = clamp(
 				nextLine(slot.end, vertical),
-				Math.min(slot.start + minDuration, slot.end),
+				Math.min(Math.max(slot.start, from) + minDuration, slot.end),
 				Math.max(to, slot.end),
 			);
 		} else if (vertical) {
@@ -1107,12 +1140,15 @@ export function EventDragGrid<T extends GridEvent>({
 	const heldByKeys = hold?.input === "keyboard" ? hold.slot : null;
 	const targetKey = heldByKeys && Object.values(heldByKeys).join();
 	useLayoutEffect(() => {
-		if (targetKey)
-			targetRef.current?.scrollIntoView({
-				block: "nearest",
-				inline: "nearest",
-				behavior: "instant",
-			});
+		const target = targetRef.current;
+		if (!targetKey || !target) return;
+		// The hours stay on top of what scrolls, and their width depends on the labels.
+		target.style.scrollMarginInlineStart = `${(gutterRef.current?.offsetWidth ?? 0) + 4}px`;
+		target.scrollIntoView({
+			block: "nearest",
+			inline: "nearest",
+			behavior: "instant",
+		});
 	}, [targetKey]);
 
 	const firstScroll = useRef(
@@ -1156,25 +1192,43 @@ export function EventDragGrid<T extends GridEvent>({
 			: hold
 				? find(hold.id)?.color
 				: undefined;
-	const heldTimes = hold
-		? [
-				hold.edge !== "end" && {
-					time: hold.slot.start,
-					value: hold.geometry.top,
-				},
-				hold.edge !== "start" &&
-					// Too close together, only the first one fits.
-					(hold.edge === "end" ||
-						(hold.slot.end - hold.slot.start) * pxPerMinute > 15) && {
-						time: hold.slot.end,
-						value: hold.geometry.end,
-					},
-			].filter((item) => item !== false)
-		: [];
+	// An edge outside the hours has no place among them. The event still shows its time.
+	const marksStart =
+		hold !== null && hold.edge !== "end" && hold.slot.start >= from;
+	const marksEnd =
+		hold !== null &&
+		hold.edge !== "start" &&
+		hold.slot.end <= to &&
+		// Too close together, only the first one fits.
+		(!marksStart || heightOf(hold.slot) > 15);
+	const heldTimes = [
+		marksStart && { time: hold.slot.start, value: hold.geometry.top },
+		marksEnd && { time: hold.slot.end, value: hold.geometry.end },
+	].filter((item) => item !== false);
+	const heldLimits = hold
+		? limitsOf(find(hold.id) ?? hold.slot)
+		: { min: from, max: to };
 	const draft = hold?.id === DRAFT ? hold : null;
-	const draftCompact =
-		draft !== null &&
-		(draft.slot.end - draft.slot.start) * pxPerMinute < COMPACT_HEIGHT;
+	const draftCompact = draft !== null && heightOf(draft.slot) < COMPACT_HEIGHT;
+
+	// The hours are as wide as their longest label, also one with minutes that
+	// only shows while an event is held. CSS does the measuring, so the width is
+	// right in the server's HTML too.
+	const labels = new Set<string>();
+	for (let time = from; time <= to; time += 30) labels.add(formatTime(time));
+	const longest = Math.max(...[...labels].map((text) => text.length));
+	const hoursWidth = (
+		<span className="invisible block h-0 overflow-hidden whitespace-nowrap ps-1.5 pe-2 font-medium text-[11px] tabular-nums">
+			{[...labels]
+				.filter((text) => text.length === longest)
+				.map((text) => (
+					<span key={text} className="block">
+						{text}
+					</span>
+				))}
+		</span>
+	);
+	const daysMinWidth = `calc(${days.length} * var(--event-drag-grid-day-min))`;
 	const boxProps = { from, pxPerMinute, dayCount: days.length };
 	const dayStyle = (index: number): CSSProperties => ({
 		insetInlineStart: `${(index / days.length) * 100}%`,
@@ -1208,36 +1262,40 @@ export function EventDragGrid<T extends GridEvent>({
 				data-slot="event-drag-grid-scroller"
 				className="relative min-h-0 flex-1 overflow-auto overscroll-x-contain [scrollbar-width:thin]"
 			>
-				<div
-					style={{
-						minWidth: `calc(var(--event-drag-grid-gutter) + ${days.length} * var(--event-drag-grid-day-min))`,
-					}}
-				>
+				<div className="w-max min-w-full">
 					<div
 						ref={headerRef}
 						aria-hidden
 						data-slot="event-drag-grid-header"
 						className="sticky top-0 z-30 flex border-b bg-background"
 					>
-						<div className="sticky start-0 z-10 w-(--event-drag-grid-gutter) shrink-0 bg-background" />
-						{days.map((day) => (
-							<div
-								key={day.id}
-								data-slot="event-drag-grid-day"
-								data-today={day.today || undefined}
-								data-over={hold?.slot.day === day.id || undefined}
-								className="group/day flex h-10 min-w-0 flex-1 basis-0 items-center gap-1.5 border-s px-2 text-[13px] text-muted-foreground transition-colors duration-150 data-over:text-foreground data-today:text-foreground"
-							>
-								<span className="max-w-full shrink-0 truncate font-medium">
-									{day.label}
-								</span>
-								{day.detail && (
-									<span className="truncate tabular-nums group-data-today/day:rounded-md group-data-today/day:bg-foreground group-data-today/day:px-1.5 group-data-today/day:text-background">
-										{day.detail}
+						<div className="sticky start-0 z-10 min-w-(--event-drag-grid-gutter) shrink-0 bg-background">
+							{hoursWidth}
+						</div>
+						{/* Long day names are cut off, so they must not widen the grid. */}
+						<div
+							style={{ minWidth: daysMinWidth }}
+							className="flex flex-1 contain-inline-size"
+						>
+							{days.map((day) => (
+								<div
+									key={day.id}
+									data-slot="event-drag-grid-day"
+									data-today={day.today || undefined}
+									data-over={hold?.slot.day === day.id || undefined}
+									className="group/day flex h-10 min-w-0 flex-1 basis-0 items-center gap-1.5 border-s px-2 text-[13px] text-muted-foreground transition-colors duration-150 data-over:text-foreground data-today:text-foreground"
+								>
+									<span className="max-w-full shrink-0 truncate font-medium">
+										{day.label}
 									</span>
-								)}
-							</div>
-						))}
+									{day.detail && (
+										<span className="truncate tabular-nums group-data-today/day:rounded-md group-data-today/day:bg-foreground group-data-today/day:px-1.5 group-data-today/day:text-background">
+											{day.detail}
+										</span>
+									)}
+								</div>
+							))}
+						</div>
 					</div>
 
 					<div className="flex">
@@ -1245,8 +1303,9 @@ export function EventDragGrid<T extends GridEvent>({
 							ref={gutterRef}
 							aria-hidden
 							data-slot="event-drag-grid-hours"
-							className="pointer-events-none sticky start-0 z-20 w-(--event-drag-grid-gutter) shrink-0 whitespace-nowrap bg-background text-[11px] text-muted-foreground tabular-nums"
+							className="pointer-events-none sticky start-0 z-20 min-w-(--event-drag-grid-gutter) shrink-0 whitespace-nowrap bg-background text-[11px] text-muted-foreground tabular-nums"
 						>
+							{hoursWidth}
 							{hours.map((hour) => (
 								<span
 									key={hour}
@@ -1279,14 +1338,17 @@ export function EventDragGrid<T extends GridEvent>({
 							ref={areaRef}
 							aria-label={`${label} events`}
 							data-slot="event-drag-grid-area"
-							style={{ height: (endHour - startHour) * hourHeight }}
+							style={{
+								height: (endHour - startHour) * hourHeight,
+								minWidth: daysMinWidth,
+							}}
 							onPointerDown={(event) => {
 								const target = event.target as Element;
 								if (!target.closest("[data-slot=event-drag-grid-event]"))
 									onPointerDown(event, DRAFT);
 							}}
 							className={cn(
-								"relative min-w-0 flex-1 select-none list-none [-webkit-touch-callout:none]",
+								"relative flex-1 select-none list-none [-webkit-touch-callout:none]",
 								hold?.input === "pointer" &&
 									(hold.edge === "all"
 										? "cursor-grabbing"
@@ -1330,6 +1392,7 @@ export function EventDragGrid<T extends GridEvent>({
 										value={value}
 										x={hold?.geometry.x}
 										color={heldColor}
+										limits={heldLimits}
 										{...boxProps}
 									/>
 								))}
@@ -1344,7 +1407,7 @@ export function EventDragGrid<T extends GridEvent>({
 									end,
 									held,
 									refused: held && hold.refused,
-									compact: (end - start) * pxPerMinute < COMPACT_HEIGHT,
+									compact: heightOf({ day, start, end }) < COMPACT_HEIGHT,
 								};
 								const geometry = geometryOf(event.id);
 								const locked = hasLock(event);
@@ -1353,6 +1416,9 @@ export function EventDragGrid<T extends GridEvent>({
 										key={geometry.key}
 										geometry={geometry}
 										state={state}
+										limits={limitsOf(event)}
+										cutStart={start < from}
+										cutEnd={end > to}
 										edge={held ? hold.edge : null}
 										onTop={topId === event.id}
 										tapped={tappedId === event.id && !locked}
@@ -1421,6 +1487,7 @@ export function EventDragGrid<T extends GridEvent>({
 										refused: draft.refused,
 										compact: draftCompact,
 									}}
+									limits={limitsOf(draft.slot)}
 									edge="new"
 									onTop
 									focused={draft.input === "keyboard"}
@@ -1482,18 +1549,25 @@ export function EventDragGrid<T extends GridEvent>({
 									);
 								})}
 
-							{now && dayIds.includes(now.day) && (
-								<li
-									aria-hidden
-									role="presentation"
-									data-slot="event-drag-grid-now"
-									style={{
-										...dayStyle(dayIds.indexOf(now.day)),
-										top: (now.time - from) * pxPerMinute,
-									}}
-									className="pointer-events-none absolute z-[15] h-px bg-red-500 before:absolute before:-start-[3px] before:-top-[3px] before:size-[7px] before:rounded-full before:bg-red-500"
-								/>
-							)}
+							{now &&
+								dayIds.includes(now.day) &&
+								from <= now.time &&
+								now.time <= to && (
+									<li
+										aria-hidden
+										role="presentation"
+										data-slot="event-drag-grid-now"
+										style={{
+											...dayStyle(dayIds.indexOf(now.day)),
+											// The dot stays inside at the last minute.
+											top: Math.min(
+												(now.time - from) * pxPerMinute,
+												(to - from) * pxPerMinute - 4,
+											),
+										}}
+										className="pointer-events-none absolute z-[15] h-px bg-red-500 before:absolute before:-start-[3px] before:-top-[3px] before:size-[7px] before:rounded-full before:bg-red-500"
+									/>
+								)}
 
 							{heldByKeys && (
 								<li
@@ -1502,10 +1576,10 @@ export function EventDragGrid<T extends GridEvent>({
 									role="presentation"
 									style={{
 										...dayStyle(dayIds.indexOf(heldByKeys.day)),
-										top: (heldByKeys.start - from) * pxPerMinute,
-										height: (heldByKeys.end - heldByKeys.start) * pxPerMinute,
+										top: (inHours(heldByKeys).start - from) * pxPerMinute,
+										height: heightOf(heldByKeys),
 									}}
-									className="pointer-events-none absolute scroll-ms-14 scroll-mt-14 scroll-mb-3"
+									className="pointer-events-none absolute scroll-mt-14 scroll-mb-3"
 								/>
 							)}
 						</ul>
@@ -1534,6 +1608,9 @@ interface BoxProps {
 function EventBox({
 	geometry,
 	state,
+	limits,
+	cutStart = false,
+	cutEnd = false,
 	edge,
 	onTop,
 	tapped = false,
@@ -1550,6 +1627,11 @@ function EventBox({
 }: BoxProps & {
 	geometry: Geometry;
 	state: EventGridEventState;
+	limits: Limits;
+	/** It starts before the hours, so its real edge isn't here to grab. */
+	cutStart?: boolean;
+	/** It ends after the hours. */
+	cutEnd?: boolean;
 	/** The part that is held, if any. */
 	edge: Edge | null;
 	onTop: boolean;
@@ -1569,13 +1651,20 @@ function EventBox({
 	const width = useTransform(
 		() => `calc(${(geometry.w.get() / dayCount) * 100}% - 2px)`,
 	);
-	const top = useTransform(
-		() => `${(geometry.top.get() - from) * pxPerMinute + 1}px`,
-	);
-	const height = useTransform(
-		() =>
-			`${Math.max((geometry.end.get() - geometry.top.get()) * pxPerMinute - 1, 8)}px`,
-	);
+	/** From the top of the grid, in px. */
+	const span = () => {
+		const least = (limits.min - from) * pxPerMinute;
+		const most = (limits.max - from) * pxPerMinute;
+		const y = clamp(
+			(geometry.top.get() - from) * pxPerMinute,
+			least,
+			most - MIN_HEIGHT - 1,
+		);
+		const bottom = Math.min((geometry.end.get() - from) * pxPerMinute, most);
+		return { y, height: Math.max(bottom - y - 1, MIN_HEIGHT) };
+	};
+	const top = useTransform(() => `${span().y + 1}px`);
+	const height = useTransform(() => `${span().height}px`);
 
 	return (
 		<motion.li
@@ -1584,6 +1673,8 @@ function EventBox({
 			data-refused={state.refused || undefined}
 			data-locked={striped || undefined}
 			data-tapped={tapped || undefined}
+			data-cut-start={cutStart || undefined}
+			data-cut-end={cutEnd || undefined}
 			style={
 				{
 					insetInlineStart: start,
@@ -1599,6 +1690,9 @@ function EventBox({
 				!locked && "cursor-grab",
 				striped &&
 					"bg-[repeating-linear-gradient(135deg,transparent_0_5px,color-mix(in_oklab,var(--event)_9%,transparent)_5px_10px)]",
+				// Square where it goes on outside the hours.
+				cutStart && "origin-top rounded-t-none",
+				cutEnd && "origin-bottom rounded-b-none",
 				onTop ? "z-10" : "z-[1]",
 				edge &&
 					"shadow-[0_8px_20px_-6px_rgb(0_0_0/0.28)] ring-[color-mix(in_oklab,var(--event)_70%,transparent)] [--event-fill:26%] dark:shadow-[0_8px_20px_-6px_rgb(0_0_0/0.8)] dark:[--event-fill:40%]",
@@ -1613,32 +1707,34 @@ function EventBox({
 			{children}
 			{!locked &&
 				edge !== "new" &&
-				(["start", "end"] as const).map((side) => (
-					<span
-						key={side}
-						aria-hidden
-						data-edge={side}
-						data-slot="event-drag-grid-handle"
-						className={cn(
-							"group/handle absolute inset-x-0 flex h-[min(8px,30%)] cursor-ns-resize justify-center",
-							// Fingers get a knob, and a much larger area around it.
-							"group-data-tapped/event:h-9 group-data-tapped/event:touch-none",
-							side === "start"
-								? "top-0 items-start group-data-tapped/event:-top-6 group-data-tapped/event:items-end group-data-tapped/event:pb-[7px]"
-								: "bottom-0 items-end group-data-tapped/event:-bottom-6 group-data-tapped/event:items-start group-data-tapped/event:pt-[7px]",
-							edge === "all" && "cursor-[inherit]",
-						)}
-					>
+				(["start", "end"] as const)
+					.filter((side) => !(side === "start" ? cutStart : cutEnd))
+					.map((side) => (
 						<span
+							key={side}
+							aria-hidden
+							data-edge={side}
+							data-slot="event-drag-grid-handle"
 							className={cn(
-								"my-[2px] h-[3px] w-5 max-w-1/2 rounded-full bg-[color-mix(in_oklab,var(--event)_70%,var(--foreground))] opacity-0 transition-opacity duration-150",
-								"group-hover/handle:opacity-70",
-								edge === side && "opacity-100",
-								"group-data-tapped/event:my-0 group-data-tapped/event:size-2.5 group-data-tapped/event:opacity-100 group-data-tapped/event:ring-2 group-data-tapped/event:ring-background",
+								"group/handle absolute inset-x-0 flex h-[min(8px,30%)] cursor-ns-resize justify-center",
+								// Fingers get a knob, and a much larger area around it.
+								"group-data-tapped/event:h-9 group-data-tapped/event:touch-none",
+								side === "start"
+									? "top-0 items-start group-data-tapped/event:-top-6 group-data-tapped/event:items-end group-data-tapped/event:pb-[7px]"
+									: "bottom-0 items-end group-data-tapped/event:-bottom-6 group-data-tapped/event:items-start group-data-tapped/event:pt-[7px]",
+								edge === "all" && "cursor-[inherit]",
 							)}
-						/>
-					</span>
-				))}
+						>
+							<span
+								className={cn(
+									"my-[2px] h-[3px] w-5 max-w-1/2 rounded-full bg-[color-mix(in_oklab,var(--event)_70%,var(--foreground))] opacity-0 transition-opacity duration-150",
+									"group-hover/handle:opacity-70",
+									edge === side && "opacity-100",
+									"group-data-tapped/event:my-0 group-data-tapped/event:size-2.5 group-data-tapped/event:opacity-100 group-data-tapped/event:ring-2 group-data-tapped/event:ring-background",
+								)}
+							/>
+						</span>
+					))}
 		</motion.li>
 	);
 }
@@ -1711,6 +1807,7 @@ function GuideLine({
 	value,
 	x,
 	color,
+	limits,
 	from,
 	pxPerMinute,
 	dayCount,
@@ -1718,8 +1815,12 @@ function GuideLine({
 	value: MotionValue<number>;
 	x?: MotionValue<number>;
 	color?: string;
+	limits: Limits;
 }) {
-	const top = useTransform(() => `${(value.get() - from) * pxPerMinute}px`);
+	const top = useTransform(
+		() =>
+			`${(clamp(value.get(), limits.min, limits.max) - from) * pxPerMinute}px`,
+	);
 	const width = useTransform(() => `${((x?.get() ?? 0) / dayCount) * 100}%`);
 	return (
 		<motion.span

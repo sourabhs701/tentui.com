@@ -4658,7 +4658,7 @@
 				},
 				{
 					"name": "now",
-					"description": "Draws a line at the current time.",
+					"description": "Draws a line at the current time. Hidden while that is outside the hours.",
 					"tags": [
 						{
 							"name": "component-prop",
