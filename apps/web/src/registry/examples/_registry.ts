@@ -4,6 +4,35 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "slide-to-confirm-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("slide-to-confirm")],
+		files: [
+			{
+				path: "examples/slide-to-confirm-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-96 place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "slide-to-confirm-demo",
+		type: "registry:example",
+		dependencies: ["lucide-react"],
+		registryDependencies: [getRegistryItemUrl("slide-to-confirm")],
+		files: [
+			{
+				path: "examples/slide-to-confirm-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[32rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "event-drag-grid-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("event-drag-grid")],

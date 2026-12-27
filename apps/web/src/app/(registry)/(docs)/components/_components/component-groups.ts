@@ -53,7 +53,8 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 		id: "buttons-and-toggles",
 		title: "Buttons and toggles",
 		navTitle: "Buttons & Toggles",
-		description: "Click, press, or pull to run an action or switch a state.",
+		description:
+			"Click, press, slide, or pull to run an action or switch a state.",
 		components: [
 			"animated-arrow",
 			"copy-button",
@@ -63,6 +64,7 @@ export const COMPONENT_GROUP_DEFINITIONS: ComponentGroupDefinition[] = [
 			"peeping-button",
 			"pull-cord",
 			"reaction-bar",
+			"slide-to-confirm",
 			"stateful-button",
 			"tailwindcss-buttons",
 			"theme-toggle",

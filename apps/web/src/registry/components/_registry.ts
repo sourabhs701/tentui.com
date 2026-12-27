@@ -2,6 +2,33 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "slide-to-confirm",
+		type: "registry:component",
+		title: "Slide to Confirm",
+		description:
+			"A slide-to-pay and slide-to-unlock button. The knob drags with weight, the label fades as it goes, and it bounces home if you let go early. Async, keyboard and screen reader support included.",
+		dependencies: [
+			"@rexa-developer/tiks",
+			"lucide-react",
+			"motion",
+			"web-haptics",
+		],
+		files: [
+			{
+				path: "components/slide-to-confirm/slide-to-confirm.tsx",
+				type: "registry:component",
+				target: "@components/slide-to-confirm.tsx",
+			},
+		],
+		categories: ["buttons"],
+		meta: {
+			createdAt: "2026-12-27",
+			image: "https://cdn.tentui.com/images/components/slide-to-confirm?v=1",
+			video: "https://cdn.tentui.com/videos/components/slide-to-confirm?v=1",
+		},
+		docs: "https://tentui.com/components/slide-to-confirm",
+	},
+	{
 		name: "event-drag-grid",
 		type: "registry:component",
 		title: "Event Drag Grid",
