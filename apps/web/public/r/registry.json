@@ -504,6 +504,33 @@
       "type": "registry:block"
     },
     {
+      "name": "effort-picker",
+      "title": "Effort Picker",
+      "description": "A low-to-max effort slider with a small character for a thumb. It wakes up, focuses, and bristles as you drag, tap, or step through the levels. Native radios underneath, with your own levels, colors, and glyph.",
+      "dependencies": [
+        "@rexa-developer/tiks",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/effort-picker/effort-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/effort-picker.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-27",
+        "image": "https://cdn.tentui.com/images/components/effort-picker?v=1",
+        "video": "https://cdn.tentui.com/videos/components/effort-picker?v=1"
+      },
+      "docs": "https://tentui.com/components/effort-picker",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "slide-to-confirm",
       "title": "Slide to Confirm",
       "description": "A slide-to-pay and slide-to-unlock button. The knob drags with weight, the label fades as it goes, and it bounces home if you let go early. Async, keyboard and screen reader support included.",

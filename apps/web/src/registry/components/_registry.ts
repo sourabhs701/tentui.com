@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "effort-picker",
+		type: "registry:component",
+		title: "Effort Picker",
+		description:
+			"A low-to-max effort slider with a small character for a thumb. It wakes up, focuses, and bristles as you drag, tap, or step through the levels. Native radios underneath, with your own levels, colors, and glyph.",
+		dependencies: ["@rexa-developer/tiks", "motion", "web-haptics"],
+		files: [
+			{
+				path: "components/effort-picker/effort-picker.tsx",
+				type: "registry:component",
+				target: "@components/effort-picker.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-27",
+			image: "https://cdn.tentui.com/images/components/effort-picker?v=1",
+			video: "https://cdn.tentui.com/videos/components/effort-picker?v=1",
+		},
+		docs: "https://tentui.com/components/effort-picker",
+	},
+	{
 		name: "slide-to-confirm",
 		type: "registry:component",
 		title: "Slide to Confirm",

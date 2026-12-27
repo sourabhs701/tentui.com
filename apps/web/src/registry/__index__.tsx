@@ -293,6 +293,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"effort-picker": {
+		name: "effort-picker",
+		title: "Effort Picker",
+		description: "A low-to-max effort slider with a small character for a thumb. It wakes up, focuses, and bristles as you drag, tap, or step through the levels. Native radios underneath, with your own levels, colors, and glyph.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/effort-picker/effort-picker.tsx","type":"registry:component","target":"@components/effort-picker.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/effort-picker/effort-picker")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for effort-picker");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-27","image":"https://cdn.tentui.com/images/components/effort-picker?v=1","video":"https://cdn.tentui.com/videos/components/effort-picker?v=1"},
+	},
 	"slide-to-confirm": {
 		name: "slide-to-confirm",
 		title: "Slide to Confirm",
@@ -1786,6 +1804,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"effort-picker-preview": {
+		name: "effort-picker-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/effort-picker-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/effort-picker-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for effort-picker-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
+	},
+	"effort-picker-demo": {
+		name: "effort-picker-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/effort-picker-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/effort-picker-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for effort-picker-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[32rem] place-items-center content-center px-4"},
 	},
 	"slide-to-confirm-preview": {
 		name: "slide-to-confirm-preview",
