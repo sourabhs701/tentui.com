@@ -4440,6 +4440,667 @@
 			]
 		}
 	],
+	"src/registry/components/event-drag-grid/event-drag-grid.tsx#EventDragGridProps#": [
+		{
+			"id": "event-drag-grid.tsx-EventDragGridProps",
+			"name": "EventDragGridProps",
+			"description": "",
+			"entries": [
+				{
+					"name": "days",
+					"description": "The columns. Usually days, but rooms or people work the same way.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "EventGridDay[]",
+					"simplifiedType": "array",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "events",
+					"description": "The events (controlled). Update them from `onEventsChange`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultEvents",
+					"description": "The events on mount (uncontrolled).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T[] | undefined",
+					"simplifiedType": "array",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onEventsChange",
+					"description": "Called once per drop that changes something, with the new events and what changed.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((events: T[], change: EventGridChange<T>) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "createEvent",
+					"description": "Turns a slot drawn on the grid into an event. Return `null` to add nothing,\nfor example when you open a form instead. Without it, drawing is off.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((slot: EventGridSlot) => T | null) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "onEventClick",
+					"description": "Called when an event is clicked, or on Enter.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((event: T) => void) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "canPlace",
+					"description": "Return `false` to refuse a slot. `event` is `null` while a new one is drawn.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((slot: EventGridSlot, event: T | null) => boolean) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "renderEvent",
+					"description": "Replaces the content of an event. The grid draws the surface around it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((event: T, state: EventGridEventState) => ReactNode) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "startHour",
+					"description": "First hour on the grid. 8.5 is 8:30.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "endHour",
+					"description": "Last hour on the grid, up to 24.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "step",
+					"description": "Size of a slot in minutes. Everything snaps to it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "minDuration",
+					"description": "Shortest event, in minutes. Defaults to `step`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultDuration",
+					"description": "Length of an event added by keyboard or a long press, in minutes.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "hourHeight",
+					"description": "Height of an hour in px.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "defaultScrollHour",
+					"description": "Hour to scroll to on mount, when the grid has a limited height.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number | undefined",
+					"simplifiedType": "number",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "now",
+					"description": "Draws a line at the current time. Hidden while that is outside the hours.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "{ day: string; time: number; } | undefined",
+					"simplifiedType": "object",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "formatTime",
+					"description": "Turns minutes from midnight into text. Defaults to \"9:30\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "((minutes: number) => string) | undefined",
+					"simplifiedType": "function",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "disabled",
+					"description": "Turns off moving, stretching, and drawing.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "createLabel",
+					"description": "Text in an event while it is drawn.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "refusedLabel",
+					"description": "Text in a held event over a slot that won't take it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Accessible name of the grid.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "haptics",
+					"description": "Light haptic tap each time the event moves to another slot (where supported).",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "eventClassName",
+					"description": "Class for each event surface.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/event-drag-grid/event-drag-grid.tsx#EventGridChange#": [
+		{
+			"id": "event-drag-grid.tsx-EventGridChange",
+			"name": "EventGridChange",
+			"description": "",
+			"entries": [
+				{
+					"name": "type",
+					"description": "`resize` when the length changed, `move` when only the place did.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "\"move\" | \"create\" | \"resize\"",
+					"simplifiedType": "union",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "event",
+					"description": "The event as it is now.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T",
+					"simplifiedType": "T",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "previous",
+					"description": "The event as it was. Missing for `create`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "T | undefined",
+					"simplifiedType": "T",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/event-drag-grid/event-drag-grid.tsx#EventGridDay#": [
+		{
+			"id": "event-drag-grid.tsx-EventGridDay",
+			"name": "EventGridDay",
+			"description": "",
+			"entries": [
+				{
+					"name": "id",
+					"description": "A stable id, unique in the grid. Events point to it with `day`.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "label",
+					"description": "Short name in the header, such as \"Mon\".",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "detail",
+					"description": "Second part of the header, such as the date.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "name",
+					"description": "Full name for screen readers, such as \"Monday 12 January\". Defaults to label and detail.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "today",
+					"description": "Marks the column as today.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/event-drag-grid/event-drag-grid.tsx#EventGridEventState#": [
+		{
+			"id": "event-drag-grid.tsx-EventGridEventState",
+			"name": "EventGridEventState",
+			"description": "",
+			"entries": [
+				{
+					"name": "held",
+					"description": "The event is being moved or stretched. `day`, `start`, and `end` are where it would land.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean",
+					"simplifiedType": "union",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "refused",
+					"description": "The slot under the held event won't take it.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean",
+					"simplifiedType": "union",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "compact",
+					"description": "There is only room for one line.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean",
+					"simplifiedType": "union",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "day",
+					"description": "Id of the day (or room, or person) the slot is in.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "start",
+					"description": "Start, in minutes from midnight. 9:30 is 570.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number",
+					"simplifiedType": "number",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "end",
+					"description": "End, in minutes from midnight.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number",
+					"simplifiedType": "number",
+					"required": true,
+					"deprecated": false
+				}
+			]
+		}
+	],
+	"src/registry/components/event-drag-grid/event-drag-grid.tsx#GridEvent#": [
+		{
+			"id": "event-drag-grid.tsx-GridEvent",
+			"name": "GridEvent",
+			"description": "",
+			"entries": [
+				{
+					"name": "id",
+					"description": "A stable id, unique in the grid.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "title",
+					"description": "Shown in the event and read by screen readers.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "color",
+					"description": "Any CSS colour. The fill, text, and edge are mixed from it for both themes.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string | undefined",
+					"simplifiedType": "string",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "locked",
+					"description": "The event can't be moved or stretched.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "boolean | undefined",
+					"simplifiedType": "union",
+					"required": false,
+					"deprecated": false
+				},
+				{
+					"name": "day",
+					"description": "Id of the day (or room, or person) the slot is in.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "string",
+					"simplifiedType": "string",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "start",
+					"description": "Start, in minutes from midnight. 9:30 is 570.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number",
+					"simplifiedType": "number",
+					"required": true,
+					"deprecated": false
+				},
+				{
+					"name": "end",
+					"description": "End, in minutes from midnight.",
+					"tags": [
+						{
+							"name": "component-prop",
+							"text": ""
+						}
+					],
+					"type": "number",
+					"simplifiedType": "number",
+					"required": true,
+					"deprecated": false
+				}
+			]
+		}
+	],
 	"src/registry/components/fluid-tooltip/fluid-tooltip.tsx#FluidTooltipGroupProps#": [
 		{
 			"id": "fluid-tooltip.tsx-FluidTooltipGroupProps",

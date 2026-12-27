@@ -293,6 +293,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"event-drag-grid": {
+		name: "event-drag-grid",
+		title: "Event Drag Grid",
+		description: "A day and week calendar grid where you draw events, drag them between days, and stretch their edges. Times snap softly, and neighbours make room before you let go. Keyboard and touch included.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/event-drag-grid/event-drag-grid.tsx","type":"registry:component","target":"@components/event-drag-grid.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/event-drag-grid/event-drag-grid")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for event-drag-grid");
+			}
+			return { default: module.default };
+		}),
+		categories: ["data-display"],
+		meta: {"createdAt":"2026-12-26","image":"https://cdn.tentui.com/images/components/event-drag-grid?v=1","video":"https://cdn.tentui.com/videos/components/event-drag-grid?v=1"},
+	},
 	"kanban-lift": {
 		name: "kanban-lift",
 		title: "Kanban Lift",
@@ -1750,6 +1768,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"event-drag-grid-preview": {
+		name: "event-drag-grid-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/event-drag-grid-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/event-drag-grid-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for event-drag-grid-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
+	},
+	"event-drag-grid-demo": {
+		name: "event-drag-grid-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/event-drag-grid-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/event-drag-grid-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for event-drag-grid-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[32rem] place-items-center content-center px-4"},
 	},
 	"kanban-lift-preview": {
 		name: "kanban-lift-preview",
