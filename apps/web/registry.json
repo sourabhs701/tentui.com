@@ -504,6 +504,31 @@
       "type": "registry:block"
     },
     {
+      "name": "card-flip-form",
+      "title": "Card Flip Form",
+      "description": "A credit card form with a live card that fills in as you type, takes on the brand's color and digit grouping, and flips over for the security code. Checks the number, date, and code, and works inside your own form.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/card-flip-form/card-flip-form.tsx",
+          "type": "registry:component",
+          "target": "@components/card-flip-form.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-27",
+        "image": "https://cdn.tentui.com/images/components/card-flip-form?v=1",
+        "video": "https://cdn.tentui.com/videos/components/card-flip-form?v=1"
+      },
+      "docs": "https://tentui.com/components/card-flip-form",
+      "categories": [
+        "inputs"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "effort-picker",
       "title": "Effort Picker",
       "description": "A low-to-max effort slider with a small character for a thumb. It wakes up, focuses, and bristles as you drag, tap, or step through the levels. Native radios underneath, with your own levels, colors, and glyph.",

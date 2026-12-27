@@ -5,6 +5,7 @@ import type { ComponentType } from "react";
 import { AgentThinkingCapture } from "@/components/capture/agent-thinking-capture";
 import { AsciiDecodeTextCapture } from "@/components/capture/ascii-decode-text-capture";
 import { AvatarStackCapture } from "@/components/capture/avatar-stack-capture";
+import { CardFlipFormCapture } from "@/components/capture/card-flip-form-capture";
 import { ComponentCaptureStage } from "@/components/capture/component-capture-stage";
 import { DustDeleteCapture } from "@/components/capture/dust-delete-capture";
 import { EffortPickerCapture } from "@/components/capture/effort-picker-capture";
@@ -68,6 +69,7 @@ const captureIndex = Index as Record<string, CaptureIndexItem>;
 const captureScenes: Record<string, ComponentType> = {
 	"agent-thinking": AgentThinkingCapture,
 	"avatar-stack": AvatarStackCapture,
+	"card-flip-form": CardFlipFormCapture,
 	"dust-delete": DustDeleteCapture,
 	"effort-picker": EffortPickerCapture,
 	"event-drag-grid": EventDragGridCapture,
