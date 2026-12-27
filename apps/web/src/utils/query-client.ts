@@ -1,8 +1,8 @@
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-// Kept apart from ./trpc so the providers on every page don't bundle the tRPC
-// client and the validated env schema (zod) just to create the query client.
+// Nothing uses React Query yet, so the shared providers don't load it. Wrap the
+// part of the app that needs it in QueryClientProvider with this client.
 export const queryClient = new QueryClient({
 	queryCache: new QueryCache({
 		onError: (error, query) => {

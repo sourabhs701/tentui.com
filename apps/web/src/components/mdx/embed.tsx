@@ -13,6 +13,7 @@ export function YouTubeEmbed({
 				className="aspect-video w-full rounded-xl border"
 				src={`https://www.youtube.com/embed/${videoId}`}
 				title={title}
+				loading="lazy"
 				allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
 				referrerPolicy="strict-origin-when-cross-origin"
 				allowFullScreen
@@ -27,6 +28,7 @@ export function IframeEmbed({
 }: React.ComponentProps<"iframe">) {
 	return (
 		<iframe
+			loading="lazy"
 			className={cn("my-5 aspect-video w-full rounded-xl border", className)}
 			{...props}
 		/>

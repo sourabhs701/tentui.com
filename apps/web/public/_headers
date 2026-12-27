@@ -1,0 +1,5 @@
+# File names in here contain a content hash, so browsers never need to recheck
+# them. Without this, every page load revalidates each script and stylesheet.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+

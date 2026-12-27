@@ -2,8 +2,8 @@ import rehypePrettyCode, { type Options } from "rehype-pretty-code";
 import { hastToHtml } from "shiki/core";
 import { visit } from "unist-util-visit";
 import { getInstallCommands } from "@/lib/install-commands";
+import { readRegistrySources } from "@/lib/registry-data";
 import { registry } from "@/registry";
-import sourceFiles from "@/registry/__sources__.json";
 import { getHighlighter } from "./highlighter";
 import type { MdxAttribute, MdxNode, MdxTree } from "./mdx-types";
 
@@ -13,7 +13,6 @@ import type { MdxAttribute, MdxNode, MdxTree } from "./mdx-types";
 const registryFilePaths = new Map(
 	registry.items.map((item) => [item.name, item.files?.[0]?.path]),
 );
-const componentSources = sourceFiles as Record<string, string>;
 
 export function rehypeComponent() {
 	return (tree: MdxTree) => {
@@ -29,7 +28,7 @@ export function rehypeComponent() {
 			if (!filePath)
 				throw new Error(`Registry source was not found for ${name}`);
 
-			const raw = componentSources[filePath];
+			const raw = readRegistrySources()[filePath];
 			if (raw === undefined)
 				throw new Error(`Component source was not generated for ${filePath}`);
 
@@ -94,7 +93,7 @@ export function resolveSourceFilePath({
 
 /** Highlights a source file the same way MDX code blocks are highlighted. */
 export async function highlightSourceFile(filePath: string) {
-	const raw = componentSources[filePath];
+	const raw = readRegistrySources()[filePath];
 	if (raw === undefined) return null;
 
 	const code: MdxNode = {
@@ -139,7 +138,7 @@ export function getComponentSourceFilePaths(content: string) {
 			name: /\bname="([^"]+)"/.exec(attributes)?.[1],
 			src: /\bsrc="([^"]+)"/.exec(attributes)?.[1],
 		});
-		if (filePath && filePath in componentSources) paths.add(filePath);
+		if (filePath && filePath in readRegistrySources()) paths.add(filePath);
 	}
 	return paths;
 }
