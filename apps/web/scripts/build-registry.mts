@@ -492,7 +492,7 @@ export async function buildRegistry(sourceRegistry: Registry) {
 			.map(async (item) => [item.name, await buildDisplayItem(item)] as const),
 	);
 	// Highlighted HTML is ~85% of the payload and only the block viewer needs it,
-	// so keep it out of __items__.json (also bundled into the llms routes).
+	// so keep it out of __items__.json.
 	const displayItems = Object.fromEntries(
 		displayEntries.map(([name, item]) => [
 			name,

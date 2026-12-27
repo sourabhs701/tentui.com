@@ -1,13 +1,13 @@
 import type { RegistryItem } from "shadcn/schema";
 import { registryItemSchema } from "shadcn/schema";
 
+import { readRegistryItems } from "@/lib/registry-data";
 import {
 	basename,
 	dirname,
 	normalizeProjectPath,
 	relativePath,
 } from "@/lib/registry-paths";
-import items from "@/registry/__items__.json";
 
 export { fixImport, processFileContent } from "@/lib/registry-transform";
 
@@ -25,12 +25,10 @@ export type HighlightedRegistryItem = RegistryItem & {
 	files: HighlightedRegistryFile[];
 };
 
-const displayItems = items as Record<string, RegistryDisplayItem>;
-
 export async function getRegistryItem(
 	name: string,
 ): Promise<RegistryDisplayItem | null> {
-	const item = displayItems[name];
+	const item = readRegistryItems()[name];
 	if (!item) return null;
 
 	const result = registryItemSchema.safeParse(item);
@@ -48,11 +46,11 @@ export async function getRegistryItem(
 export function getRegistryDisplayItem(
 	name: string,
 ): RegistryDisplayItem | null {
-	return displayItems[name] ?? null;
+	return readRegistryItems()[name] ?? null;
 }
 
 export function listRegistryDisplayItems(): RegistryDisplayItem[] {
-	return Object.values(displayItems);
+	return Object.values(readRegistryItems());
 }
 
 export function fixFilePaths(files: NonNullable<RegistryItem["files"]>) {

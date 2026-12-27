@@ -3,6 +3,7 @@
 import {
 	motion,
 	useAnimationFrame,
+	useInView,
 	useMotionValue,
 	useReducedMotion,
 } from "motion/react";
@@ -98,6 +99,8 @@ export function Hero() {
 	const baseX = useMotionValue(0);
 	const scrollVelocity = useRef(baseVelocity);
 	const didDrag = useRef(false);
+	const carouselRef = useRef<HTMLDivElement>(null);
+	const isCarouselInView = useInView(carouselRef);
 
 	useEffect(() => {
 		const handleResize = () => {
@@ -119,7 +122,7 @@ export function Hero() {
 	}, [reduceMotion]);
 
 	useAnimationFrame((_t, delta) => {
-		if (!oneSetWidth || isDragging) return;
+		if (!oneSetWidth || isDragging || !isCarouselInView) return;
 
 		// Ease to a stop under the pointer so a card can be watched.
 		const target = reduceMotion || hoveredKey !== null ? 0 : baseVelocity;
@@ -151,7 +154,10 @@ export function Hero() {
 			</div>
 
 			{/* Infinite carousel of live component previews */}
-			<div className="relative mt-16 overflow-hidden py-10 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+			<div
+				ref={carouselRef}
+				className="relative mt-16 overflow-hidden py-10 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+			>
 				<motion.div
 					className="flex cursor-grab active:cursor-grabbing"
 					style={{ x: baseX, gap: CARD_GAP }}
