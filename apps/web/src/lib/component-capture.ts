@@ -157,12 +157,12 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 	},
 	"search-command": { zoom: 2 },
 	"snap-sheet": {},
-	// The tile is a narrow card; a little zoom lets the headline read at card size.
 	// A 20rem card: ~80% of the frame width so the card crop keeps margins.
 	"slide-to-confirm": {
 		zoom: 1.2,
 		className: "place-items-center content-center p-0",
 	},
+	// The tile is a narrow card; a little zoom lets the headline read at card size.
 	"sparkline-stat": { zoom: 1.2 },
 	"star-rating": { zoom: 1.5 },
 	// A 9:16 reel; scaled down so the whole card sits inside the 360px height.

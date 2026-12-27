@@ -36,16 +36,15 @@ export function SlideToConfirmCapture() {
 			const button = element.querySelector<HTMLElement>(
 				"[data-slot=slide-to-confirm]",
 			);
-			const knob = element
-				.querySelector("[data-slot=slide-to-confirm-knob]")
-				?.getBoundingClientRect();
-			if (!button || !knob) return;
+			const handle = element.querySelector("[data-slot=slide-to-confirm-knob]");
+			if (!button || !handle) return;
+			const knob = handle.getBoundingClientRect();
 			// A synthetic pointer can't be captured; the drag works without it.
 			button.setPointerCapture = () => undefined;
 			const x = knob.left + knob.width / 2;
 			const y = knob.top + knob.height / 2;
 			const send = (type: string, dx: number) =>
-				button.dispatchEvent(
+				handle.dispatchEvent(
 					new PointerEvent(type, {
 						bubbles: true,
 						cancelable: true,

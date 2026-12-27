@@ -224,7 +224,7 @@ interface Drag {
 	originY: number;
 	/** The pull the knob already had when it was grabbed. */
 	startPull: number;
-	/** The press landed on the knob, so it can be dragged. */
+	/** The press landed on the knob or its margin, so it can be dragged. */
 	onKnob: boolean;
 	moved: boolean;
 	armed: boolean;
@@ -538,6 +538,24 @@ export function SlideToConfirm({
 		return () => window.removeEventListener("keydown", onEscape, true);
 	}, [held]);
 
+	// A disabled fieldset turns the button off without changing any prop.
+	const engaged = held || armedBy !== null;
+	useEffect(() => {
+		const button = boundsRef.current?.closest("button");
+		if (!engaged || !button) return;
+		const observer = new MutationObserver(() => {
+			if (!button.matches(":disabled")) return;
+			releaseRef.current(true);
+			setArmedBy(null);
+		});
+		let fieldset = button.closest("fieldset");
+		while (fieldset) {
+			observer.observe(fieldset, { attributeFilter: ["disabled"] });
+			fieldset = fieldset.parentElement?.closest("fieldset") ?? null;
+		}
+		return () => observer.disconnect();
+	}, [engaged]);
+
 	const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
 		onPointerDown?.(event);
 		virtualPressRef.current = isVirtualPointer(event);
@@ -545,15 +563,14 @@ export function SlideToConfirm({
 			event.defaultPrevented ||
 			virtualPressRef.current ||
 			!available ||
+			event.currentTarget.matches(":disabled") ||
 			event.button !== 0 ||
 			dragRef.current
 		)
 			return;
-		const knob = knobRef.current?.getBoundingClientRect();
-		if (!knob) return;
-		const reach = knob.width * 0.2;
-		const onKnob =
-			event.clientX >= knob.left - reach && event.clientX <= knob.right + reach;
+		// Ask the element, not its rect: a drag may only start where `touch-none` applies,
+		// or the browser takes the swipe away.
+		const onKnob = knobRef.current?.contains(event.target as Node) ?? false;
 		// Off the knob too, so a release outside the button is still heard.
 		event.currentTarget.setPointerCapture(event.pointerId);
 		const at = position.get();
@@ -780,9 +797,10 @@ export function SlideToConfirm({
 							style={{ transform: carriage }}
 							className="pointer-events-none absolute inset-y-1 start-1 w-[calc(100%-var(--slide-knob)-0.5rem)]"
 						>
+							{/* The margin around the knob is easier to grab with a thumb. */}
 							<span
 								ref={knobRef}
-								className="pointer-events-auto absolute inset-y-0 start-0 w-(--slide-knob) cursor-grab touch-none group-data-[status=confirmed]/slide:cursor-default group-data-[status=pending]/slide:cursor-default group-data-held/slide:cursor-grabbing"
+								className="pointer-events-auto absolute inset-y-0 start-0 w-(--slide-knob) cursor-grab touch-none before:absolute before:-inset-x-[20%] before:-inset-y-1 group-disabled/slide:pointer-events-none group-data-[status=confirmed]/slide:cursor-default group-data-[status=pending]/slide:cursor-default group-data-held/slide:cursor-grabbing"
 							>
 								<motion.span
 									data-slot="slide-to-confirm-knob"
