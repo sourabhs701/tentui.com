@@ -293,6 +293,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"slide-to-confirm": {
+		name: "slide-to-confirm",
+		title: "Slide to Confirm",
+		description: "A slide-to-pay and slide-to-unlock button. The knob drags with weight, the label fades as it goes, and it bounces home if you let go early. Async, keyboard and screen reader support included.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/slide-to-confirm/slide-to-confirm.tsx","type":"registry:component","target":"@components/slide-to-confirm.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/slide-to-confirm/slide-to-confirm")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for slide-to-confirm");
+			}
+			return { default: module.default };
+		}),
+		categories: ["buttons"],
+		meta: {"createdAt":"2026-12-27","image":"https://cdn.tentui.com/images/components/slide-to-confirm?v=1","video":"https://cdn.tentui.com/videos/components/slide-to-confirm?v=1"},
+	},
 	"event-drag-grid": {
 		name: "event-drag-grid",
 		title: "Event Drag Grid",
@@ -1768,6 +1786,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"slide-to-confirm-preview": {
+		name: "slide-to-confirm-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/slide-to-confirm-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/slide-to-confirm-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for slide-to-confirm-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-96 place-items-center content-center px-4"},
+	},
+	"slide-to-confirm-demo": {
+		name: "slide-to-confirm-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/slide-to-confirm-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/slide-to-confirm-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for slide-to-confirm-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[32rem] place-items-center content-center px-4"},
 	},
 	"event-drag-grid-preview": {
 		name: "event-drag-grid-preview",

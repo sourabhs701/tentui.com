@@ -34,6 +34,7 @@ import { ReactionBarCapture } from "@/components/capture/reaction-bar-capture";
 import { ReorderListCapture } from "@/components/capture/reorder-list-capture";
 import { ScrollAccordionCapture } from "@/components/capture/scroll-accordion-capture";
 import { SignatureStrokeCapture } from "@/components/capture/signature-stroke-capture";
+import { SlideToConfirmCapture } from "@/components/capture/slide-to-confirm-capture";
 import { SparklineStatCapture } from "@/components/capture/sparkline-stat-capture";
 import { StepProgressCapture } from "@/components/capture/step-progress-capture";
 import { StoryReelsCapture } from "@/components/capture/story-reels-capture";
@@ -94,6 +95,7 @@ const captureScenes: Record<string, ComponentType> = {
 	"liquid-glass-menu": LiquidGlassMenuCapture,
 	"scroll-accordion": ScrollAccordionCapture,
 	"signature-stroke": SignatureStrokeCapture,
+	"slide-to-confirm": SlideToConfirmCapture,
 	"sparkline-stat": SparklineStatCapture,
 	"story-reels": StoryReelsCapture,
 	"reorder-list": ReorderListCapture,

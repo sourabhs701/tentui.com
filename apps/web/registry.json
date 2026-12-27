@@ -504,6 +504,34 @@
       "type": "registry:block"
     },
     {
+      "name": "slide-to-confirm",
+      "title": "Slide to Confirm",
+      "description": "A slide-to-pay and slide-to-unlock button. The knob drags with weight, the label fades as it goes, and it bounces home if you let go early. Async, keyboard and screen reader support included.",
+      "dependencies": [
+        "@rexa-developer/tiks",
+        "lucide-react",
+        "motion",
+        "web-haptics"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/slide-to-confirm/slide-to-confirm.tsx",
+          "type": "registry:component",
+          "target": "@components/slide-to-confirm.tsx"
+        }
+      ],
+      "meta": {
+        "createdAt": "2026-12-27",
+        "image": "https://cdn.tentui.com/images/components/slide-to-confirm?v=1",
+        "video": "https://cdn.tentui.com/videos/components/slide-to-confirm?v=1"
+      },
+      "docs": "https://tentui.com/components/slide-to-confirm",
+      "categories": [
+        "buttons"
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "event-drag-grid",
       "title": "Event Drag Grid",
       "description": "A day and week calendar grid where you draw events, drag them between days, and stretch their edges. Times snap softly, and neighbours make room before you let go. Keyboard and touch included.",

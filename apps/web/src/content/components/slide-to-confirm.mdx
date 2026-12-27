@@ -1,0 +1,199 @@
+---
+title: Slide to Confirm
+description: A React slide to unlock and slide to pay button for shadcn/ui. The knob drags with weight, bounces back if released early, and works by keyboard.
+seoTitle: React Slide to Unlock & Slide to Pay Button
+createdAt: 2026-12-27
+updatedAt: 2026-12-27
+---
+
+<ComponentPreview name="slide-to-confirm-preview" />
+
+Slide to Confirm is a free, source-available React slide to unlock button for shadcn/ui.
+Drag the knob to the end and let go to pay, unlock, or power off. Let go early and it
+bounces back to the start. Install it with
+`npx shadcn@latest add @tentui/slide-to-confirm`.
+
+## Example
+
+A controlled power switch, a transfer that fails the first time, a small one that resets
+by itself, and a disabled one.
+
+<ComponentPreview name="slide-to-confirm-demo" />
+
+## Features
+
+- The knob has weight. It trails your finger at first, then catches up, and the end pulls
+  it in.
+- Nothing runs until you let go, so you can still drag back from the end.
+- The label fades ahead of the knob, and the trail fills in behind it.
+- Let go early and the knob slides home at the speed you left it, with a small bounce off
+  the wall. Catch it on the way and it stays in your hand.
+- Return a promise from `onConfirm` and the track folds around a spinner until it settles.
+  If it rejects, the knob goes back and the track says why.
+- A tap can't confirm. The knob hops to show which way it goes.
+- Works right to left.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/slide-to-confirm
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install @rexa-developer/tiks lucide-react motion web-haptics
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="slide-to-confirm"
+  title="components/slide-to-confirm.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { SlideToConfirm } from "@/components/slide-to-confirm";
+```
+
+```tsx
+<SlideToConfirm onConfirm={() => unlock()}>Slide to unlock</SlideToConfirm>
+```
+
+It fills the width of its parent. Set a width with `className`, such as `max-w-80`.
+
+### Slide to pay
+
+Return the promise, and give each step its own words.
+
+```tsx
+<SlideToConfirm
+  releaseLabel="Release to pay"
+  pressAgainLabel="Press again to pay"
+  pendingLabel="Paying"
+  confirmedLabel="Paid"
+  errorLabel="Card declined. Try again"
+  onConfirm={() => pay(order.id)}
+  onError={(error) => log(error)}
+>
+  Slide to pay $48
+</SlideToConfirm>
+```
+
+Without `onError`, a failure is passed to the browser's `reportError`, so it still reaches
+your error tracking.
+
+### Reset it
+
+It stays confirmed by default. Pass `resetDelay` in milliseconds to send the knob back, or
+control the status yourself.
+
+```tsx
+const [status, setStatus] = useState<SlideToConfirmStatus>("idle");
+
+<SlideToConfirm status={status} onStatusChange={setStatus} />
+<button onClick={() => setStatus("idle")}>Start over</button>
+```
+
+Going back to `idle` while a promise runs also ignores its result.
+
+### Colors
+
+Pick a `variant`, or set the trail and the knob yourself.
+
+```tsx
+<SlideToConfirm variant="destructive">Slide to power off</SlideToConfirm>
+
+<SlideToConfirm
+  fillClassName="bg-violet-700 text-white"
+  knobClassName="text-violet-700"
+/>
+```
+
+## Accessibility
+
+It is a native button. With a keyboard or a screen reader, press it once and the knob moves
+to the end, then press again to confirm. `Escape` or moving focus away sends it back.
+Holding `Enter` down never confirms.
+
+| Key                | What it does                                      |
+| ------------------ | ------------------------------------------------- |
+| `Enter` or `Space` | Moves the knob to the end; press again to confirm |
+| `Escape`           | Sends the knob back, also in the middle of a drag |
+
+The second press, the result, and failures are announced through a polite live region. For
+people who use a pointer but can't drag, offer another way to do the same thing, such as a
+button with a dialog.
+
+With reduced motion the label doesn't shimmer, the knob goes back without a bounce, and the
+track stays open and shows `pendingLabel` instead of folding.
+
+To guard an action with a press instead of a drag, use
+[Hold to Confirm](/components/hold-to-confirm).
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/slide-to-confirm/slide-to-confirm.tsx"
+  name="SlideToConfirmProps"
+/>
+
+It also takes the props of a native `button`, except `onClick` and `type`.
+
+## FAQ
+
+### How do I add a slide to unlock button to a React app?
+
+Run `npx shadcn@latest add @tentui/slide-to-confirm` after adding the `@tentui` registry to
+`components.json`, then render `<SlideToConfirm onConfirm={unlock}>`. The CLI copies
+`slide-to-confirm.tsx` into your project and installs `motion`, `lucide-react`,
+`web-haptics`, and `@rexa-developer/tiks`.
+
+### Can it wait for a payment request to finish?
+
+Yes. Return a promise from `onConfirm`: the track folds around a spinner, then opens with
+`confirmedLabel` when it resolves. If it rejects, the knob slides back, `errorLabel` shows,
+and `onError` receives the error.
+
+### Is Slide to Confirm keyboard accessible?
+
+Yes. `Enter` or `Space` moves the knob to the end, and a second press confirms. `Escape` or
+moving focus away cancels, and each step is announced to screen readers.
+
+### How far does the user have to slide?
+
+85% of the way by default, where the end pulls the knob in. Change it with `threshold`, from
+0.3 to 0.98. The action runs on release, so dragging back from the end cancels it.
+
+### Can I turn off the sound and haptics?
+
+Yes. Set `sound={false}` and `haptics={false}`. Set `shimmer={false}` to stop the highlight
+that moves across the label.
+
+### Is Slide to Confirm free to use?
+
+Yes. Slide to Confirm is free and source-available: the shadcn CLI copies its source into
+your project, and you can use it in unlimited personal and client projects under the
+[TentUI License](/license).

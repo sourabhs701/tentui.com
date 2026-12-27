@@ -1387,6 +1387,39 @@ export const scenarios = {
 		},
 	},
 
+	"slide-to-confirm": {
+		rest: { x: 452, y: 338 },
+		async run(d) {
+			const knob = '[data-slot="slide-to-confirm-knob"]';
+			const { width } = await d.page
+				.locator('[data-slot="slide-to-confirm"]')
+				.boundingBox();
+			await d.wait(500);
+			await d.move(knob, 650);
+			await d.wait(150);
+			const { x, y } = await d.point(knob);
+			// Halfway, then let go: the knob slides back and bounces off the wall.
+			await d.down();
+			await d.wait(120);
+			await d.move({ x: x + width * 0.46, y: y + 2 }, 800);
+			await d.wait(150);
+			await d.up();
+			await d.wait(750);
+			// All the way: the end takes the knob, and letting go pays.
+			await d.move({ x, y }, 450);
+			await d.wait(120);
+			await d.down();
+			await d.wait(100);
+			await d.move({ x: x + width * 0.74, y: y - 2 }, 950);
+			await d.wait(500);
+			await d.up();
+			await d.wait(200);
+			await d.move(d.rest, 600);
+			// 1.4s of paying, 1.5s paid, then the way back to the start.
+			await d.wait(3300);
+		},
+	},
+
 	"event-drag-grid": {
 		rest: { x: 462, y: 338 },
 		async run(d) {
