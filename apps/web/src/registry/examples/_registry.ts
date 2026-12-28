@@ -4,6 +4,34 @@ import { getRegistryItemUrl } from "@/utils/registry";
 
 export const examples: Registry["items"] = [
 	{
+		name: "card-flip-form-preview",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("card-flip-form")],
+		files: [
+			{
+				path: "examples/card-flip-form-preview.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[40rem] place-items-center content-center px-4",
+		},
+	},
+	{
+		name: "card-flip-form-demo",
+		type: "registry:example",
+		registryDependencies: [getRegistryItemUrl("card-flip-form")],
+		files: [
+			{
+				path: "examples/card-flip-form-demo.tsx",
+				type: "registry:example",
+			},
+		],
+		meta: {
+			previewClassName: "min-h-[40rem] place-items-center content-center px-4",
+		},
+	},
+	{
 		name: "effort-picker-preview",
 		type: "registry:example",
 		registryDependencies: [getRegistryItemUrl("effort-picker")],

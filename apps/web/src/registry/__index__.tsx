@@ -293,6 +293,24 @@ export const Index = {
 		categories: ["404"],
 		meta: {"createdAt":"2026-06-25","iframeHeight":900,"previewClassName":"min-h-screen","company":"Figma","tags":["SVG","Bezier","Editor"],"source":"https://figma.com"},
 	},
+	"card-flip-form": {
+		name: "card-flip-form",
+		title: "Card Flip Form",
+		description: "A credit card form with a live card that fills in as you type, takes on the brand's color and digit grouping, and flips over for the security code. Checks the number, date, and code, and works inside your own form.",
+		type: "registry:component",
+		files: [{"path":"src/registry/components/card-flip-form/card-flip-form.tsx","type":"registry:component","target":"@components/card-flip-form.tsx"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/components/card-flip-form/card-flip-form")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for card-flip-form");
+			}
+			return { default: module.default };
+		}),
+		categories: ["inputs"],
+		meta: {"createdAt":"2026-12-27","image":"https://cdn.tentui.com/images/components/card-flip-form?v=1","video":"https://cdn.tentui.com/videos/components/card-flip-form?v=1"},
+	},
 	"effort-picker": {
 		name: "effort-picker",
 		title: "Effort Picker",
@@ -1804,6 +1822,42 @@ export const Index = {
 		}),
 		categories: ["typography"],
 		meta: {"createdAt":"2026-07-20","image":"https://cdn.tentui.com/images/components/scribbled-text","video":"https://cdn.tentui.com/videos/components/scribbled-text"},
+	},
+	"card-flip-form-preview": {
+		name: "card-flip-form-preview",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/card-flip-form-preview.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/card-flip-form-preview")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for card-flip-form-preview");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[40rem] place-items-center content-center px-4"},
+	},
+	"card-flip-form-demo": {
+		name: "card-flip-form-demo",
+		title: undefined,
+		description: "",
+		type: "registry:example",
+		files: [{"path":"src/registry/examples/card-flip-form-demo.tsx","type":"registry:example"}],
+		component: React.lazy(async () => {
+			const module = (await import("@/registry/examples/card-flip-form-demo")) as unknown as {
+				default?: React.ComponentType;
+			};
+			if (!module.default) {
+				throw new Error("No default export found for card-flip-form-demo");
+			}
+			return { default: module.default };
+		}),
+		categories: undefined,
+		meta: {"previewClassName":"min-h-[40rem] place-items-center content-center px-4"},
 	},
 	"effort-picker-preview": {
 		name: "effort-picker-preview",

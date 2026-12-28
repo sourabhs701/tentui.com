@@ -2,6 +2,28 @@ import type { Registry } from "shadcn/schema";
 
 export const components: Registry["items"] = [
 	{
+		name: "card-flip-form",
+		type: "registry:component",
+		title: "Card Flip Form",
+		description:
+			"A credit card form with a live card that fills in as you type, takes on the brand's color and digit grouping, and flips over for the security code. Checks the number, date, and code, and works inside your own form.",
+		dependencies: ["motion"],
+		files: [
+			{
+				path: "components/card-flip-form/card-flip-form.tsx",
+				type: "registry:component",
+				target: "@components/card-flip-form.tsx",
+			},
+		],
+		categories: ["inputs"],
+		meta: {
+			createdAt: "2026-12-27",
+			image: "https://cdn.tentui.com/images/components/card-flip-form?v=1",
+			video: "https://cdn.tentui.com/videos/components/card-flip-form?v=1",
+		},
+		docs: "https://tentui.com/components/card-flip-form",
+	},
+	{
 		name: "effort-picker",
 		type: "registry:component",
 		title: "Effort Picker",

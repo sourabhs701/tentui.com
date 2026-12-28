@@ -1425,6 +1425,40 @@ export const scenarios = {
 		},
 	},
 
+	"card-flip-form": {
+		rest: { x: 446, y: 326 },
+		async run(d) {
+			const field = (name) => `[data-field="${name}"] input`;
+			const replace = async (text, perCharMs) => {
+				await d.key("Control+A");
+				await d.wait(120);
+				await d.type(text, perCharMs);
+			};
+			await d.wait(450);
+			// Another brand: new color, new grouping, and back again.
+			await d.move(field("number"), 600, { x: 0.86, y: 0.6 });
+			await d.click();
+			await d.wait(200);
+			await replace("378282246310005", 65);
+			await d.wait(650);
+			await replace("4242424242424242", 50);
+			await d.wait(450);
+			// The code is on the back.
+			await d.move(field("cvv"), 450, { x: 0.8, y: 0.6 });
+			await d.click();
+			await d.wait(650);
+			await d.type("123", 170);
+			await d.wait(800);
+			// Emptied and left, so the last frame matches the first.
+			await d.key("Control+A");
+			await d.key("Backspace");
+			await d.wait(200);
+			await d.blur();
+			await d.move(d.rest, 600);
+			await d.wait(700);
+		},
+	},
+
 	"slide-to-confirm": {
 		rest: { x: 452, y: 338 },
 		async run(d) {

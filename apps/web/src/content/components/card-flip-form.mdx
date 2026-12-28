@@ -1,0 +1,282 @@
+---
+title: Card Flip Form
+description: A React credit card form for shadcn/ui with a live card preview that fills in as you type, detects the brand, and flips over for the CVV.
+seoTitle: React Credit Card Form with Flip Animation
+createdAt: 2026-12-27
+updatedAt: 2026-12-28
+---
+
+<ComponentPreview name="card-flip-form-preview" />
+
+Card Flip Form is a free, source-available React payment form with a live card above it.
+The card takes on the brand's color and digit grouping while you type, and turns over when
+you reach the security code. Install it with
+`npx shadcn@latest add @tentui/card-flip-form`.
+
+## Example
+
+The fields inside a form of your own, with the number hidden once you leave it, and two saved
+cards without a form.
+
+<ComponentPreview name="card-flip-form-demo" />
+
+## Features
+
+- Detects Visa, Mastercard, American Express, Discover, Diners Club, JCB, UnionPay, and RuPay
+  from the first digits.
+- Digits slide into the brand's own groups, such as 4-6-5 for American Express.
+- The flip can be reversed halfway, and it keeps its speed.
+- American Express prints its code on the front, so that card stays put and outlines it there.
+- The engraving on the card turns a notch with every digit.
+- Click any part of the card to edit that field.
+- The caret stays where you are typing, also in the middle of a number.
+- Dates work the way people type them: `5`, `1/27`, `12/2027`, or a pasted `2027-12`.
+- Checks the number, the date, and the length of the code when you leave a field.
+- Takes up to 16 digits for Visa, Discover, and JCB. The rare longer numbers on those networks
+  don't fit.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add @tentui/card-flip-form
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies</Step>
+
+```bash
+npm install motion
+```
+
+<Step>Copy and paste the following code into your project</Step>
+
+<ComponentSource
+  name="card-flip-form"
+  title="components/card-flip-form.tsx"
+/>
+
+<Step>Update the import paths to match your project setup</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { CardFlipForm } from "@/components/card-flip-form";
+```
+
+```tsx
+<CardFlipForm
+  issuer="Northbank"
+  submitLabel="Pay $48.00"
+  onCardSubmit={(card) => {
+    // { number, name, expiry, cvv, brand }
+    console.log(card.brand);
+  }}
+/>
+```
+
+`onCardSubmit` runs only when every field is valid. The component never stores or sends
+anything.
+
+### Before you take real payments
+
+Card numbers that pass through your own code bring your site into the wider scope of PCI DSS.
+Most sites should let a payment provider host the inputs instead. You can still keep the card:
+`PaymentCard` has no inputs, so it can follow the events of hosted fields. With Stripe
+Elements:
+
+```tsx
+import { CardCvcElement, CardNumberElement } from "@stripe/react-stripe-js";
+import { useState } from "react";
+import { type CardBrand, PaymentCard } from "@/components/card-flip-form";
+
+function StripeCard() {
+  const [brand, setBrand] = useState<CardBrand>("unknown");
+  const [flipped, setFlipped] = useState(false);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PaymentCard aria-hidden brand={brand} flipped={flipped} />
+      <CardNumberElement
+        onChange={(event) => setBrand(event.brand as CardBrand)}
+      />
+      <CardCvcElement
+        onFocus={() => setFlipped(brand !== "amex")}
+        onBlur={() => setFlipped(false)}
+      />
+    </div>
+  );
+}
+```
+
+### Your own layout
+
+Pass the parts as children to move, relabel, or leave out fields. A part takes the props of an
+`input`.
+
+```tsx
+<CardFlipForm onCardSubmit={(card) => console.log(card.brand)}>
+  <CardFlipCard mask className="mb-6" />
+  <CardFlipNumber label="Number" />
+  <div className="grid grid-cols-2 gap-3">
+    <CardFlipExpiry />
+    <CardFlipCvv label="CVV" />
+  </div>
+  <button type="submit">Save card</button>
+</CardFlipForm>
+```
+
+`mask` hides all but the last four digits on the card when you leave the number field.
+
+`onValueChange` gets a second argument with the `brand` and `complete`. `complete` looks only at
+the fields in your layout, so it also works for a form without a name.
+
+### Inside a form you already have
+
+`CardFlipFields` is the same without the `<form>`. It blocks your form's submit until the card
+is valid, through the browser's own validation.
+
+```tsx
+const [card, setCard] = useState<CardDetails>({
+  number: "",
+  name: "",
+  expiry: "",
+  cvv: "",
+});
+
+<form onSubmit={handleSubmit}>
+  <CardFlipFields value={card} onValueChange={setCard} />
+  <button type="submit">Place order</button>
+</form>
+```
+
+The inputs have no `name`, so card details never end up in `FormData` or in the page's URL.
+Read them from `onValueChange`.
+
+### A saved card
+
+Give `PaymentCard` the last four digits and the brand. `color` takes any CSS color, and `logo`
+replaces the brand's mark.
+
+```tsx
+<PaymentCard
+  brand="visa"
+  last4="1881"
+  name="Teo Marchetti"
+  expiry="11/30"
+  color="#3f5a3c"
+/>
+```
+
+### Other languages
+
+`getMessage` receives the field and what is wrong with it. Labels are props on each part.
+
+```tsx
+<CardFlipForm
+  getMessage={({ field, reason }) =>
+    reason === "expired" ? "Karte abgelaufen" : `Bitte prüfen: ${field}`
+  }
+/>
+```
+
+## Accessibility
+
+- Every field has a label and the right autofill hint, and opens the number pad on phones.
+- The card is hidden from screen readers, because the inputs already say the same. On its own,
+  `PaymentCard` is an image named after its brand, last digits, and expiry date.
+- The detected brand and any problem are announced. A failed submit moves focus to the first
+  field that needs attention.
+- Messages have a line of their own, so nothing moves when one appears.
+- Focus stays in the field you are in. `autoAdvance` moves it on after a complete number or
+  date, but that can surprise people using a screen reader, so it is off by default. UnionPay
+  and unknown brands move on only at 19 digits, because a shorter number could still go on.
+- With reduced motion the two sides cross-fade, and digits and colors fade in place.
+
+The card shows the number as plain text, so it carries the attributes that keep it out of
+session recordings in PostHog, Sentry, Hotjar, LogRocket, and Clarity. Using another tool? Add
+its attribute to `CardFlipCard`.
+
+## API reference
+
+### CardFlipForm
+
+<AutoTypeTable
+  path="src/registry/components/card-flip-form/card-flip-form.tsx"
+  name="CardFlipFormProps"
+/>
+
+### CardFlipFields
+
+<AutoTypeTable
+  path="src/registry/components/card-flip-form/card-flip-form.tsx"
+  name="CardFlipFieldsProps"
+/>
+
+### CardFlipNumber, CardFlipName, CardFlipExpiry, CardFlipCvv
+
+<AutoTypeTable
+  path="src/registry/components/card-flip-form/card-flip-form.tsx"
+  name="CardFlipFieldProps"
+/>
+
+### PaymentCard
+
+`CardFlipCard` takes the same props, apart from the ones it fills in from the form.
+
+<AutoTypeTable
+  path="src/registry/components/card-flip-form/card-flip-form.tsx"
+  name="PaymentCardProps"
+/>
+
+## FAQ
+
+### How do I add a credit card form with a flip animation in React?
+
+Run `npx shadcn@latest add @tentui/card-flip-form` after adding the `@tentui` registry to
+`components.json`, then render `<CardFlipForm onCardSubmit={handleCard} />`. The card flips
+by itself when the security code field has focus.
+
+### Can I use it with Stripe?
+
+Yes, with the card only. Keep Stripe's hosted inputs and drive `PaymentCard` from their change
+and focus events, so card numbers never touch your code.
+
+### Why doesn't the card flip for American Express?
+
+American Express prints its four-digit code on the front of the card. The form outlines it
+there instead of turning the card over.
+
+### How does it detect the card brand?
+
+It compares the first digits with each brand's number ranges, and the longest match wins. Some
+ranges are shared between networks, so use it for display and let your payment provider decide.
+The same check is exported as `detectCardBrand`.
+
+### Does it work with React Hook Form?
+
+Yes. Render `CardFlipFields` in a `Controller` and pass `field.value` to `value` and
+`field.onChange` to `onValueChange`. The value is one object with `number`, `name`, `expiry`,
+and `cvv`.
+
+### Is the Card Flip Form free to use?
+
+Yes. The Card Flip Form is free and source-available: the shadcn CLI copies its source into
+your project, and you can use it in unlimited personal and client projects under the
+[TentUI License](/license).

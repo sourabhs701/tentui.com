@@ -38,6 +38,11 @@ export const COMPONENT_CAPTURE_FRAMING: Record<
 		zoom: 1.25,
 		className: "place-items-center content-center",
 	},
+	// An 18rem card over three fields: the height is what limits the zoom.
+	"card-flip-form": {
+		zoom: 1.25,
+		className: "place-items-center content-center p-0",
+	},
 	"dynamic-island": { zoom: 1.4 },
 	// A 20rem card: ~80% of the frame width so the card crop keeps margins.
 	"effort-picker": {
