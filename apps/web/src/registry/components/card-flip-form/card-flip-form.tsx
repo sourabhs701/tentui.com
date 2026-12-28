@@ -178,6 +178,8 @@ const BRANDS: Record<CardBrand, BrandInfo> = {
 	},
 };
 
+const longestOf = ({ lengths }: BrandInfo) => lengths[lengths.length - 1];
+
 const toDigits = (text: string) => text.replace(/\D/g, "");
 
 /** Reads the brand from the first digits. Good for display, not for routing a payment. */
@@ -233,7 +235,8 @@ function formatNumber(digits: string) {
  * Turns whatever was typed, pasted or autofilled into MM/YY: `5` is May,
  * `1/27` is January, and both `12/2027` and `2027-12` lose the century.
  */
-function formatExpiry(text: string, deleting = false) {
+function formatExpiry(text: string, edit?: "delete" | "insert-before-end") {
+	const deleting = edit === "delete";
 	const iso = /^\s*20(\d\d)\D+(\d{1,2})\s*$/.exec(text);
 	if (iso) return `${iso[2].padStart(2, "0")}/${iso[1]}`;
 
@@ -242,7 +245,9 @@ function formatExpiry(text: string, deleting = false) {
 	let month = split ? split[1] : digits.slice(0, 2);
 	let year = split ? toDigits(split[2]) : digits.slice(2);
 	if (!deleting) {
-		if (month.length === 1 && (split || month > "1")) month = `0${month}`;
+		// A 1 typed over the month of a full date may still become 10, 11 or 12.
+		const done = month > "1" || (split && edit !== "insert-before-end");
+		if (month.length === 1 && done) month = `0${month}`;
 		else if (!split && month > "12") {
 			year = month[1] + year;
 			month = `0${month[0]}`;
@@ -924,7 +929,7 @@ export function PaymentCard({
 
 export interface CardStatus {
 	brand: CardBrand;
-	/** Every field is filled in and passes its check. */
+	/** Every field in the layout is filled in and passes its check. */
 	complete: boolean;
 }
 
@@ -933,11 +938,11 @@ interface CardFormOptions {
 	value?: CardDetails;
 	/** Initial details when uncontrolled. */
 	defaultValue?: Partial<CardDetails>;
-	/** Called on every edit, with the brand and whether all fields are valid. */
+	/** Called on every edit, with the brand and whether all fields in the layout are valid. */
 	onValueChange?: (value: CardDetails, status: CardStatus) => void;
 	/** Words for a problem, to translate or rephrase it. */
 	getMessage?: (problem: CardProblem) => string;
-	/** Moves on once the number or the date is complete and valid. */
+	/** Moves on once the date is valid, or the number is valid and as long as its brand allows. */
 	autoAdvance?: boolean;
 	disabled?: boolean;
 }
@@ -976,10 +981,10 @@ function useCardFormContext(part: string) {
 	return context;
 }
 
-function statusOf(card: CardDetails): CardStatus {
+function statusOf(card: CardDetails, fields: readonly CardField[]): CardStatus {
 	return {
 		brand: detectCardBrand(card.number),
-		complete: FIELDS.every((field) => !findProblem(card, field)),
+		complete: fields.every((field) => !findProblem(card, field)),
 	};
 }
 
@@ -1009,6 +1014,10 @@ function useCardForm({
 		{},
 	);
 
+	/** The fields this layout has. It may leave some out. */
+	const rendered = () =>
+		FIELDS.filter((field) => inputs.current[field]?.isConnected);
+
 	// Autofill edits several fields before the next render, so build on the latest.
 	const latest = useRef(card);
 	useEffect(() => {
@@ -1018,7 +1027,7 @@ function useCardForm({
 	const update = (field: CardField, text: string) => {
 		if (latest.current[field] === text) return;
 		const next = { ...latest.current, [field]: text };
-		const status = statusOf(next);
+		const status = statusOf(next, rendered());
 		if (
 			status.brand !== "unknown" &&
 			status.brand !== detectCardBrand(latest.current.number)
@@ -1056,11 +1065,27 @@ function useCardForm({
 
 		let text: string;
 		if (field === "expiry") {
-			text = formatExpiry(typed, inputType.startsWith("delete"));
+			const date = latest.current.expiry;
+			const inserting = inputType.startsWith("insert") && caret < typed.length;
+			if (
+				inserting &&
+				/^\d\d\/\d\d$/.test(date) &&
+				typed.length === date.length + 1
+			) {
+				// Full: one more in the middle would push a digit out of the year.
+				input.value = date;
+				input.setSelectionRange(caret - 1, caret - 1);
+				return;
+			}
+			const inside = inserting ? "insert-before-end" : undefined;
+			text = formatExpiry(
+				typed,
+				inputType.startsWith("delete") ? "delete" : inside,
+			);
 		} else {
 			const max =
 				field === "number"
-					? typedBrand.lengths[typedBrand.lengths.length - 1]
+					? longestOf(typedBrand)
 					: detectCardBrand(latest.current.number) === "unknown"
 						? 4
 						: typedBrand.code;
@@ -1078,6 +1103,10 @@ function useCardForm({
 		if (caret < typed.length) {
 			// Stay behind the same digit, wherever the spaces went.
 			let ahead = toDigits(typed.slice(0, caret)).length;
+			// A month that was given its zero has one more digit to pass.
+			if (field === "expiry" && /^[2-9]/.test(typed) && text[0] === "0") {
+				ahead++;
+			}
 			position = 0;
 			while (ahead > 0 && position < formatted.length) {
 				if (/\d/.test(formatted[position])) ahead--;
@@ -1096,10 +1125,13 @@ function useCardForm({
 			field !== "cvv" &&
 			position === formatted.length &&
 			inputType.startsWith("insert") &&
-			!findProblem(latest.current, field)
+			!findProblem(latest.current, field) &&
+			// Part of a longer number can pass the checksum by chance.
+			(field !== "number" || text.length === longestOf(typedBrand))
 		) {
-			const next = FIELDS.slice(FIELDS.indexOf(field) + 1).find(
-				(name) => inputs.current[name] && !latest.current[name],
+			const next = rendered().find(
+				(name) =>
+					FIELDS.indexOf(name) > FIELDS.indexOf(field) && !latest.current[name],
 			);
 			if (next) inputs.current[next]?.focus();
 		}
@@ -1114,7 +1146,7 @@ function useCardForm({
 			const next = { ...EMPTY, ...defaultValue };
 			latest.current = next;
 			setInternal(next);
-			onValueChange?.(next, statusOf(next));
+			onValueChange?.(next, statusOf(next, rendered()));
 		};
 	});
 	useEffect(() => {
@@ -1248,9 +1280,9 @@ function CardFlipField({
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
 		onKeyDown?.(event);
-		if (event.defaultPrevented || field !== "number") return;
+		if (event.defaultPrevented) return;
 		if (event.key !== "Backspace" && event.key !== "Delete") return;
-		// Step over a space, so the key deletes the digit behind it.
+		// Step over a space or the slash, so the key deletes the digit behind it.
 		const {
 			selectionStart: start,
 			selectionEnd: end,
@@ -1258,7 +1290,10 @@ function CardFlipField({
 		} = event.currentTarget;
 		if (start === null || start !== end) return;
 		const back = event.key === "Backspace";
-		if (value[back ? start - 1 : start] !== " ") return;
+		// Backspace already gets past a slash, because the date puts it back.
+		const gap =
+			field === "number" ? " " : field === "expiry" && !back ? "/" : null;
+		if (value[back ? start - 1 : start] !== gap) return;
 		const next = back ? start - 1 : start + 1;
 		event.currentTarget.setSelectionRange(next, next);
 	};

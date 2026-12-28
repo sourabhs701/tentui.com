@@ -3,7 +3,7 @@ title: Card Flip Form
 description: A React credit card form for shadcn/ui with a live card preview that fills in as you type, detects the brand, and flips over for the CVV.
 seoTitle: React Credit Card Form with Flip Animation
 createdAt: 2026-12-27
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 ---
 
 <ComponentPreview name="card-flip-form-preview" />
@@ -32,6 +32,8 @@ cards without a form.
 - The caret stays where you are typing, also in the middle of a number.
 - Dates work the way people type them: `5`, `1/27`, `12/2027`, or a pasted `2027-12`.
 - Checks the number, the date, and the length of the code when you leave a field.
+- Takes up to 16 digits for Visa, Discover, and JCB. The rare longer numbers on those networks
+  don't fit.
 
 ## Installation
 
@@ -142,6 +144,9 @@ Pass the parts as children to move, relabel, or leave out fields. A part takes t
 
 `mask` hides all but the last four digits on the card when you leave the number field.
 
+`onValueChange` gets a second argument with the `brand` and `complete`. `complete` looks only at
+the fields in your layout, so it also works for a form without a name.
+
 ### Inside a form you already have
 
 `CardFlipFields` is the same without the `<form>`. It blocks your form's submit until the card
@@ -200,7 +205,8 @@ replaces the brand's mark.
   field that needs attention.
 - Messages have a line of their own, so nothing moves when one appears.
 - Focus stays in the field you are in. `autoAdvance` moves it on after a complete number or
-  date, but that can surprise people using a screen reader, so it is off by default.
+  date, but that can surprise people using a screen reader, so it is off by default. UnionPay
+  and unknown brands move on only at 19 digits, because a shorter number could still go on.
 - With reduced motion the two sides cross-fade, and digits and colors fade in place.
 
 The card shows the number as plain text, so it carries the attributes that keep it out of
