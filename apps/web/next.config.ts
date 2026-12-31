@@ -45,6 +45,26 @@ const blockRedirects = blockEntries.flatMap((block) => {
 	];
 });
 
+// Posts that moved or were removed. The company app keeps this list, and every
+// post has a Markdown twin at `<address>.mdx`.
+const movedPosts = Object.entries(
+	JSON.parse(
+		readFileSync(
+			path.join(import.meta.dirname, "src/content/blog-redirects.json"),
+			"utf8",
+		),
+	) as Record<string, string>,
+).flatMap(([source, destination]) => [
+	{ source, destination, statusCode: 301 as const },
+	{
+		source: `${source}.mdx`,
+		destination: destination.startsWith("/blog/")
+			? `${destination}.mdx`
+			: destination,
+		statusCode: 301 as const,
+	},
+]);
+
 // Negotiated HTML routes (which also serve Accept: text/markdown via
 // middleware) must not be cached by shared CDNs that ignore Vary: Accept,
 // while still permitting browser bfcache (no-cache rather than no-store).
@@ -158,12 +178,7 @@ const nextConfig: NextConfig = {
 				destination: "/components",
 				statusCode: 301,
 			},
-			// Indexed post that never shipped here; no chart content to point at.
-			{
-				source: "/blog/react-pie-chart-recharts-tailwind",
-				destination: "/blog",
-				statusCode: 301,
-			},
+			...movedPosts,
 			{
 				source: "/demo/email-dock",
 				destination: "/components/email-dock",
